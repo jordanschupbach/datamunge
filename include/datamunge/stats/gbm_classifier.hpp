@@ -139,6 +139,23 @@ class GBMClassifier {
   /// @brief Number of fitted boosting rounds, not total individual trees.
   /// @return M; total trees are M times classes().size().
   [[nodiscard]] std::size_t n_trees() const { return trees_.size(); }
+  /// @brief The residual tree fitted for one class in one boosting round.
+  ///
+  /// The tree's own predictors are named x0, x1, ... in predictor_names() order, so use its
+  /// tree_nodes() (feature indices follow predictor_names()) rather than its predict().
+  /// @param round Round index, below n_trees().
+  /// @param class_index Class index into classes().
+  /// @return The tree.
+  /// @throws std::out_of_range For an index out of range.
+  /// @par Example
+  /// @code
+  /// const dm::stats::GBMClassifier m(dm::datasets::iris(), "Species ~ .", {.n_trees = 2, .max_depth = 2});
+  /// std::println("{}", m.tree(0, 0).node_count() > 1); // true
+  /// @endcode
+  /// @see DecisionTreeRegressor::tree_nodes()
+  [[nodiscard]] const DecisionTreeRegressor& tree(std::size_t round, std::size_t class_index) const {
+    return trees_.at(round).at(class_index);
+  }
   /// @brief Maps fitted rows back to original constructor rows.
   /// @return Borrowed zero-based original indices in retained order.
   [[nodiscard]] const std::vector<std::size_t>& kept_row_indices() const {
@@ -171,6 +188,19 @@ class GBMClassifier {
   ///   https://doi.org/10.1214/aos/1013203451
   /// @see staged_evaluation()
   [[nodiscard]] std::vector<double> feature_importance() const;
+  /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+  /// @param top Show at most this many predictors (0 shows all).
+  /// @return The plot.
+  /// @see stats::plot_feature_importance()
+  [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+  /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The importance bar chart.
+  /// @par Example
+  /// See plot_feature_importance().
+  /// @see plot_feature_importance()
+  [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
   /// @brief Names the legacy mean importance and its display-normalized share.
   /// @return Owned p rows: predictor, mean_normalized_gain, relative_share. The last column
   /// sums to one when any split contributes, or remains zero for an all-constant ensemble.
@@ -220,6 +250,13 @@ class GBMClassifier {
   ///   https://doi.org/10.1214/aos/1013203451
   /// @see staged_evaluation()
   [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
+
+  /// @brief The standard diagnostic panel: the training confusion matrix, predictor importance and the training deviance by stage.
+  /// @return A layout of those figures (see graphics::diagnostic_panels()).
+  /// @par Example
+  /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+  /// @see confusion_matrix(), stats::plot_confusion_matrix(), plot_feature_importance(), plot_training_deviance()
+  [[nodiscard]] graphics::RLayout plot_diagnostics() const;
   /// @brief Formats controls, per-tree-normalized importance and training metrics.
   /// @return Owned plain text; the displayed deviance is mean negative log likelihood.
   /// @par Example

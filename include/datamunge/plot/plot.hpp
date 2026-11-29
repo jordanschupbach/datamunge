@@ -158,6 +158,24 @@ using RGBA = RGB;
 /// std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
 ///            s.label, s.marker_size);  // true 2 pts 4
 /// @endcode
+/// @brief Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for
+///        groups (redundant encoding), so figures stay readable in greyscale and for colour-blind
+///        readers.
+/// @par Example
+/// @code
+/// auto p = dm::graphics::RPlot::create();
+/// p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+/// std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+/// @endcode
+/// @see RPlot::marker(), class_marker()
+enum class MarkerShape {
+  Circle,    ///< Filled circle of radius marker_size (the default).
+  Square,    ///< Filled square of about the circle's area.
+  Triangle,  ///< Filled upward triangle.
+  Diamond,   ///< Filled square rotated 45 degrees.
+  Cross,     ///< An x of two strokes (unfilled).
+};
+
 /// @see Plot::series(), RPlot::points(), RPlot::lines()
 struct DataSeries {
   /// @brief How a DataSeries is drawn and how its coordinate vectors are read.
@@ -190,9 +208,11 @@ struct DataSeries {
   double              marker_size{4.0};  ///< Scatter marker radius, or Text font size, in pixels (default 4).
   double              bar_width{0.8};    ///< Bar or Box width in data units (default 0.8).
   bool                filled{false};     ///< Polygon only: true fills it, false draws its outline (default false).
+  double              text_hjust{0.5};   ///< Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
 
   /// @brief Optional scatter palette, recycled in input order; empty uses color for every point.
   std::vector<RGBA>    point_colors;
+  MarkerShape          marker_shape{MarkerShape::Circle}; ///< Scatter only: the marker drawn at each point.
 };
 
 /// @brief A straight reference line across the whole plotting area, as drawn by R's
@@ -386,6 +406,16 @@ class Plot {
   /// @throws std::invalid_argument  Unless `max_y > min_y` (NaN fails); the plot is unchanged.
   /// @see RPlot::y_limits()
   Plot& y_limits(double min_y, double max_y);
+  /// @brief Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+  ///        one x unit.
+  /// @param ratio  Positive ratio, or zero to fill the plotting area (the default).
+  /// @return This plot, for chaining.
+  /// @throws std::invalid_argument  If @p ratio is negative or not finite; the plot is unchanged.
+  /// @see RPlot::aspect()
+  Plot& aspect(double ratio);
+  /// @brief Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+  /// @return The stored ratio.
+  double aspect_ratio() const noexcept { return aspect_; }
   /// @brief Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
   /// @param enabled  True (the default) hides them.
   /// @return This plot, for chaining.
@@ -671,6 +701,7 @@ class Plot {
   bool        hide_axes_{false};          ///< Whether axes, ticks, grid, and axis labels are hidden.
   double      x_min_{0.0};                ///< Fixed left x limit (used when has_x_limits_).
   double      x_max_{1.0};                ///< Fixed right x limit (used when has_x_limits_).
+  double      aspect_{0.0};               ///< Length of one y unit over one x unit; zero for none.
   double      y_min_{0.0};                ///< Fixed bottom y limit (used when has_y_limits_).
   double      y_max_{1.0};                ///< Fixed top y limit (used when has_y_limits_).
   bool        has_margins_{false};        ///< True once margins() replaced the automatic margins.
@@ -1094,6 +1125,27 @@ class RPlot : public Plot {
   ///
   /// @see y_limits()
   RPlot& x_limits(double min_x, double max_x);
+  /// @brief Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+  ///
+  /// When the plot is drawn, the axis whose units would be too long is widened symmetrically
+  /// about the centre of its range (including any limits set with x_limits() or y_limits()), so
+  /// the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+  ///
+  /// @param ratio  Positive ratio, or zero to scale the axes independently (the default).
+  /// @return This plot, for chaining.
+  /// @throws std::invalid_argument  If @p ratio is negative or not finite; the plot is unchanged.
+  ///
+  /// @par Example
+  /// @code
+  /// auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+  /// std::print("{}\n", plt.aspect_ratio());  // 1
+  /// @endcode
+  ///
+  /// @par References
+  /// - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+  ///
+  /// @see x_limits(), y_limits()
+  RPlot& aspect(double ratio);
   /// @brief Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
   ///
   /// Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
@@ -1738,6 +1790,15 @@ class RPlot : public Plot {
   /// @endcode
   /// @see points()
   RPlot& points(std::vector<double> x, std::vector<double> y, RGBA color, double marker_size = 4.0);
+
+  /// @brief Sets the marker shape of the most recently added scatter layer.
+  /// @param shape The shape to draw.
+  /// @return This plot, for chaining.
+  /// @throws std::logic_error If the last layer is not a scatter layer.
+  /// @par Example
+  /// See MarkerShape.
+  /// @see MarkerShape, graphics::class_marker()
+  RPlot& marker(MarkerShape shape);
 #ifndef SWIG
   /// @brief Preserve a three-argument literal label when colors also accept string literals.
   /// @param x Horizontal coordinates.
@@ -1995,8 +2056,10 @@ class RPlot : public Plot {
   /// @brief Draws @p label centered on the data point (@p x, @p y), like R's
   ///        `text(x, y, labels = label)`.
   ///
-  /// The text is centered both horizontally and vertically on the point, like R's default
-  /// `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+  /// The text is centered vertically on the point and, by default, horizontally too, like R's
+  /// default `adj`; @p hjust 0 starts the text at the point and 1 ends it there (values in
+  /// between round to the nearest of the three). The point counts toward the automatic axis
+  /// ranges, but the text's extent does not,
   /// so long labels near the edge can overflow. Text layers never appear in the legend, and
   /// set_col() recolors them along with the data.
   ///
@@ -2005,7 +2068,9 @@ class RPlot : public Plot {
   /// @param label  The text to draw (XML-escaped in SVG output).
   /// @param color  Text color (default near-black `{17, 24, 39}`).
   /// @param font_size  Font size in pixels (default 14).
+  /// @param hjust  Horizontal justification: 0 left, 0.5 centred (default), 1 right.
   /// @return This plot, for chaining.
+  /// @throws std::invalid_argument If @p hjust is outside [0, 1].
   ///
   /// @par Example
   /// @code
@@ -2018,7 +2083,8 @@ class RPlot : public Plot {
   /// - R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
   ///
   /// @see pie(), legend()
-  RPlot& text(double x, double y, std::string label, RGBA color = {17, 24, 39}, double font_size = 14.0);
+  RPlot& text(double x, double y, std::string label, RGBA color = {17, 24, 39}, double font_size = 14.0,
+              double hjust = 0.5);
   /// @brief Draws the closed polygon through the vertices (x[i], y[i]), like R's
   ///        `polygon(x, y, col = color)`.
   ///
@@ -2054,8 +2120,9 @@ class RPlot : public Plot {
   ///
   /// Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
   /// beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-  /// scale from @p z_min to @p z_max; NaN cells are left empty. Each cell is added as a filled
-  /// polygon, so the grid should have at most tens of thousands of cells.
+  /// scale from @p z_min to @p z_max; NaN cells are left empty. Each run of vertically adjacent
+  /// cells with the same palette colour in one column is added as a single filled polygon, so a
+  /// short palette keeps large grids (e.g. spectrograms) small.
   ///
   /// @param x  Cell centres along x, increasing (at least 2).
   /// @param y  Cell centres along y, increasing (at least 2).

@@ -2,9 +2,11 @@
 
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/plot/diagram.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/random/random.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/tree_structure.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -66,6 +68,19 @@ class DecisionTreeRegressor {
 
     // SSE-decrease-based importance per predictor, normalized to sum to 1.
     [[nodiscard]] std::vector<double> feature_importance() const;
+    /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+    /// @param top Show at most this many predictors (0 shows all).
+    /// @return The plot.
+    /// @see stats::plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+    /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+    /// @param top Draw only the @p top most important predictors; 0 draws all.
+    /// @return The importance bar chart.
+    /// @par Example
+    /// See plot_feature_importance().
+    /// @see plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
 
     [[nodiscard]] const std::vector<double>& fitted_values() const { return fitted_values_; }
     [[nodiscard]] double                     r_squared() const;
@@ -76,9 +91,76 @@ class DecisionTreeRegressor {
     void                      print_summary() const;
 
     [[nodiscard]] std::vector<double> predict(const dstruct::DataFrame& newdata) const;
+    /// @brief The leaf each row of @p newdata reaches, as an index into tree_nodes().
+    ///
+    /// Rows with a null predictor get `std::numeric_limits<std::size_t>::max()`.
+    /// @param newdata Frame with the predictor columns.
+    /// @return One leaf index per row.
+    /// @throws std::invalid_argument For a missing predictor or an unseen categorical level.
+    /// @par Example
+    /// @code
+    /// const dm::stats::DecisionTreeRegressor t(dm::datasets::airquality(), "Ozone ~ Temp", {.max_depth = 1});
+    /// const auto leaf = t.apply(dm::datasets::airquality().take_rows({0}));
+    /// std::println("{}", t.tree_nodes()[leaf[0]].leaf); // true
+    /// @endcode
+    /// @see tree_nodes(), RandomForestRegressor::predict_quantiles()
+    [[nodiscard]] std::vector<std::size_t> apply(const dstruct::DataFrame& newdata) const;
 
+    /// @brief Fitted values against the training responses with the identity line, R² and RMSE.
+    /// @return The plot (see stats::plot_predicted_vs_actual()).
+    /// @see stats::plot_predicted_vs_actual()
     [[nodiscard]] graphics::RPlot plot_predicted_vs_actual() const;
+    /// @brief Training residuals against the fitted values with a lowess smooth and a zero line.
+    /// @return The plot (see stats::plot_residuals_vs_fitted()).
+    /// @see stats::plot_residuals_vs_fitted()
     [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+    /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+    /// @return Residuals against fitted values.
+    /// @par Example
+    /// See plot_residuals_vs_fitted().
+    /// @see plot_residuals_vs_fitted()
+    [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+    /// @brief The standard diagnostic panel: residuals against fitted values, predicted against actual and predictor importance.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+    /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_feature_importance()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
+
+    /// @brief The fitted tree as model-independent nodes, in the model's own node order.
+    ///
+    /// Feature indices refer to predictor_names(); for a regressor, `value` is the leaf or node mean and `impurity` its mean squared error.
+    /// @return The nodes; node 0 is the root.
+    /// @par Example
+    /// @code
+    /// const dm::stats::DecisionTreeRegressor t(dm::datasets::airquality(), "Ozone ~ Temp", {.max_depth = 1});
+    /// std::println("{} {}", t.tree_nodes().size(), t.tree_nodes()[0].threshold); // 3 82.5
+    /// @endcode
+    /// @see plot_tree(), plot_tree_partition()
+    [[nodiscard]] std::vector<BinaryTreeNode> tree_nodes() const;
+
+    /// @brief Draw the fitted regression tree: the decision at each node and the prediction at each leaf.
+    /// Each internal node names its split predictor, and its two branches carry the
+    /// decision (left "≤ threshold", right "> threshold"). Each leaf shows its
+    /// prediction (the mean response of its training rows), and every node shows its
+    /// training count and the mean squared error of its rows; internal nodes also
+    /// show their mean. Node shading runs from light (the smallest leaf
+    /// mean) to dark (the largest), so leaves with high predictions stand out. The
+    /// model is unchanged; the returned diagram owns its labels.
+    /// @param max_nodes Refuse trees with more nodes (0 disables the cap).
+    /// @return Editable diagram, with the root at the top.
+    /// @throws std::length_error If the fitted tree exceeds a nonzero cap.
+    /// @throws std::logic_error If no fitted nodes remain, for example after moving the model.
+    /// @par Example
+    /// @code
+    /// const dm::stats::DecisionTreeRegressor tree(dm::datasets::iris(), "Petal.Length ~ Petal.Width",
+    ///                                             {.max_depth = 1});
+    /// std::print("{}\n", tree.plot_tree().to_svg().find("n = 150") != std::string::npos); // true
+    /// @endcode
+    /// @see graphics::tree_diagram(), plot_predicted_vs_actual()
+    [[nodiscard]] graphics::Diagram plot_tree(std::size_t max_nodes = 255) const;
 
  private:
     struct Node {

@@ -171,4 +171,52 @@ RdResult regression_discontinuity(const std::vector<double>& outcome, const std:
                                   const RdOptions& options = {},
                                   const std::vector<double>& treatment = {});
 
+/// @brief Result of rd_density_test().
+struct RdDensityTest {
+    double log_difference{};  ///< \f$\hat\theta=\log\hat f_+-\log\hat f_-\f$, the log jump in the density at the cutoff.
+    double standard_error{};  ///< Asymptotic standard error of \f$\hat\theta\f$.
+    double z{};               ///< log_difference / standard_error.
+    double p_value{};         ///< Two-sided normal p-value of no jump.
+    double density_left{};    ///< Local linear density estimate approaching the cutoff from below.
+    double density_right{};   ///< Local linear density estimate at the cutoff from above.
+    double bin_width{};       ///< Histogram bin width b.
+    double bandwidth{};       ///< Local linear bandwidth h.
+    std::vector<double> bin_centers; ///< Centres of the histogram bins (no bin straddles the cutoff).
+    std::vector<double> bin_heights; ///< Normalised bin heights, count / (n b).
+};
+
+/// @brief McCrary's (2008) test for manipulation of the running variable: a jump in its density at
+/// the cutoff.
+///
+/// The running variable is binned with width b so that no bin straddles the cutoff, the
+/// normalised bin heights are smoothed by local linear regression with a triangular kernel of
+/// bandwidth h on each side, and the log difference of the two fitted densities at the cutoff is
+/// compared with its standard error \f$\sqrt{(24/5)(1/\hat f_+ + 1/\hat f_-)/(nh)}\f$. Units that can
+/// sort themselves just above (or below) a threshold produce a jump. The defaults follow McCrary:
+/// \f$b=2\hat\sigma n^{-1/2}\f$ and a rule-of-thumb h from global quartic fits to the bins on each
+/// side, \f$h=3.348\,[\tilde\sigma^2(R-L)/\sum\tilde f''(X_j)^2]^{1/5}\f$, averaged over the sides.
+/// @param running Running-variable values (at least 10 on each side).
+/// @param cutoff Cutoff c; values at or above c are on the right.
+/// @param bin_width Bin width b (NaN: McCrary's default).
+/// @param bandwidth Bandwidth h (NaN: McCrary's rule of thumb).
+/// @return Test statistic, density estimates and the histogram.
+/// @throws std::invalid_argument For nonfinite values, nonpositive widths, or fewer than 10
+///         observations on a side.
+/// @throws std::runtime_error If a side has a zero density estimate.
+/// @par Example
+/// @code
+/// std::vector<double> x;
+/// for (int i = 0; i < 2000; ++i) x.push_back(-1 + 2 * (i + 0.5) / 2000);
+/// const auto t = dm::causal::rd_density_test(x);
+/// std::println("{}", t.p_value > 0.5); // true
+/// @endcode
+/// @par References
+/// - J. McCrary (2008). "Manipulation of the running variable in the regression discontinuity
+///   design: a density test". *Journal of Econometrics* 142(2), 698-714.
+///   doi:10.1016/j.jeconom.2007.05.005
+/// @see regression_discontinuity()
+RdDensityTest rd_density_test(const std::vector<double>& running, double cutoff = 0.0,
+                              double bin_width = std::numeric_limits<double>::quiet_NaN(),
+                              double bandwidth = std::numeric_limits<double>::quiet_NaN());
+
 } // namespace datamunge::causal

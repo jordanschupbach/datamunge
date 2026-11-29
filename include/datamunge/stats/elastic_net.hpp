@@ -386,6 +386,7 @@ class ElasticNet {
   /// std::print("{}\n",!m.plot_predicted_vs_actual().series().empty()); // true
   /// @endcode
   /// @see path_diagnostics(), diagnostics()
+  /// @see stats::plot_predicted_vs_actual() (the shared implementation)
   [[nodiscard]] graphics::RPlot plot_predicted_vs_actual() const;
   /// @brief Training residuals against fitted values.
   /// @return Owned scatterplot in response units.
@@ -398,7 +399,22 @@ class ElasticNet {
   /// std::print("{}\n",!m.plot_residuals_vs_fitted().series().empty()); // true
   /// @endcode
   /// @see path_diagnostics(), diagnostics()
+  /// @see stats::plot_residuals_vs_fitted() (the shared implementation)
   [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+  /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+  /// @return Residuals against fitted values.
+  /// @par Example
+  /// See plot_residuals_vs_fitted().
+  /// @see plot_residuals_vs_fitted()
+  [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+  /// @brief The standard diagnostic panel: residuals against fitted values, predicted against actual and, when the penalty was selected, the coefficient path and the cross-validation curve.
+  /// @return A layout of those figures (see graphics::diagnostic_panels()).
+  /// @par Example
+  /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+  /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_coefficient_path(), plot_cv_curve()
+  [[nodiscard]] graphics::RLayout plot_diagnostics() const;
 
  protected:
   /// @brief Shared constructor used by Ridge and Lasso to replace options.alpha.

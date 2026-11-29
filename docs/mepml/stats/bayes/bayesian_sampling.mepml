@@ -630,6 +630,79 @@ within 0.03 of the grid value. At \(k=1.5\) the log Bayes factor of 0.783
 matches the grid's 0.782. Importance sampling gives the evidence directly, while
 MCMC draws alone do not.
 
+>> Diagnosing the weights
+
+The ESS alone cannot tell a proposal that is merely inefficient from one
+whose weights have infinite variance. The Pareto tail fit of
+Pareto-smoothed importance sampling can (Vehtari et al. 2024).
+`plot_importance_weights` draws the normalised weights and the fitted tail.
+The run repeats the Normal model's importance sampler at \(k=0.6\) and
+\(k=1.5\), with the same pilot and seed, and plots \(k=0.6\).
+
+```{cpp, id=sampling-weights, file="figures/sampling-weights.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/inference_plots.hpp>
+#include <datamunge/bayes/psis_loo.hpp>
+
+namespace by = dm::bayes;
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto cars = dm::datasets::mtcars();
+    const auto& mpg = cars.get_column("mpg").values();
+    const auto& wt = cars.get_column("wt").values();
+    by::LogDensity f([&](const std::vector<double>& p) {
+        const double s = std::exp(p[2]);
+        double lp = by::normal_lpdf(p[0], 20.0, 20.0) + by::normal_lpdf(p[1], 0.0, 10.0) +
+                    by::cauchy_lpdf(s, 0.0, 5.0) + std::log(2.0) + p[2];
+        for (std::size_t i = 0; i < mpg.size(); ++i) lp += by::normal_lpdf(mpg[i], p[0] + p[1] * wt[i], s);
+        return lp;
+    });
+    by::RWMOptions pilot_options;
+    pilot_options.num_samples = 20000;
+    pilot_options.adapt_covariance = true;
+    const auto pilot = by::RandomWalkMetropolis(pilot_options).sample(f, {20.0, 0.0, 1.0});
+    const auto centre = by::draws_mean(pilot.samples);
+    const auto shape = by::draws_covariance(pilot.samples);
+    for (const double k : {0.6, 1.5}) {
+        auto cov = shape;
+        for (auto& row : cov)
+            for (double& v : row) v *= k * k;
+        by::ImportanceSamplingOptions o;
+        o.num_samples = 20000;
+        const auto r = by::ImportanceSampling(o).sample(f, centre, cov);
+        std::vector<double> log_ratios;
+        for (double w : r.normalized_weights) log_ratios.push_back(std::log(w));
+        const auto psis = by::pareto_smoothed_importance_sampling(log_ratios);
+        std::println("k = {:.1f}: Pareto k-hat {:.3f}; largest normalised weight {:.4f}.\n", k, psis.pareto_k,
+                     *std::ranges::max_element(r.normalized_weights));
+        if (k == 0.6) by::plot_importance_weights(log_ratios).save_svg("build/sampling-weights.svg");
+    }
+}
+```
+// result_begin: markdown
+k = 0.6: Pareto k-hat 0.702; largest normalised weight 0.0341.
+
+k = 1.5: Pareto k-hat -0.637; largest normalised weight 0.0002.
+
+\image(figures/sampling-weights.svg)
+// result_end
+\caption(Importance weights of 20,000 draws from a Gaussian proposal at k = 0.6 for the Normal model: normalised weights by draw (left), and the largest 425 weights relative to the largest on a log10 scale with the fitted generalized Pareto quantiles (right).)
+\alttext(Left: almost all weights lie near zero, below 0.005, while a handful stand out, the largest about 0.034, then 0.018 and 0.019; subtitle: ESS 434 raw, 836 after Pareto smoothing, of 20000 draws. Right: blue points rise slowly from about −2.15 to −1.5 over ranks 1 to 390, then sharply to 0 at rank 425; the red fitted curve follows them, including the steep end. Subtitle: largest 425 weights; k = 0.70 (reliable below 0.70).)
+
+With the proposal too narrow, one draw carries 3.4% of the total
+weight, and the ESS of 434 draws comes from a few dozen large weights.
+The fitted Pareto tail follows the largest weights closely, so the shape
+estimate is trustworthy: \(\hat k=0.702\), just above the reliability
+threshold of 0.70 for 20,000 draws, which says that the weight
+distribution is too heavy-tailed for its variance, and hence the ESS, to
+be estimated reliably. This matches the theory above: \(k=0.6\) is below
+\(1/\sqrt2\), where the variance is infinite. At \(k=1.5\) the fitted
+shape is \(-0.64\): the weights are bounded, and the largest is 0.0002. The
+evidence estimate at \(k=0.6\) happened to be close, but \(\hat k\) shows
+that it should not be trusted.
+
+
 > Summary
 
 - Metropolis–Hastings satisfies detailed balance because the probability flow

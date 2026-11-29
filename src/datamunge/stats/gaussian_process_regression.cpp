@@ -1,4 +1,6 @@
 #include <datamunge/stats/gaussian_process_regression.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 
 /// @file gaussian_process_regression.cpp
 /// @brief Consistent profiled GP likelihood, Cholesky conditioning and scale-aware prediction diagnostics.
@@ -310,6 +312,28 @@ linalg::DenseMatrix<double> GaussianProcessRegression::predict_covariance(const 
     return result;
 }
 
+linalg::DenseMatrix<double> GaussianProcessRegression::prior_covariance(const dstruct::DataFrame& newdata) const {
+    const double nan=std::numeric_limits<double>::quiet_NaN();
+    linalg::DenseMatrix<double> result(newdata.nrows(),newdata.nrows(),nan);
+    if (!newdata.nrows()) return result;
+    design_.validate_categorical_levels(newdata,"GaussianProcessRegression::prior_covariance");
+    const auto dm=design_.build_matrix(newdata,false);
+    std::vector<std::vector<double>> query(dm.X.rows());
+    for (std::size_t i=0;i<dm.X.rows();++i) {
+        query[i].resize(dm.X.cols());
+        for (std::size_t j=0;j<dm.X.cols();++j) {
+            query[i][j]=(dm.X(i,j)-feature_mean_[j])/feature_scale_[j];
+            if (!std::isfinite(query[i][j])) throw std::invalid_argument("GaussianProcessRegression: covariance query must be finite");
+        }
+    }
+    for (std::size_t i=0;i<query.size();++i) for (std::size_t j=0;j<=i;++j) {
+        const double covariance=signal_variance_used_*correlation(query[i].data(),query[j].data(),dm.X.cols(),length_scale_used_)
+            *y_scale_*y_scale_;
+        const auto a=dm.used_row_indices[i],b=dm.used_row_indices[j];result(a,b)=result(b,a)=covariance;
+    }
+    return result;
+}
+
 dstruct::DataFrame GaussianProcessRegression::prediction_table(const dstruct::DataFrame& newdata,double level) const {
     const auto latent=predict_detail(newdata,level);
     const double z=interval_quantile(level);
@@ -411,15 +435,11 @@ graphics::RPlot GaussianProcessRegression::plot_fit(const dstruct::DataFrame& da
 }
 
 graphics::RPlot GaussianProcessRegression::plot_predicted_vs_actual() const {
-    auto plot=graphics::RPlot::create();plot.points(training_y_,fitted_,"",{37,99,235,.55},4).abline(0,1,{100,100,100});
-    plot.title("Conditional deletion predictions").x_label("Observed").y_label("Conditional LOO mean");return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Conditional deletion predictions", .x_label = "Observed", .y_label = "Conditional LOO mean", .series_label = ""});
 }
 
 graphics::RPlot GaussianProcessRegression::plot_residuals_vs_fitted() const {
-    std::vector<double> residuals(observations_);
-    for (std::size_t i=0;i<observations_;++i) residuals[i]=training_y_[i]-fitted_[i];
-    auto plot=graphics::RPlot::create();plot.points(fitted_,residuals,"",{37,99,235,.55},4).abline_h(0,{100,100,100});
-    plot.title("Conditional deletion residuals").x_label("Conditional LOO mean").y_label("Observed minus LOO mean");return plot;
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Conditional deletion residuals", .x_label = "Conditional LOO mean", .y_label = "Observed minus LOO mean", .series_label = ""});
 }
 
 graphics::RPlot GaussianProcessRegression::plot_length_scale_profile() const {
@@ -430,3 +450,13 @@ graphics::RPlot GaussianProcessRegression::plot_length_scale_profile() const {
     plot.title("Profile likelihood over noise ratio").x_label("Length scale").y_label("Log LML (standardized y)");return plot;
 }
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout GaussianProcessRegression::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual()};
+  graphics::optional_panel(panels, [&] { return plot_length_scale_profile(); });
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

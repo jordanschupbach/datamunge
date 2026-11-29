@@ -55,6 +55,35 @@ std::vector<double> power(const std::vector<double>& x, std::size_t nfft) {
     return p;
 }
 
+/// @brief Removes the segment mean or least-squares line in place.
+/// @param seg Segment.
+/// @param detrend Rule.
+void detrend_segment(std::vector<double>& seg, SegmentDetrend detrend) {
+    const std::size_t length = seg.size();
+    if (detrend == SegmentDetrend::constant) {
+        double mean = 0;
+        for (const double v : seg)
+            mean += v;
+        mean /= static_cast<double>(length);
+        for (double& v : seg)
+            v -= mean;
+    } else if (detrend == SegmentDetrend::linear) {
+        const double tbar = (static_cast<double>(length)-1)/2;
+        double ybar = 0, sxy = 0, sxx = 0;
+        for (const double v : seg)
+            ybar += v;
+        ybar /= static_cast<double>(length);
+        for (std::size_t t = 0; t < length; ++t) {
+            const double dt = static_cast<double>(t)-tbar;
+            sxy += dt*(seg[t]-ybar);
+            sxx += dt*dt;
+        }
+        const double slope = sxy/sxx;
+        for (std::size_t t = 0; t < length; ++t)
+            seg[t] -= ybar+slope*(static_cast<double>(t)-tbar);
+    }
+}
+
 /// @brief Whether bin k is one of the self-conjugate bins (0 or Nyquist).
 /// @param k Bin.
 /// @param nfft Transform length.
@@ -194,28 +223,7 @@ SpectralEstimate welch_spectrum(const std::vector<double>& x, const WelchOptions
     std::vector<double> seg(length);
     for (std::size_t s = 0; s < segments; ++s) {
         std::copy_n(x.begin()+static_cast<std::ptrdiff_t>(s*step),length,seg.begin());
-        if (options.detrend == SegmentDetrend::constant) {
-            double mean = 0;
-            for (const double v : seg)
-                mean += v;
-            mean /= static_cast<double>(length);
-            for (double& v : seg)
-                v -= mean;
-        } else if (options.detrend == SegmentDetrend::linear) {
-            const double tbar = (static_cast<double>(length)-1)/2;
-            double ybar = 0, sxy = 0, sxx = 0;
-            for (const double v : seg)
-                ybar += v;
-            ybar /= static_cast<double>(length);
-            for (std::size_t t = 0; t < length; ++t) {
-                const double dt = static_cast<double>(t)-tbar;
-                sxy += dt*(seg[t]-ybar);
-                sxx += dt*dt;
-            }
-            const double slope = sxy/sxx;
-            for (std::size_t t = 0; t < length; ++t)
-                seg[t] -= ybar+slope*(static_cast<double>(t)-tbar);
-        }
+        detrend_segment(seg,options.detrend);
         for (std::size_t t = 0; t < length; ++t)
             seg[t] *= w[t];
         const auto p = power(seg,nfft);
@@ -434,6 +442,64 @@ SpectralEstimate multitaper_spectrum(const std::vector<double>& x, const Multita
         out.degrees_of_freedom.push_back(edge ? nu/2 : nu);
     }
     bands(out,options.confidence);
+    return out;
+}
+
+Coherence welch_coherence(const std::vector<double>& x, const std::vector<double>& y, const WelchOptions& options) {
+    check_common(options.sampling_rate,options.confidence,"welch_coherence");
+    const std::size_t n = x.size();
+    if (y.size() != n)
+        throw std::invalid_argument("welch_coherence: series must have the same length");
+    if (n < 2)
+        throw std::invalid_argument("welch_coherence: need at least two values");
+    if (std::ranges::any_of(x,[](double v) { return !std::isfinite(v); }) ||
+        std::ranges::any_of(y,[](double v) { return !std::isfinite(v); }))
+        throw std::invalid_argument("welch_coherence: values must be finite");
+    const std::size_t length = std::min(options.segment_length,n);
+    if (length < 2)
+        throw std::invalid_argument("welch_coherence: segment length must be at least 2");
+    const std::size_t overlap = options.overlap.value_or(length/2);
+    if (overlap >= length)
+        throw std::invalid_argument("welch_coherence: overlap must be smaller than the segment length");
+    const std::size_t nfft = options.fft_length ? options.fft_length : length;
+    if (nfft < length)
+        throw std::invalid_argument("welch_coherence: FFT length must be at least the segment length");
+    const std::size_t step = length-overlap, segments = (n-length)/step+1;
+    if (segments < 2)
+        throw std::invalid_argument("welch_coherence: need at least two segments (coherence of one segment is 1)");
+    const auto w = make_window(options.window,length);
+    const std::size_t bins = nfft/2+1;
+    std::vector<double> sxx(bins,0.0), syy(bins,0.0);
+    std::vector<std::complex<double>> sxy(bins);
+    std::vector<double> a(length), b(length);
+    for (std::size_t s = 0; s < segments; ++s) {
+        const auto offset = static_cast<std::ptrdiff_t>(s*step);
+        std::copy_n(x.begin()+offset,length,a.begin());
+        std::copy_n(y.begin()+offset,length,b.begin());
+        detrend_segment(a,options.detrend);
+        detrend_segment(b,options.detrend);
+        Complex fa(nfft), fb(nfft);
+        for (std::size_t t = 0; t < length; ++t) {
+            fa[t] = a[t]*w[t];
+            fb[t] = b[t]*w[t];
+        }
+        fa = algorithms::dft_any_length(std::move(fa));
+        fb = algorithms::dft_any_length(std::move(fb));
+        for (std::size_t k = 0; k < bins; ++k) {
+            sxx[k] += std::norm(fa[k]);
+            syy[k] += std::norm(fb[k]);
+            sxy[k] += std::conj(fa[k])*fb[k];
+        }
+    }
+    Coherence out;
+    out.segments = segments;
+    for (std::size_t k = 0; k < bins; ++k) {
+        out.frequencies.push_back(static_cast<double>(k)*options.sampling_rate/static_cast<double>(nfft));
+        const double denominator = sxx[k]*syy[k];
+        out.coherence.push_back(denominator > 0 ? std::norm(sxy[k])/denominator : 0.0);
+        out.phase.push_back(std::arg(sxy[k]));
+    }
+    out.threshold = 1-std::pow(1-options.confidence,1/(static_cast<double>(segments)-1));
     return out;
 }
 

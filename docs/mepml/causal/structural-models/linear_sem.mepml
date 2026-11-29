@@ -29,8 +29,6 @@ int main() {
 ```{cpp, results="markdown", file="figures/linear_sem.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
 
-namespace dm = datamunge;
-
 int main() {
     const dm::causal::DAG graph(3, {{0, 1}, {0, 2}, {1, 2}});
     dm::linalg::DenseMatrix<double> data(600, 3);
@@ -77,3 +75,44 @@ mediated effect 1.5 times 2. An intervention replaces the exposure equation.
 A unit counterfactual additionally keeps that unit's inferred disturbances
 fixed. This example uses a supplied acyclic graph, observed variables and
 independent Gaussian disturbances.
+
+> Draw the fitted model
+
+The path diagram shows the same fit in standardized form: each coefficient is
+in standard deviations of the child per standard deviation of the parent, and
+each disturbance arrow gives the share of that variable's variance the model
+leaves unexplained.
+
+```{cpp, id=sem-path, file="figures/linear_sem_path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/causal/sem_plots.hpp>
+
+int main() {
+    const dm::causal::DAG graph(3, {{0, 1}, {0, 2}, {1, 2}});
+    dm::linalg::DenseMatrix<double> data(600, 3);
+    std::mt19937_64 rng(77);
+    std::normal_distribution<double> normal;
+    for (std::size_t i = 0; i < data.rows(); ++i) {
+        data(i, 0) = normal(rng);
+        data(i, 1) = 1.5 * data(i, 0) + normal(rng);
+        data(i, 2) = 1 + .5 * data(i, 0) + 2 * data(i, 1) + normal(rng);
+    }
+    const auto fit = dm::causal::fit_linear_sem(graph, data);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_sem_path(fit, {{0, 0}, {5, 3}, {10, 0}}, {"Exposure", "Mediator", "Outcome"})
+        .save_svg("build/linear_sem_path.svg");
+}
+```
+// result_begin: markdown
+\image(figures/linear_sem_path.svg)
+// result_end
+\caption(Standardized path diagram of the fitted model: path coefficients on the arrows (line width grows with the effect), and the unexplained variance share 1 − R² on each disturbance arrow.)
+\alttext(Three boxes: Exposure at the lower left, Mediator at the top and Outcome at the lower right. Thick blue arrows go from Exposure to Mediator (0.84) and from Mediator to Outcome (0.86); a thin arrow goes directly from Exposure to Outcome (0.13). Disturbance arrows point into Mediator labelled 1 − R² = 0.29 and into Outcome labelled 1 − R² = 0.06.)
+
+On the standardized scale the direct path looks small (0.13) beside the
+mediated one, 0.84 × 0.86 = 0.72, although the raw direct slope (0.54) is
+not small. Standardization divides by the outcome's standard deviation, which
+the strong mediated path makes large. The two scales answer different
+questions, so the raw coefficients remain the ones to use for interventions.
+
+

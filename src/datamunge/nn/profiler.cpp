@@ -2,6 +2,7 @@
 /// @brief Profiler, ProfileScope, summaries, Chrome trace export and plot_timeline().
 
 #include "datamunge/nn/profiler.hpp"
+#include "datamunge/nn/memory.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -74,7 +75,10 @@ std::string format_time(double us) {
 /// @brief Self time of each event: its duration minus those of the events nested directly inside it.
 /// @param events  Events of one profiler.
 /// @return Self times, parallel to @p events.
-std::vector<double> self_times(const std::vector<ProfileEvent>& events) {
+/// Value of each event minus the values of its direct children (same thread, depth one greater,
+/// nested in time).
+template <class Value>
+std::vector<double> self_values(const std::vector<ProfileEvent>& events, Value value) {
     std::vector<std::size_t> order(events.size());
     for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
     std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
@@ -89,13 +93,18 @@ std::vector<double> self_times(const std::vector<ProfileEvent>& events) {
     int                      thread = -1;
     for (const std::size_t i : order) {
         const auto& e = events[i];
-        self[i]       = e.duration_us;
+        self[i]       = value(e);
         if (e.thread != thread) stack.clear(), thread = e.thread;
         while (!stack.empty() && events[stack.back()].depth >= e.depth) stack.pop_back();
-        if (!stack.empty() && events[stack.back()].depth == e.depth - 1) self[stack.back()] -= e.duration_us;
+        if (!stack.empty() && events[stack.back()].depth == e.depth - 1) self[stack.back()] -= value(e);
         stack.push_back(i);
     }
     return self;
+}
+
+/// @brief Each event's duration minus its direct children's durations, in microseconds.
+std::vector<double> self_times(const std::vector<ProfileEvent>& events) {
+    return self_values(events, [](const ProfileEvent& e) { return e.duration_us; });
 }
 
 }  // namespace
@@ -137,24 +146,27 @@ double Profiler::wall_us() const {
 }
 
 void Profiler::record(std::string name, std::string category, int depth, std::chrono::steady_clock::time_point begin,
-                      std::chrono::steady_clock::time_point end, std::uint64_t generation) {
+                      std::chrono::steady_clock::time_point end, std::uint64_t generation, std::int64_t allocated_bytes,
+                      std::int64_t live_delta_bytes) {
     std::lock_guard lock(g_mutex);
     if (g_active.load() != this || g_generation.load() != generation) return;
-    append_locked(std::move(name), std::move(category), depth, begin, end);
+    append_locked(std::move(name), std::move(category), depth, begin, end, allocated_bytes, live_delta_bytes);
 }
 
 void Profiler::append_locked(std::string name, std::string category, int depth, std::chrono::steady_clock::time_point begin,
-                             std::chrono::steady_clock::time_point end) {
+                             std::chrono::steady_clock::time_point end, std::int64_t allocated_bytes,
+                             std::int64_t live_delta_bytes) {
     const std::size_t id = std::hash<std::thread::id>{}(std::this_thread::get_id());
     auto              it = std::find(threads_.begin(), threads_.end(), id);
     if (it == threads_.end()) it = threads_.insert(threads_.end(), id);
     events_.push_back({std::move(name), std::move(category), static_cast<int>(it - threads_.begin()), depth,
-                       micros(origin_, begin), micros(begin, end)});
+                       micros(origin_, begin), micros(begin, end), allocated_bytes, live_delta_bytes});
 }
 
 std::vector<ProfileRow> Profiler::summary() const {
     const auto                                               ev   = events();
     const auto                                               self = self_times(ev);
+    const auto self_alloc = self_values(ev, [](const ProfileEvent& e) { return static_cast<double>(e.allocated_bytes); });
     std::map<std::pair<std::string, std::string>, ProfileRow> rows;
     for (std::size_t i = 0; i < ev.size(); ++i) {
         auto& r = rows[{ev[i].category, ev[i].name}];
@@ -167,6 +179,8 @@ std::vector<ProfileRow> Profiler::summary() const {
         ++r.calls;
         r.total_us += ev[i].duration_us;
         r.self_us += self[i];
+        r.allocated_bytes += ev[i].allocated_bytes;
+        r.self_allocated_bytes += static_cast<std::int64_t>(self_alloc[i]);
         r.min_us = std::min(r.min_us, ev[i].duration_us);
         r.max_us = std::max(r.max_us, ev[i].duration_us);
     }
@@ -229,18 +243,21 @@ ProfileScope::ProfileScope(std::string_view name, std::string_view category) {
     name_.assign(name);
     category_.assign(category);
     depth_ = t_depth++;
-    begin_ = std::chrono::steady_clock::now();
+    allocated0_ = total_allocated_bytes();
+    live0_      = live_memory_bytes();
+    begin_      = std::chrono::steady_clock::now();
 }
 
 ProfileScope::~ProfileScope() {
     if (profiler_ == nullptr) return;
-    const auto end = std::chrono::steady_clock::now();
+    const auto         end       = std::chrono::steady_clock::now();
+    const std::int64_t allocated = total_allocated_bytes() - allocated0_, live_delta = live_memory_bytes() - live0_;
     --t_depth;
     // Only dereference the profiler if it is still the active one in the same session; stop()
     // and the destructor take g_mutex, so the check below cannot race with destruction.
     std::lock_guard lock(g_mutex);
     if (g_active.load() != profiler_ || g_generation.load() != generation_) return;
-    profiler_->append_locked(std::move(name_), std::move(category_), depth_, begin_, end);
+    profiler_->append_locked(std::move(name_), std::move(category_), depth_, begin_, end, allocated, live_delta);
 }
 
 graphics::RPlot plot_timeline(const Profiler& profiler, const std::string& title, double from_us, double to_us) {

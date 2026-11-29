@@ -54,6 +54,48 @@ Prentice-Wilcoxon score sum for A -7.989, approximate p 0.002797.
 \caption(Product-limit survival curves for each group, with right-censoring marked on the curves.)
 \alttext(Product-limit survival curves for each group, with right-censoring marked on the curves.)
 
+> Curves with bands, censoring and numbers at risk
+
+`plot_survival_curves` redraws the same two groups for reporting. Each curve
+gets a 95% log–log band, a tick at each censored time, a line to the median
+where one is reached, and a number-at-risk table. The log-rank test, which
+weighs all event times equally, goes in the subtitle beside the
+Prentice–Wilcoxon result above.
+
+```{cpp, id=km-curves, file="figures/km-curves.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/survival_plots.hpp>
+
+namespace sp = dm::stats;
+
+int main() {
+    dm::set_seed(52);
+    std::vector<sp::SurvivalObservation> followup;
+    std::vector<int> group;
+    for (const double scale : {3.0, 7.0})
+        for (const double u : dm::runif(0, 1, 45)) {
+            const double event_time = -scale * std::log1p(-u);
+            followup.push_back({std::min(event_time, 6.), event_time <= 6.});
+            group.push_back(scale == 3.0 ? 0 : 1);
+        }
+    sp::SurvivalCurveOptions options;
+    options.risk_times = {0, 1, 2, 3, 4, 5, 6};
+    std::filesystem::create_directories("build");
+    sp::plot_survival_curves(followup, group, {"A", "B"}, options).save_svg("build/km-curves.svg");
+}
+```
+// result_begin: markdown
+\image(figures/km-curves.svg)
+// result_end
+\caption(Kaplan–Meier curves for groups A and B with 95% log–log bands, censoring ticks at the end of follow-up, median lines, a number-at-risk table and the log-rank test.)
+\alttext(Two step curves fall from 1 over times 0 to 6. Group A (blue) falls faster and crosses 0.5 near time 1.7; group B (red) crosses 0.5 near 5.4. Shaded bands surround each curve. Under the axis, the numbers at risk at times 0 to 6 are 45, 29, 21, 15, 14, 12, 10 for A and 45, 38, 33, 31, 27, 24, 20 for B. The subtitle gives log-rank chi-square 8.10 on 1 df, p = 0.0044.)
+
+The log-rank test agrees with the Prentice–Wilcoxon test here (p = 0.0044
+against 0.0028): the curves separate early and stay apart, so the early weight
+in the Prentice test changes little. The bands overlap until about time 1, and
+group A's median (about 1.7) is well below group B's (about 5.4).
+
+
 > Interpretation
 
 A downward step records an event. A censoring removes a subject from later

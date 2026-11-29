@@ -430,4 +430,49 @@ WaicResult waic(const std::vector<std::vector<double>>& log_likelihood) {
     return result;
 }
 
+std::array<double, 2> highest_density_interval(std::vector<double> draws, double mass) {
+    if (draws.size() < 2) throw std::invalid_argument("highest_density_interval: need at least 2 draws");
+    if (!(mass > 0 && mass < 1)) throw std::invalid_argument("highest_density_interval: mass must be in (0, 1)");
+    if (!std::ranges::all_of(draws, [](double v) { return std::isfinite(v); }))
+        throw std::invalid_argument("highest_density_interval: draws must be finite");
+    std::ranges::sort(draws);
+    const std::size_t n = draws.size();
+    const auto k = std::min(n, std::max<std::size_t>(1, static_cast<std::size_t>(std::ceil(mass * static_cast<double>(n)))));
+    std::size_t best = 0;
+    for (std::size_t i = 1; i + k <= n; ++i)
+        if (draws[i + k - 1] - draws[i] < draws[best + k - 1] - draws[best]) best = i;
+    return {draws[best], draws[best + k - 1]};
+}
+
+namespace {
+/// @brief ESS, over split chains, of the indicator that a draw lies in (lo, hi] (at most hi when !has_lo).
+double indicator_ess(const std::vector<std::vector<double>>& chains, double lo, double hi, bool has_lo) {
+    auto split = split_chains(chains);
+    for (auto& c : split)
+        for (double& v : c) v = (v <= hi && (!has_lo || v > lo)) ? 1.0 : 0.0;
+    return effective_sample_size(split);
+}
+
+/// @brief Linearly interpolated (type 7) quantile p of already sorted values.
+double pooled_quantile(const std::vector<double>& sorted, double p) {
+    const double pos = p * static_cast<double>(sorted.size() - 1);
+    const auto i = static_cast<std::size_t>(pos);
+    return i + 1 < sorted.size() ? sorted[i] + (pos - static_cast<double>(i)) * (sorted[i + 1] - sorted[i]) : sorted[i];
+}
+} // namespace
+
+double quantile_effective_sample_size(const std::vector<std::vector<double>>& chains, double p) {
+    if (!(p > 0 && p < 1)) throw std::invalid_argument("quantile_effective_sample_size: p must be in (0, 1)");
+    const auto pooled = sorted_finite_draws(chains, "quantile_effective_sample_size", 4);
+    return indicator_ess(chains, 0, pooled_quantile(pooled, p), false);
+}
+
+double local_effective_sample_size(const std::vector<std::vector<double>>& chains, double p1, double p2) {
+    if (!(p1 >= 0 && p1 < p2 && p2 <= 1))
+        throw std::invalid_argument("local_effective_sample_size: need 0 <= p1 < p2 <= 1");
+    const auto pooled = sorted_finite_draws(chains, "local_effective_sample_size", 4);
+    const double hi = p2 >= 1 ? std::numeric_limits<double>::infinity() : pooled_quantile(pooled, p2);
+    return indicator_ess(chains, pooled_quantile(pooled, p1), hi, p1 > 0);
+}
+
 } // namespace datamunge::bayes

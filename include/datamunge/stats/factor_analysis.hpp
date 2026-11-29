@@ -18,6 +18,26 @@ struct ObliqueRotation {
   bool converged{}; ///< True if the iterative rotation stage met its convergence tolerance.
 };
 
+/// @brief Rotates loadings by Kaiser-normalized varimax, the orthogonal rotation that
+///        maximizes the variance of the squared normalized loadings within each factor.
+/// @param loadings Finite loadings, rows for measurements and columns for factors.
+/// @param max_iter Positive maximum number of pairwise sweeps.
+/// @param tolerance Positive absolute tolerance on the change in the varimax objective.
+/// @return The rotated loadings; their row cross-products \f$LL^\top\f$ are unchanged.
+/// @throws std::invalid_argument For empty or nonfinite loadings or invalid controls.
+/// @par Example
+/// @code
+/// const dm::linalg::DenseMatrix<double> l(4, 2, std::vector<double>{.7, .5, .6, .6, .5, -.6, .6, -.5});
+/// const auto r = dm::stats::varimax_rotation(l);
+/// std::println("{:.3f}", r(0, 0) * r(0, 0) + r(0, 1) * r(0, 1)); // 0.740
+/// @endcode
+/// @par References
+/// - H. F. Kaiser (1958). "The varimax criterion for analytic rotation in factor analysis".
+///   Psychometrika 23(3), 187–200. doi:10.1007/BF02289233
+/// @see oblimin(), promax()
+[[nodiscard]] linalg::DenseMatrix<double> varimax_rotation(const linalg::DenseMatrix<double>& loadings,
+    std::size_t max_iter = 1000, double tolerance = 1e-7);
+
 /// @brief Fits direct oblimin by projected gradient descent on unit factor axes.
 /// Starts from the better objective of the unchanged and Kaiser-varimax loadings.
 /// @param loadings Finite full-column-rank orthogonal-model loadings, with rows for measurements.

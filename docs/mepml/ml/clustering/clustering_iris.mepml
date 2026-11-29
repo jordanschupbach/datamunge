@@ -457,6 +457,187 @@ WCSS: 78.851441426; winning-run iterations: 6; coverage: 1.000; assigned purity:
 \caption(Petal plots display the fitted four-dimensional partition; the species labels are a separate post-fit reference.)
 \alttext(Two panels show petal length versus width coloured by true species and by fitted K-means group. Tables give species means and per-cluster size, majority class, majority count and purity, followed by WCSS and adjusted Rand.)
 
+>> What distinguishes each cluster
+
+A cluster profile summarises each cluster by its feature means. Raw means
+are hard to compare across features with different spreads, so
+`cluster_profile` also expresses each mean as a z-score: its distance from
+the overall mean in units of the overall standard deviation.
+`plot_cluster_profile` shades the z-scores on a diverging scale and writes
+the mean in centimetres in each cell. The partition is the four-measurement
+k-means fit above.
+
+```{cpp, id=clustering_iris-profile, file="figures/clustering_iris-profile.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> f{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), f.size());
+    for (std::size_t i = 0; i < iris.nrows(); ++i)
+        for (std::size_t j = 0; j < f.size(); ++j) x(i, j) = iris.double_at(f[j], i);
+    s::KMeansOptions o;
+    o.n_clusters = 3;
+    o.n_init = 20;
+    const auto profile = s::cluster_profile(x, s::KMeans(iris, f, o).labels());
+    std::print("| cluster | n |");
+    for (const auto& name : f) std::print(" {} z |", name);
+    std::println("\n| ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t c = 0; c < profile.labels.size(); ++c) {
+        std::print("| {} | {} |", profile.labels[c], profile.sizes[c]);
+        for (double z : profile.z[c]) std::print(" {:.2f} |", z);
+        std::println("");
+    }
+    auto plot = s::plot_cluster_profile(profile, f);
+    std::println("\n{}.", plot.subtitle_text());
+    plot.size(820, 360).save_svg("build/clustering_iris-profile.svg");
+}
+```
+// result_begin: markdown
+| cluster | n | Sepal.Length z | Sepal.Width z | Petal.Length z | Petal.Width z |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 62 | 0.07 | -0.71 | 0.36 | 0.31 |
+| 1 | 50 | -1.01 | 0.85 | -1.30 | -1.25 |
+| 2 | 38 | 1.22 | 0.04 | 1.12 | 1.14 |
+
+largest |z|: Petal.Length in cluster 1 (z = -1.301).
+\image(figures/clustering_iris-profile.svg)
+// result_end
+\caption(Feature means of the three four-measurement k-means clusters. Cell colour is the z-score of the cluster mean (blue below the overall mean, red above); the number in each cell is the mean in centimetres.)
+\alttext(A heatmap with three rows and four columns. Cluster 1 (50 flowers) is dark blue for sepal length and both petal measurements, with means 5.006, 1.462 and 0.246, and orange for sepal width, 3.428. Cluster 2 (38 flowers) is red for sepal length and both petal measurements, with means 6.85, 5.742 and 2.071, and near white for sepal width. Cluster 0 (62 flowers) is pale on every feature except sepal width, which is light blue at 2.748.)
+
+The profile shows how each cluster differs from the rest. Cluster 1 has
+short petals (z = −1.30 for length, −1.25 for width) and short but wide
+sepals; its means are exactly those of the 50 setosa flowers in the species
+table above. Cluster 2 is large on everything except sepal width. Cluster 0
+sits close to the overall mean on three features and has narrow sepals
+(z = −0.71). The two non-setosa clusters therefore differ mainly in overall
+size: cluster 2's means exceed cluster 0's by 1.15 standard deviations in
+sepal length, 0.76 in petal length and 0.83 in petal width.
+
+
+>> Centres, Voronoi cells and hulls
+
+A k-means partition is the Voronoi tessellation of its centres: every point
+belongs to the nearest centre. `plot_partition` shades each centre's cell,
+outlines each cluster's convex hull and marks the centres with crosses. Its
+subtitle counts the points that lie outside their own centre's cell. For a
+converged fit on the plotted coordinates, that count is zero. A nonzero
+count shows that the picture is not the space the fit used.
+
+```{cpp, id=clustering_iris-partition, file="figures/clustering_iris-partition.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const auto x = iris.get_column<double>("Petal.Length").values(), y = iris.get_column<double>("Petal.Width").values();
+    const s::PartitionPlotOptions look{.box = std::array<double, 4>{0.6, 7.3, -0.2, 2.9}, .x_label = "Petal.Length", .y_label = "Petal.Width"};
+    auto panel = [&](const std::vector<std::string>& features, std::size_t px, std::size_t py, std::string title) {
+        s::KMeansOptions o;
+        o.n_clusters = 3;
+        o.n_init = 20;
+        const s::KMeans fit(iris, features, o);
+        std::vector<double> cx, cy;
+        for (std::size_t c = 0; c < 3; ++c) cx.push_back(fit.cluster_centers()(c, px)), cy.push_back(fit.cluster_centers()(c, py));
+        auto opts = look;
+        opts.title = std::move(title);
+        auto p = s::plot_partition(x, y, fit.labels(), cx, cy, opts);
+        std::println("{}: {}; centres {}.\n", opts.title, p.subtitle_text(),
+                     std::views::iota(0, 3) | std::views::transform([&](int c) { return std::format("({:.3f}, {:.3f})", cx[c], cy[c]); }));
+        return p;
+    };
+    auto a = panel({"Petal.Length", "Petal.Width"}, 0, 1, "k-means on the petals");
+    auto b = panel({"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"}, 2, 3, "k-means on all four, projected");
+    dm::graphics::RLayout::create(1, 2).add(a).add(b).size(1150, 500).fit_panels().save_svg("build/clustering_iris-partition.svg");
+}
+```
+// result_begin: markdown
+k-means on the petals: 3 clusters; 0 points outside their centre's cell; centres ["(1.462, 0.246)", "(5.596, 2.037)", "(4.269, 1.342)"].
+
+k-means on all four, projected: 3 clusters; 8 points outside their centre's cell; centres ["(4.394, 1.434)", "(1.462, 0.246)", "(5.742, 2.071)"].
+
+\image(figures/clustering_iris-partition.svg)
+// result_end
+\caption(Three-cluster k-means partitions drawn in the petal plane (cm). Left: fitted on the two petal measurements. Right: fitted on all four measurements, with the centres projected onto the petal plane. Shading shows each centre's nearest-centre cell in this plane; lines are convex hulls; crosses are centres.)
+\alttext(Two panels of petal length against width. Left: three clusters of 50, 48 and 52 flowers, each inside its own shaded cell and hull, with straight cell boundaries crossing the gaps between the groups. Right: clusters of 62, 50 and 38 flowers; the hulls of the 62- and 38-flower clusters overlap near petal length 5 and width 1.5 to 2.4, and several points of each lie in the other's shaded cell.)
+
+On the petals alone, the partition is a clean tessellation: every flower
+lies in its own centre's cell, and the hulls do not overlap. The
+four-measurement fit, drawn in the same plane, looks different. Its two
+larger clusters overlap near petal length 5, and 8 flowers lie in another
+centre's cell. This is not an error in the fit. Those flowers are nearest
+their own centre once sepal length and width are counted, but not in the
+two coordinates shown. The two fits also divide the flowers differently,
+into 50, 48 and 52 on the petals and into 62, 50 and 38 on all four.
+
+
+>> Following Lloyd's updates
+
+`lloyd_trace` runs the alternating updates above from given starting
+centres and keeps every intermediate state. `plot_lloyd_trace` draws each
+centre's path over the points and the objective by iteration. The start
+here is deliberately poor: one setosa and two versicolor flowers, so two
+centres begin inside the same species. The fit uses only the two petal
+measurements, so the paths are drawn in the space the algorithm works in.
+
+```{cpp, id=clustering_iris-lloyd, file="figures/clustering_iris-lloyd.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const auto len = iris.get_column<double>("Petal.Length").values(), wid = iris.get_column<double>("Petal.Width").values();
+    dm::linalg::DenseMatrix<double> x(len.size(), 2);
+    for (std::size_t i = 0; i < len.size(); ++i) x(i, 0) = len[i], x(i, 1) = wid[i];
+    // A poor start: rows 1, 51 and 52 (one setosa, two versicolor) as the three centres.
+    const auto trace = s::lloyd_trace(x, {{len[0], wid[0]}, {len[50], wid[50]}, {len[51], wid[51]}});
+    std::println("| iteration | WCSS | centre 0 | centre 1 | centre 2 |\n| ---: | ---: | :--- | :--- | :--- |");
+    for (std::size_t t = 0; t < trace.centres.size(); ++t) {
+        std::print("| {} | {:.4f} |", t, trace.wcss[t]);
+        for (const auto& c : trace.centres[t]) std::print(" ({:.3f}, {:.3f}) |", c[0], c[1]);
+        std::println("");
+    }
+    std::vector<std::size_t> size(3, 0);
+    for (auto l : trace.labels) ++size[l];
+    std::println("\nConverged: {}; final cluster sizes {}.", trace.converged, size);
+    s::plot_lloyd_trace(x, trace, 0, 1, {"Petal.Length", "Petal.Width"}).save_svg("build/clustering_iris-lloyd.svg");
+}
+```
+// result_begin: markdown
+| iteration | WCSS | centre 0 | centre 1 | centre 2 |
+| ---: | ---: | :--- | :--- | :--- |
+| 0 | 93.0000 | (1.400, 0.200) | (4.700, 1.400) | (4.500, 1.500) |
+| 1 | 33.3993 | (1.462, 0.246) | (5.408, 1.918) | (4.087, 1.282) |
+| 2 | 31.7826 | (1.462, 0.246) | (5.515, 1.994) | (4.191, 1.302) |
+| 3 | 31.6423 | (1.462, 0.246) | (5.538, 2.013) | (4.221, 1.310) |
+| 4 | 31.3954 | (1.462, 0.246) | (5.584, 2.027) | (4.255, 1.339) |
+| 5 | 31.3714 | (1.462, 0.246) | (5.596, 2.037) | (4.269, 1.342) |
+
+Converged: true; final cluster sizes [50, 48, 52].
+\image(figures/clustering_iris-lloyd.svg)
+// result_end
+\caption(Lloyd's algorithm on petal length and width (cm), started from flowers 1, 51 and 52. Left: each centre's path from its start (small marker) to its final position (large ringed marker), over the flowers coloured by final cluster. Right: the within-cluster sum of squares after each update.)
+\alttext(Left: the setosa centre barely moves; the two centres that started in the versicolor group at (4.7, 1.4) and (4.5, 1.5) separate, one moving up and right to about (5.6, 2.0) among the larger flowers and the other moving down and left to about (4.3, 1.3). Right: WCSS falls from 93 to 33.4 after the first update and then flattens to 31.37 by update 5.)
+
+Almost all of the improvement comes from the first update. WCSS falls from
+93.0 to 33.4 as the two centres that started side by side among the
+versicolor flowers move apart. The next four updates only adjust the
+boundary between those two clusters, lowering WCSS from 33.4 to 31.37,
+after which no flower changes cluster. The run ends at the same centres,
+(1.462, 0.246), (4.269, 1.342) and (5.596, 2.037), and the same cluster
+sizes, 50, 52 and 48, as the 20-restart fit on the petals in the partition
+figure above. From this poor start, Lloyd's algorithm still finds that
+solution.
+
+
 >> Cluster-count and restart sweeps answer different questions
 
 The k=1..8 curve uses twenty restarts per fit, without species labels. WCSS
@@ -470,6 +651,7 @@ uniquely correct k.
 
 ```{cpp, results="markdown", file="figures/clustering_iris_sweeps.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
 int main() {
     using namespace dm::stats;
     const auto d = dm::datasets::iris();
@@ -499,10 +681,9 @@ int main() {
     a.add_column("wcss", inertia);
     b.add_column("restarts", runs);
     b.add_column("best_wcss_k3", best);
-    auto elbow =
-        dm::graphics::RPlot::create(), restarts = dm::graphics::RPlot::create();
-    elbow.line(k, inertia, "WCSS", {37, 99, 235}).points(k, inertia, "fits",
-                                                         {37, 99, 235}, 4).title("More centres reduce representation error").x_label("requested clusters k").y_label("WCSS (cm squared)").y_limits(0, 900);
+    auto elbow = dm::stats::plot_elbow(k, inertia, "WCSS (cm squared)");
+    auto restarts = dm::graphics::RPlot::create();
+    std::print("Elbow: {}.\n\n", elbow.subtitle_text());
     restarts.line(runs, best, "best WCSS", {220, 38, 38}).points(runs, best,
                                                                  "prefixes",
                                                                  {220, 38, 38},
@@ -514,6 +695,8 @@ int main() {
 }
 ```
 // result_begin: markdown
+Elbow: elbow at k = 2; WCSS falls by 78% from k = 1.
+
 | k | wcss |
 | ---: | ---: |
 | 1 | 681.37060000 |
@@ -536,8 +719,81 @@ int main() {
 
 \image(figures/clustering_iris_sweeps.svg)
 // result_end
-\caption(An elbow compares model sizes, while a restart sweep compares optimization attempts at one fixed size.)
-\alttext(The left panel plots WCSS for one through eight clusters. The right plots the best WCSS from increasing prefixes of one seeded restart stream at three clusters. Tables retain every value.)
+\caption(An elbow compares model sizes, while a restart sweep compares optimization attempts at one fixed size. The orange point is the elbow by the kneedle rule: the point furthest below the grey chord joining the first and last fits.)
+\alttext(The left panel plots WCSS for one through eight clusters, falling steeply from 681 at k = 1 to 152 at k = 2 and then flattening; k = 2 is marked in orange below a grey chord from k = 1 to k = 8. The right plots the best WCSS from increasing prefixes of one seeded restart stream at three clusters, flat at 78.85. Tables retain every value.)
+
+The kneedle rule puts the elbow at two clusters. WCSS falls by 78% from one
+cluster to two, and by another 48% from two to three (152.35 to 78.85), so
+the curve has no single sharp bend. The elbow points to two clusters, not
+three. That reflects the geometry of the four measurements, not the number
+of species.
+
+>> Four validity indices disagree too
+
+Internal validity indices score a partition from the data alone, so they
+can be compared across k. Calinski–Harabasz is the ratio of between- to
+within-cluster dispersion, each divided by its degrees of freedom. Davies–
+Bouldin averages, over clusters, the worst ratio of summed cluster spreads to
+centroid separation; lower is better. Dunn divides the smallest distance
+between points in different clusters by the largest cluster diameter. The
+mean silhouette was described above. `cluster_index_sweep` runs any
+partitioner for each k and computes all four. `plot_cluster_indices` draws
+them and marks each index's best k.
+
+```{cpp, id=clustering_iris-indices, file="figures/clustering_iris-indices.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> f{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), f.size());
+    for (std::size_t i = 0; i < iris.nrows(); ++i)
+        for (std::size_t j = 0; j < f.size(); ++j) x(i, j) = iris.double_at(f[j], i);
+    // k-means with 20 restarts on the same rows, as in the elbow above.
+    const auto sweep = s::cluster_index_sweep(x, {2, 3, 4, 5, 6, 7, 8}, [&](const auto&, std::size_t k) {
+        s::KMeansOptions o;
+        o.n_clusters = k;
+        o.n_init = 20;
+        return s::KMeans(iris, f, o).labels();
+    });
+    std::println("| k | Calinski–Harabasz | Davies–Bouldin | Dunn | mean silhouette |\n| ---: | ---: | ---: | ---: | ---: |");
+    for (const auto& v : sweep)
+        std::println("| {} | {:.1f} | {:.3f} | {:.4f} | {:.3f} |", v.clusters, v.calinski_harabasz, v.davies_bouldin, v.dunn, v.silhouette);
+    const auto layout = s::plot_cluster_indices(sweep);
+    std::print("\nBest counts: ");
+    for (std::size_t i = 0; i < layout.panel_count(); ++i)
+        std::print("{}{}: {}", i ? "; " : "", layout.panel(i).title_text(), layout.panel(i).subtitle_text());
+    std::println(".");
+    layout.save_svg("build/clustering_iris-indices.svg");
+}
+```
+// result_begin: markdown
+| k | Calinski–Harabasz | Davies–Bouldin | Dunn | mean silhouette |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 513.9 | 0.404 | 0.0765 | 0.681 |
+| 3 | 561.6 | 0.662 | 0.0988 | 0.553 |
+| 4 | 530.8 | 0.780 | 0.1365 | 0.498 |
+| 5 | 495.5 | 0.806 | 0.0823 | 0.489 |
+| 6 | 473.5 | 0.926 | 0.0829 | 0.368 |
+| 7 | 446.4 | 0.999 | 0.0853 | 0.345 |
+| 8 | 437.6 | 0.923 | 0.0967 | 0.357 |
+
+Best counts: Calinski–Harabasz: best k = 3 (higher is better); Davies–Bouldin: best k = 2 (lower is better); Dunn: best k = 4 (higher is better); Mean silhouette: best k = 2 (higher is better).
+\image(figures/clustering_iris-indices.svg)
+// result_end
+\caption(Four internal validity indices for k-means partitions of the 150 flowers (four measurements, 20 restarts) with 2 to 8 clusters. The orange point marks each index's best count.)
+\alttext(Four line charts against k from 2 to 8. Calinski–Harabasz peaks at 561.6 at k = 3 and then declines to 437.6. Davies–Bouldin is lowest, 0.404, at k = 2 and rises to about 1. Dunn is highest, 0.137, at k = 4, with lower values from 0.077 to 0.099 elsewhere. Mean silhouette is highest, 0.681, at k = 2 and falls to about 0.35.)
+
+The indices pick three different counts. Davies–Bouldin and the silhouette
+choose 2, Calinski–Harabasz chooses 3 and Dunn chooses 4. Dunn depends on a
+single closest pair of points and a single widest cluster, so it jumps
+around: 0.099 at k = 3, 0.137 at k = 4 and 0.082 at k = 5. Two clusters
+have the most support, from Davies–Bouldin, the silhouette and the elbow
+above. Calinski–Harabasz alone points to three, the number of species.
+
 
 >> Compare four linkages and re-cut one Ward tree
 
@@ -618,6 +874,170 @@ Ward merge history size: 149 (unchanged by cut).
 // result_end
 \caption(A common feature space supports four linkage comparisons; one retained tree supports several cuts.)
 \alttext(A full Ward dendrogram and a two-cluster petal projection share one fit. A table compares three-cluster single, complete, average and Ward partitions with the two-cluster Ward cut.)
+
+>> Cluster rows and columns together
+
+A clustered heatmap clusters the observations and the variables at once. It
+draws the data matrix in the leaf order of both trees, with the row
+dendrogram on the left and the column dendrogram on top. Here
+`plot_clustered_heatmap` standardises each measurement, uses average
+linkage for both trees, and colours cells by z-score. Every fifth flower is
+drawn, ten per species, so that the rows stay legible. The subtitle reports
+the row tree's cophenetic correlation: the correlation between the original
+distances and the heights at which pairs of flowers join in the tree.
+
+```{cpp, id=clustering_iris-heatmap, file="figures/clustering_iris-heatmap.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/dendrogram_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> f{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::vector<double>> x;
+    std::vector<std::string> names;
+    for (std::size_t i = 0; i < iris.nrows(); i += 5) {  // every fifth flower: 10 per species
+        std::vector<double> row;
+        for (const auto& c : f) row.push_back(iris.double_at(c, i));
+        x.push_back(row);
+        names.push_back(std::format("{} {}", iris.string_at("Species", i).substr(0, 4), i + 1));
+    }
+    auto plot = s::plot_clustered_heatmap(x, names, f, {.linkage = s::LinkageCriterion::Average, .title = "Thirty flowers, average linkage"});
+    std::println("{}.", plot.subtitle_text());
+    // Row order and the species sequence it produces.
+    std::vector<std::vector<double>> z = x;
+    for (std::size_t j = 0; j < f.size(); ++j) {
+        double mu = 0, ss = 0;
+        for (const auto& r : z) mu += r[j] / z.size();
+        for (const auto& r : z) ss += (r[j] - mu) * (r[j] - mu);
+        for (auto& r : z) r[j] = (r[j] - mu) / std::sqrt(ss / (z.size() - 1));
+    }
+    // Runs of species down the rows, e.g. "seto ×10".
+    std::vector<std::pair<std::string, int>> runs;
+    for (auto i : s::dendrogram_order(s::merge_history(z, s::LinkageCriterion::Average), z.size())) {
+        const auto sp = names[i].substr(0, 4);
+        if (runs.empty() || runs.back().first != sp) runs.push_back({sp, 0});
+        ++runs.back().second;
+    }
+    std::string sequence;
+    for (const auto& [sp, k] : runs) sequence += std::format("{}{} ×{}", sequence.empty() ? "" : ", ", sp, k);
+    std::vector<std::vector<double>> zt(f.size(), std::vector<double>(z.size()));
+    for (std::size_t i = 0; i < z.size(); ++i)
+        for (std::size_t j = 0; j < f.size(); ++j) zt[j][i] = z[i][j];
+    std::string columns;
+    for (auto j : s::dendrogram_order(s::merge_history(zt, s::LinkageCriterion::Average), f.size())) columns += (columns.empty() ? "" : ", ") + f[j];
+    std::println("\nRows top to bottom, as runs of species: {}.\n\nColumns left to right: {}.", sequence, columns);
+    plot.size(960, 900).save_svg("build/clustering_iris-heatmap.svg");
+}
+```
+// result_begin: markdown
+average linkage; row cophenetic correlation 0.852.
+
+Rows top to bottom, as runs of species: virg ×10, vers ×10, seto ×10.
+
+Columns left to right: Sepal.Width, Sepal.Length, Petal.Length, Petal.Width.
+\image(figures/clustering_iris-heatmap.svg)
+// result_end
+\caption(Every fifth iris flower (30 rows, labelled by species and row number) by the four standardised measurements, with rows and columns reordered by average-linkage trees on Euclidean distance. Colour is the z-score; the row tree is on the left and the column tree on top.)
+\alttext(A heatmap of 30 rows and 4 columns, with a dendrogram on the left and one on top. The top tree separates Sepal.Width from the other three columns, and joins Petal.Length with Petal.Width first. The left tree's first split separates the ten setosa rows at the bottom, which are blue in the three right-hand columns, from the rest. Among the rest, five versicolor rows (61, 56, 96, 81, 91) with blue sepal-width cells form their own branch, while the other five versicolor rows join the ten virginica rows, which are orange in the three right-hand columns.)
+
+Both trees match what the earlier figures showed. The column tree pairs
+the two petal measurements first, then adds sepal length; sepal width stands
+apart. The row tree's first split isolates setosa, which is low on the three
+size measurements and mostly high on sepal width. The species order down
+the rows is ten virginica, ten versicolor and ten setosa, but the tree does
+not split versicolor from virginica. Five versicolor flowers with narrow
+sepals form their own branch. The other five join the virginica branch
+before that. A three-cluster cut of this tree does not recover the species
+either: it splits a single setosa flower from the other nine and keeps all
+20 versicolor and virginica flowers in one cluster. The cophenetic correlation of 0.852 means the tree's merge heights
+preserve the flowers' distances fairly well but not exactly.
+
+
+>> Cut a tree and compare two trees
+
+A dendrogram becomes a partition when it is cut. `plot_dendrogram_cut`
+colours each cluster's branches, greys the merges above the cut and draws
+the cut height. `plot_tanglegram` sets two trees of the same observations
+face to face and joins each observation's two leaves. Lines are coloured by
+the left tree's clusters, and the subtitle reports the *entanglement*: the
+total displacement of leaves between the two orders, as a fraction of its
+value when one order is the reverse of the other. The flowers are the same
+thirty, standardised as in the heatmap.
+
+```{cpp, id=clustering_iris-cut, file="figures/clustering_iris-cut.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/dendrogram_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> f{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::vector<double>> z;
+    std::vector<std::string> names;
+    for (std::size_t i = 0; i < iris.nrows(); i += 5) {  // the same 30 flowers, standardised
+        std::vector<double> row;
+        for (const auto& c : f) row.push_back(iris.double_at(c, i));
+        z.push_back(row);
+        names.push_back(std::format("{} {}", iris.string_at("Species", i).substr(0, 4), i + 1));
+    }
+    for (std::size_t j = 0; j < f.size(); ++j) {
+        double mu = 0, ss = 0;
+        for (const auto& r : z) mu += r[j] / z.size();
+        for (const auto& r : z) ss += (r[j] - mu) * (r[j] - mu);
+        for (auto& r : z) r[j] = (r[j] - mu) / std::sqrt(ss / (z.size() - 1));
+    }
+    const auto ward = s::merge_history(z, s::LinkageCriterion::Ward), average = s::merge_history(z, s::LinkageCriterion::Average);
+    const double cw = s::cophenetic_correlation(z, ward), ca = s::cophenetic_correlation(z, average);
+    auto cut = s::plot_dendrogram_cut(ward, z.size(), 3, names, cw);
+    cut.title("Ward tree cut into three clusters");
+    // Species make-up of each Ward cluster.
+    const auto label = s::cut_tree(ward, z.size(), 3);
+    std::println("{}; average-linkage cophenetic correlation {:.3f}.\n", cut.subtitle_text(), ca);
+    std::println("| Ward cluster | setosa | versicolor | virginica |\n| ---: | ---: | ---: | ---: |");
+    for (std::size_t c = 0; c < 3; ++c) {
+        std::array<int, 3> count{};
+        for (std::size_t i = 0; i < z.size(); ++i)
+            if (label[i] == c) ++count[names[i][1] == 'e' ? (names[i][0] == 's' ? 0 : 1) : 2];
+        std::println("| {} | {} | {} | {} |", c, count[0], count[1], count[2]);
+    }
+    const auto tangle = s::plot_tanglegram(ward, average, z.size(), names, "Ward", "average", 3);
+    std::println("\nTanglegram: {}.", tangle.subtitle_text());
+    dm::graphics::RLayout::create(1, 2).add(cut).add(tangle).size(1400, 760).fit_panels().save_svg("build/clustering_iris-cut.svg");
+}
+```
+// result_begin: markdown
+3 clusters at height 4.9082: sizes 10, 5, 15; cophenetic correlation 0.835; average-linkage cophenetic correlation 0.852.
+
+| Ward cluster | setosa | versicolor | virginica |
+| ---: | ---: | ---: | ---: |
+| 0 | 10 | 0 | 0 |
+| 1 | 0 | 5 | 0 |
+| 2 | 0 | 5 | 10 |
+
+Tanglegram: entanglement 0.027; 8 of 30 lines cross another.
+\image(figures/clustering_iris-cut.svg)
+// result_end
+\caption(Left: the Ward tree of the thirty standardised flowers, cut into three clusters (coloured branches; the grey vertical line is the cut height, grey branches are merges above it). Right: the Ward tree (left) and the average-linkage tree (right, rotated to follow the Ward leaf order), with each flower's leaves joined by a line coloured by its Ward cluster.)
+\alttext(Left: a horizontal dendrogram with merge height from 0 to about 12. A vertical line at 4.9 crosses three branches: a blue cluster of the ten setosa flowers, a red cluster of five versicolor flowers (61, 56, 96, 81, 91), and a green cluster of the ten virginica and the other five versicolor flowers. Right: two mirrored dendrograms joined by mostly horizontal lines; five blue lines among the setosa flowers at the top and three green lines among virginica flowers 101, 111 and 116 cross each other.)
+
+Cut into three clusters at height 4.91, the Ward tree gives the ten setosa
+flowers, the five narrow-sepal versicolor flowers, and the ten virginica
+with the other five versicolor. These are the branches visible in the
+heatmap's tree, which its own three-cluster cut did not produce. Ward's
+cophenetic correlation is 0.835, slightly lower than average linkage's
+0.852. Ward's merge heights measure increases in the within-cluster sum of
+squares rather than distances between flowers.
+
+The tanglegram shows that the two linkages build nearly the same tree on
+these flowers. After the average-linkage tree is rotated to follow the Ward
+order, the entanglement is 0.027. Only 8 of the 30 lines cross another, all
+within a cluster: five among the setosa flowers and three among the
+virginica flowers. The trees differ only in how they arrange flowers inside
+those groups.
+
 
 >> DBSCAN radius changes assignment as well as cluster count
 
@@ -711,6 +1131,377 @@ partitions when supplied the same explicit distance matrix; allowing it to
 compute distances independently changes the partition at .3. Use a common
 distance matrix to isolate algorithm differences from numerical threshold
 effects, and examine nearby radii when an edge is borderline.
+
+>> Choosing the radius from k-distances
+
+DBSCAN's radius can be chosen from the data. A point is a core point when
+its (min_samples − 1)-th nearest other point lies within eps. Sorting every
+point's distance to that neighbour gives the *k-distance graph*. Points
+inside dense regions make the flat start of the curve, and isolated points
+make the steep end, so a radius near the bend makes most points core and
+leaves the isolated ones as noise. `plot_k_distance` draws the curve and
+marks the knee. `dbscan_point_types` classifies each point as core, border
+or noise, and `plot_dbscan_point_types` draws those roles with the eps
+circle around every non-core point.
+
+```{cpp, id=clustering_iris-kdist, file="figures/clustering_iris-kdist.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+#include <datamunge/stats/density_cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> all{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"}, petals{"Petal.Length", "Petal.Width"};
+    const auto matrix = [&](const std::vector<std::string>& f) {
+        dm::linalg::DenseMatrix<double> x(iris.nrows(), f.size());
+        for (std::size_t i = 0; i < iris.nrows(); ++i)
+            for (std::size_t j = 0; j < f.size(); ++j) x(i, j) = iris.double_at(f[j], i);
+        return x;
+    };
+    const std::size_t min_samples = 5, k = min_samples - 1;  // min_samples counts the point itself
+    auto four = s::plot_k_distance(matrix(all), k, 0.6);
+    four.title("Four measurements, k = 4");
+    // In the petal plane, take eps from the knee of its own k-distance graph.
+    const auto px = matrix(petals);
+    auto kd = s::k_distances(px, k);
+    std::ranges::sort(kd);
+    std::vector<double> rank(kd.size());
+    std::iota(rank.begin(), rank.end(), 1.0);
+    const double eps = kd[s::elbow_index(rank, kd)];
+    auto two = s::plot_k_distance(px, k, eps);
+    two.title("Petals only, k = 4");
+    std::println("Four measurements: {}; {}.\n\nPetals: {}; {}.", four.subtitle_text(), four.series().back().label,
+                 two.subtitle_text(), two.series().back().label);
+    dm::graphics::RLayout::create(1, 2).add(four).add(two).size(1200, 460).fit_panels().save_svg("build/clustering_iris-kdist.svg");
+}
+```
+// result_begin: markdown
+Four measurements: knee at 0.5196 (rank 124 of 150); eps = 0.6: 132 of 150 core.
+
+Petals: knee at 0.2236 (rank 123 of 150); eps = 0.2236: 123 of 150 core.
+\image(figures/clustering_iris-kdist.svg)
+// result_end
+\caption(Each flower's distance (cm) to its 4th nearest other flower, sorted, for min_samples = 5. Left: all four measurements, with the section's baseline eps = 0.6 marked. Right: the two petal measurements, with eps set at the knee. Orange points mark the knees.)
+\alttext(Two rising step curves against sorted rank. Left: from about 0.14 to 0.5 over the first 120 ranks, then steeply to 1.0; the knee is at 0.52 (rank 124) and the eps line at 0.6 crosses the curve near rank 132. Right: flat at 0 for the first 25 ranks, then steps at 0.1, 0.14 and 0.2 up to rank 123, the knee at 0.2236, then steeply to 0.57.)
+
+In four dimensions the knee is at 0.52, close to the baseline radius of
+0.6 used above. That radius makes 132 of the 150 flowers core points. The
+petal curve starts with 25 zeros, because many flowers share exact petal
+measurements, and rises in steps of the 0.1 cm recording grid. Its knee is
+at 0.2236 cm, which is \(\sqrt{0.2^2+0.1^2}\): two grid steps in one
+measurement and one in the other. At that radius 123 flowers are core.
+
+
+>> Core, border and noise
+
+With eps at the petal knee and min_samples = 5, DBSCAN on the two petal
+measurements labels every flower by role. The circles have radius eps and
+are drawn around each border and noise flower. A border flower has fewer
+than five flowers inside its circle but lies within eps of a core flower; a
+noise flower has neither.
+
+```{cpp, id=clustering_iris-roles, file="figures/clustering_iris-roles.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+#include <datamunge/stats/density_cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> petals{"Petal.Length", "Petal.Width"};
+    const auto len = iris.get_column<double>("Petal.Length").values(), wid = iris.get_column<double>("Petal.Width").values();
+    dm::linalg::DenseMatrix<double> px(len.size(), 2);
+    for (std::size_t i = 0; i < len.size(); ++i) px(i, 0) = len[i], px(i, 1) = wid[i];
+    const std::size_t min_samples = 5;
+    auto kd = s::k_distances(px, min_samples - 1);  // eps from the knee, as in the right panel above
+    std::ranges::sort(kd);
+    std::vector<double> rank(kd.size());
+    std::iota(rank.begin(), rank.end(), 1.0);
+    const double eps = kd[s::elbow_index(rank, kd)];
+    const s::DBSCAN fit(iris, petals, {.eps = eps, .min_samples = min_samples});
+    const auto types = s::dbscan_point_types(px, eps, min_samples);
+    auto roles = s::plot_dbscan_point_types(len, wid, fit.labels(), types, eps, min_samples, "Petal.Length", "Petal.Width");
+    roles.x_limits(0.5, 7.3).y_limits(-0.3, 2.9);
+    std::println("{}. The DBSCAN class, at the same settings, finds {} clusters and {} noise points.\n", roles.subtitle_text(), fit.n_clusters(), fit.n_noise());
+    std::println("| species | core | border | noise |\n| :--- | ---: | ---: | ---: |");
+    for (const std::string sp : {"setosa", "versicolor", "virginica"}) {
+        std::array<int, 3> c{};
+        for (std::size_t i = 0; i < types.size(); ++i)
+            if (iris.string_at("Species", i) == sp) ++c[static_cast<int>(types[i])];
+        std::println("| {} | {} | {} | {} |", sp, c[0], c[1], c[2]);
+    }
+    roles.size(1100, 560).save_svg("build/clustering_iris-roles.svg");
+}
+```
+// result_begin: markdown
+eps 0.224, min_samples 5: 123 core, 12 border, 15 noise; 2 clusters. The DBSCAN class, at the same settings, finds 2 clusters and 15 noise points.
+
+| species | core | border | noise |
+| :--- | ---: | ---: | ---: |
+| setosa | 48 | 2 | 0 |
+| versicolor | 46 | 2 | 2 |
+| virginica | 29 | 8 | 13 |
+\image(figures/clustering_iris-roles.svg)
+// result_end
+\caption(DBSCAN on petal length and width (cm) with eps = 0.2236 and min_samples = 5. Filled points are core points coloured by cluster; ringed points are border points; grey points are noise. Each non-core point has its eps circle drawn.)
+\alttext(A scatter of petal length against width at a 1:1 scale. A blue cluster at the lower left has two ringed border points at its left and right ends. A red cluster stretches from about (3.3, 1.0) to (6.1, 2.5), with ringed border points scattered around its edges, mostly at the upper right. Fifteen grey noise points with circles lie at the edges of the red cluster: two near (3.0, 1.1) and (3.6, 1.3), and the rest among the largest flowers, beyond petal length 5.5.)
+
+The roles agree with the `DBSCAN` class: both find 2 clusters and 15 noise
+points. The two clusters are setosa and the rest; this radius does not
+separate versicolor from virginica. Noise and border points concentrate in
+virginica, with 13 noise and 8 border flowers against 2 noise and 2 border
+in versicolor and none in setosa. At a radius set by the knee of the whole
+curve, 21 of the 50 virginica flowers have fewer than five flowers within
+reach.
+
+
+>> A Gaussian mixture and its uncertainty
+
+A Gaussian mixture assigns each flower a probability for each component
+rather than a single cluster. Here three components are fitted to the two
+petal measurements, with BIC choosing among tied, diagonal and full
+covariances. The left panel draws the components; the right panel scales
+each flower by its classification uncertainty \(1-\max_k r_{ik}\), the
+probability mass outside its most likely component.
+
+```{cpp, id=clustering_iris-mixture, file="figures/clustering_iris-mixture.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/gaussian_mixture.hpp>
+#include <datamunge/stats/mixture_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    namespace ml = dm::nn::ml;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const auto len = iris.get_column<double>("Petal.Length").values(), wid = iris.get_column<double>("Petal.Width").values();
+    std::vector<double> values;
+    for (std::size_t i = 0; i < len.size(); ++i) values.push_back(len[i]), values.push_back(wid[i]);
+    const auto fit = ml::select_gaussian_mixture(dm::nn::from_vector(values, {static_cast<std::int64_t>(len.size()), 2}), {3},
+                                                 {.starts = 8, .max_iterations = 500, .covariance_floor = 1e-3, .seed = 3});
+    const auto& best = fit.candidates[fit.best_index];
+    const std::array names{"tied", "diagonal", "full"};
+    const auto w = fit.model.weights.to_vector<double>(), m = fit.model.means.to_vector<double>(),
+               c = fit.model.covariances.to_vector<double>(), r = fit.responsibilities.to_vector<double>();
+    std::vector<s::GaussianComponent2D> comps;
+    for (std::size_t k = 0; k < w.size(); ++k) comps.push_back({w[k], m[2 * k], m[2 * k + 1], c[4 * k], c[4 * k + 1], c[4 * k + 3]});
+    const dm::linalg::DenseMatrix<double> resp(len.size(), w.size(), r);
+    auto components = s::plot_mixture_components(len, wid, comps, resp, "Petal.Length", "Petal.Width");
+    auto uncertainty = s::plot_classification_uncertainty(len, wid, resp, 0.1, "Petal.Length", "Petal.Width");
+    std::println("Three components, {} covariance chosen by BIC. {}.\n\n{}.\n", names[static_cast<std::size_t>(best.covariance)],
+                 components.subtitle_text(), uncertainty.subtitle_text());
+    const auto u = s::classification_uncertainty(resp);
+    std::vector<std::size_t> order(u.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::ranges::sort(order, [&](auto a, auto b) { return u[a] > u[b]; });
+    std::println("| Flower | Species | Petal (cm) | Uncertainty |\n| ---: | --- | --- | ---: |");
+    for (std::size_t q = 0; q < 6; ++q) {
+        const auto i = order[q];
+        std::println("| {} | {} | {} × {} | {:.3f} |", i + 1, iris.string_at("Species", i), len[i], wid[i], u[i]);
+    }
+    for (std::size_t i = 0; i < 50; ++i)
+        if (u[i] > 0.1) std::println("Setosa flower {} ({} × {} cm) has uncertainty {:.3f}.", i + 1, len[i], wid[i], u[i]);
+    std::println("\n| Component | setosa | versicolor | virginica |\n| ---: | ---: | ---: | ---: |");
+    for (std::size_t k = 0; k < w.size(); ++k) {
+        std::array<int, 3> n{};
+        for (std::size_t i = 0; i < len.size(); ++i) {
+            std::size_t a = 0;
+            for (std::size_t j = 1; j < w.size(); ++j)
+                if (resp(i, j) > resp(i, a)) a = j;
+            if (a == k) ++n[i / 50];  // iris rows are 50 per species
+        }
+        std::println("| {} | {} | {} | {} |", k + 1, n[0], n[1], n[2]);
+    }
+    dm::graphics::RLayout::create(1, 2).add(components).add(uncertainty).size(1300, 480).fit_panels().save_svg("build/clustering_iris-mixture.svg");
+}
+```
+// result_begin: markdown
+Three components, full covariance chosen by BIC. 3 components; weights 0.33, 0.321, 0.349.
+
+49 of 150 points with uncertainty above 0.1; largest 0.478.
+
+| Flower | Species | Petal (cm) | Uncertainty |
+| ---: | --- | --- | ---: |
+| 63 | versicolor | 4 × 1 | 0.478 |
+| 55 | versicolor | 4.6 × 1.5 | 0.475 |
+| 87 | versicolor | 4.7 × 1.5 | 0.447 |
+| 76 | versicolor | 4.4 × 1.4 | 0.436 |
+| 66 | versicolor | 4.4 × 1.4 | 0.436 |
+| 68 | versicolor | 4.1 × 1 | 0.419 |
+Setosa flower 44 (1.6 × 0.6 cm) has uncertainty 0.357.
+
+| Component | setosa | versicolor | virginica |
+| ---: | ---: | ---: | ---: |
+| 1 | 50 | 0 | 0 |
+| 2 | 0 | 37 | 16 |
+| 3 | 0 | 13 | 34 |
+\image(figures/clustering_iris-mixture.svg)
+// result_end
+\caption(Left: a three-component full-covariance Gaussian mixture fitted to petal length and width (cm), with points coloured by their most probable component, 50% (thick) and 95% (thin) probability ellipses, and component means. Right: the same points, with marker size growing with classification uncertainty; points with uncertainty above 0.1 have an orange halo.)
+\alttext(Left: a small blue ellipse around the setosa flowers at the lower left. A long, thin red ellipse runs from petal length 2.5 to 7 at a shallow slope, and a steeper green ellipse covers the upper right; the two overlap between petal lengths 4 and 5.5. Right: the setosa points are small except one large blue point at (1.6, 0.6). Large red and green points with orange halos crowd together between petal lengths 3.8 and 5.2 and widths 1 and 1.8.)
+
+The mixture puts the 50 setosa flowers in their own compact component.
+The other two components do not follow the species. Component 2 is long
+and thin, with a shallow slope, and takes 37 versicolor and 16 virginica
+flowers, including the longest petals. Component 3 is steeper and takes 13
+versicolor and 34 virginica flowers.
+
+Because the two components overlap, 49 of the 150 flowers have
+classification uncertainty above 0.1. The largest values, up to 0.478, are
+for versicolor flowers with petals 4.0–4.7 cm long, where both ellipses
+cover the data. One setosa flower, number 44 (1.6 × 0.6 cm), also has
+uncertainty 0.357. Its petal width is the largest among the setosa flowers,
+and it lies outside the setosa component's 95% ellipse.
+
+
+>> Bootstrap stability of each cluster
+
+A cluster that reflects real structure should reappear when the flowers
+are resampled. `cluster_bootstrap_stability` reclusters 100 bootstrap
+resamples. For each original cluster, it records the best Jaccard
+similarity with a resample cluster, computed on the flowers that were
+drawn. Hennig (2007) reads a mean below about 0.6 as an unstable cluster,
+and calls a resample with a best match at or below 0.5 a *dissolution*.
+`plot_cluster_stability` draws the 100 values for each cluster with a box
+and their mean.
+
+```{cpp, id=clustering_iris-stability, file="figures/clustering_iris-stability.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), 4);
+    for (std::size_t i = 0; i < iris.nrows(); ++i)
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = iris.double_at(features[j], i);
+    // k-means on a matrix: wrap it as a frame with the same column names.
+    const s::ClusterPartitioner kmeans = [&](const dm::linalg::DenseMatrix<double>& d, std::size_t k) {
+        dm::dstruct::DataFrame frame;
+        for (std::size_t j = 0; j < d.cols(); ++j) {
+            std::vector<double> col(d.rows());
+            for (std::size_t i = 0; i < d.rows(); ++i) col[i] = d(i, j);
+            frame.add_column(features[j], col);
+        }
+        return s::KMeans(frame, features, {.n_clusters = k, .n_init = 5, .seed = 4}).labels();
+    };
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    for (const std::size_t k : {3, 4}) {
+        const auto st = s::cluster_bootstrap_stability(x, k, kmeans, 100, 21);
+        auto plot = s::plot_cluster_stability(st);
+        plot.title(std::format("k-means, k = {}", k));
+        std::println("k = {}: {}.\n", k, plot.subtitle_text());
+        std::println("| Cluster | Size | setosa | versicolor | virginica | Mean Jaccard | Dissolved (of 100) |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+        for (std::size_t c = 0; c < st.sizes.size(); ++c) {
+            std::array<int, 3> sp{};
+            for (std::size_t i = 0; i < 150; ++i)
+                if (st.labels[i] == c) ++sp[i / 50];  // 50 rows per species
+            std::println("| {} | {} | {} | {} | {} | {:.3f} | {} |", c + 1, st.sizes[c], sp[0], sp[1], sp[2], st.mean[c], st.dissolved[c]);
+        }
+        std::println("");
+        layout.add(plot);
+    }
+    layout.size(1400, 500).fit_panels().save_svg("build/clustering_iris-stability.svg");
+}
+```
+// result_begin: markdown
+k = 3: mean Jaccard 0.896, 1, 0.91; dissolved (≤ 0.5) 4, 0, 2 times; least stable: cluster 1.
+
+| Cluster | Size | setosa | versicolor | virginica | Mean Jaccard | Dissolved (of 100) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 38 | 0 | 2 | 36 | 0.896 | 4 |
+| 2 | 50 | 50 | 0 | 0 | 1.000 | 0 |
+| 3 | 62 | 0 | 48 | 14 | 0.910 | 2 |
+
+k = 4: mean Jaccard 0.819, 1, 0.777, 0.904; dissolved (≤ 0.5) 6, 0, 16, 2 times; least stable: cluster 3.
+
+| Cluster | Size | setosa | versicolor | virginica | Mean Jaccard | Dissolved (of 100) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 45 | 0 | 23 | 22 | 0.819 | 6 |
+| 2 | 50 | 50 | 0 | 0 | 1.000 | 0 |
+| 3 | 27 | 0 | 0 | 27 | 0.777 | 16 |
+| 4 | 28 | 0 | 27 | 1 | 0.904 | 2 |
+
+\image(figures/clustering_iris-stability.svg)
+// result_end
+\caption(Bootstrap stability of k-means clusters on the four raw iris measurements, for k = 3 (left) and k = 4 (right). Each strip shows a cluster's best Jaccard match in each of 100 resamples, with a box plot and the mean as a dark disc. Grey lines mark 0.5 (dissolution), 0.6 and 0.75.)
+\alttext(Left: three columns. Cluster 2 sits entirely at 1. Clusters 1 and 3 have boxes near 0.9 to 1 with tails of points down to about 0.4. Right: four columns. Cluster 2 again sits at 1. Clusters 1 and 3 have wide boxes from about 0.7 to 0.93, with many points below 0.6, and cluster 3 has the lowest mean, near 0.78. Cluster 4 is higher, with a box from 0.83 to 1.)
+
+With k = 3, the setosa cluster is recovered exactly in every resample,
+with mean Jaccard 1. The two clusters that divide versicolor and virginica
+are also stable, at 0.896 and 0.910, but each dissolves in a few
+resamples: 4 and 2 of 100. With k = 4, setosa still scores 1, but the
+other 100 flowers are cut three ways, and the cuts move between resamples.
+A cluster of 27 virginica flowers falls to a mean of 0.777 and dissolves
+16 times. The mixed cluster of 23 versicolor and 22 virginica falls to
+0.819. All the clusters are above Hennig's 0.6 guide on average, so the
+mean alone does not rule out k = 4. The dissolution counts show that its
+extra split is much less reproducible than the k = 3 partition.
+
+
+>> Clusters against species, and across k
+
+`plot_cluster_contingency` cross-tabulates a clustering against known
+classes, with the adjusted Rand index and purity in the subtitle.
+`plot_cluster_alluvial` follows each flower from its species through the
+k-means solutions for k = 2, 3 and 4. Before drawing, it renames each
+solution's clusters to match the previous solution as closely as
+possible, so a cluster that persists keeps its number and its colour.
+
+```{cpp, id=clustering_iris-agreement, file="figures/clustering_iris-agreement.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::string> species;
+    for (std::size_t i = 0; i < iris.nrows(); ++i) species.push_back(iris.string_at("Species", i));
+    std::vector<std::vector<std::size_t>> solutions;
+    for (const std::size_t k : {2, 3, 4}) solutions.push_back(s::KMeans(iris, features, {.n_clusters = k, .n_init = 10, .seed = 4}).labels());
+    const std::vector<int> k3(solutions[1].begin(), solutions[1].end());
+    auto table = s::plot_cluster_contingency(k3, species);
+    table.title("k-means, k = 3, against species");
+    auto flow = s::plot_cluster_alluvial(solutions, {"k = 2", "k = 3", "k = 4"}, species);
+    std::println("{}.\n\n{}.\n", table.subtitle_text(), flow.subtitle_text());
+    for (std::size_t q = 0; q < 3; ++q) {
+        const std::vector<int> l(solutions[q].begin(), solutions[q].end());
+        const auto a = s::cluster_agreement(l, species);
+        std::println("k = {}: adjusted Rand {:.3f}, purity {:.3f}.", q + 2, a.adjusted_rand, a.purity);
+    }
+    dm::graphics::RLayout::create(1, 2).add(table).add(flow).size(1400, 520).fit_panels().save_svg("build/clustering_iris-agreement.svg");
+}
+```
+// result_begin: markdown
+adjusted Rand 0.73; purity 0.893.
+
+observations changing cluster between solutions: 41, 39.
+
+k = 2: adjusted Rand 0.540, purity 0.667.
+k = 3: adjusted Rand 0.730, purity 0.893.
+k = 4: adjusted Rand 0.616, purity 0.847.
+\image(figures/clustering_iris-agreement.svg)
+// result_end
+\caption(Left: counts of flowers by k-means cluster (k = 3, four raw measurements; rows labelled with cluster size) and species. Right: an alluvial diagram following each flower from its species through the k-means solutions for k = 2, 3 and 4, with cluster numbers matched to the previous solution and bands coloured by species.)
+\alttext(Left: a three-by-three heatmap. Cluster 2 holds all 50 setosa; cluster 3 holds 48 versicolor and 14 virginica; cluster 1 holds 2 versicolor and 36 virginica. Right: four columns of stacked nodes. The blue setosa band passes through cluster 2 at every k. The orange versicolor and green virginica bands share one k = 2 cluster, separate mostly into clusters 1 and 3 at k = 3, and split again into clusters 1, 3 and 4 at k = 4, with bands crossing between them.)
+
+At k = 3, the clusters recover setosa exactly. Of the other two, one holds
+48 versicolor and 14 virginica, and the other holds 36 virginica and 2
+versicolor. This gives an adjusted Rand index of 0.730 and purity 0.893,
+the best of the three solutions. For k = 2 and k = 4, the adjusted Rand
+index is 0.540 and 0.616. In the alluvial plot, setosa flows through the
+same cluster at every k. Going from k = 2 to k = 3, 41 flowers change
+cluster, as the cluster holding versicolor and virginica divides. Going
+from k = 3 to k = 4, another 39 change cluster, all of them versicolor or
+virginica flowers.
+
 
 > Conclusion
 

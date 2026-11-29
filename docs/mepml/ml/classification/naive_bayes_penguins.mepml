@@ -998,6 +998,98 @@ is the situation of the correlated-predictor simulation, and the likely source
 of LDA's advantage: with bills only, LDA misclassifies 14 penguins and naive
 Bayes 23.
 
+>> Every fitted class conditional
+
+The Parameters paragraph reads the Gaussian and island tables. The figure below
+draws all six class conditionals \(p(x_j\mid c)\) of the full model with
+`plot_class_conditionals`. It shows a normal density per species for each
+measurement, with the penguins' own values as a rug underneath, and the
+smoothed level probabilities for island and sex. The plot takes the
+model's `gaussian_frame()` and `categorical_frame()`, so it shows exactly
+what the classifier multiplies.
+
+```{cpp, id=nb-conditionals, file="figures/nb-conditionals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/class_conditional_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < penguins.nrows(); ++i)
+        if (penguins.optional_double_at("bill_length_mm", i) && penguins.optional_string_at("sex", i)) keep.push_back(i);
+    const auto data = penguins.take_rows(keep);
+    const dm::stats::NaiveBayesClassifier nb(
+        data, "species ~ bill_length_mm + bill_depth_mm + flipper_length_mm + body_mass_g + island + sex");
+    std::println("{} penguins.", data.nrows());
+    dm::stats::plot_class_conditionals(nb.gaussian_frame(), nb.categorical_frame(),
+                                       {.data = &data, .response = "species"})
+        .save_svg("build/nb-conditionals.svg");
+}
+```
+// result_begin: markdown
+333 penguins.
+\image(figures/nb-conditionals.svg)
+// result_end
+\caption(The class conditionals of the six-predictor naive Bayes model on 333 penguins (Adélie blue, Chinstrap red, Gentoo green). Numeric panels: the fitted normal density of each species, with each species' observed values as a rug below zero; the subtitle gives the largest gap between species means in pooled within-species SDs. Island and sex: Laplace-smoothed level probabilities per species.)
+\alttext(Six panels. Bill length: the blue Adelie curve peaks near 39 mm and the red and green curves overlap near 47 to 49 mm. Bill depth, flipper length and body mass: the green Gentoo curve sits apart, at shallow bills, long flippers and heavy bodies, while the blue and red curves almost coincide. Rugs of observed values lie under each curve. Island: Gentoo is almost all on Biscoe and Chinstrap almost all on Dream, while Adelie is spread at about one third per island. Sex: all three species are near one half female and one half male.)
+
+Each panel separates a different pair of species, which is what makes the
+product of one-dimensional terms work. Bill length is the only measurement on
+which Adélie stands apart. Bill depth, flipper length and body mass each isolate
+Gentoo. Flipper length has the largest gap, 4.04 pooled standard deviations,
+and the other two about 3.1. Island separates Chinstrap from Gentoo almost
+perfectly, but not Adélie from either. Sex has the same split, about one half,
+in every species, so it is almost useless. The rugs show the observed values
+behind each fitted curve; the model uses only their means and standard
+deviations.
+
+
+>> The evidence behind one misclassification
+
+Because the terms are independent, each predictor's evidence for one class
+over another is a single number, \(\log p(x_j\mid a)-\log p(x_j\mid b)\).
+`plot_evidence` stacks these numbers from the log prior ratio to the log
+posterior odds. Here it shows the misclassified Adélie, row 38, from the
+Errors paragraph.
+
+```{cpp, id=nb-evidence, file="figures/nb-evidence.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/class_conditional_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < penguins.nrows(); ++i)
+        if (penguins.optional_double_at("bill_length_mm", i) && penguins.optional_string_at("sex", i)) keep.push_back(i);
+    const auto data = penguins.take_rows(keep);
+    const dm::stats::NaiveBayesClassifier nb(
+        data, "species ~ bill_length_mm + bill_depth_mm + flipper_length_mm + body_mass_g + island + sex");
+    // Row 38: the Adélie from Dream discussed above.
+    const auto terms = nb.posterior_terms(data, 38);
+    auto plot = dm::stats::plot_evidence(terms, "Chinstrap", "Adelie");
+    std::println("{}: observed {}, predicted {}; {}.", 38, data.string_at("species", 38), nb.predict(data.take_rows({38}))[0],
+                 plot.subtitle_text());
+    plot.size(900, 460).save_svg("build/nb-evidence.svg");
+}
+```
+// result_begin: markdown
+38: observed Adelie, predicted Chinstrap; log odds Chinstrap : Adelie = 1.102 (posterior ratio 3.009).
+\image(figures/nb-evidence.svg)
+// result_end
+\caption(The log-odds evidence for Chinstrap against Adélie for penguin 38, an Adélie from Dream that the model calls a Chinstrap. Each bar is one term's \(\log p(\cdot\mid\text{Chinstrap})-\log p(\cdot\mid\text{Adélie})\), stacked from the prior; red bars favour Chinstrap and blue bars Adélie. The bottom bar is the total log posterior odds.)
+\alttext(A horizontal waterfall chart. The log prior bar runs from 0 to minus 0.76 in blue. Red bars then move right: bill length 0.73, bill depth 0.05, flipper length 0.33 and island 0.95. A blue body-mass bar moves left by 0.20, and sex adds 0. The final red bar spans 0 to plus 1.10.)
+
+The figure is the Errors paragraph's arithmetic drawn to scale. The total is
+1.102 in favour of Chinstrap, a posterior ratio of 3.009 to 1. Island
+contributes the most, more than the prior against Chinstrap, and bill length
+nearly as much. No single measurement is decisive. The prediction comes from
+several moderate terms pointing the same way, which is the independence
+assumption at work: four mildly Chinstrap-like features are counted as four
+separate pieces of evidence.
+
+
 > Conclusion
 
 Naive Bayes replaces one joint model per class by a product of one-dimensional

@@ -15,6 +15,7 @@ to all channels. The columns of a general regression design can
 contain simultaneous measurements from multiple channels.
 
 ```{cpp, id=fused-channel-coefficients, file="figures/fused_lasso_channels.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/fused_lasso.hpp>
 #include <filesystem>
@@ -42,18 +43,11 @@ int main() {
 
     std::println("| First channel | Last channel | Fitted slope |");
     std::println("| ---: | ---: | ---: |");
-    std::vector<double> step_x, step_y;
-    for (const auto& segment : fit.segments) {
+    for (const auto& segment : fit.segments)
         std::println("| {} | {} | {:.3f} |", segment.begin + 1, segment.end, segment.level);
-        step_x.insert(step_x.end(), {segment.begin + .5, segment.end + .5});
-        step_y.insert(step_y.end(), {segment.level, segment.level});
-    }
     std::filesystem::create_directories("build");
-    graphics::RPlot::create()
-        .line(step_x, step_y, "Fused fit", {29, 78, 216}, 2.5)
-        .points(index, raw, "Unpenalized slopes", {180, 83, 9}, 5)
-        .title("Ordered channel coefficients").x_label("Channel").y_label("Slope")
-        .y_limits(-1.2, 1.9).size(740, 420).save_svg("build/fused_lasso_channels.svg");
+    stats::plot_fused_lasso(fit, raw).x_label("Channel").y_label("Slope")
+        .save_svg("build/fused_lasso_channels.svg");
 }
 ```
 // result_begin: markdown
@@ -64,7 +58,7 @@ int main() {
 | 7 | 9 | -0.593 |
 \image(figures/fused_lasso_channels.svg)
 // result_end
-\caption(The nine channel slopes are estimated as three constant runs.)
+\caption(The nine channel slopes are estimated as three constant runs; grey vertical lines mark the two jumps.)
 \alttext(Nine unpenalized slopes are grouped in threes. The fitted plateaus are about 0.14, 1.07, and minus 0.59 from left to right.)
 
 The differences penalty leaves two jumps and three constant segments.

@@ -397,10 +397,12 @@ supremum. The fitted path below remains numerically finite, but the rising slope
 and collapsing deviance show the degeneracy. The boundary flag and any
 convergence flag must be read together; neither the epsilon guard nor extra
 iterations repairs the statistical problem. Penalisation or bias reduction would
-define a different estimator.
+define a different estimator; the thin lines in the figure show the finite Firth
+estimates for comparison.
 
 ```{cpp, results="markdown", file="figures/glm_separation.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/stats/glm_plots.hpp>
 int main() {
     dm::dstruct::DataFrame d;
     d.add_column("x", std::vector<double>{-2, -1, 1, 2});
@@ -409,11 +411,12 @@ int main() {
                            {.family = dm::stats::GLMFamily::Binomial,
                             .max_iter = 50});
     const auto h = m.iteration_history();
-    auto slope =
-        dm::graphics::RPlot::create(), dev = dm::graphics::RPlot::create();
-    slope.lines(h.numeric_column("iteration").values(),
-                h.numeric_column("beta:x").values());
-    slope.title("A coefficient keeps growing").x_label("completed update").y_label("slope");
+    dm::linalg::DenseMatrix<double> x(4, 2);
+    for (std::size_t i = 0; i < 4; ++i) x(i, 0) = 1, x(i, 1) = d.get_column("x").values()[i];
+    const auto firth = dm::stats::firth_logistic(x, {0, 0, 1, 1});
+    auto slope = dm::stats::plot_coefficient_iterations(m, firth.coefficients);
+    slope.title("The slope keeps growing");
+    auto dev = dm::graphics::RPlot::create();
     dev.lines(h.numeric_column("iteration").values(),
               h.numeric_column("deviance").values());
     dev.title("Deviance approaches its infimum").x_label("completed update").y_label("deviance");
@@ -425,6 +428,7 @@ int main() {
                       std::vector<std::string>{std::format("{:.3e}",
                                                            m.deviance())});
     std::print("{}\n", status.to_md());
+    std::println("\nThe Firth (bias-reduced) slope is finite: {:.3f}.", firth.coefficients[1]);
 }
 ```
 // result_begin: markdown
@@ -432,11 +436,13 @@ int main() {
 | ---: | ---: | :--- | :--- | :--- |
 | 4 | 23 | yes | yes | 3.567e-10 |
 
+
+The Firth (bias-reduced) slope is finite: 1.004.
 \image(figures/glm_separation.svg)
 // result_end
 
-\caption(A separated four-point sample. Deviance convergence can occur while the slope has no finite population-likelihood maximizer; the status table reports what the numerical algorithm actually did.)
-\alttext(The slope rises steadily while deviance falls toward zero. The table separately reports iteration count, numerical convergence and a near-boundary probability warning.)
+\caption(A separated four-point sample. Left: each coefficient against the IRLS iteration, with the finite Firth estimates as thin horizontal lines. Right: the deviance. Deviance convergence can occur while the slope has no finite population-likelihood maximizer; the status table reports what the numerical algorithm actually did.)
+\alttext(Left: the slope rises steadily with each iteration and moves far above its thin Firth reference line, while the intercept stays near zero. Right: the deviance falls toward zero. The table separately reports iteration count, numerical convergence and a near-boundary probability warning.)
 
 > Iris: two overlapping species
 
@@ -532,6 +538,98 @@ For a binary observation, the residual is \(\sqrt{-2\log\widehat p}\) when
 branches are therefore algebraically required, not by themselves evidence of
 misspecification or normally distributed errors. A small training deviance does
 not estimate test accuracy.
+
+>> Diagnostics that suit a binary response
+
+Raw residuals of a binary fit sit on two curves, so the four linear-model plots
+say little. Four other figures do work. A probability surface shows where the
+fitted boundary runs through the flowers. Odds ratios put the coefficients on a
+scale people can read. A binned residual plot averages residuals within groups
+of similar fitted probability. A half-normal plot compares the sorted absolute
+residuals with an envelope from data simulated from the fit itself. Randomized
+quantile residuals (Dunn and Smyth) replace each 0/1 outcome with a draw from
+its interval of the fitted CDF, which makes them exactly normal when the model
+is right.
+
+```{cpp, id=glm-iris-diagnostics, results="markdown", file="figures/glm_iris_diagnostics.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/glm_plots.hpp>
+int main() {
+    const auto d = dm::datasets::iris().filter([](const auto &r) {
+        return r.get_string("Species") != "setosa";
+    }).mutate_with("y", [](const auto &r) {
+        return r.get_string("Species") == "virginica" ? 1.0 : 0.0;
+    });
+    const dm::stats::GLM m(d, "y ~ Petal.Length + Petal.Width",
+                           {.family = dm::stats::GLMFamily::Binomial});
+    const auto binned = dm::stats::binned_residuals(m.fitted_values(), m.response(), 10);
+    const auto envelope = dm::stats::half_normal_envelope(m, d, 99, 7);
+
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 2)
+        .add(dm::stats::plot_logistic_surface(m, d, "Petal.Length", "Petal.Width"))
+        .add(dm::stats::plot_odds_ratios({dm::stats::coefficient_set(m, "ML")}))
+        .add(dm::stats::plot_binned_residuals(binned))
+        .add(dm::stats::plot_half_normal(envelope))
+        .size(1200, 980).fit_panels().save_svg("build/glm_iris_diagnostics.svg");
+
+    std::size_t outside_bins = 0, outside_envelope = 0;
+    for (std::size_t b = 0; b < binned.residual.size(); ++b)
+        outside_bins += std::abs(binned.residual[b]) > binned.bound[b];
+    for (std::size_t i = 0; i < envelope.observed.size(); ++i)
+        outside_envelope += envelope.observed[i] > envelope.upper[i] || envelope.observed[i] < envelope.lower[i];
+    std::println("| Check | Result |");
+    std::println("| --- | --- |");
+    std::println("| Odds ratio per cm of petal length | {:.0f} |", std::exp(m.coefficients()[1]));
+    std::println("| Bins outside ±2 SE | {} of {} |", outside_bins, binned.residual.size());
+    std::println("| Residuals outside the 95% envelope | {} of {} |", outside_envelope, envelope.observed.size());
+}
+```
+// result_begin: markdown
+| Check | Result |
+| --- | --- |
+| Odds ratio per cm of petal length | 316 |
+| Bins outside ±2 SE | 0 of 10 |
+| Residuals outside the 95% envelope | 0 of 100 |
+\image(figures/glm_iris_diagnostics.svg)
+// result_end
+
+\caption(Diagnostics for the two-species fit. Top left: fitted probability of virginica with the 0.5 boundary. Top right: odds ratios with 95% Wald intervals on a log axis. Bottom left: binned residuals with ±2 standard-error bounds. Bottom right: half-normal plot of standardized deviance residuals with a 95% envelope from 99 simulated refits.)
+\alttext(Four panels. The probability surface changes from blue to red across a diagonal boundary that separates most versicolor from most virginica flowers. Both odds ratios are far above one with wide intervals. The binned residuals scatter around zero inside their bounds. The half-normal points follow the middle of the grey envelope.)
+
+```{cpp, id=glm-iris-quantile-residuals, results="markdown", file="figures/glm_iris_quantile_residuals.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/glm_plots.hpp>
+int main() {
+    const auto d = dm::datasets::iris().filter([](const auto &r) {
+        return r.get_string("Species") != "setosa";
+    }).mutate_with("y", [](const auto &r) {
+        return r.get_string("Species") == "virginica" ? 1.0 : 0.0;
+    });
+    const dm::stats::GLM m(d, "y ~ Petal.Length + Petal.Width",
+                           {.family = dm::stats::GLMFamily::Binomial});
+    const auto quantile = dm::stats::randomized_quantile_residuals(m, 7);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_quantile_residuals(m.fitted_values(), quantile)
+        .save_svg("build/glm_iris_quantile_residuals.svg");
+    double mean = 0, var = 0;
+    for (double r : quantile) mean += r / quantile.size();
+    for (double r : quantile) var += (r - mean) * (r - mean) / (quantile.size() - 1);
+    std::println("Quantile residuals have mean {:.2f} and variance {:.2f}.", mean, var);
+}
+```
+// result_begin: markdown
+Quantile residuals have mean -0.14 and variance 0.94.
+\image(figures/glm_iris_quantile_residuals.svg)
+// result_end
+
+\caption(Randomized quantile residuals of the same fit. Left: against the fitted probability with a LOWESS trend. Right: normal QQ plot.)
+\alttext(Left: residuals scatter evenly around zero across fitted probabilities, with a flat trend line. Right: the points follow the identity line.)
+
+The odds ratios are large because one centimetre is a big step relative to the
+spread of petal sizes within a species. Their wide intervals reflect the few
+flowers near the boundary that carry the information. None of the three
+residual checks finds structure the model misses.
 
 >> One prespecified train/test comparison
 

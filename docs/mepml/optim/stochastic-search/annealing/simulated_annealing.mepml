@@ -204,3 +204,86 @@ int main() {
 
 \image(figures/simulated_annealing_states_1_1.svg)
 \alttext(Objective-call history for comparison panel 6.)
+
+>> Temperature, acceptance and progress in one run
+
+The budget comparison shows only the incumbent. Recording a longer run
+shows the schedule at work. `SimulatedAnnealing::optimize` can record
+every iteration's temperature, decision and values, and
+`plot_annealing` draws them. The run below is on the same Rastrigin
+surface, with 30000 proposals of standard deviation 0.3, initial
+temperature 10 and cooling 0.9995 per iteration.
+
+```{cpp, id=simulated_annealing_history, file="figures/simulated_annealing_history.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::SmoothBenchmark f("rastrigin");
+  o::SimulatedAnnealingOptions s;
+  s.max_iterations = 30000, s.initial_temperature = 10, s.cooling_rate = .9995, s.step_std_dev = .3, s.seed = 42;
+  std::vector<double> x{3, 3};
+  o::AnnealingHistory h;
+  const double best = o::SimulatedAnnealing(s).optimize(f, x, h);
+  // Where acceptance falls below 10% (trailing 1000 iterations), and the temperature there.
+  std::size_t low = 0;
+  double window = 0;
+  for (std::size_t i = 0; i < h.accepted.size(); ++i) {
+    window += h.accepted[i] - (i >= 1000 ? h.accepted[i - 1000] : 0);
+    if (i >= 999 && window / 1000 < 0.1) { low = i + 1; break; }
+  }
+  // Last iteration at which the current state got worse (an accepted uphill move).
+  std::size_t last_uphill = 0;
+  for (std::size_t i = 1; i < h.current_value.size(); ++i)
+    if (h.current_value[i] > h.current_value[i - 1]) last_uphill = i + 1;
+  const auto best_at = std::ranges::find(h.best_value, h.best_value.back()) - h.best_value.begin() + 1;
+  std::println("Best {:.3g} at ({:.4f}, {:.4f}), first reached at iteration {}.", best, x[0], x[1], best_at);
+  std::println("Acceptance (trailing 1000) first below 10% at iteration {} (temperature {:.3g}).", low, h.temperature[low - 1]);
+  std::println("Last accepted uphill move at iteration {} (temperature {:.3g}).", last_uphill, h.temperature[last_uphill - 1]);
+  for (std::size_t i : {1000, 5000, 8000, 9000, 10000})
+    std::println("Iteration {}: current {:.4g}, best {:.4g}, temperature {:.3g}.", i, h.current_value[i - 1], h.best_value[i - 1], h.temperature[i - 1]);
+  const auto drop = std::ranges::find_if(h.best_value, [](double v) { return v < 0.5; }) - h.best_value.begin() + 1;
+  std::println("Best first below 0.5 at iteration {}.", drop);
+  std::filesystem::create_directories("build");
+  auto l = o::plot_annealing(h, 1000, "Simulated annealing on Rastrigin from (3, 3): T₀ = 10, cooling 0.9995, σ = 0.3");
+  for (std::size_t k = 0; k < 3; ++k) std::println("{}.", l.panel(k).subtitle_text());
+  l.save("build/simulated_annealing_history.svg");
+}
+```
+// result_begin: markdown
+Best 0.000576 at (0.0016, -0.0006), first reached at iteration 21650.
+Acceptance (trailing 1000) first below 10% at iteration 3669 (temperature 1.6).
+Last accepted uphill move at iteration 19246 (temperature 0.000661).
+Iteration 1000: current 8.267, best 0.4152, temperature 6.07.
+Iteration 5000: current 2.232, best 0.4152, temperature 0.821.
+Iteration 8000: current 2.113, best 0.4152, temperature 0.183.
+Iteration 9000: current 0.1333, best 0.1199, temperature 0.111.
+Iteration 10000: current 0.1406, best 0.005953, temperature 0.0673.
+Best first below 0.5 at iteration 720.
+10 → 3.05e-06.
+first 1000: 45.5%; last 1000: 0%; overall 3.8%.
+final current 5.76e-04, best 5.76e-04.
+\image(figures/simulated_annealing_history.svg)
+// result_end
+\caption(One recorded simulated-annealing run on two-dimensional Rastrigin from (3, 3): 30000 Gaussian proposals (σ = 0.3), temperature 10 multiplied by 0.9995 each iteration. Left: temperature on a log scale. Middle: share of proposals accepted over the trailing 1000 iterations. Right: objective of the current state (grey) and the best so far (red).)
+\alttext(Left: a straight line on the log scale from 10 down to about 3e-6. Middle: acceptance starts near 0.5, falls steeply to about 0.1 by iteration 3700 and to near zero after 10000. Right: the current objective fluctuates between 0 and about 40 for the first few thousand iterations, then stays near 2 until about iteration 9000 and near zero afterwards; the best-so-far line drops below 1 within the first thousand iterations and is near zero from about iteration 9000.)
+
+The run passes through three regimes. While the temperature is high,
+about half of all proposals are accepted (45.5% in the first 1000), and
+the state wanders over many basins with objectives up to about 40.
+Acceptance falls below 10% at iteration 3669, where the temperature is
+1.6. The best visited value is already below 0.5, in the global basin, at
+iteration 720, and is 0.4152 at iteration 1000. The current state, however, settles in another basin:
+its objective is 2.232 at iteration 5000 and 2.113 at iteration 8000.
+By iteration 9000 (temperature 0.111) it has moved into the central
+basin, at 0.1333. The rest is a slow descent within that basin. The
+last uphill move is accepted at iteration 19246, at temperature
+6.6 × 10⁻⁴. The final best, 5.76 × 10⁻⁴ at (0.0016, −0.0006), is
+first reached at iteration 21650. After that 8000 more proposals at
+temperatures down to 3 × 10⁻⁶ change nothing. Over the whole run only
+3.8% of proposals are accepted. With σ fixed at 0.3, a cold annealer
+can only refine, so a cooling schedule that ends far colder than the
+basin depth spends more than a quarter of its budget idle.
+
+

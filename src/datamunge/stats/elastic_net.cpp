@@ -3,7 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/random/random.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/stats/elastic_net.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -593,14 +596,7 @@ graphics::RPlot ElasticNet::plot_coefficient_path() const {
     log_lambda[k] = std::log10(lambda_path_[k]);
 
   /// @brief Recycled categorical colours for full-data predictor paths.
-  const graphics::RGB colors[] = {
-      {37, 99, 235},
-      {220, 38, 38},
-      {22, 163, 74},
-      {217, 119, 6},
-      {124, 58, 237},
-      {8, 145, 178},
-  };
+  const std::vector<graphics::RGBA>& colors = graphics::class_palette();
 
   auto plot = graphics::RPlot::create();
   for (std::size_t j = 0; j < predictor_names_.size(); ++j) {
@@ -608,7 +604,7 @@ graphics::RPlot ElasticNet::plot_coefficient_path() const {
     for (std::size_t k = 0; k < lambda_path_.size(); ++k)
       trace[k] = path_coefficients_(k, j);
     plot.line(
-        log_lambda, trace, predictor_names_[j], colors[j % (sizeof(colors) / sizeof(colors[0]))]);
+        log_lambda, trace, predictor_names_[j], graphics::class_color(j));
   }
   plot.title("Coefficient Path").x_label("log10(lambda)").y_label("Coefficient");
   return plot;
@@ -638,17 +634,11 @@ graphics::RPlot ElasticNet::plot_cv_curve() const {
 }
 
 graphics::RPlot ElasticNet::plot_predicted_vs_actual() const {
-  auto plot = graphics::RPlot::create();
-  plot.points(training_y_, fitted_, "predictions");
-  plot.title("Predicted vs Actual").x_label("Actual").y_label("Predicted");
-  return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Predicted vs Actual", .x_label = "Actual", .y_label = "Predicted"});
 }
 
 graphics::RPlot ElasticNet::plot_residuals_vs_fitted() const {
-  auto plot = graphics::RPlot::create();
-  plot.points(fitted_, residuals_, "residuals");
-  plot.title("Residuals vs Fitted").x_label("Fitted values").y_label("Residuals");
-  return plot;
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Residuals vs Fitted", .x_label = "Fitted values", .y_label = "Residuals"});
 }
 
 Ridge::Ridge(const dstruct::DataFrame& data, const std::string& formula, RidgeOptions options)
@@ -682,3 +672,14 @@ Lasso::Lasso(const dstruct::DataFrame& data, const std::string& formula, LassoOp
       }()) {}
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout ElasticNet::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual()};
+  graphics::optional_panel(panels, [&] { return plot_coefficient_path(); });
+  graphics::optional_panel(panels, [&] { return plot_cv_curve(); });
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

@@ -255,6 +255,25 @@ class Diagram {
   /// @see path(), ellipse()
   Diagram& polygon(std::vector<DiagramPoint> points, RGB fill, DiagramStroke stroke = {});
 
+  /// @brief Draws a grid of opaque coloured cells (an image) compactly: cells are written as one
+  /// SVG path per colour, with horizontal runs of one colour merged. Each rectangle overlaps its
+  /// right and lower neighbours by 0.35 px so anti-aliasing leaves no seams.
+  /// @param top_left Top-left corner of the grid, in diagram units.
+  /// @param cell_width Cell width, in diagram units (positive).
+  /// @param cell_height Cell height, in diagram units (positive); rows run downwards.
+  /// @param columns Cells per row (positive).
+  /// @param cells Row-major colours; the size must be a positive multiple of columns. Alpha is ignored.
+  /// @return This diagram.
+  /// @throws std::invalid_argument For a non-finite corner, non-positive cell size, zero columns, a size that is not a multiple of columns, or channels outside 0..255.
+  /// @par Example
+  /// @code
+  /// dm::graphics::Diagram d;
+  /// d.raster({0, 0}, 1, 1, 2, {{0, 0, 0}, {0, 0, 0}, {255, 255, 255}, {0, 0, 0}});
+  /// std::println("{}", d.to_svg().find("fill=\"rgb(255,255,255)\"/>") != std::string::npos); // true
+  /// @endcode
+  /// @see polygon(), image_sheet()
+  Diagram& raster(DiagramPoint top_left, double cell_width, double cell_height, std::size_t columns, std::vector<RGB> cells);
+
   /// @brief Adds a filled ellipse or a circle when the radii are equal.
   /// @param centre Centre in diagram units.
   /// @param radius_x Positive finite horizontal radius in diagram units.
@@ -274,6 +293,20 @@ class Diagram {
       double        radius_y,
       RGB           fill,
       DiagramStroke stroke = {});
+
+  /// @brief Width of one line of label text in pixels, measured with the embedded font used by
+  /// node(), text() and label(), before whole-diagram scaling.
+  /// Callers laying out their own shapes can size boxes so labels never wrap.
+  /// @param line UTF-8 text without newlines (a newline is measured as an unknown glyph).
+  /// @param font_size Positive font size in pixels.
+  /// @return Nonnegative advance width in pixels; zero for empty text.
+  /// @throws std::invalid_argument If font_size is not finite and positive.
+  /// @par Example
+  /// @code
+  /// const double w = dm::graphics::Diagram::measure_text("Petal.Length", 20);
+  /// std::println("{}", w > 0); // true
+  /// @endcode
+  static double measure_text(const std::string& line, double font_size);
 
   /// @brief Renders a complete SVG with fitted bounds and embedded plotting font.
   /// The viewBox retains native units; width/height apply any max_width scaling uniformly.
@@ -311,7 +344,7 @@ class Diagram {
                    std::string label, DiagramStroke stroke, bool arrow);
   /// @brief One owned drawing operation; all coordinates and extents are in pixels.
   struct Item {
-    std::string               kind;     ///< node, text, path, polygon, or ellipse.
+    std::string               kind;     ///< node, text, path, polygon, ellipse or raster.
     std::string               id;       ///< Node identifier, or empty.
     DiagramPoint              centre;   ///< Centre of a box, ellipse or label in pixel coordinates.
     std::vector<DiagramPoint> points;   ///< Polyline/polygon vertices in pixel coordinates.
@@ -321,6 +354,8 @@ class Diagram {
     DiagramNodeStyle          style;     ///< Font, padding, colours and circle setting.
     DiagramStroke             stroke;    ///< Path/outline style.
     RGB                       fill{255, 255, 255, 0}; ///< Shape fill; transparent by default.
+    std::vector<RGB>          cells;     ///< Raster colours, row-major.
+    std::size_t               columns{0}; ///< Raster cells per row.
   };
   double            unit_;      ///< Pixels per diagram coordinate unit.
   double            max_width_; ///< Maximum output width in pixels.

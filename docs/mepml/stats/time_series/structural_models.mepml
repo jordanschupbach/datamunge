@@ -131,4 +131,50 @@ The pile-up table shows the same boundary effect in the simplest model. With 100
 
 The filter, likelihood, smoother and forecasts are ports of R's `KalmanLike`, `KalmanSmooth` and `KalmanFore`, including the diffuse-style start \(a_0=(y_1,0,\dots)\), \(P_0=10^6\,\mathrm{var}(y)/100\). Variances, log likelihoods, filtered and smoothed states, standardized residuals and forecasts match R's `StructTS`, `tsSmooth` and `predict` for the local level and local linear trend on `Nile`, the basic structural model on `log10(UKgas)`, and a series with missing values. `fit_structural` reaches a slightly higher likelihood than R's L-BFGS-B stopping point (by about \(6\times10^{-6}\) for the basic structural model). With missing values R rescales the reported likelihood by \(n/n_{\text{obs}}\), and `fit_structural` reports the unscaled likelihood.
 
+> All smoothed components
+
+`plot_decomposition` draws the basic structural model's smoothed level,
+slope and seasonal term, and the irregular part that remains, for the same
+simulated series.
+
+```{cpp, id=structural-panels, file="figures/structural-panels.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    std::mt19937_64 random(8);
+    std::normal_distribution<double> z;
+    std::vector<double> y;
+    double level = 10, slope = .05;
+    std::vector<double> season{1.5, -.5, -2, 1};
+    for (int t = 0; t < 120; ++t) {
+        y.push_back(level + season[t % 4] + .5 * z(random));
+        level += slope + .1 * z(random);
+        slope += .02 * z(random);
+        const double next = -(season[(t + 1) % 4] + season[(t + 2) % 4] + season[(t + 3) % 4]);
+        season[t % 4] = next + std::sqrt(.02) * z(random);
+    }
+    const auto fit = dm::stats::fit_structural(y, {.model = dm::stats::StructuralModel::basic_seasonal, .period = 4});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_decomposition(y, fit).save_svg("build/structural-panels.svg");
+}
+```
+// result_begin: markdown
+\image(figures/structural-panels.svg)
+// result_end
+\caption(Smoothed components of the basic structural model for the simulated quarterly series: data, level, slope, seasonal term and irregular remainder, each with a grey scale bar spanning 0.37 units.)
+\alttext(Five stacked panels over 120 quarters. Data: a series with a growing seasonal swing, between about 2 and 15. Level: a smooth curve from 11 to 13 at quarter 57, then down to 5. Slope: between −0.33 and 0.13, positive for the first half and about −0.2 at the end. Seasonal: a quarterly pattern whose swing grows from ±1.5 to about −4 to +3. Remainder: spikes between −1.3 and 1. The grey scale bar is tall on the slope panel and short on the others.)
+
+The slope panel's scale bar fills most of its height. The slope moves by
+less than half a unit over 30 years, but that is enough to turn a rising
+level into a falling one after quarter 57. The seasonal swing roughly
+doubles, a change the dummy-seasonal model absorbs through its seasonal
+variance. A fixed seasonal pattern would leave it in the remainder.
+
+
 [Harvey (1989)|https://doi.org/10.1017/CBO9781107049994] · [Durbin and Koopman (2012)|https://doi.org/10.1093/acprof:oso/9780199641178.001.0001]

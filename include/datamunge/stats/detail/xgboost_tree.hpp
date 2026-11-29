@@ -1,6 +1,7 @@
 #pragma once
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/stats/tree_structure.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -25,6 +26,14 @@ struct XGBoostTreeOptions {
     // per-node option).
     double        colsample_bytree{1.0};
     std::uint64_t seed{0};
+    // Per column: +1 non-decreasing, -1 non-increasing, 0 free (empty: none). A split on a constrained
+    // column must order its children's weights accordingly, and the children inherit bounds at the
+    // midpoint of the two weights, so every leaf below respects the constraint (as XGBoost).
+    std::vector<int> monotone;
+    // Groups of columns allowed to interact (empty: no constraint). A branch may split only on columns
+    // that share a group with every column already used on its path; a column in no group may only
+    // be used on paths that use no other column.
+    std::vector<std::vector<std::size_t>> interaction_groups;
 };
 
 // Regularized, second-order ("Newton boosting") regression tree, grown by
@@ -42,6 +51,12 @@ class XGBoostTree {
 
     // Total gain contributed by splits on each of the p features, not yet normalized.
     [[nodiscard]] std::vector<double> feature_gain(std::size_t p) const;
+    // The nodes as model-independent BinaryTreeNode values: `value` is the leaf weight (or 0 for
+    // internal nodes), `impurity` the split gain; sample counts are not recorded (0).
+    [[nodiscard]] std::vector<BinaryTreeNode> tree_nodes() const;
+    // Per feature: number of splits, and summed cover (hessian) of the nodes split on it.
+    [[nodiscard]] std::vector<double> feature_splits(std::size_t p) const;
+    [[nodiscard]] std::vector<double> feature_cover(std::size_t p) const;
 
  private:
     struct Node {
@@ -52,11 +67,15 @@ class XGBoostTree {
         std::size_t right{0};
         double      weight{0.0};
         double      gain{0.0}; // gain of the split at this node (0 for leaves)
+        double      cover{0.0}; // sum of the hessians of the node's rows
+        std::size_t samples{0}; // training rows reaching the node
     };
 
     std::size_t build_node(const linalg::DenseMatrix<double>& X, const std::vector<double>& gradient,
                            const std::vector<double>& hessian, const std::vector<std::size_t>& active_columns,
-                           std::vector<std::size_t> rows, std::size_t depth);
+                           std::vector<std::size_t> rows, std::size_t depth, double lower, double upper,
+                           std::vector<std::size_t> path);
+    [[nodiscard]] bool interaction_allowed(std::size_t feature, const std::vector<std::size_t>& path) const;
     std::size_t leaf_for(const linalg::DenseMatrix<double>& X, std::size_t row) const;
 
     XGBoostTreeOptions options_;

@@ -154,4 +154,48 @@ The coverage table (counting samples with at least one event before \(t\)) shows
 
 Times, risk sets, event and censoring counts, cumulative hazards and standard errors match R's `survfit` with `ctype = 1` (Nelson–Aalen) and `ctype = 2` (Fleming–Harrington tie correction), for the `lung` data and for a delayed-entry sample in counting-process form. The plain interval reproduces `survfit`'s log-scale interval for \(e^{-\hat H}\).
 
+> Compare groups and check proportional hazards
+
+`plot_cumulative_hazard` draws the Nelson–Aalen estimate for each group with
+its 95% log interval and, on the right, \(\log\hat H(t)\) against \(\log t\).
+If the hazards are proportional, \(\log H_1(t)-\log H_0(t)=\beta\) for all
+\(t\), so the two curves are parallel, a vertical distance \(\beta\) apart. A
+Weibull hazard also makes each curve a straight line with slope equal to the
+shape. The simulation below uses 150 subjects per group, Weibull lifetimes with
+shape 1.5, a hazard ratio of 2 and uniform censoring on (0, 3).
+
+```{cpp, id=na-groups, file="figures/na-groups.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/survival_plots.hpp>
+
+int main() {
+    std::mt19937_64 random(23);
+    std::exponential_distribution<double> e(1);
+    std::uniform_real_distribution<double> u(0, 3);
+    std::vector<dm::stats::SurvivalObservation> records;
+    std::vector<int> group;
+    for (int i = 0; i < 300; ++i) {
+        const int g = i % 2;
+        // H(t) = t^1.5 * 2^g, so T = (E / 2^g)^(1/1.5).
+        const double t = std::pow(e(random) / (g ? 2.0 : 1.0), 1 / 1.5), c = u(random);
+        records.push_back({std::min(t, c), t <= c});
+        group.push_back(g);
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_cumulative_hazard(records, group, {"control", "exposed (HR 2)"}).save_svg("build/na-groups.svg");
+}
+```
+// result_begin: markdown
+\image(figures/na-groups.svg)
+// result_end
+\caption(Nelson–Aalen cumulative hazards with 95% bands for two simulated Weibull groups (left), and log cumulative hazard against log time (right).)
+\alttext(Left: two rising step curves over times 0 to 2.2; the exposed group (red) climbs to about 5.4 and the control group (blue) to about 3.3, with shaded bands that widen late. Right: log H(t) against log time for each group, two roughly straight, parallel staircases of points from about −5 to 1.5, the red one consistently above the blue one.)
+
+On the log scale the two curves run parallel about 0.7 apart, close to
+\(\log 2=0.69\), and both are close to straight with slope near the shape
+1.5. Proportional hazards would fail if the curves converged, diverged or
+crossed; they only look ragged in the first few events, where each step is a
+single event.
+
+
 [Aalen (1978)|https://doi.org/10.1214/aos/1176344247] · [Nelson (1972)|https://doi.org/10.1080/00401706.1972.10488991]

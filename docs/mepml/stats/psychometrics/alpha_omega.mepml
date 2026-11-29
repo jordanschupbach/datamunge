@@ -217,6 +217,89 @@ The simulation separates the bias of each coefficient from its sampling error:
 
 The figure shows that at n = 100 the sampling spread of either coefficient (10%–90% range about ±0.04–0.05) is larger than the alpha–omega gap in all but strongly congeneric scales.
 
+>> Item analysis of the example scale
+
+The item statistics in the first table, drawn.
+
+```{cpp, id=rel-items, file="figures/alpha_items.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/reliability.hpp>
+#include <datamunge/stats/psychometric_plots.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+struct Population {
+    const char* name;
+    std::vector<double> lambda;
+    bool skewed;
+    double error_cov;  // covariance of the errors of items 5 and 6
+};
+
+Matrix sample(dm::random::SplitMix64& rng, const Population& pop, std::size_t n) {
+    const std::size_t p = pop.lambda.size();
+    Matrix x(n, p, 0.0);
+    auto error = [&] {  // mean 0, variance 1
+        if (!pop.skewed) return rng.normal();
+        const double z = rng.normal();
+        return (z * z - 1) / std::sqrt(2.0);
+    };
+    for (std::size_t i = 0; i < n; ++i) {
+        const double f = rng.normal(), shared = error();
+        for (std::size_t j = 0; j < p; ++j) {
+            double psi = 1 - pop.lambda[j] * pop.lambda[j];
+            double e = 0;
+            if (j >= p - 2 && pop.error_cov > 0) {
+                e += std::sqrt(pop.error_cov) * shared;
+                psi -= pop.error_cov;
+            }
+            x(i, j) = pop.lambda[j] * f + e + std::sqrt(psi) * error();
+        }
+    }
+    return x;
+}
+
+// Population alpha and true sum-score reliability.
+std::pair<double, double> truth(const Population& pop) {
+    const double p = static_cast<double>(pop.lambda.size());
+    // Unit-variance items: var(sum) = (sum l)^2 + sum psi + 2 * error covariance.
+    double sl = 0, total = p + 2 * pop.error_cov;
+    for (const double l : pop.lambda) sl += l, total -= l * l;
+    total += sl * sl;
+    const double alpha = p / (p - 1) * (1 - p / total);
+    return {alpha, sl * sl / total};
+}
+
+int main() {
+    // The example scale above: six congeneric items, n = 150.
+    dm::random::SplitMix64 rng(8);
+    const Population example{"", {0.9, 0.8, 0.7, 0.6, 0.5, 0.4}, false, 0.0};
+    const Matrix x = sample(rng, example, 150);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_item_total(dm::stats::cronbach_alpha(x), {"Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6"})
+        .save_svg("build/alpha_items.svg");
+}
+```
+// result_begin: markdown
+\image(figures/alpha_items.svg)
+// result_end
+\caption(Item analysis of the six-item example: each item's corrected item–rest correlation, and Cronbach's alpha with that item deleted against the alpha of all six items (vertical line) and its 95% asymptotic interval (grey band).)
+\alttext(Left: horizontal bars of item–rest correlations falling from 0.78 for item 1 to 0.35 for item 6, all to the right of a reference line at 0.3. Right: alpha if deleted is 0.73 for items 1 and 2, 0.75 for item 3 and 0.80 for item 4, all left of the overall alpha line at 0.808; items 5 and 6 are red points at 0.811 and 0.825, just to the right of it. All six lie within or near the band from 0.761 to 0.855.)
+
+Deleting item 5 or 6 would raise alpha slightly, but by far less than the
+width of its confidence interval. Alpha rewards items that resemble the
+others, not items that measure the trait: these two items still have
+loadings of 0.45 and 0.37, and omega, which weights by the loadings, is
+higher with them than alpha is without them.
+
+
 >> Practical guidance
 
 - Report omega from a one-factor model together with the model's fit, and alpha for comparability with earlier work. With roughly equal loadings the two coincide, and the difference only matters when loadings vary a lot.

@@ -1,4 +1,7 @@
 #include <datamunge/stats/mlp_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -14,9 +17,7 @@ namespace datamunge::stats {
 
 namespace {
 
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 std::string format_stat(double v, int precision = 4) {
     if (std::isnan(v)) return "NaN";
@@ -382,7 +383,7 @@ graphics::RPlot MLPClassifier::plot_decision_regions(const std::string& x_featur
         }
     }
     for (std::size_t c = 0; c < classes_.size(); ++c) {
-        auto color = kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))];
+        auto color = graphics::class_color(c);
         color.r = static_cast<std::uint8_t>(std::min(255, color.r + (255 - color.r) * 3 / 4));
         color.g = static_cast<std::uint8_t>(std::min(255, color.g + (255 - color.g) * 3 / 4));
         color.b = static_cast<std::uint8_t>(std::min(255, color.b + (255 - color.b) * 3 / 4));
@@ -402,3 +403,13 @@ graphics::RPlot MLPClassifier::plot_loss_curve() const {
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout MLPClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion, plot_loss_curve()});
+}
+
+}  // namespace datamunge::stats

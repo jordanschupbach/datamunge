@@ -318,6 +318,24 @@ Diagram& Diagram::polygon(std::vector<DiagramPoint> points, RGB fill, DiagramStr
   return *this;
 }
 
+Diagram& Diagram::raster(DiagramPoint top_left, double cell_width, double cell_height, std::size_t columns, std::vector<RGB> cells) {
+  check_point(top_left);
+  positive(cell_width);
+  positive(cell_height);
+  if (columns == 0 || cells.empty() || cells.size() % columns != 0)
+    throw std::invalid_argument("Diagram: raster cells must fill whole rows");
+  for (const auto& c : cells) check_color(c);
+  const double rows = static_cast<double>(cells.size() / columns);
+  Item item;
+  item.kind    = "raster";
+  item.points  = {{top_left.x * unit_, top_left.y * unit_},
+                  {(top_left.x + cell_width * static_cast<double>(columns)) * unit_, (top_left.y - cell_height * rows) * unit_}};
+  item.cells   = std::move(cells);
+  item.columns = columns;
+  items_.push_back(std::move(item));
+  return *this;
+}
+
 Diagram& Diagram::ellipse(
     DiagramPoint  centre,
     double        radius_x,
@@ -398,6 +416,11 @@ Diagram& Diagram::connect(
   return *this;
 }
 
+double Diagram::measure_text(const std::string& line, double font_size) {
+  positive(font_size);
+  return text_width(line, font_size);
+}
+
 std::string Diagram::to_svg() const {
   if (items_.empty())
     throw std::runtime_error("Diagram: cannot render an empty diagram");
@@ -451,7 +474,41 @@ std::string Diagram::to_svg() const {
       out << " stroke-dasharray=\"6 4\"";
   };
   for (const auto& item : items_) {
-    if (item.kind == "path" || item.kind == "polygon") {
+    if (item.kind == "raster") {
+      // One path per colour; each horizontal run of a colour becomes one rectangle.
+      const double x0 = px(item.points[0].x), y0 = py(item.points[0].y);
+      const std::size_t cols = item.columns, rows = item.cells.size() / cols;
+      const double cw = (item.points[1].x - item.points[0].x) / static_cast<double>(cols),
+                   ch = (item.points[0].y - item.points[1].y) / static_cast<double>(rows);
+      std::vector<std::pair<int, std::string>> runs;  // colour key, path data (first-seen order)
+      std::ostringstream d;
+      d.imbue(std::locale::classic());
+      d << std::fixed << std::setprecision(2);
+      for (std::size_t r = 0; r < rows; ++r)
+        for (std::size_t c = 0; c < cols;) {
+          const auto& a = item.cells[r * cols + c];
+          std::size_t e = c + 1;
+          while (e < cols) {
+            const auto& b = item.cells[r * cols + e];
+            if (b.r != a.r || b.g != a.g || b.b != a.b) break;
+            ++e;
+          }
+          const int key = (a.r << 16) | (a.g << 8) | a.b;
+          auto it = std::find_if(runs.begin(), runs.end(), [&](const auto& p) { return p.first == key; });
+          if (it == runs.end()) runs.push_back({key, {}}), it = runs.end() - 1;
+          d.str("");
+          // Rectangles overlap their right and lower neighbours by a fraction of a pixel so
+          // anti-aliasing leaves no hairline seams between cells.
+          constexpr double overlap = 0.35;
+          d << 'M' << x0 + static_cast<double>(c) * cw << ' ' << y0 + static_cast<double>(r) * ch << 'h' << static_cast<double>(e - c) * cw + overlap
+            << 'v' << ch + overlap << 'h' << -(static_cast<double>(e - c) * cw + overlap) << 'z';
+          it->second += d.str();
+          c = e;
+        }
+      for (const auto& [key, data] : runs)
+        out << "<path d=\"" << data << "\" fill=\"rgb(" << (key >> 16) << ',' << ((key >> 8) & 255) << ',' << (key & 255)
+            << ")\"/>\n";
+    } else if (item.kind == "path" || item.kind == "polygon") {
       out << (item.kind == "path" ? "<polyline points=\"" : "<polygon points=\"");
       for (const auto p : item.points)
         out << px(p.x) << ',' << py(p.y) << ' ';

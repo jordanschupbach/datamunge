@@ -140,4 +140,54 @@ Without outliers, a seasonal window of 13 recovers the growing seasonal amplitud
 
 The trend span (21 months here, the default \(1.5p/(1-1.5/n_s)\) rounded up to an odd number) sets how sharp a level shift the trend can follow. A shorter `trend_window` tracks breaks faster but leaves more noise in the trend. Non-robust fits match R's `stats::stl` to 1e-10. R's Fortran partial sort sometimes returns a slightly different median of the absolute residuals, so robust fits are instead checked against `statsmodels` STL, which uses the exact median.
 
+> The decomposition in panels
+
+`plot_decomposition` stacks the data and the three components of the
+robust fit. Each panel carries a grey bar of the same height in data units,
+so a short bar marks a panel drawn on a large scale. The series is the
+simulation above (6% outliers, a level shift near month 80 and a seasonal
+amplitude growing by half), drawn afresh.
+
+```{cpp, id=stl-panels, file="figures/stl-panels.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    std::mt19937_64 random(7);
+    std::normal_distribution<double> noise(0, .25);
+    std::bernoulli_distribution outlier(.06);
+    std::uniform_real_distribution<double> shock(2.5, 4);
+    std::vector<double> y;
+    for (int t = 0; t < 144; ++t) {
+        const double trend = 10 + .02 * t - 1.5 / (1 + std::exp(-(t - 80) / 1.5));
+        const double month = 2 * std::numbers::pi * (t % 12) / 12;
+        const double seasonal = (1 + .5 * t / 143.0) * (std::sin(month) + .4 * std::cos(2 * month));
+        double e = noise(random);
+        if (outlier(random)) e += (random() % 2 ? 1 : -1) * shock(random);
+        y.push_back(trend + seasonal + e);
+    }
+    const auto d = dm::stats::stl_decomposition(y, {.period = 12, .seasonal_window = 13, .robust = true});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_decomposition(y, d).save_svg("build/stl-panels.svg");
+}
+```
+// result_begin: markdown
+\image(figures/stl-panels.svg)
+// result_end
+\caption(Robust STL decomposition of a simulated monthly series with 6% outliers: data, trend, seasonal and remainder, each with a grey scale bar spanning 1.33 units.)
+\alttext(Four stacked panels over 144 months. Data: a seasonal series around 10 to 12 with spikes down to 5 and up to 14. Trend: a smooth curve rising from 9.7 to 11.3 by month 70, dropping to 10.4 around months 80 to 90, then rising to 11.3. Seasonal: a regular yearly wave whose trough deepens from −1.6 to −1.8. Remainder: vertical spikes near zero with about a dozen large ones between −4.3 and 4.2. The grey scale bars are short on the data and remainder panels and tall on the trend panel.)
+
+The robust weights leave the outliers in the remainder, where they stand out
+as isolated spikes of 2.5 to 4.3 units. They do not bend the trend or the
+seasonal term. The trend's tall scale bar shows that it moves by only 1.6
+units in all, so its dip after month 80 (the level shift) is small next to
+the seasonal swing of about 2.8 units.
+
+
 [Cleveland, Cleveland, McRae and Terpenning (1990)|https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf]

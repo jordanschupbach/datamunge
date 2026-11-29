@@ -1,0 +1,408 @@
+//? Title: Choosing and Comparing Models by Resampling
+//? Subtitle: Learning and validation curves, fold scores, hyperparameter searches, nested cross-validation, corrected comparisons and the bias–variance trade-off
+//? Exports: both
+//? Lang: en-GB
+
+\abstract(
+Resampling answers three questions about a model. Would it improve with more
+data? Which settings should it use? Is it better than another model? Every
+function in this report takes the model as a callback that fits on given
+training rows and scores given evaluation rows, so the figures work for any
+model. We use k-nearest-neighbour and linear discriminant classifiers on Iris
+and score them by accuracy. A simulated regression with a known truth splits
+the error into squared bias, variance and noise.
+)
+
+\toc
+
+> Shared setup
+
+Each block below starts with the same helper. It builds a data frame from any
+subset of Iris rows and the first \(p\) measurements, ordered petal width,
+petal length, sepal length, sepal width. It also scores a fitted classifier by
+accuracy.
+
+```{cpp, eval="no"}
+const auto iris = dm::datasets::iris();
+const std::vector<std::string> cols{"Petal.Width", "Petal.Length", "Sepal.Length", "Sepal.Width"};
+const auto species = iris.get_column<std::string>("Species").values();
+auto frame = [&](const std::vector<std::size_t>& rows, std::size_t p) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t c = 0; c < p; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        std::vector<double> x;
+        for (auto i : rows) x.push_back(v[i]);
+        d.add_column(cols[c], x);
+    }
+    std::vector<std::string> y;
+    for (auto i : rows) y.push_back(species[i]);
+    d.add_column("Species", y);
+    return d;
+};
+auto formula = [&](std::size_t p) {
+    std::string f = "Species ~ " + cols[0];
+    for (std::size_t c = 1; c < p; ++c) f += " + " + cols[c];
+    return f;
+};
+auto accuracy = [&](const auto& model, const std::vector<std::size_t>& rows, std::size_t p) {
+    const auto pred = model.predict(frame(rows, p));
+    double hit = 0;
+    for (std::size_t k = 0; k < rows.size(); ++k) hit += pred[k] == species[rows[k]];
+    return hit / rows.size();
+};
+auto knn = [&](std::size_t k, std::size_t p) {
+    return [&, k, p](const std::vector<std::size_t>& tr, const std::vector<std::size_t>& te) {
+        const dm::stats::KNNClassifier m(frame(tr, p), formula(p), {.k = std::min(k, tr.size())});
+        return std::array<double, 2>{accuracy(m, tr, p), accuracy(m, te, p)};
+    };
+};
+```
+
+> Learning and validation curves
+
+The learning curve fits 5-nearest neighbours on all four measurements, using
+growing shares of each fold's training rows. The validation curve varies
+\(k\). Larger \(k\) gives a smoother, simpler classifier. The
+one-standard-error rule therefore picks the largest \(k\) whose mean accuracy
+is within one standard error of the best.
+
+```{cpp, results="markdown", file="figures/selection_curves.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+namespace s = dm::stats;
+const auto iris = dm::datasets::iris();
+const std::vector<std::string> cols{"Petal.Width", "Petal.Length", "Sepal.Length", "Sepal.Width"};
+const auto species = iris.get_column<std::string>("Species").values();
+auto frame = [&](const std::vector<std::size_t>& rows, std::size_t p) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t c = 0; c < p; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        std::vector<double> x;
+        for (auto i : rows) x.push_back(v[i]);
+        d.add_column(cols[c], x);
+    }
+    std::vector<std::string> y;
+    for (auto i : rows) y.push_back(species[i]);
+    d.add_column("Species", y);
+    return d;
+};
+auto formula = [&](std::size_t p) {
+    std::string f = "Species ~ " + cols[0];
+    for (std::size_t c = 1; c < p; ++c) f += " + " + cols[c];
+    return f;
+};
+auto accuracy = [&](const auto& model, const std::vector<std::size_t>& rows, std::size_t p) {
+    const auto pred = model.predict(frame(rows, p));
+    double hit = 0;
+    for (std::size_t k = 0; k < rows.size(); ++k) hit += pred[k] == species[rows[k]];
+    return hit / rows.size();
+};
+auto knn = [&](std::size_t k, std::size_t p) {
+    return [&, k, p](const std::vector<std::size_t>& tr, const std::vector<std::size_t>& te) {
+        const dm::stats::KNNClassifier m(frame(tr, p), formula(p), {.k = std::min(k, tr.size())});
+        return std::array<double, 2>{accuracy(m, tr, p), accuracy(m, te, p)};
+    };
+};
+
+const auto lc = s::learning_curve(150, knn(5, 4), {0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0}, 10, 3);
+std::vector<double> ks;
+for (int k = 1; k <= 61; k += 4) ks.push_back(k);
+const auto vc = s::validation_curve(150, ks, [&](double k, const auto& tr, const auto& te) {
+    return knn(static_cast<std::size_t>(k), 4)(tr, te); }, {.folds = 10, .seed = 3});
+std::print("Validation accuracy is highest at k = {} ({:.3f} ± {:.3f}); the one-standard-error rule picks k = {} ({:.3f}).\n",
+           vc.params[vc.best], vc.valid_mean[vc.best], vc.valid_se[vc.best], vc.params[vc.one_se], vc.valid_mean[vc.one_se]);
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(1, 2).size(1250, 470)
+    .add(s::plot_learning_curve(lc, "Accuracy"))
+    .add(s::plot_validation_curve(vc, "k (neighbours)"))
+    .fit_panels().save_svg("build/selection_curves.svg");
+}
+```
+// result_begin: markdown
+Validation accuracy is highest at k = 13 (0.960 ± 0.023); the one-standard-error rule picks k = 25 (0.940).
+\image(figures/selection_curves.svg)
+// result_end
+\caption(Left: training and 10-fold validation accuracy of 5-nearest neighbours against the number of training flowers, with ±1 SD ribbons over folds. Right: training accuracy and validation accuracy ± standard error against \(k\), with the best value (red line) and the one-standard-error choice (grey line).)
+\alttext(Two panels. On the left the validation curve rises steeply from small training sets and flattens just below the training curve. On the right training accuracy falls from one as k grows, validation accuracy stays high for moderate k and then declines, and two vertical lines mark the best and the one-standard-error k.)
+
+> Fold scores and corrected comparisons
+
+Three classifiers are scored on the same ten folds: 5-nearest neighbours,
+25-nearest neighbours and linear discriminant analysis. The folds share
+training rows, so the naive paired t interval is too narrow. The Nadeau–Bengio
+correction inflates the variance by \(n_\text{test}/n_\text{train} = 1/9\).
+
+```{cpp, results="markdown", file="figures/selection_compare.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+namespace s = dm::stats;
+const auto iris = dm::datasets::iris();
+const std::vector<std::string> cols{"Petal.Width", "Petal.Length", "Sepal.Length", "Sepal.Width"};
+const auto species = iris.get_column<std::string>("Species").values();
+auto frame = [&](const std::vector<std::size_t>& rows, std::size_t p) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t c = 0; c < p; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        std::vector<double> x;
+        for (auto i : rows) x.push_back(v[i]);
+        d.add_column(cols[c], x);
+    }
+    std::vector<std::string> y;
+    for (auto i : rows) y.push_back(species[i]);
+    d.add_column("Species", y);
+    return d;
+};
+auto formula = [&](std::size_t p) {
+    std::string f = "Species ~ " + cols[0];
+    for (std::size_t c = 1; c < p; ++c) f += " + " + cols[c];
+    return f;
+};
+auto accuracy = [&](const auto& model, const std::vector<std::size_t>& rows, std::size_t p) {
+    const auto pred = model.predict(frame(rows, p));
+    double hit = 0;
+    for (std::size_t k = 0; k < rows.size(); ++k) hit += pred[k] == species[rows[k]];
+    return hit / rows.size();
+};
+
+const auto folds = s::kfold_indices(150, 10, 11);
+std::vector<std::vector<double>> scores(3);
+for (const auto& te : folds) {
+    std::vector<std::size_t> tr;
+    for (std::size_t i = 0; i < 150; ++i)
+        if (!std::ranges::binary_search(te, i)) tr.push_back(i);
+    scores[0].push_back(accuracy(s::KNNClassifier(frame(tr, 4), formula(4), {.k = 5}), te, 4));
+    scores[1].push_back(accuracy(s::KNNClassifier(frame(tr, 4), formula(4), {.k = 25}), te, 4));
+    scores[2].push_back(accuracy(s::LDA(frame(tr, 4), formula(4)), te, 4));
+}
+const std::vector<std::string> names{"5-NN", "25-NN", "LDA"};
+std::print("| comparison | mean difference | corrected 95% interval | p |\n| :--- | ---: | :---: | ---: |\n");
+for (std::size_t m : {0, 1}) {
+    const auto c = s::corrected_comparison(scores[m], scores[2], 1.0 / 9);
+    std::print("| {} − LDA | {:+.4f} | [{:+.4f}, {:+.4f}] | {:.3f} |\n", names[m], c.mean_difference, c.lower, c.upper, c.p_value);
+}
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(1, 2).size(1250, 440)
+    .add(s::plot_fold_scores(scores, names, "Accuracy"))
+    .add(s::plot_model_comparison(scores, names, 2, 1.0 / 9))
+    .fit_panels().save_svg("build/selection_compare.svg");
+}
+```
+// result_begin: markdown
+| comparison | mean difference | corrected 95% interval | p |
+| :--- | ---: | :---: | ---: |
+| 5-NN − LDA | -0.0267 | [-0.0624, +0.0091] | 0.126 |
+| 25-NN − LDA | -0.0267 | [-0.0851, +0.0318] | 0.329 |
+\image(figures/selection_compare.svg)
+// result_end
+\caption(Left: accuracy of each classifier on each of the ten folds as boxes and points, with grey lines joining the same fold across models and the mean accuracy in each label. Right: Nadeau–Bengio corrected 95% intervals for each model's accuracy minus that of LDA. Grey means the interval covers zero.)
+\alttext(Two panels. On the left three boxes of fold accuracies sit high, between about 0.87 and 1, with grey lines joining matching folds. On the right two grey horizontal intervals straddle the vertical zero line.)
+
+> Searching two hyperparameters
+
+The grid crosses \(k\) with the number of measurements used. A random search
+over the same space then draws 40 trials. It is shown as the best score so far
+and as parallel coordinates. Nested cross-validation selects \(k\) inside each
+outer training set, so the outer scores estimate the accuracy of the whole
+selection procedure rather than of one tuned model.
+
+```{cpp, results="markdown", file="figures/selection_search.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+namespace s = dm::stats;
+const auto iris = dm::datasets::iris();
+const std::vector<std::string> cols{"Petal.Width", "Petal.Length", "Sepal.Length", "Sepal.Width"};
+const auto species = iris.get_column<std::string>("Species").values();
+auto frame = [&](const std::vector<std::size_t>& rows, std::size_t p) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t c = 0; c < p; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        std::vector<double> x;
+        for (auto i : rows) x.push_back(v[i]);
+        d.add_column(cols[c], x);
+    }
+    std::vector<std::string> y;
+    for (auto i : rows) y.push_back(species[i]);
+    d.add_column("Species", y);
+    return d;
+};
+auto formula = [&](std::size_t p) {
+    std::string f = "Species ~ " + cols[0];
+    for (std::size_t c = 1; c < p; ++c) f += " + " + cols[c];
+    return f;
+};
+auto accuracy = [&](const auto& model, const std::vector<std::size_t>& rows, std::size_t p) {
+    const auto pred = model.predict(frame(rows, p));
+    double hit = 0;
+    for (std::size_t k = 0; k < rows.size(); ++k) hit += pred[k] == species[rows[k]];
+    return hit / rows.size();
+};
+auto knn = [&](std::size_t k, std::size_t p) {
+    return [&, k, p](const std::vector<std::size_t>& tr, const std::vector<std::size_t>& te) {
+        const dm::stats::KNNClassifier m(frame(tr, p), formula(p), {.k = std::min(k, tr.size())});
+        return std::array<double, 2>{accuracy(m, tr, p), accuracy(m, te, p)};
+    };
+};
+const auto folds = s::kfold_indices(150, 5, 5);
+auto cv = [&](std::size_t k, std::size_t p) {
+    double sum = 0;
+    for (const auto& te : folds) {
+        std::vector<std::size_t> tr;
+        for (std::size_t i = 0; i < 150; ++i)
+            if (!std::ranges::binary_search(te, i)) tr.push_back(i);
+        sum += knn(k, p)(tr, te)[1] / folds.size();
+    }
+    return sum;
+};
+const std::vector<double> kgrid{1, 3, 5, 9, 15, 25, 41}, pgrid{1, 2, 3, 4};
+std::vector<std::vector<double>> grid;
+for (double p : pgrid) {
+    grid.emplace_back();
+    for (double k : kgrid) grid.back().push_back(cv(static_cast<std::size_t>(k), static_cast<std::size_t>(p)));
+}
+std::mt19937 gen(8);
+std::uniform_int_distribution<int> kd(1, 60), pd(1, 4);
+std::vector<std::vector<double>> trials;
+std::vector<double> trial_scores;
+for (int t = 0; t < 40; ++t) {
+    const int k = kd(gen), p = pd(gen);
+    trials.push_back({static_cast<double>(k), static_cast<double>(p)});
+    trial_scores.push_back(cv(k, p));
+}
+std::print("Best random-search trial: {:.3f} (k = {}, {} measurements).\n", *std::ranges::max_element(trial_scores),
+           trials[std::ranges::max_element(trial_scores) - trial_scores.begin()][0],
+           trials[std::ranges::max_element(trial_scores) - trial_scores.begin()][1]);
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(1, 3).size(1700, 520)
+    .add(s::plot_hyperparameter_grid(kgrid, pgrid, grid, "k", "measurements"))
+    .add(s::plot_search_history(trial_scores))
+    .add(s::plot_trials_parallel(trials, {"k", "measurements"}, trial_scores))
+    .fit_panels().save_svg("build/selection_search.svg");
+}
+```
+// result_begin: markdown
+Best random-search trial: 0.967 (k = 4, 2 measurements).
+\image(figures/selection_search.svg)
+// result_end
+\caption(Left: 5-fold accuracy over the grid of \(k\) and the number of measurements, with the best cell outlined. Centre: each random-search trial's accuracy and the best so far. Right: the same trials in parallel coordinates, coloured by accuracy.)
+\alttext(Three panels. The heatmap is darkest in the one-measurement row and brightest for two to four measurements at small to moderate k, with one cell outlined in red. The search history climbs in a few steps to a plateau. The parallel-coordinate lines show that the best trials, in yellow, use two or more measurements and small k.)
+
+```{cpp, results="markdown", file="figures/selection_nested.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+namespace s = dm::stats;
+const auto iris = dm::datasets::iris();
+const std::vector<std::string> cols{"Petal.Width", "Petal.Length", "Sepal.Length", "Sepal.Width"};
+const auto species = iris.get_column<std::string>("Species").values();
+auto frame = [&](const std::vector<std::size_t>& rows, std::size_t p) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t c = 0; c < p; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        std::vector<double> x;
+        for (auto i : rows) x.push_back(v[i]);
+        d.add_column(cols[c], x);
+    }
+    std::vector<std::string> y;
+    for (auto i : rows) y.push_back(species[i]);
+    d.add_column("Species", y);
+    return d;
+};
+auto formula = [&](std::size_t p) {
+    std::string f = "Species ~ " + cols[0];
+    for (std::size_t c = 1; c < p; ++c) f += " + " + cols[c];
+    return f;
+};
+auto accuracy = [&](const auto& model, const std::vector<std::size_t>& rows, std::size_t p) {
+    const auto pred = model.predict(frame(rows, p));
+    double hit = 0;
+    for (std::size_t k = 0; k < rows.size(); ++k) hit += pred[k] == species[rows[k]];
+    return hit / rows.size();
+};
+auto knn = [&](std::size_t k, std::size_t p) {
+    return [&, k, p](const std::vector<std::size_t>& tr, const std::vector<std::size_t>& te) {
+        const dm::stats::KNNClassifier m(frame(tr, p), formula(p), {.k = std::min(k, tr.size())});
+        return std::array<double, 2>{accuracy(m, tr, p), accuracy(m, te, p)};
+    };
+};
+const std::vector<double> kgrid{1, 3, 5, 9, 15, 25, 41};
+const auto nested = s::nested_cross_validation(150, kgrid, [&](double k, const auto& tr, const auto& te) {
+    return knn(static_cast<std::size_t>(k), 4)(tr, te); }, 5, 5, false, 21);
+double outer = 0;
+for (double v : nested.outer_score) outer += v / nested.outer_score.size();
+std::print("Nested cross-validated accuracy of tuning k on four measurements: {:.3f}; selected k per outer fold:", outer);
+for (double k : nested.selected) std::print(" {}", k);
+std::print(".\n");
+std::filesystem::create_directories("build");
+s::plot_nested_cv(nested, "k").save_svg("build/selection_nested.svg");
+}
+```
+// result_begin: markdown
+Nested cross-validated accuracy of tuning k on four measurements: 0.953; selected k per outer fold: 9 5 9 1 5.
+\image(figures/selection_nested.svg)
+// result_end
+\caption(Nested cross-validation of \(k\): left, each outer fold's accuracy with the selected \(k\) and the mean ± standard error; right, the inner cross-validation curve of every outer fold with its chosen \(k\) marked.)
+\alttext(Two panels. On the left five coloured points lie near a red mean line inside a narrow band, each labelled with its selected k. On the right five coloured curves of inner accuracy against k overlap, each with a larger point at its chosen k.)
+
+> Bias and variance
+
+To split the error we need the truth. We draw 60 training sets of 80 points
+from \(y = \sin(2\pi x) + \varepsilon\) with \(\sigma_\varepsilon = 0.3\).
+We fit k-nearest-neighbour regression for each \(k\) and evaluate at 100 test
+points. Small \(k\) has little bias and much variance. Large \(k\) has the
+reverse.
+
+```{cpp, results="markdown", file="figures/selection_bias_variance.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::vector<double> xt, truth;
+    for (int i = 0; i < 100; ++i) xt.push_back((i + 0.5) / 100), truth.push_back(std::sin(2 * std::numbers::pi * xt.back()));
+    dm::dstruct::DataFrame test;
+    test.add_column("x", xt);
+    const std::vector<double> ks{1, 2, 3, 5, 8, 12, 18, 25, 35, 50};
+    std::vector<std::vector<std::vector<double>>> pred(ks.size());
+    std::mt19937 gen(4);
+    std::uniform_real_distribution<double> u;
+    std::normal_distribution<double> eps(0, 0.3);
+    for (int r = 0; r < 60; ++r) {
+        std::vector<double> x, y;
+        for (int i = 0; i < 80; ++i) x.push_back(u(gen)), y.push_back(std::sin(2 * std::numbers::pi * x.back()) + eps(gen));
+        dm::dstruct::DataFrame train;
+        train.add_column("x", x), train.add_column("y", y);
+        for (std::size_t c = 0; c < ks.size(); ++c)
+            pred[c].push_back(s::KNNRegressor(train, "y ~ x", {.k = static_cast<std::size_t>(ks[c])}).predict(test));
+    }
+    const auto bv = s::bias_variance(truth, pred, 0.09);
+    std::print("| k | squared bias | variance | expected error |\n| ---: | ---: | ---: | ---: |\n");
+    for (std::size_t c = 0; c < ks.size(); ++c)
+        std::print("| {} | {:.4f} | {:.4f} | {:.4f} |\n", ks[c], bv.bias2[c], bv.variance[c], bv.error[c]);
+    std::filesystem::create_directories("build");
+    s::plot_bias_variance(ks, bv, "k (neighbours)").size(860, 460).save_svg("build/selection_bias_variance.svg");
+}
+```
+// result_begin: markdown
+| k | squared bias | variance | expected error |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.0012 | 0.0882 | 0.1795 |
+| 2 | 0.0007 | 0.0449 | 0.1357 |
+| 3 | 0.0008 | 0.0310 | 0.1218 |
+| 5 | 0.0015 | 0.0203 | 0.1118 |
+| 8 | 0.0041 | 0.0145 | 0.1087 |
+| 12 | 0.0110 | 0.0124 | 0.1135 |
+| 18 | 0.0267 | 0.0111 | 0.1277 |
+| 25 | 0.0479 | 0.0092 | 0.1471 |
+| 35 | 0.0699 | 0.0085 | 0.1684 |
+| 50 | 0.1448 | 0.0128 | 0.2476 |
+\image(figures/selection_bias_variance.svg)
+// result_end
+\caption(Squared bias, variance, the noise variance 0.09 and their sum, the expected squared error, for k-nearest-neighbour regression across \(k\). Each is averaged over 100 test points and 60 training sets. The red line marks the \(k\) with the smallest expected error.)
+\alttext(Line chart against k. Variance falls steeply from a high value at k = 1, squared bias rises from near zero, the noise line is flat, and the black total error curve is U-shaped with its minimum marked at a moderate k.)

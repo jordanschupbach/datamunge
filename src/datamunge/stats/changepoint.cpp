@@ -5,6 +5,9 @@
 
 #include <cmath>
 #include <numbers>
+#include <map>
+#include <functional>
+#include <algorithm>
 #include <stdexcept>
 
 namespace datamunge::stats {
@@ -159,6 +162,57 @@ ChangepointResult pelt_changepoints(const std::vector<double>& x, const PeltOpti
         start = end;
     }
     return r;
+}
+
+std::vector<ChangepointPathStep> changepoint_penalty_path(const std::vector<double>& x, const PeltOptions& options,
+                                                          double min_penalty, double max_penalty) {
+    if (!(min_penalty >= 0) || !(max_penalty > min_penalty) || !std::isfinite(max_penalty))
+        throw std::invalid_argument("changepoint_penalty_path: need 0 <= min_penalty < max_penalty < infinity");
+    struct Run { std::size_t m; double q; std::vector<std::size_t> cps; };
+    std::map<double,Run> runs;
+    const auto run = [&](double beta) -> const Run& {
+        if (auto it = runs.find(beta); it != runs.end())
+            return it->second;
+        auto o = options;
+        o.penalty = ChangePenalty::manual;
+        o.penalty_value = beta;
+        const auto r = pelt_changepoints(x,o);
+        const std::size_t m = r.changepoints.size();
+        return runs.emplace(beta,Run{m,r.cost-static_cast<double>(m)*beta,r.changepoints}).first->second;
+    };
+    std::vector<std::pair<double,double>> stack{{min_penalty,max_penalty}};
+    while (!stack.empty()) {
+        const auto [b0,b1] = stack.back();
+        stack.pop_back();
+        const Run r0 = run(b0), r1 = run(b1);
+        if (r0.m <= r1.m+1)
+            continue;
+        const double crossing = (r1.q-r0.q)/static_cast<double>(r0.m-r1.m);
+        if (!(crossing > b0 && crossing < b1))
+            continue;
+        if (run(crossing).m != r1.m) {
+            stack.emplace_back(b0,crossing);
+            stack.emplace_back(crossing,b1);
+        }
+    }
+    // One segmentation per number of changes (the lowest cost), most changes first.
+    std::map<std::size_t,Run,std::greater<>> best;
+    for (const auto& [beta,r] : runs) {
+        auto it = best.find(r.m);
+        if (it == best.end() || r.q < it->second.q)
+            best.insert_or_assign(r.m,r);
+    }
+    std::vector<ChangepointPathStep> out;
+    for (const auto& [m,r] : best)
+        out.push_back({min_penalty,max_penalty,m,r.q,r.cps});
+    // Intervals from the lower envelope of the lines Q_m + m beta.
+    for (std::size_t i = 0; i+1 < out.size(); ++i) {
+        const double boundary = (out[i+1].cost-out[i].cost)/static_cast<double>(out[i].changes-out[i+1].changes);
+        out[i].penalty_high = std::clamp(boundary,min_penalty,max_penalty);
+        out[i+1].penalty_low = out[i].penalty_high;
+    }
+    std::erase_if(out,[](const ChangepointPathStep& s) { return !(s.penalty_high > s.penalty_low); });
+    return out;
 }
 
 } // namespace datamunge::stats

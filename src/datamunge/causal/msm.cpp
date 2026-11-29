@@ -273,6 +273,11 @@ MsmFit fit_marginal_structural_model(const std::vector<double>& outcome, const l
     const double G = static_cast<double>(out.clusters);
     const double z = random::normal_quantile(0.5 + confidence / 2);
     out.coefficients = beta;
+    out.covariance.assign(p * p, 0.0);
+    for (const auto& bu : bread_u)
+        for (std::size_t a = 0; a < p; ++a)
+            for (std::size_t b = 0; b < p; ++b)
+                out.covariance[a * p + b] += bu[a] * bu[b] * G / (G - 1);
     for (std::size_t j = 0; j < p; ++j) {
         double v = 0;
         for (const auto& bu : bread_u)

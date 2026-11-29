@@ -260,6 +260,91 @@ J-transpose-r norm: 4.5932382e-08; training residual RMSE: 0.140645.
 \caption(The logistic example checks the same native damping rule on a different nonlinear family.)
 \alttext(Noisy logistic observations, the known generating mean and fitted curve share a plot. All residual-request losses and final Jacobian-gradient checks remain visible.)
 
+>> How sharply the logistic fit is determined
+
+A small gradient says the fit is stationary. It does not say how well
+each parameter is pinned down. `plot_sensitivity` slices the half SSE
+along each parameter through the fitted point, holding the other two
+fixed, and overlays the quadratic from the local second difference.
+The table gives the Gauss–Newton curvature JᵀJ and two standard
+errors: one with the other parameters fixed, √(s²/(JᵀJ)ᵢᵢ), which
+matches the slice, and the usual one, √(s² [(JᵀJ)⁻¹]ᵢᵢ), which lets
+the other parameters move.
+
+```{cpp, id=opt_lm_sensitivity, file="figures/opt_lm_sensitivity.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  const auto data = o::optimization_curve_data("logistic", 50, 43);
+  o::CurveResidual f(data, "logistic");
+  const auto run = o::trace_optimize<o::ResidualFunction>(f, o::LevenbergMarquardt(), {1, .1, 0});
+  const auto& x = run.coordinates;
+  const auto half_sse = [&](const std::vector<double>& p) {
+    double s = 0;
+    for (double r : f.residuals(p)) s += r * r;
+    return 0.5 * s;
+  };
+  // Gauss–Newton curvature JᵀJ at the fit, and its inverse (3 × 3, by cofactors).
+  const auto J = f.jacobian(x);
+  double A[3][3]{};
+  for (const auto& row : J)
+    for (int a = 0; a < 3; ++a)
+      for (int b = 0; b < 3; ++b) A[a][b] += row[a] * row[b];
+  const double det = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) +
+                     A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+  const double inv_diag[3]{(A[1][1] * A[2][2] - A[1][2] * A[2][1]) / det, (A[0][0] * A[2][2] - A[0][2] * A[2][0]) / det,
+                           (A[0][0] * A[1][1] - A[0][1] * A[1][0]) / det};
+  const double s2 = 2 * half_sse(x) / (50 - 3);  // residual variance estimate
+  const std::vector<std::string> names{"L (plateau)", "k (rate)", "mid (midpoint)"};
+  std::println("| parameter | fit | true | JᵀJ diagonal | SE with others fixed | SE with others refitted | (fit − true) / refitted SE |");
+  std::println("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+  const double truth[3]{10, 1.5, 5};
+  for (int a = 0; a < 3; ++a)
+    std::println("| {} | {:.4f} | {} | {:.4g} | {:.4f} | {:.4f} | {:.2f} |", names[a], x[a], truth[a], A[a][a], std::sqrt(s2 / A[a][a]), std::sqrt(s2 * inv_diag[a]),
+                 (x[a] - truth[a]) / std::sqrt(s2 * inv_diag[a]));
+  std::filesystem::create_directories("build");
+  auto l = o::plot_sensitivity(half_sse, x, {.half_widths = {1, 0.4, 0.4}, .names = names, .title = "Half SSE along each parameter through the Levenberg–Marquardt fit"});
+  for (std::size_t k = 0; k < 3; ++k) std::println("\n{}: {}.", names[k], l.panel(k).subtitle_text());
+  l.save("build/opt_lm_sensitivity.svg");
+}
+```
+// result_begin: markdown
+| parameter | fit | true | JᵀJ diagonal | SE with others fixed | SE with others refitted | (fit − true) / refitted SE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L (plateau) | 9.9666 | 10 | 21.28 | 0.0314 | 0.0403 | -0.83 |
+| k (rate) | 1.5829 | 1.5 | 26.92 | 0.0280 | 0.0316 | 2.62 |
+| mid (midpoint) | 5.0134 | 5 | 131 | 0.0127 | 0.0148 | 0.91 |
+
+L (plateau): curvature 21.277; rise 10.638 at −1, 10.638 at +1.
+
+k (rate): curvature 26.663; rise 3.249 at −0.4, 1.513 at +0.4.
+
+mid (midpoint): curvature 131.107; rise 10.432 at −0.4, 10.407 at +0.4.
+\image(figures/opt_lm_sensitivity.svg)
+// result_end
+\caption(Half SSE of the logistic fit along each parameter through the Levenberg–Marquardt solution (red dot), the other two held fixed: L over ±1, k and mid over ±0.4. Grey: the quadratic from the second difference at the fit.)
+\alttext(Three U-shaped curves with the red dot at the bottom. Left (L): a symmetric parabola rising from about 0.5 to about 11 at both ends; the grey quadratic lies under the blue curve. Middle (k): an asymmetric curve rising to about 3.7 on the left and 2.0 on the right, with the grey quadratic below it on the left and above it on the right. Right (mid): a symmetric parabola rising to about 11 over a much narrower range, with the quadratic on top of the curve.)
+
+All three slices have their lowest point at the fit, so it is a
+minimum along each axis. They differ in sharpness and shape. The
+residuals are linear in the plateau L, so its slice is an exact
+parabola: the half SSE rises by 10.638 at both −1 and +1, and the
+curvature 21.277 equals the JᵀJ diagonal 21.28. The midpoint is the
+best-determined parameter. Its curvature is 131.107, about six times
+that of L, and moving it by only 0.4 costs about as much as moving L by
+1. The rate k is the one where the quadratic picture fails: the half
+SSE rises by 3.249 at −0.4 but only 1.513 at +0.4, so a symmetric
+standard error understates how quickly a slower curve is ruled out and
+overstates it for a faster one. The table also shows what the slices
+cannot: with the other parameters refitted the standard errors grow,
+from 0.0314 to 0.0403 for L and from 0.0280 to 0.0316 for k, because
+the parameters are correlated. Against the known truth, L and mid are
+within one refitted standard error (−0.83 and 0.91), while k = 1.5829
+is 2.62 standard errors above 1.5.
+
+
 >> A tiny rejected proposal is not a stationarity certificate
 
 Return to the constant-curve control and compare initial damping .001, one and

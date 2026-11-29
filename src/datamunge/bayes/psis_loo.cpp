@@ -104,6 +104,8 @@ ParetoSmoothedWeights pareto_smoothed_importance_sampling(const std::vector<doub
                     lw[order[first + j]] = std::log(q + exp_cutoff);
                 }
                 out.tail_length = tail;
+                out.pareto_sigma = fit.sigma;
+                out.tail_cutoff = exp_cutoff;
             }
         }
     }
@@ -195,6 +197,29 @@ LooComparison loo_compare(const PsisLooResult& first, const PsisLooResult& secon
     for (const double d : diff)
         ss += (d - mean) * (d - mean);
     return {mean * static_cast<double>(n), std::sqrt(static_cast<double>(n) * ss / static_cast<double>(n - 1))};
+}
+
+std::vector<double> loo_pit(const std::vector<std::vector<double>>& log_likelihood,
+                            const std::vector<std::vector<double>>& predictive_cdf,
+                            const std::vector<double>& relative_efficiency) {
+    const std::size_t s = log_likelihood.size();
+    if (s < 2 || predictive_cdf.size() != s) throw std::invalid_argument("loo_pit: need matching draws (at least 2)");
+    const std::size_t n = log_likelihood[0].size();
+    for (std::size_t d = 0; d < s; ++d)
+        if (log_likelihood[d].size() != n || predictive_cdf[d].size() != n)
+            throw std::invalid_argument("loo_pit: rows differ in length");
+    if (!relative_efficiency.empty() && relative_efficiency.size() != n)
+        throw std::invalid_argument("loo_pit: one relative efficiency per observation");
+    std::vector<double> pit(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        std::vector<double> ratios(s);
+        for (std::size_t d = 0; d < s; ++d) ratios[d] = -log_likelihood[d][i];
+        const auto w = pareto_smoothed_importance_sampling(ratios, relative_efficiency.empty() ? 1.0 : relative_efficiency[i]);
+        double v = 0;
+        for (std::size_t d = 0; d < s; ++d) v += std::exp(w.log_weights[d]) * predictive_cdf[d][i];
+        pit[i] = std::clamp(v, 0.0, 1.0);
+    }
+    return pit;
 }
 
 } // namespace datamunge::bayes

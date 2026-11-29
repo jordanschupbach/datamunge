@@ -3,6 +3,9 @@
 ///        the large-sample k-NN risk.
 
 #include <datamunge/stats/knn_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
 
 #include <datamunge/plot/class_regions.hpp>
 
@@ -33,9 +36,7 @@ std::string format_stat(double v, int precision = 4) {
 }
 
 /// @brief Class colours, cycled.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 } // namespace
 
@@ -230,7 +231,7 @@ graphics::RPlot KNNClassifier::plot_classification(const dstruct::DataFrame& dat
             xs.push_back(*x);
             ys.push_back(*y);
         }
-        plot.points(xs, ys, classes_[c], kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
     }
 
     std::vector<double> mis_x, mis_y;
@@ -277,7 +278,7 @@ graphics::RPlot KNNClassifier::plot_decision_regions(const std::string& x_featur
     auto plot = graphics::RPlot::create();
     std::vector<graphics::RGB> fills;
     for (std::size_t c = 0; c < classes_.size(); ++c)
-        fills.push_back(graphics::tint(kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))], 0.8));
+        fills.push_back(graphics::tint(graphics::class_color(c), 0.8));
     std::vector<double> query(2);
     graphics::add_class_regions(
         plot,
@@ -296,7 +297,7 @@ graphics::RPlot KNNClassifier::plot_decision_regions(const std::string& x_featur
             xs.push_back(training_X_(i, xi));
             ys.push_back(training_X_(i, yi));
         }
-        plot.points(xs, ys, classes_[c], kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
     }
     plot.title("k-NN decision regions (k = " + std::to_string(options_.k) + ")").x_label(x_feature).y_label(y_feature);
     return plot;
@@ -322,3 +323,13 @@ double knn_asymptotic_risk(double eta, std::size_t k) {
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout KNNClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion});
+}
+
+}  // namespace datamunge::stats

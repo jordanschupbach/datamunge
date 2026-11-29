@@ -14,6 +14,7 @@ The example compares four doses with placebo; the group sizes are unequal. It th
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/stats/dunnett.hpp>
+#include <datamunge/stats/multiple_comparison_plots.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -80,23 +81,10 @@ int main() {
     std::println("| Bonferroni | {:.4f} |", double(any_bonferroni) / replicates);
     std::println("| Dunnett | {:.4f} |", double(any_dunnett) / replicates);
 
-    std::vector<double> position, estimate, lower, upper;
-    for (const auto& c : d.comparisons) {
-        position.push_back(double(c.treatment));
-        estimate.push_back(c.estimate);
-        lower.push_back(c.conf_low);
-        upper.push_back(c.conf_high);
-    }
-    auto plot = dm::graphics::RPlot::create();
-    plot.line({.5, 4.5}, {0, 0}, "No difference", {150, 154, 160}, 1)
-        .error_bars(position, lower, upper, .15, {26, 90, 147})
-        .points(position, estimate, "Difference from placebo", {26, 90, 147}, 6)
-        .title("95% simultaneous Dunnett intervals")
-        .x_label("Dose group (1 = 5 mg, 2 = 10 mg, 3 = 20 mg, 4 = 40 mg)")
-        .y_label("Reduction minus placebo (mmHg)")
-        .size(740, 420);
     std::filesystem::create_directories("build");
-    plot.save_svg("build/dunnett_intervals.svg");
+    dm::stats::plot_dunnett(d, {"Placebo", "5 mg", "10 mg", "20 mg", "40 mg"})
+        .x_label("Reduction minus placebo (mmHg)")
+        .save_svg("build/dunnett_intervals.svg");
 }
 ```
 // result_begin: markdown
@@ -117,7 +105,7 @@ Critical values with 42 error df: Dunnett 2.5565, Bonferroni 2.6098, unadjusted 
 \image(figures/dunnett_intervals.svg)
 // result_end
 \caption(Treatment-minus-placebo differences with 95% simultaneous Dunnett intervals; the 20 mg and 40 mg intervals exclude zero.)
-\alttext(Four intervals are plotted against dose group. The two lower doses have intervals that cross zero; the 20 mg and 40 mg intervals lie entirely above zero.)
+\alttext(Four horizontal intervals, one row per dose from 5 mg at the top to 40 mg at the bottom, with a vertical line at zero. The 5 mg and 10 mg intervals, in grey, cross zero; the 20 mg interval (1.54 to 10.33) and the 40 mg interval (3.51 to 12.57), in red, lie entirely to the right of zero. Subtitle: 2 of 4 intervals exclude 0; 95% family-wise level.)
 
 The 20 mg and 40 mg doses differ significantly from placebo after adjustment; the two lower doses do not. With 42 error degrees of freedom the Dunnett critical value is 2.557, compared with 2.610 for Bonferroni. Bonferroni ignores the positive correlation between the comparisons and is therefore conservative. In the null simulation its family-wise error rate is 4.4%, while Dunnett's is 5.1%, which agrees with 5% within simulation error (standard error 0.0015). Without adjustment, at least one false positive occurs in 16% of experiments.
 

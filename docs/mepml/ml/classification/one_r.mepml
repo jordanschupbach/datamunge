@@ -209,6 +209,59 @@ ZeroR on the identical frozen split:
 \caption(Training-only selected Titanic rule, identical-split ZeroR evaluation and raw held-out OneR confusion counts.)
 \alttext(The fitting pass uses624 training labels;267 separate test labels contribute only to evaluation. The chart reports counts rather than concealing class imbalance in one overall accuracy.)
 
+> The two classifiers as rule tables
+
+ZeroR and OneR are both rule sets, so they can be read the same way.
+`plot_rule_lists` draws each rule with the training rows it decides, its share
+of the rows, its training accuracy and the running share of rows decided. It
+also shows how many held-out rows each rule decided and how well it did on
+them. `one_r_rule_rows` reads the OneR rules and their counts from the
+training trace and adds an "otherwise" rule for values unseen in training.
+Rules less accurate than the overall training accuracy are highlighted.
+
+```{cpp, id=one_r-rules, file="figures/one_r-rules.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/rule_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    auto [train, test] = dm::stats::train_test_split(dm::datasets::titanic(), .3, 2024);
+    const auto fit = dm::algorithms::one_r_dataframe(train, {"Pclass", "SibSp", "Parch"}, "Survived");
+    const auto held = dm::algorithms::one_r_dataframe(test, fit.names, "Survived");
+    const auto trace = dm::algorithms::one_r_train_trace(fit.features, fit.labels);
+    const auto one_r = dm::stats::one_r_rule_rows(trace, fit.names, held.features, held.labels);
+    // ZeroR is a single unconditional rule.
+    const auto zero = dm::algorithms::zero_r_train(fit.labels);
+    std::size_t train_hit = 0, test_hit = 0;
+    for (int y : fit.labels) train_hit += y == zero.prediction;
+    for (int y : held.labels) test_hit += y == zero.prediction;
+    const std::vector<dm::stats::RuleRow> zero_r{{"(always)", std::to_string(zero.prediction), fit.labels.size(), train_hit,
+                                                  held.labels.size(), test_hit}};
+    const auto table = dm::stats::plot_rule_lists({{"ZeroR", zero_r}, {"OneR (Pclass)", one_r}},
+                                                  {.title = "Titanic survival: ZeroR and OneR rules", .show_test = true});
+    std::println("{}.", table.subtitle_text());
+    table.save_svg("build/one_r-rules.svg");
+}
+```
+// result_begin: markdown
+ZeroR: train 0.6138 (383 of 624), test 0.6217 (166 of 267) | OneR (Pclass): train 0.6859 (428 of 624), test 0.6629 (177 of 267) | orange: below the model's accuracy.
+\image(figures/one_r-rules.svg)
+// result_end
+\caption(ZeroR and OneR on the same Titanic split (624 training, 267 test passengers; 1 = survived), as rule tables. Each rule's coverage, share, correct count and accuracy are on the training rows; the last two columns are on the held-out rows. Orange rows are less accurate than their model overall.)
+\alttext(A table with five rules. ZeroR has one rule, always 0, covering all 624 training rows at accuracy 0.614 and the 267 test rows at 0.622. OneR on Pclass has four rules: Pclass 1 predicts 1 (149 rows, accuracy 0.651, test 0.582), Pclass 2 predicts 0 (121 rows, 0.529, test 0.524), Pclass 3 predicts 0 (354 rows, 0.754, test 0.766), and otherwise predicts 0 with no rows. The Pclass 1 and Pclass 2 rows are shaded orange.)
+
+OneR improves on ZeroR in only one place: the first rule, which predicts
+survival for first-class passengers and is right for 97 of 149. The other
+two classes get the same prediction as ZeroR. The model's gain comes from the
+fact that predicting death is more accurate for third class (0.754) than for
+second (0.529). The second-class rule is barely better than a coin, so the
+rule table locates the model's weak spot where the overall accuracy cannot.
+On held-out passengers the first-class rule drops to 0.582. That rule, not
+the dominant third-class rule, accounts for most of the gap between training
+accuracy (0.686) and test accuracy (0.663). The "otherwise" rule decided no
+passenger, because every test passenger's class was seen in training.
+
+
 > Unseen categories and complete input contracts
 
 The following model is trained on feature0→class0 and feature1→class1. Its tied

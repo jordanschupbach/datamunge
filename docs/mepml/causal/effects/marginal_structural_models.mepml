@@ -195,6 +195,132 @@ Weighting with stabilized treatment weights removes nearly all of the confoundin
 
 That spread is the cost of weighting. The censoring weights raise the SD from 0.055 to 0.084, and the cluster-robust standard error understates it (0.056), with 92% coverage. The weights' heavy right tail makes the weighted mean converge slowly, and the sandwich estimator sees too few large weights to measure their variability. Truncating the weights at the 1st and 99th percentiles cuts the SD by more than half, but reintroduces confounding bias (+0.08), so its intervals cover only 37% of the time. Truncation is a bias–variance trade-off to report as a sensitivity analysis, not a free improvement.
 
+>> Weights and the fitted model for one cohort
+
+`plot_msm` draws the two diagnostics of a marginal structural model:
+the distribution of the cumulative weights in each interval, and the
+fitted structural model as a dose-response curve with a band from the
+cluster-robust covariance (now returned as `MsmFit::covariance`). The
+cohort is a new draw of 2,000 people, weighted for treatment and
+censoring without truncation.
+
+```{cpp, id=msm-plot, file="figures/msm-plot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/msm.hpp>
+#include <datamunge/causal/msm_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+using dm::causal::MsmFamily;
+
+struct Cohort {
+    std::vector<std::size_t> id;
+    std::vector<int> a, c, t;
+    std::vector<double> l, a_prev;
+    std::vector<double> y;              // final outcome per person (NaN if dropped out)
+    std::vector<std::size_t> last_row;  // last row of each completer
+    std::vector<double> cum, l_sum;     // completers' cumulative treatment and lab-value sum
+};
+
+Cohort simulate(dm::random::SplitMix64& rng, std::size_t people) {
+    Cohort s;
+    for (std::size_t p = 0; p < people; ++p) {
+        const double u = rng.normal();
+        int previous = 0, cum = 0;
+        double l_sum = 0;
+        bool dropped = false;
+        for (int t = 0; t < 5 && !dropped; ++t) {
+            const double l = u - 0.8 * previous + 0.5 * rng.normal();
+            const double lp = -0.5 + 0.5 * l + 0.8 * previous;
+            const int a = rng.uniform01() < 1 / (1 + std::exp(-lp));
+            const int c = rng.uniform01() < 1 / (1 + std::exp(-(-3.0 + 0.9 * l)));
+            s.id.push_back(p);
+            s.t.push_back(t);
+            s.l.push_back(l);
+            s.a.push_back(a);
+            s.a_prev.push_back(previous);
+            s.c.push_back(c);
+            cum += a;
+            l_sum += l;
+            previous = a;
+            dropped = c == 1;
+        }
+        if (!dropped) {
+            s.last_row.push_back(s.id.size() - 1);
+            s.cum.push_back(cum);
+            s.l_sum.push_back(l_sum);
+            s.y.push_back(2 + u - cum + rng.normal());
+        }
+    }
+    return s;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(77);
+    const auto s = simulate(rng, 2000);
+    const std::size_t rows = s.id.size();
+    Matrix num(rows, 2), den(rows, 3), cnum(rows, 2), cden(rows, 3);
+    for (std::size_t i = 0; i < rows; ++i) {
+        num(i, 0) = den(i, 0) = s.a_prev[i];
+        num(i, 1) = den(i, 1) = cnum(i, 1) = cden(i, 1) = s.t[i];
+        den(i, 2) = cden(i, 2) = s.l[i];
+        cnum(i, 0) = cden(i, 0) = s.a[i];
+    }
+    const auto tw = dm::causal::longitudinal_weights(
+        s.id, {.event = s.a, .numerator = num, .denominator = den},
+        {.risk_set = dm::causal::WeightRiskSet::all_rows});
+    const auto cw = dm::causal::longitudinal_weights(
+        s.id, {.event = s.c, .numerator = cnum, .denominator = cden});
+    std::vector<double> w(rows), t(rows);
+    for (std::size_t i = 0; i < rows; ++i)
+        w[i] = tw.weights[i] * cw.weights[i], t[i] = s.t[i] + 1;
+    const std::size_t m = s.y.size();
+    Matrix x(m, 1);
+    std::vector<double> wy(m);
+    std::vector<std::size_t> who(m);
+    for (std::size_t k = 0; k < m; ++k) {
+        x(k, 0) = s.cum[k];
+        wy[k] = w[s.last_row[k]];
+        who[k] = s.id[s.last_row[k]];
+    }
+    const auto fit = dm::causal::fit_marginal_structural_model(s.y, x, wy, who, MsmFamily::linear);
+    std::println("Intercept {:.3f}, slope {:.3f} [{:.3f}, {:.3f}]; truth 2 and -1.", fit.coefficients[0],
+                 fit.coefficients[1], fit.lower[1], fit.upper[1]);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_msm(w, t, fit, MsmFamily::linear, {0, 1, 2, 3, 4, 5}, "Treated intervals")
+        .save_svg("build/msm-plot.svg");
+}
+```
+// result_begin: markdown
+Intercept 1.903, slope -0.926 [-1.009, -0.843]; truth 2 and -1.
+\image(figures/msm-plot.svg)
+// result_end
+\caption(One simulated cohort of 2,000: the cumulative stabilized treatment-times-censoring weights in each of the five intervals on a log scale (left), and the weighted linear MSM of the final outcome on the number of treated intervals with a 95% cluster-robust band (right).)
+\alttext(Left: five box plots at intervals 1 to 5; the boxes straddle zero on the log10 scale and widen slightly over time, the blue medians drift from about −0.04 to −0.09, the red mean points sit at about zero throughout, and the whiskers grow from about −0.53 to 0.39 in interval 1 to −0.7 to 0.6 in interval 5. Subtitle: means 0.97 to 1.03; largest weight 62.2. Right: a straight blue line falling from 1.90 at 0 treated intervals to about −2.7 at 5, with a narrow shaded band that widens slightly at the ends. Subtitle: slope −0.926 (−1.01, −0.843).)
+
+The mean weight stays within 3% of 1 in every interval, the check that
+the numerator and denominator models are compatible. The median falls
+below 1 and the spread widens as factors multiply over the intervals:
+the 99th percentile reaches 10^0.6, about 4, by interval 5, and a single
+person-interval carries a weight of 62. Such a weight is the reason the
+intervals in the table above undercover: a few people dominate the
+weighted fit, and the sandwich estimator sees too few of them to
+measure their influence. The fitted structural model is close to the
+truth \(E[Y^{\bar a}]=2-\mathrm{cum}(\bar a)\), with intercept 1.90 and
+slope −0.93. Its interval, −1.01 to −0.84, just covers −1. The straight
+line is an assumption of the MSM, not a finding. A model with a
+separate coefficient for each number of treated intervals would test
+it, but would need a dose-response plot of its own.
+
+
 >> Practical guidance
 
 - Model treatment with the full measured history (current and lagged confounders, previous treatment, time), and censoring the same way. Use only baseline covariates and treatment history in the numerators, and include the baseline covariates in the structural model too.

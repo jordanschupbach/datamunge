@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/linalg/qr.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/stats/glm.hpp>
 #include <iomanip>
@@ -907,3 +908,12 @@ void GLM::save_diagnostic_plots(const std::string& path_prefix) const {
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout GLM::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_normal_qq(), plot_scale_location(), plot_residuals_vs_leverage()};
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

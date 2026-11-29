@@ -1,0 +1,208 @@
+//? Title: Evaluating a Regression Model from Its Predictions
+//? Subtitle: Predicted against observed, residual checks, error curves, interval coverage and fitted surfaces
+//? Exports: both
+//? Lang: en-GB
+
+\abstract(
+Regression diagnostics need only observations, predictions and, for intervals,
+the interval bounds. That makes them model-agnostic. Every regressor's
+`plot_predicted_vs_actual()` and `plot_residuals_vs_fitted()` methods call the
+shared functions shown here. We predict Iris sepal length from the other three
+measurements with a linear model and a random forest, evaluate both on
+held-out flowers, and check the linear model's prediction intervals by their
+coverage.
+)
+
+\toc
+
+> Predictions, residuals and error curves
+
+Flowers with an even row index train both models and the other 75 test them.
+The regression error characteristic (REC) curve gives the share of test
+predictions within each absolute-error tolerance. The area over the curve is
+the mean absolute error. Predicting the training mean everywhere gives the
+baseline.
+
+```{cpp, results="markdown", file="figures/regeval_overview.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/regression_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> cols{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::dstruct::DataFrame train, test;
+    std::vector<std::vector<double>> tr(4), te(4);
+    for (std::size_t c = 0; c < 4; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        for (std::size_t i = 0; i < v.size(); ++i) (i % 2 ? te : tr)[c].push_back(v[i]);
+        train.add_column(cols[c], tr[c]), test.add_column(cols[c], te[c]);
+    }
+    const std::string formula = "Sepal.Length ~ Sepal.Width + Petal.Length + Petal.Width";
+    const s::LM lm(train, formula);
+    const s::RandomForestRegressor rf(train, formula);
+    const auto p_lm = lm.predict(test), p_rf = rf.predict(test);
+    const auto& y = te[0];
+    for (const auto& [name, p] : {std::pair{"linear model", p_lm}, std::pair{"random forest", p_rf}}) {
+        const auto sm = s::regression_summary(y, p);
+        std::print("- **{}** on {} test flowers: RMSE {:.3f} cm, MAE {:.3f} cm, R² {:.3f}, mean residual {:+.3f} cm.\n",
+                   name, sm.n, sm.rmse, sm.mae, sm.r2, sm.bias);
+    }
+    std::vector<double> resid(y.size());
+    for (std::size_t i = 0; i < y.size(); ++i) resid[i] = y[i] - p_lm[i];
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 2).size(1200, 980)
+        .add(s::plot_predicted_vs_actual(y, p_lm, {.title = "Linear model: held-out predictions"}))
+        .add(s::plot_residuals_vs_fitted(y, p_rf, {.title = "Random forest: held-out residuals"}))
+        .add(s::plot_residual_distribution(resid))
+        .add(s::plot_rec(y, {p_lm, p_rf}, {"linear model", "random forest"}))
+        .fit_panels().save_svg("build/regeval_overview.svg");
+}
+```
+// result_begin: markdown
+- **linear model** on 75 test flowers: RMSE 0.303 cm, MAE 0.241 cm, R² 0.873, mean residual +0.013 cm.
+- **random forest** on 75 test flowers: RMSE 0.385 cm, MAE 0.297 cm, R² 0.795, mean residual +0.066 cm.
+\image(figures/regeval_overview.svg)
+// result_end
+\caption(Top left: the linear model's held-out predictions against the observed sepal lengths, with the identity line and R² and RMSE in the subtitle. Top right: the random forest's held-out residuals against its predictions with a lowess smooth. Bottom left: the linear model's residuals as a density histogram with a kernel density and the fitted normal density. Bottom right: REC curves of both models and the mean-only baseline, with the area over each curve (the mean absolute error) in the legend.)
+\alttext(Four panels. The predicted-against-observed points scatter closely around the diagonal. The random-forest residuals scatter around zero with a nearly flat red smooth. The residual histogram is roughly bell-shaped, and its blue density curve follows the red normal curve. The two REC curves rise steeply and close together, well to the left of the grey mean-only curve.)
+
+> Residuals against each predictor
+
+A smooth that bends away from zero means the model misses curvature in that
+predictor.
+
+```{cpp, file="figures/regeval_predictors.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/regression_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    const s::LM lm(iris, "Sepal.Length ~ Sepal.Width + Petal.Length + Petal.Width");
+    const auto y = iris.get_column("Sepal.Length").values();
+    const auto fit = lm.predict(iris);
+    std::vector<double> resid(y.size());
+    for (std::size_t i = 0; i < y.size(); ++i) resid[i] = y[i] - fit[i];
+    const std::vector<std::string> names{"Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::vector<double>> cols;
+    for (const auto& n : names) cols.push_back(iris.get_column(n).values());
+    std::filesystem::create_directories("build");
+    s::plot_residuals_by_predictor(cols, names, resid, 3).save_svg("build/regeval_predictors.svg");
+}
+```
+// result_begin:
+// \image(figures/regeval_predictors.svg)
+// result_end
+\caption(Residuals of the linear model fitted to all 150 flowers against each of its three predictors, with lowess smooths.)
+\alttext(Three panels of residuals against sepal width, petal length and petal width. Each has a red smooth that stays close to the zero line.)
+
+> Prediction intervals: coverage and display
+
+A prediction interval at level \(1-\alpha\) should contain a share
+\(1-\alpha\) of new observations. The coverage plot evaluates the linear
+model's t intervals at seven levels on the test flowers. It compares them with
+naive intervals: the random forest's prediction plus or minus normal quantiles
+of its training residual standard deviation. The display plot shows each test
+flower's 90% interval.
+
+```{cpp, results="markdown", file="figures/regeval_intervals.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/regression_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> cols{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::dstruct::DataFrame train, test;
+    std::vector<std::vector<double>> tr(4), te(4);
+    for (std::size_t c = 0; c < 4; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        for (std::size_t i = 0; i < v.size(); ++i) (i % 2 ? te : tr)[c].push_back(v[i]);
+        train.add_column(cols[c], tr[c]), test.add_column(cols[c], te[c]);
+    }
+    const std::string formula = "Sepal.Length ~ Sepal.Width + Petal.Length + Petal.Width";
+    const s::LM lm(train, formula);
+    const s::RandomForestRegressor rf(train, formula);
+    const auto& y = te[0];
+    const s::IntervalAtLevel lm_pi = [&](double level) {
+        const auto p = lm.predict(test, s::PredictionInterval::Prediction, level);
+        return std::array<std::vector<double>, 2>{p.lower, p.upper};
+    };
+    const auto rf_train = rf.predict(train);
+    double ss = 0;
+    for (std::size_t i = 0; i < tr[0].size(); ++i) ss += (tr[0][i] - rf_train[i]) * (tr[0][i] - rf_train[i]);
+    const double sd = std::sqrt(ss / tr[0].size());
+    const auto naive = s::normal_intervals(rf.predict(test), std::vector<double>(y.size(), sd));
+    const auto c_lm = s::coverage_curve(y, lm_pi), c_rf = s::coverage_curve(y, naive);
+    std::print("| nominal | linear model | mean width | forest ± training SD | mean width |\n| ---: | ---: | ---: | ---: | ---: |\n");
+    for (std::size_t k = 0; k < c_lm.nominal.size(); ++k)
+        std::print("| {:.2f} | {:.3f} | {:.2f} | {:.3f} | {:.2f} |\n", c_lm.nominal[k], c_lm.observed[k], c_lm.mean_width[k],
+                   c_rf.observed[k], c_rf.mean_width[k]);
+    const auto p90 = lm.predict(test, s::PredictionInterval::Prediction, 0.90);
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).size(1250, 480)
+        .add(s::plot_coverage({c_lm, c_rf}, {"linear model t intervals", "forest ± training residual SD"}))
+        .add(s::plot_prediction_intervals(y, p90.fit, p90.lower, p90.upper))
+        .fit_panels().save_svg("build/regeval_intervals.svg");
+}
+```
+// result_begin: markdown
+| nominal | linear model | mean width | forest ± training SD | mean width |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.50 | 0.573 | 0.47 | 0.307 | 0.24 |
+| 0.60 | 0.693 | 0.59 | 0.360 | 0.30 |
+| 0.70 | 0.787 | 0.73 | 0.400 | 0.38 |
+| 0.80 | 0.867 | 0.90 | 0.453 | 0.46 |
+| 0.90 | 0.960 | 1.16 | 0.640 | 0.60 |
+| 0.95 | 0.973 | 1.39 | 0.693 | 0.71 |
+| 0.99 | 1.000 | 1.85 | 0.827 | 0.93 |
+\image(figures/regeval_intervals.svg)
+// result_end
+\caption(Left: observed against nominal coverage on the 75 test flowers, with Wilson 95% intervals and the diagonal. Right: the linear model's 90% prediction intervals ordered by prediction, with each observation inside (black) or outside (red).)
+\alttext(Two panels. On the left the linear model's coverage points lie on or slightly above the diagonal while the forest's naive intervals fall well below it. On the right blue vertical intervals rise with the predictions; most black points sit inside them and a few red points fall outside.)
+
+> Fitted curves and surfaces
+
+With one predictor, the fit is drawn with its confidence band for the mean and
+its wider prediction band for a new flower. With two predictors, the fit is a
+surface. Each flower is drawn as a point coloured on the same scale, so a
+colour mismatch with the shading beneath it is a large residual.
+
+```{cpp, results="markdown", file="figures/regeval_fits.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/regression_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    const auto pl = iris.get_column("Petal.Length").values();
+    const auto sw = iris.get_column("Sepal.Width").values();
+    const auto sl = iris.get_column("Sepal.Length").values();
+    const s::LM one(iris, "Sepal.Length ~ Petal.Length");
+    std::vector<double> grid;
+    for (int k = 0; k <= 60; ++k) grid.push_back(0.8 + 6.3 * k / 60.0);
+    dm::dstruct::DataFrame g;
+    g.add_column("Petal.Length", grid);
+    const auto conf = one.predict(g, s::PredictionInterval::Confidence);
+    const auto pred = one.predict(g, s::PredictionInterval::Prediction);
+    auto bands = s::plot_fit_bands(pl, sl, {.x = grid, .fit = conf.fit, .confidence_lower = conf.lower,
+        .confidence_upper = conf.upper, .prediction_lower = pred.lower, .prediction_upper = pred.upper},
+        "Petal.Length", "Sepal.Length");
+    std::print("{}.\n", bands.subtitle_text());
+
+    const s::LM two(iris, "Sepal.Length ~ Petal.Length + Sepal.Width");
+    const auto b = two.coefficients();
+    auto surface = s::plot_fitted_surface([&](double x, double y) { return b[0] + b[1] * x + b[2] * y; },
+                                          {0.8, 7.1, 1.9, 4.5}, pl, sw, sl, 60);
+    surface.x_label("Petal.Length").y_label("Sepal.Width").title("Fitted plane: Sepal.Length");
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).size(1250, 500).add(bands).add(surface).fit_panels().save_svg("build/regeval_fits.svg");
+}
+```
+// result_begin: markdown
+146 of 150 observations inside the prediction band.
+\image(figures/regeval_fits.svg)
+// result_end
+\caption(Left: sepal length against petal length with the least-squares line, its 95% confidence band (dark) and 95% prediction band (light). Right: the two-predictor linear fit as filled contours over petal length and sepal width, with each flower coloured by its observed sepal length on the same scale.)
+\alttext(Two panels. On the left a rising line has a narrow dark band around it inside a wide light band that holds nearly all the points. On the right diagonal colour bands rise from purple at short petals to yellow at long petals, and the outlined points mostly match the colour beneath them.)

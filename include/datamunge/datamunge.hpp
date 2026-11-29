@@ -20,6 +20,7 @@
 #include <datamunge/plot/ggplot.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/plot/diagram.hpp>
+#include <datamunge/plot/tree_diagram.hpp>
 #include <datamunge/plot/label_images.hpp>
 #include <datamunge/plot/figure.hpp>
 #include <datamunge/plot/histogram.hpp>
@@ -1261,6 +1262,12 @@ class LM {
   [[nodiscard]] datamunge::graphics::RPlot plot_normal_qq() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_scale_location() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_leverage() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
   /// @brief Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
   void save_diagnostic_plots(const std::string& path_prefix) const;
@@ -1562,6 +1569,14 @@ class DecisionTreeClassifier {
   [[nodiscard]] datamunge::graphics::RPlot plot_decision_regions(const std::string& x_feature,
                                                                    const std::string& y_feature,
                                                                    std::size_t grid_resolution = 60) const;
+  /// @brief The model's standard diagnostic panel: the training confusion matrix and the
+  ///        model's other standard figures (see the core model's plot_diagnostics()).
+  /// @return The layout.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::DecisionTreeClassifier tree_;
@@ -1591,6 +1606,16 @@ class DecisionTreeRegressor {
 
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::DecisionTreeRegressor tree_;
@@ -1637,6 +1662,14 @@ class RandomForestClassifier {
   [[nodiscard]] datamunge::graphics::RPlot plot_decision_regions(const std::string& x_feature,
                                                                    const std::string& y_feature,
                                                                    std::size_t grid_resolution = 60) const;
+  /// @brief The model's standard diagnostic panel: the training confusion matrix and the
+  ///        model's other standard figures (see the core model's plot_diagnostics()).
+  /// @return The layout.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::RandomForestClassifier forest_;
@@ -1671,6 +1704,16 @@ class RandomForestRegressor {
 
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::RandomForestRegressor forest_;
@@ -1723,6 +1766,12 @@ class ElasticNet {
   [[nodiscard]] datamunge::graphics::RPlot plot_cv_curve() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::ElasticNet net_;
@@ -1762,6 +1811,12 @@ class Ridge {
   [[nodiscard]] datamunge::graphics::RPlot plot_cv_curve() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::Ridge ridge_;
@@ -1803,6 +1858,12 @@ class Lasso {
   [[nodiscard]] datamunge::graphics::RPlot plot_cv_curve() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::Lasso lasso_;
@@ -1841,6 +1902,10 @@ class KNNClassifier {
   [[nodiscard]] datamunge::graphics::RPlot plot_decision_regions(const std::string& x_feature,
                                                                    const std::string& y_feature,
                                                                    std::size_t grid_resolution = 60) const;
+  /// @brief The model's standard diagnostic panel: the training confusion matrix and the
+  ///        model's other standard figures (see the core model's plot_diagnostics()).
+  /// @return The layout.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::KNNClassifier knn_;
@@ -1869,6 +1934,12 @@ class KNNRegressor {
 
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::KNNRegressor knn_;
@@ -2417,6 +2488,14 @@ class GBMClassifier {
                                                                    const std::string& y_feature,
                                                                    std::size_t grid_resolution = 60) const;
   [[nodiscard]] datamunge::graphics::RPlot plot_training_deviance() const;
+  /// @brief The model's standard diagnostic panel: the training confusion matrix and the
+  ///        model's other standard figures (see the core model's plot_diagnostics()).
+  /// @return The layout.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::GBMClassifier gbm_;
@@ -2449,6 +2528,16 @@ class GBMRegressor {
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_training_deviance() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::GBMRegressor gbm_;
@@ -2490,6 +2579,14 @@ class XGBoostClassifier {
                                                                    const std::string& y_feature,
                                                                    std::size_t grid_resolution = 60) const;
   [[nodiscard]] datamunge::graphics::RPlot plot_training_deviance() const;
+  /// @brief The model's standard diagnostic panel: the training confusion matrix and the
+  ///        model's other standard figures (see the core model's plot_diagnostics()).
+  /// @return The layout.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::XGBoostClassifier xgb_;
@@ -2522,6 +2619,16 @@ class XGBoostRegressor {
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_training_deviance() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
+  /// @brief Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+  /// @param top Draw only the @p top most important predictors; 0 draws all.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_importance(std::size_t top = 0) const;
 
  private:
   stats::XGBoostRegressor xgb_;
@@ -2560,6 +2667,12 @@ class KernelRegression {
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_cv_curve() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::KernelRegression kernel_regression_;
@@ -2608,6 +2721,12 @@ class GaussianProcessRegression {
   [[nodiscard]] datamunge::graphics::RPlot plot_predicted_vs_actual() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_fitted() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_length_scale_profile() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::GaussianProcessRegression gpr_;
@@ -2644,6 +2763,10 @@ class NaiveBayesClassifier {
   [[nodiscard]] datamunge::graphics::RPlot plot_decision_regions(const std::string& x_feature,
                                                                    const std::string& y_feature,
                                                                    std::size_t grid_resolution = 60) const;
+  /// @brief The model's standard diagnostic panel: the training confusion matrix and the
+  ///        model's other standard figures (see the core model's plot_diagnostics()).
+  /// @return The layout.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
 
  private:
   stats::NaiveBayesClassifier nb_;
@@ -2702,6 +2825,12 @@ class GLM {
   [[nodiscard]] datamunge::graphics::RPlot plot_normal_qq() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_scale_location() const;
   [[nodiscard]] datamunge::graphics::RPlot plot_residuals_vs_leverage() const;
+  /// @brief The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  /// @return The plot.
+  [[nodiscard]] datamunge::graphics::RPlot plot_residuals() const;
+  /// @brief The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  /// @return The layout of the standard figures.
+  [[nodiscard]] datamunge::graphics::RLayout plot_diagnostics() const;
   void                                        save_diagnostic_plots(const std::string& path_prefix) const;
 
  private:

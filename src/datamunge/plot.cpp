@@ -6,6 +6,7 @@
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/algorithms/checksums.hpp>
 
+#include "cad/detail/deflate.hpp"
 #include "plot/cmu_serif_font_data.hpp"
 
 #include <algorithm>
@@ -210,6 +211,26 @@ struct Image {
   }
 };
 
+/// @brief Vertices (in drawing coordinates) of a filled non-circular marker of nominal radius r.
+std::pair<std::vector<double>, std::vector<double>> marker_vertices(MarkerShape shape, double cx, double cy, double r) {
+  switch (shape) {
+    case MarkerShape::Square: {
+      const double h = 0.886 * r;  // same area as the circle
+      return {{cx - h, cx + h, cx + h, cx - h}, {cy - h, cy - h, cy + h, cy + h}};
+    }
+    case MarkerShape::Triangle: {
+      const double R = 1.35 * r;
+      return {{cx, cx + 0.866 * R, cx - 0.866 * R}, {cy - R, cy + 0.5 * R, cy + 0.5 * R}};
+    }
+    case MarkerShape::Diamond: {
+      const double h = 1.25 * r;
+      return {{cx, cx + h, cx, cx - h}, {cy - h, cy, cy + h, cy}};
+    }
+    default:
+      return {{}, {}};
+  }
+}
+
 std::string rgb_css(RGB c) {
   std::ostringstream out;
   // Same clamping as the raster path, so out-of-range channels still give a valid SVG color.
@@ -217,6 +238,37 @@ std::string rgb_css(RGB c) {
       << ")";
   return out.str();
 }
+
+/// @brief Writes one scatter marker as SVG (circle, polygon or an x of two strokes).
+void write_svg_marker(std::ostream& out, MarkerShape shape, double cx, double cy, double r, RGB color) {
+  const double alpha = std::clamp(color.alpha, 0.0, 1.0);
+  if (shape == MarkerShape::Circle) {
+    out << "  <circle cx=\"" << cx << "\" cy=\"" << cy << "\" r=\"" << r << "\" fill=\"" << rgb_css(color) << "\"";
+    if (alpha < 1.0) out << " fill-opacity=\"" << alpha << "\"";
+  } else if (shape == MarkerShape::Cross) {
+    const double h = 1.15 * r;
+    out << "  <path d=\"M" << cx - h << "," << cy - h << "L" << cx + h << "," << cy + h << "M" << cx - h << "," << cy + h
+        << "L" << cx + h << "," << cy - h << "\" stroke=\"" << rgb_css(color) << "\" stroke-width=\"" << std::max(1.2, 0.45 * r)
+        << "\" fill=\"none\"";
+    if (alpha < 1.0) out << " stroke-opacity=\"" << alpha << "\"";
+  } else {
+    const auto [vx, vy] = marker_vertices(shape, cx, cy, r);
+    out << "  <polygon points=\"";
+    for (std::size_t k = 0; k < vx.size(); ++k) out << vx[k] << "," << vy[k] << " ";
+    out << "\" fill=\"" << rgb_css(color) << "\"";
+    if (alpha < 1.0) out << " fill-opacity=\"" << alpha << "\"";
+  }
+  out << "/>\n";
+}
+
+/// @brief True when some scatter layer uses a non-circle marker; the legend then shows each
+///        scatter layer's marker instead of a colour bar, so shape works as a second cue.
+bool legend_shows_markers(const Plot& plot) {
+  for (const auto& series : plot.series())
+    if (series.kind == DataSeries::Kind::Scatter && series.marker_shape != MarkerShape::Circle && !series.label.empty()) return true;
+  return false;
+}
+
 
 std::string xml_escape(const std::string& s) {
   std::string out;
@@ -341,6 +393,8 @@ Bounds compute_bounds(const Plot& plot) {
   return b;
 }
 
+double text_width(const std::string& text, double px);
+
 Layout compute_layout(const Plot& plot, Bounds bounds) {
   Layout layout;
   if (plot.has_custom_margins()) {
@@ -348,13 +402,33 @@ Layout compute_layout(const Plot& plot, Bounds bounds) {
     layout.right = plot.margin_right();
     layout.top = plot.margin_top();
     layout.bottom = plot.margin_bottom();
-  } else if (!plot.subtitle_text().empty()) {
-    layout.top += 24.0;
+  } else {
+    if (!plot.subtitle_text().empty()) layout.top += 24.0;
+    // Widen the left margin for long explicit y tick labels (category names): labels end 10 px left
+    // of the axis and must clear the rotated y-axis title centred at x = 24.
+    double widest = 0.0;
+    for (const auto& label : plot.y_tick_label_list()) widest = std::max(widest, text_width(label, plot.tick_font_px()));
+    const double clearance = plot.y_label_text().empty() ? 8.0 : 42.0;
+    layout.left = std::max(layout.left, widest + 10.0 + clearance);
   }
   layout.plot_w = static_cast<double>(plot.width()) - layout.left - layout.right;
   layout.plot_h = static_cast<double>(plot.height()) - layout.top - layout.bottom;
   if (layout.plot_w <= 0.0 || layout.plot_h <= 0.0) {
     throw std::runtime_error("Plot::save: invalid plot dimensions");
+  }
+  if (const double asp = plot.aspect_ratio(); asp > 0.0) {
+    // Pixels per y unit must be asp times the pixels per x unit; widen the short axis.
+    const double xlen = bounds.x_max - bounds.x_min, ylen = bounds.y_max - bounds.y_min;
+    const double y_px = layout.plot_h / ylen, x_px = layout.plot_w / xlen;
+    if (y_px > asp * x_px) {
+      const double wanted = layout.plot_h * xlen / (asp * layout.plot_w), mid = 0.5 * (bounds.y_min + bounds.y_max);
+      bounds.y_min = mid - 0.5 * wanted;
+      bounds.y_max = mid + 0.5 * wanted;
+    } else {
+      const double wanted = asp * layout.plot_w * ylen / layout.plot_h, mid = 0.5 * (bounds.x_min + bounds.x_max);
+      bounds.x_min = mid - 0.5 * wanted;
+      bounds.x_max = mid + 0.5 * wanted;
+    }
   }
   layout.bounds = bounds;
   return layout;
@@ -468,6 +542,11 @@ namespace font = detail::cmu_serif;
 /// @brief Where a text run sits relative to its anchor x (SVG `text-anchor`).
 enum class TextAnchor { Start, Middle, End };
 
+/// @brief Maps a justification in [0, 1] to the nearest of start, middle and end.
+TextAnchor text_anchor(double hjust) {
+  return hjust < 0.25 ? TextAnchor::Start : hjust > 0.75 ? TextAnchor::End : TextAnchor::Middle;
+}
+
 /// @brief Decodes UTF-8, mapping malformed sequences to U+FFFD.
 std::vector<char32_t> decode_utf8(const std::string& text) {
   std::vector<char32_t> out;
@@ -532,7 +611,7 @@ double layout_glyphs(const std::string& text, std::vector<std::size_t>& indices,
 }
 
 /// @brief Width in pixels of @p text set in the embedded font at @p px pixels per em.
-[[maybe_unused]] double text_width(const std::string& text, double px) {
+double text_width(const std::string& text, double px) {
   std::vector<std::size_t> indices;
   std::vector<double>      offsets;
   return layout_glyphs(text, indices, offsets) * px / font::units_per_em;
@@ -728,16 +807,30 @@ RGB scatter_color(const DataSeries& series, std::size_t index) {
 void write_series(std::ostringstream& out, const Plot& plot, const Layout& layout) {
   for (const auto& line : plot.reference_lines()) {
     const std::string color = rgb_css(line.color);
+    const auto& bd = layout.bounds;
     double x0, y0, x1, y1;
     if (line.vertical) {
+      // A vertical line outside the x range would be drawn outside the plotting area (and over
+      // a neighbouring panel in a layout), so it is skipped.
+      if (!(line.value >= bd.x_min && line.value <= bd.x_max)) continue;
       x0 = x1 = map_x(layout, line.value);
       y0 = layout.top;
       y1 = layout.top + layout.plot_h;
     } else {
-      x0 = layout.left;
-      x1 = layout.left + layout.plot_w;
-      y0 = map_y(layout, line.value + line.slope * layout.bounds.x_min);
-      y1 = map_y(layout, line.value + line.slope * layout.bounds.x_max);
+      // Clip y = value + slope x to the plotting rectangle.
+      double xa = bd.x_min, xb = bd.x_max;
+      if (line.slope == 0) {
+        if (!(line.value >= bd.y_min && line.value <= bd.y_max)) continue;
+      } else {
+        double xl = (bd.y_min - line.value) / line.slope, xu = (bd.y_max - line.value) / line.slope;
+        if (xl > xu) std::swap(xl, xu);
+        xa = std::max(xa, xl), xb = std::min(xb, xu);
+        if (!(xa < xb)) continue;
+      }
+      x0 = map_x(layout, xa);
+      x1 = map_x(layout, xb);
+      y0 = map_y(layout, line.value + line.slope * xa);
+      y1 = map_y(layout, line.value + line.slope * xb);
     }
     out << "  <line x1=\"" << x0 << "\" y1=\"" << y0 << "\" x2=\"" << x1 << "\" y2=\"" << y1
         << "\" stroke=\"" << color << "\" stroke-width=\"" << line.stroke_width << "\"/>\n";
@@ -766,14 +859,8 @@ void write_series(std::ostringstream& out, const Plot& plot, const Layout& layou
       case DataSeries::Kind::Scatter: {
         for (std::size_t i = 0; i < series.x.size(); ++i) {
           const RGB point_color = scatter_color(series, i);
-          const double point_alpha = std::clamp(point_color.alpha, 0.0, 1.0);
-          out << "  <circle cx=\"" << map_x(layout, series.x[i]) << "\" cy=\""
-              << map_y(layout, series.y[i]) << "\" r=\"" << series.marker_size << "\" fill=\""
-              << rgb_css(point_color) << "\"";
-          if (point_alpha < 1.0) {
-            out << " fill-opacity=\"" << point_alpha << "\"";
-          }
-          out << "/>\n";
+          const double cx = map_x(layout, series.x[i]), cy = map_y(layout, series.y[i]), r = series.marker_size;
+          write_svg_marker(out, series.marker_shape, cx, cy, r, point_color);
         }
         break;
       }
@@ -836,7 +923,7 @@ void write_series(std::ostringstream& out, const Plot& plot, const Layout& layou
         }
         // Vertically centred on the point, like R's text().
         svg_text(out, map_x(layout, series.x[0]), map_y(layout, series.y[0]) + kTextCenterEm * series.marker_size,
-                 series.label, series.marker_size, TextAnchor::Middle, color);
+                 series.label, series.marker_size, text_anchor(series.text_hjust), color);
         break;
       }
       case DataSeries::Kind::Segment: {
@@ -875,13 +962,17 @@ void write_series(std::ostringstream& out, const Plot& plot, const Layout& layou
       legend_y += 20.0;
     }
   } else {
+    const bool markers = legend_shows_markers(plot);
     for (const auto& series : plot.series()) {
       if (series.label.empty() || series.kind == DataSeries::Kind::Text) {
         continue;
       }
       const double x0 = legend.x;
-      out << "  <rect x=\"" << x0 << "\" y=\"" << legend_y - 12
-          << "\" width=\"" << 18.0 * legend.scale << "\" height=\"8\" fill=\"" << rgb_css(series.color) << "\"/>\n";
+      if (markers && series.kind == DataSeries::Kind::Scatter)
+        write_svg_marker(out, series.marker_shape, x0 + 9.0 * legend.scale, legend_y - 8, 4.5, series.color);
+      else
+        out << "  <rect x=\"" << x0 << "\" y=\"" << legend_y - 12
+            << "\" width=\"" << 18.0 * legend.scale << "\" height=\"8\" fill=\"" << rgb_css(series.color) << "\"/>\n";
       svg_text(out, x0 + 26 * legend.scale, legend_y - 4, series.label, legend.font_px, TextAnchor::Start, rgb_css(plot.axes_color()));
       legend_y += 20.0;
     }
@@ -1151,6 +1242,8 @@ void draw_text(Image&             image,
 /// @param image Raster receiving the fitted legend.
 /// @param plot Plot supplying labels, colors and background.
 /// @param layout Validated plotting rectangle.
+void fill_polygon(Image& image, const std::vector<double>& logical_x, const std::vector<double>& logical_y, RGB color);
+
 void draw_legend(Image& image, const Plot& plot, const Layout& layout) {
   int legend_y = static_cast<int>(layout.top);
   const auto legend = legend_geometry(plot, layout);
@@ -1172,9 +1265,24 @@ void draw_legend(Image& image, const Plot& plot, const Layout& layout) {
   if (!plot.legend_entries().empty()) {
     for (const auto& entry : plot.legend_entries()) draw_entry(entry.label, entry.color);
   } else {
+    const bool markers = legend_shows_markers(plot);
     for (const auto& series : plot.series()) {
-      if (!series.label.empty() && series.kind != DataSeries::Kind::Text)
+      if (series.label.empty() || series.kind == DataSeries::Kind::Text) continue;
+      if (markers && series.kind == DataSeries::Kind::Scatter) {
+        const double cx = legend.x + 9 * legend.scale, cy = legend_y - 8;
+        if (series.marker_shape == MarkerShape::Circle) draw_circle(image, cx, cy, 4.5, series.color);
+        else if (series.marker_shape == MarkerShape::Cross) {
+          draw_line(image, cx - 5, cy - 5, cx + 5, cy + 5, series.color, 2.0);
+          draw_line(image, cx - 5, cy + 5, cx + 5, cy - 5, series.color, 2.0);
+        } else {
+          const auto [vx, vy] = marker_vertices(series.marker_shape, cx, cy, 4.5);
+          fill_polygon(image, vx, vy, series.color);
+        }
+        draw_text(image, legend.x + 26 * legend.scale, legend_y - 4, series.label, plot.axes_color(), legend.font_px);
+        legend_y += 20;
+      } else {
         draw_entry(series.label, series.color);
+      }
     }
   }
 }
@@ -1278,11 +1386,18 @@ Image rasterize(const Plot& plot, Bounds bounds, double scale = 1.0) {
       }
     } else if (series.kind == DataSeries::Kind::Scatter) {
       for (std::size_t i = 0; i < series.x.size(); ++i) {
-        draw_circle(image,
-                    map_x(layout, series.x[i]),
-                    map_y(layout, series.y[i]),
-                    std::max(1.0, series.marker_size),
-                    scatter_color(series, i));
+        const double cx = map_x(layout, series.x[i]), cy = map_y(layout, series.y[i]);
+        const double r = std::max(1.0, series.marker_size);
+        if (series.marker_shape == MarkerShape::Circle) {
+          draw_circle(image, cx, cy, r, scatter_color(series, i));
+        } else if (series.marker_shape == MarkerShape::Cross) {
+          const double h = 1.15 * r, w = std::max(1.2, 0.45 * r);
+          draw_line(image, cx - h, cy - h, cx + h, cy + h, scatter_color(series, i), w);
+          draw_line(image, cx - h, cy + h, cx + h, cy - h, scatter_color(series, i), w);
+        } else {
+          const auto [vx, vy] = marker_vertices(series.marker_shape, cx, cy, r);
+          fill_polygon(image, vx, vy, scatter_color(series, i));
+        }
       }
     } else if (series.kind == DataSeries::Kind::Bar) {
       for (std::size_t i = 0; i < series.x.size(); ++i) {
@@ -1320,7 +1435,7 @@ Image rasterize(const Plot& plot, Bounds bounds, double scale = 1.0) {
       if (series.x.empty()) continue;
       // Centered on the point both ways, like R's text() (SVG uses dy="0.35em" to match).
       draw_text(image, map_x(layout, series.x[0]), map_y(layout, series.y[0]) + kTextCenterEm * series.marker_size,
-                series.label, series.color, series.marker_size, TextAnchor::Middle);
+                series.label, series.color, series.marker_size, text_anchor(series.text_hjust));
     } else if (series.kind == DataSeries::Kind::Polygon) {
       std::vector<double> px(series.x.size());
       std::vector<double> py(series.y.size());
@@ -1467,7 +1582,12 @@ void write_png_image(const Image& image, std::ostream& out) {
                image.pixels.begin() + start,
                image.pixels.begin() + start + static_cast<std::ptrdiff_t>(image.width * 3U));
   }
-  write_png_chunk(out, "IDAT", zlib_store_compress(raw));
+  // Real DEFLATE (plots are mostly flat colour, so this is typically 10-50x smaller than stored
+  // blocks); keep the stored stream in the unlikely case it is not larger.
+  auto stored = zlib_store_compress(raw);
+  const std::string packed = cad::detail::deflate::DeflateZlib(raw.data(), raw.size());
+  if (!packed.empty() && packed.size() < stored.size()) stored.assign(packed.begin(), packed.end());
+  write_png_chunk(out, "IDAT", stored);
   write_png_chunk(out, "IEND", {});
 }
 
@@ -2090,6 +2210,14 @@ Plot& Plot::show_grid(bool enabled) {
   return *this;
 }
 
+Plot& Plot::aspect(double ratio) {
+  if (!(ratio >= 0.0) || !std::isfinite(ratio)) {
+    throw std::invalid_argument("Plot::aspect: ratio must be finite and nonnegative");
+  }
+  aspect_ = ratio;
+  return *this;
+}
+
 Plot& Plot::x_limits(double min_x, double max_x) {
   if (!(max_x > min_x)) {
     throw std::invalid_argument("Plot::x_limits: require max_x > min_x");
@@ -2288,6 +2416,11 @@ RPlot& RPlot::grid_color(RGB color) {
 
 RPlot& RPlot::show_grid(bool enabled) {
   Plot::show_grid(enabled);
+  return *this;
+}
+
+RPlot& RPlot::aspect(double ratio) {
+  Plot::aspect(ratio);
   return *this;
 }
 
@@ -2638,6 +2771,13 @@ RPlot& RPlot::points(std::vector<double> x, std::vector<double> y, std::string l
   return *this;
 }
 
+RPlot& RPlot::marker(MarkerShape shape) {
+  if (series_.empty() || series_.back().kind != DataSeries::Kind::Scatter)
+    throw std::logic_error("RPlot::marker: the last layer is not a scatter layer");
+  series_.back().marker_shape = shape;
+  return *this;
+}
+
 RPlot& RPlot::points_colored(std::vector<double> x, std::vector<double> y,
                              std::vector<RGB> colors, double marker_size) {
   require_xy_same_size(x, y, "RPlot::points_colored");
@@ -2753,8 +2893,10 @@ RPlot& RPlot::legend(std::vector<std::string> labels, std::vector<RGB> colors) {
   return *this;
 }
 
-RPlot& RPlot::text(double x, double y, std::string label, RGB color, double font_size) {
+RPlot& RPlot::text(double x, double y, std::string label, RGB color, double font_size, double hjust) {
+  if (!(hjust >= 0.0 && hjust <= 1.0)) throw std::invalid_argument("RPlot::text: hjust must lie in [0, 1]");
   DataSeries series;
+  series.text_hjust = hjust;
   series.kind = DataSeries::Kind::Text;
   series.x = {x};
   series.y = {y};
@@ -2813,19 +2955,29 @@ RPlot& RPlot::image(const std::vector<double>& x, const std::vector<double>& y,
   };
   const auto ex = edges(x), ey = edges(y);
   const double span = hi > lo ? hi - lo : 1.0;
+  // Palette index of each cell, or none for NaN.
+  const auto band = [&](double v) -> std::size_t {
+    if (std::isnan(v)) return palette.size();
+    const double t = std::clamp((v - lo) / span, 0.0, 1.0);
+    return std::min(palette.size() - 1, static_cast<std::size_t>(t * static_cast<double>(palette.size())));
+  };
+  // Within each column, vertically adjacent cells of the same colour are drawn as one rectangle:
+  // the picture is unchanged and large images (e.g. spectrograms) produce far fewer polygons.
   for (std::size_t i = 0; i < x.size(); ++i) {
-    for (std::size_t j = 0; j < y.size(); ++j) {
-      const double v = z[i][j];
-      if (std::isnan(v)) continue;
-      const double t = std::clamp((v - lo) / span, 0.0, 1.0);
-      const auto k = std::min(palette.size() - 1, static_cast<std::size_t>(t * static_cast<double>(palette.size())));
-      DataSeries series;
-      series.kind = DataSeries::Kind::Polygon;
-      series.filled = true;
-      series.color = palette[k];
-      series.x = {ex[i], ex[i + 1], ex[i + 1], ex[i]};
-      series.y = {ey[j], ey[j], ey[j + 1], ey[j + 1]};
-      add_series(std::move(series));
+    for (std::size_t j = 0; j < y.size();) {
+      const std::size_t k = band(z[i][j]);
+      std::size_t end = j + 1;
+      while (end < y.size() && band(z[i][end]) == k) ++end;
+      if (k < palette.size()) {
+        DataSeries series;
+        series.kind = DataSeries::Kind::Polygon;
+        series.filled = true;
+        series.color = palette[k];
+        series.x = {ex[i], ex[i + 1], ex[i + 1], ex[i]};
+        series.y = {ey[j], ey[j], ey[end], ey[end]};
+        add_series(std::move(series));
+      }
+      j = end;
     }
   }
   return *this;
@@ -3199,5 +3351,10 @@ void Figure::save_pdf(const std::string& path) const { write_bytes(to_pdf(), pat
 void Figure::show(const std::string& title_hint) const {
   std::visit([&](const auto& c) { c.show(title_hint); }, content_);
 }
+
+namespace detail {
+/// @brief Exposes the embedded-font text width to other graphics sources (see measure_text()).
+double plot_text_width(const std::string& text, double px) { return text_width(text, px); }
+} // namespace detail
 
 } // namespace datamunge::graphics

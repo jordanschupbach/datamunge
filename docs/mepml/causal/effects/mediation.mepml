@@ -137,6 +137,82 @@ The product of coefficients is biased by −0.20, almost a quarter of the indire
 
 The figure shows the main threat. An unmeasured variable \(U\) that raises both the mediator and the outcome makes the mediator look more effective than it is, because part of its association with the outcome is due to \(U\). The indirect effect is then overstated, by 0.34 when \(\kappa=1\), and the direct effect is understated by almost the same amount. The total effect, which does not depend on the mediator–outcome assumption, stays nearly unbiased. Randomising the treatment does not protect against this: \(A\) here depends only on the measured \(C\), and the bias comes entirely from the mediator–outcome relation, which randomisation of \(A\) leaves confounded. The decomposition is only as credible as the assumption that all mediator–outcome confounders are measured.
 
+>> The fitted paths for one sample
+
+`mediation_diagram` draws the path diagram of a fitted mediation
+analysis: the treatment effect on the mediator, the mediator's effect on
+the outcome (separately for untreated and treated units when the model has
+an interaction), the natural direct effect, and the decomposition with
+bootstrap intervals. The sample is one draw of 500 from the simulation
+with \(\kappa=0\), with 999 bootstrap resamples.
+
+```{cpp, id=mediation-diagram, file="figures/mediation-diagram.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/mediation.hpp>
+#include <datamunge/causal/mediation_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+struct Sample {
+    std::vector<double> y, a, m;
+    Matrix c;
+};
+
+Sample draw(dm::random::SplitMix64& rng, std::size_t n, double kappa) {
+    Sample s{{}, {}, {}, Matrix(n, 1)};
+    for (std::size_t i = 0; i < n; ++i) {
+        const double c = rng.normal(), u = rng.normal();
+        const double a = rng.uniform01() < 1 / (1 + std::exp(-0.4 * c));
+        const double m = 0.5 + 0.8 * a + 0.5 * c + 0.6 * u + rng.normal();
+        s.c(i, 0) = c;
+        s.a.push_back(a);
+        s.m.push_back(m);
+        s.y.push_back(0.2 + 0.4 * a + 0.6 * m + 0.5 * a * m + 0.4 * c + kappa * u + rng.normal());
+    }
+    return s;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(42);
+    const Sample s = draw(rng, 500, 0.0);
+    const auto g = dm::causal::mediation_analysis(s.y, s.a, s.m, s.c, {.bootstrap = 999, .seed = 5});
+    std::println("Indirect {:.3f}, direct {:.3f}, total {:.3f}; proportion mediated {:.3f}.",
+                 g.indirect_treated.estimate, g.direct_control.estimate, g.total.estimate,
+                 g.proportion_mediated.estimate);
+    std::filesystem::create_directories("build");
+    dm::causal::mediation_diagram(g, true, {"Treatment A", "Mediator M", "Outcome Y"})
+        .save_svg("build/mediation-diagram.svg");
+}
+```
+// result_begin: markdown
+Indirect 0.815, direct 0.797, total 1.612; proportion mediated 0.505.
+\image(figures/mediation-diagram.svg)
+// result_end
+\caption(Path diagram for one sample of 500 with no unmeasured confounding: the fitted treatment effect on the mediator, the mediator's effect on the outcome among untreated and treated units, the natural direct effect, and the effect decomposition with 95% bootstrap intervals from 999 resamples.)
+\alttext(Three boxes: Treatment A at the left, Mediator M at the top centre and Outcome Y at the right. An orange arrow from Treatment to Mediator is labelled 0.77; an orange arrow from Mediator to Outcome is labelled 0.57 untreated, 1.06 treated; a blue arrow from Treatment to Outcome is labelled direct ζ(0): 0.80 [0.59, 0.99]. Text below lists: natural indirect effect δ(1) 0.81 [0.57, 1.05]; natural direct effect ζ(0) 0.80 [0.59, 0.99]; total effect 1.61 [1.34, 1.86]; proportion mediated 0.51 [0.39, 0.61].)
+
+The edges recover the simulated paths: 0.77 for the true 0.8, and
+mediator slopes of 0.57 and 1.06 for the true 0.6 and 1.1. With an
+interaction there is no single "b path", so the diagram shows both
+slopes, and the indirect effect is not the product of the two edge
+labels on either route. Its estimate of 0.81 uses the treated slope
+because \(\delta(1)\) holds treatment at 1, and \(0.77\times1.06=0.82\)
+is close only because the mediator model is linear. Both decomposition
+intervals cover their true values (0.88 and 0.65). The interval for the
+proportion mediated, [0.39, 0.61], is narrower than its parts suggest
+because the indirect and total effects are estimated from the same
+sample and vary together. Like every number in this report, the diagram
+assumes that no mediator–outcome confounder is missing.
+
+
 >> Practical guidance
 
 - State the four identification assumptions explicitly. Treatment randomisation secures only the treatment–mediator and treatment–outcome parts, so measure and adjust for confounders of the mediator–outcome relation.

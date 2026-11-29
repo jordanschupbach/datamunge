@@ -76,6 +76,62 @@ reference statistic. Here the observed proportion in the low category
 stays at 0.2, while the high share increases from 0.10 to 0.72. The
 common-slope restriction fits these two changes poorly.
 
+> See which cut-point breaks the common slope
+
+Two figures locate the failure. The first draws the fitted cumulative
+probabilities $P(Y\le k)$ with the cut-points marked, and the category
+probabilities beside them. The second fits a separate binary logistic
+regression to each split, high-or-middle against low and high against the
+rest, and draws each slope with its interval beside the pooled common slope.
+Under proportional odds the split slopes agree with the pooled one.
+
+```{cpp, id=ordinal-threshold-slopes, file="figures/ordinal_regression_thresholds.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <filesystem>
+#include <print>
+int main() {
+    using namespace datamunge;
+    const std::vector<double> counts{20,70,10, 20,60,20, 20,45,35, 20,30,50, 20,17,63, 20,8,72};
+    linalg::DenseMatrix<double> x(counts.size(), 1);
+    std::vector<std::int64_t> outcome;
+    for (std::size_t i = 0; i < counts.size(); ++i) {
+        x(i, 0) = static_cast<double>(i / 3);
+        outcome.push_back(static_cast<std::int64_t>(i % 3));
+    }
+    const auto fit = stats::ordinal_regression(x, outcome, {.weights = counts});
+    const std::vector<std::string> levels{"low", "middle", "high"};
+    const auto probabilities = stats::plot_ordinal_probabilities(fit, x, 0, levels, "Predictor");
+    const auto slopes = stats::threshold_slopes(x, outcome, fit, {"Predictor"}, levels, 0.95, counts);
+    auto split = stats::plot_threshold_slopes(slopes);
+    std::filesystem::create_directories("build");
+    graphics::RLayout::create(1, 3)
+        .add(probabilities.panel(0)).add(probabilities.panel(1)).add(split.panel(0))
+        .size(1500, 480).fit_panels().save_svg("build/ordinal_regression_thresholds.svg");
+    std::println("| Split | Slope | 95% interval |");
+    std::println("| --- | ---: | ---: |");
+    for (std::size_t k = 0; k < slopes.splits.size(); ++k)
+        std::println("| {} | {:.3f} | [{:.3f}, {:.3f}] |", slopes.splits[k], slopes.estimate[k][0],
+                     slopes.lower[k][0], slopes.upper[k][0]);
+    std::println("| Pooled | {:.3f} | [{:.3f}, {:.3f}] |", slopes.pooled[0], slopes.pooled_lower[0],
+                 slopes.pooled_upper[0]);
+}
+```
+// result_begin: markdown
+| Split | Slope | 95% interval |
+| --- | ---: | ---: |
+| > low | 0.000 | [-0.117, 0.117] |
+| > middle | 0.615 | [0.497, 0.733] |
+| Pooled | 0.385 | [0.290, 0.479] |
+\image(figures/ordinal_regression_thresholds.svg)
+// result_end
+
+\caption(Left: fitted cumulative probabilities with vertical lines where the linear predictor reaches each cut-point. Centre: fitted category probabilities. Right: the predictor's slope in a separate logistic regression for each split, with 95% intervals; the red line and band are the pooled proportional-odds slope.)
+\alttext(Left: the curves for P(Y ≤ low) and P(Y ≤ middle) both fall as the predictor rises. Centre: the low and middle probabilities fall while the high probability rises. Right: the slope for the split above low is near zero, the slope for the split above middle is clearly positive, and the pooled slope lies between them, outside both intervals.)
+
+The split above low has a slope near zero because the low share never changes.
+All the movement is between middle and high. The pooled slope averages the two
+and fits neither, which is what the score test detected.
+
 [McCullagh (1980)|https://doi.org/10.1111/j.2517-6161.1980.tb01109.x] ·
 [Peterson and Harrell (1990)|https://academic.oup.com/jrsssc/article/39/2/205/6985569] ·
 [R proportional-odds reference|https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/polr.html]

@@ -199,6 +199,60 @@ The return-level table shows why profile-likelihood intervals are preferred for 
 
 The simulation confirms this. With a true shape of 0.1, the profile interval for the 100-year level covers 93% of the time from 30 years of data and 96% from 60, while the Wald interval covers only 86–88%. Both estimators of \(\xi\) are slightly biased toward zero, with L-moments more so at n = 30. Those biases are small next to the Gumbel model's: it puts the median 100-year level near 4.8 instead of 5.84, and its interval covers the truth only 76% of the time with 30 years of data, and 58% with 60. More data do not rescue a misspecified tail.
 
+>> Diagnostic plots
+
+`plot_gev_diagnostics` draws the four standard checks of a GEV fit
+(Coles 2001, section 3.4): probability and quantile plots, the return-level
+plot with profile-likelihood intervals, and the fitted density. They are
+shown here for the maximum likelihood fit to the Port Pirie annual
+maximum sea levels.
+
+```{cpp, id=gev-diagnostics, file="figures/gev-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/extreme_plots.hpp>
+#include <datamunge/stats/gev.hpp>
+
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+
+const std::vector<double> port_pirie{
+    4.03, 3.83, 3.65, 3.88, 4.01, 4.08, 4.18, 3.8,  4.36, 3.96, 3.98, 4.69, 3.85,
+    3.96, 3.85, 3.93, 3.75, 3.63, 3.57, 4.25, 3.97, 4.05, 4.24, 4.22, 3.73, 4.37,
+    4.06, 3.71, 3.96, 4.06, 4.55, 3.79, 3.89, 4.11, 3.85, 3.86, 3.86, 4.21, 4.01,
+    4.11, 4.24, 3.96, 4.21, 3.74, 3.85, 3.88, 3.66, 4.11, 3.71, 4.18, 3.9,  3.78,
+    3.91, 3.72, 4,    3.66, 3.62, 4.33, 4.55, 3.75, 4.08, 3.9,  3.88, 3.94, 4.33};
+
+int main() {
+    const auto fit = dm::stats::fit_gev(port_pirie);
+    const auto r100 = dm::stats::gev_return_level(fit, port_pirie, 100);
+    std::println("GEV: location {:.3f}, scale {:.3f}, shape {:.3f} (SE {:.3f}); 100-year level {:.2f} m, "
+                 "profile [{:.2f}, {:.2f}], Wald [{:.2f}, {:.2f}].", fit.location, fit.scale, fit.shape,
+                 fit.shape_se, r100.level, r100.profile_lower, r100.profile_upper, r100.wald_lower, r100.wald_upper);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_gev_diagnostics(fit, port_pirie).save_svg("build/gev-diagnostics.svg");
+}
+```
+// result_begin: markdown
+GEV: location 3.875, scale 0.198, shape -0.050 (SE 0.098); 100-year level 4.69 m, profile [4.49, 5.26], Wald [4.38, 5.00].
+\image(figures/gev-diagnostics.svg)
+// result_end
+\caption(Diagnostics of the maximum likelihood GEV fit to 65 Port Pirie annual maximum sea levels: probability plot, quantile plot, return-level plot with 95% profile-likelihood intervals, and fitted density over a histogram.)
+\alttext(Top left: points close to the diagonal from 0 to 1. Top right: points close to the diagonal from 3.57 to 4.4 m; the three largest maxima, 4.55, 4.55 and 4.69 m, lie slightly above it. Bottom left: a nearly straight blue return-level line rising from 3.6 m at a return period of 1 to 4.93 m at 500 years on a log10 axis, inside a band that widens upwards to about 4.6 to 6.05 m at 500 years; black data points follow the line. Subtitle: ξ = −0.0501; 95% profile intervals. Bottom right: a histogram peaking at 2.3 near 3.9 m with a smooth density peaking at 1.85.)
+
+The fit is adequate in every panel. The probability and quantile plots
+lie on the diagonal, and the data points in the return-level plot stay
+within the band. The return-level curve is nearly straight on the log
+period scale because \(\hat\xi=-0.05\) is close to zero, the Gumbel case.
+Its band widens quickly and asymmetrically. The 100-year level is 4.69 m
+with profile interval [4.49, 5.26] m, while the symmetric Wald interval,
+[4.38, 5.00] m, misses the long upper tail of the uncertainty. That
+asymmetry is the reason to use profile intervals for extrapolation, and
+the band shows that beyond the 65 years of data the estimate rests on the
+model.
+
+
 >> Practical guidance
 
 - Fit the GEV and report \(\hat\xi\) with its uncertainty. Use the Gumbel model only with strong external reasons, since a nonsignificant LR test is weak evidence when n is a few decades.

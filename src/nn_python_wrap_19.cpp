@@ -1359,9 +1359,11 @@ template<> struct Bound<datamunge::nn::Attended> : std::true_type {};
 template<> struct Bound<datamunge::nn::KvCache> : std::true_type {};
 template<> struct Bound<datamunge::nn::MultiHeadOptions> : std::true_type {};
 template<> struct Bound<datamunge::nn::ComplexTensor> : std::true_type {};
-template<> struct Bound<datamunge::nn::Wav> : std::true_type {};
-template<> struct Bound<datamunge::nn::augment::Rect> : std::true_type {};
-template<> struct Bound<datamunge::nn::augment::MixedBatch> : std::true_type {};
+template<> struct Bound<datamunge::nn::QrResult> : std::true_type {};
+template<> struct Bound<datamunge::nn::SvdResult> : std::true_type {};
+template<> struct Bound<datamunge::nn::EighResult> : std::true_type {};
+template<> struct Bound<datamunge::nn::SlogdetResult> : std::true_type {};
+template<> struct Bound<datamunge::nn::EigResult> : std::true_type {};
 template<> struct Bound<datamunge::nn::NoGradGuard> : std::true_type {};
 template<> struct Copyable<datamunge::nn::NoGradGuard> : std::false_type {};
 template<> struct Bound<datamunge::nn::EnableGradGuard> : std::true_type {};
@@ -1369,6 +1371,19 @@ template<> struct Copyable<datamunge::nn::EnableGradGuard> : std::false_type {};
 template<> struct Bound<datamunge::nn::SavedTensor> : std::true_type {};
 template<> struct Bound<datamunge::nn::GradOptions> : std::true_type {};
 template<> struct Bound<datamunge::nn::CheckpointOptions> : std::true_type {};
+template<> struct Bound<datamunge::nn::Wav> : std::true_type {};
+template<> struct Bound<datamunge::nn::BatchOrder> : std::true_type {};
+template<> struct Bound<datamunge::nn::EarlyStopping> : std::true_type {};
+template<> struct Bound<datamunge::nn::EarlyStopping::Decision> : std::true_type {};
+template<> struct Bound<datamunge::nn::WeightedMean> : std::true_type {};
+template<> struct Bound<datamunge::nn::models::SeriesConfig> : std::true_type {};
+template<> struct Bound<datamunge::nn::models::SeriesOutput> : std::true_type {};
+template<> struct Bound<datamunge::nn::models::SeriesData> : std::true_type {};
+template<> struct Bound<datamunge::nn::models::SeriesSplits> : std::true_type {};
+template<> struct Bound<datamunge::nn::models::TcnConfig> : std::true_type {};
+template<> struct Bound<datamunge::nn::models::TcnOutput> : std::true_type {};
+template<> struct Bound<datamunge::nn::augment::Rect> : std::true_type {};
+template<> struct Bound<datamunge::nn::augment::MixedBatch> : std::true_type {};
 template<> struct Bound<datamunge::nn::ImageSize> : std::true_type {};
 template<> struct Bound<datamunge::nn::GridSampleOptions> : std::true_type {};
 template<> struct Bound<datamunge::nn::DeformableOptions> : std::true_type {};
@@ -1384,11 +1399,6 @@ template<> struct Bound<datamunge::nn::models::AaeOutput> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::TransferScaling> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::EncoderClassifierOutput> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::FrozenEncoderClassifier> : std::true_type {};
-template<> struct Bound<datamunge::nn::QrResult> : std::true_type {};
-template<> struct Bound<datamunge::nn::SvdResult> : std::true_type {};
-template<> struct Bound<datamunge::nn::EighResult> : std::true_type {};
-template<> struct Bound<datamunge::nn::SlogdetResult> : std::true_type {};
-template<> struct Bound<datamunge::nn::EigResult> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::SvdPca> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::CodecQuantizer> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::CodecPacket> : std::true_type {};
@@ -1431,10 +1441,6 @@ template<> struct Bound<datamunge::nn::models::ProgressiveGanDiscriminated> : st
 template<> struct Bound<datamunge::nn::models::ProgressiveGanOutput> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::Pix2PixGenerated> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::Pix2PixOutput> : std::true_type {};
-template<> struct Bound<datamunge::nn::BatchOrder> : std::true_type {};
-template<> struct Bound<datamunge::nn::EarlyStopping> : std::true_type {};
-template<> struct Bound<datamunge::nn::EarlyStopping::Decision> : std::true_type {};
-template<> struct Bound<datamunge::nn::WeightedMean> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::CycleDomains> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::CycleGanOutput> : std::true_type {};
 template<> struct Bound<datamunge::nn::ModulatedConv2DOutput> : std::true_type {};
@@ -1449,6 +1455,7 @@ template<> struct Bound<datamunge::nn::OptimizerConfig> : std::true_type {};
 template<> struct Bound<datamunge::nn::Optimizer> : std::true_type {};
 template<> struct Bound<datamunge::nn::GradientAccumulator> : std::true_type {};
 template<> struct Bound<datamunge::nn::ImageDataset> : std::true_type {};
+template<> struct Bound<datamunge::nn::ImageHoldout> : std::true_type {};
 template<> struct Bound<datamunge::nn::ImageFile> : std::true_type {};
 template<> struct Bound<datamunge::nn::ImageFolder> : std::true_type {};
 template<> struct Bound<datamunge::nn::FrozenGraph> : std::true_type {};
@@ -1668,12 +1675,6 @@ template<> struct Bound<datamunge::nn::models::FaceNetConfig> : std::true_type {
 template<> struct Bound<datamunge::nn::models::FaceNetOutputs> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::MultilabelData> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::MultilabelSplits> : std::true_type {};
-template<> struct Bound<datamunge::nn::models::SeriesConfig> : std::true_type {};
-template<> struct Bound<datamunge::nn::models::SeriesOutput> : std::true_type {};
-template<> struct Bound<datamunge::nn::models::SeriesData> : std::true_type {};
-template<> struct Bound<datamunge::nn::models::SeriesSplits> : std::true_type {};
-template<> struct Bound<datamunge::nn::models::TcnConfig> : std::true_type {};
-template<> struct Bound<datamunge::nn::models::TcnOutput> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::SensorConfig> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::SensorOutput> : std::true_type {};
 template<> struct Bound<datamunge::nn::models::SensorSplits> : std::true_type {};
@@ -1874,36 +1875,142 @@ template<> struct Bound<yolact::Mt19937> : std::true_type {};
 namespace ROSETTA_PY_MODULE {
 }
 namespace ROSETTA_PY_MODULE {
-PyObject* rosetta_function_542(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_525(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"bytes"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<unsigned char> &>::check(a[0], strict))) {
+                static const char* const names[] = {"shape", "dtype"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<long> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<datamunge::nn::DType>::check(a[1], strict))) {
                     if (n == 1) {
-                        rosetta_py::Param<const std::vector<unsigned char> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::decode_npy(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        rosetta_py::Param<const std::vector<long> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::empty(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<long> &> p0(a[0]);
+                        rosetta_py::Param<datamunge::nn::DType> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::empty(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("decode_npy", "    decode_npy(bytes: list[int]) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("empty", "    empty(shape: list[int], dtype: DType = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_568(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_534(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"start", "stop", "count", "dtype"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::nn::DType>::check(a[3], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<long> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::linspace(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<long> p2(a[2]);
+                        rosetta_py::Param<datamunge::nn::DType> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::linspace(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("linspace", "    linspace(start: float, stop: float, count: int, dtype: DType = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_554(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "filter_shape", "grad", "options"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Conv2DOptions &>::check(a[3], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::conv2d_backprop_filter(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<const datamunge::nn::Conv2DOptions &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::conv2d_backprop_filter(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("conv2d_backprop_filter", "    conv2d_backprop_filter(x: Tensor, filter_shape: list[int], grad: Tensor, options: Conv2DOptions = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_573(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 0; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "window", "strides", "padding"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<std::array<long, 3>>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<std::array<long, 3>>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::nn::Padding>::check(a[3], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<std::array<long, 3>> p1(a[1]);
+                        rosetta_py::Param<std::array<long, 3>> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::max_pool3d(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<std::array<long, 3>> p1(a[1]);
+                        rosetta_py::Param<std::array<long, 3>> p2(a[2]);
+                        rosetta_py::Param<datamunge::nn::Padding> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::max_pool3d(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
             {
                 static const char* const names[] = {"x", "window", "stride", "padding"};
                 PyObject* a[4]; Py_ssize_t n = 0;
@@ -1916,7 +2023,7 @@ PyObject* rosetta_function_568(PyObject* self, PyObject* args, PyObject* kwargs)
                         rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
                         rosetta_py::Param<long> p1(a[1]);
                         rosetta_py::Param<long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::max_pool1d(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::max_pool3d(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 4) {
@@ -1924,580 +2031,366 @@ PyObject* rosetta_function_568(PyObject* self, PyObject* args, PyObject* kwargs)
                         rosetta_py::Param<long> p1(a[1]);
                         rosetta_py::Param<long> p2(a[2]);
                         rosetta_py::Param<datamunge::nn::Padding> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::max_pool1d(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::max_pool3d(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("max_pool1d", "    max_pool1d(x: Tensor, window: int, stride: int, padding: Padding = ...) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("max_pool3d", "    max_pool3d(x: Tensor, window: list[int], strides: list[int], padding: Padding = ...) -> Tensor\n    max_pool3d(x: Tensor, window: int, stride: int, padding: Padding = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_599(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::init::he_normal(); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("init_he_normal", "    init_he_normal() -> Callable[[list[int], DType, Generator], Tensor]\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_607(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"x", "rate", "training", "gen"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<bool>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<datamunge::nn::Generator &>::check(a[3], strict))) {
-                    if (n == 4) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<bool> p2(a[2]);
-                        rosetta_py::Param<datamunge::nn::Generator &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::dropout(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("dropout", "    dropout(x: Tensor, rate: float, training: bool, gen: Generator) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_623(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"store", "name", "x", "units", "kind"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<datamunge::nn::RnnKind>::check(a[4], strict))) {
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<long> p3(a[3]);
-                        rosetta_py::Param<datamunge::nn::RnnKind> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::recurrent(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("recurrent", "    recurrent(store: ParameterStore, name: str, x: Tensor, units: int, kind: RnnKind) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_634(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"store", "name", "q", "k", "v", "units", "mask"};
-                PyObject* a[7]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 7, 6, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<long>::check(a[5], strict))
-                    && (n <= 6 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[6], strict))) {
-                    if (n == 6) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
-                        rosetta_py::Param<long> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::additive_attention(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 7) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
-                        rosetta_py::Param<long> p5(a[5]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p6(a[6]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::additive_attention(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("additive_attention", "    additive_attention(store: ParameterStore, name: str, q: Tensor, k: Tensor, v: Tensor, units: int, mask: Tensor = ...) -> Attended\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_636(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"store", "name", "max_len", "d", "stddev"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
-                    if (n == 4) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        rosetta_py::Param<long> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::learned_encoding(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        rosetta_py::Param<long> p3(a[3]);
-                        rosetta_py::Param<double> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::learned_encoding(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("learned_encoding", "    learned_encoding(store: ParameterStore, name: str, max_len: int, d: int, stddev: float = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_691(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"spectrogram", "mel_weights"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::mel_spectrogram(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("mel_spectrogram", "    mel_spectrogram(spectrogram: Tensor, mel_weights: Tensor) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_718(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"images", "max_delta", "gen"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<datamunge::nn::Generator &>::check(a[2], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<datamunge::nn::Generator &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::augment::random_brightness(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("augment_random_brightness", "    augment_random_brightness(images: Tensor, max_delta: float, gen: Generator) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_722(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"gen", "alpha"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::Generator &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<datamunge::nn::Generator &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::augment::beta_mix_weight(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("augment_beta_mix_weight", "    augment_beta_mix_weight(gen: Generator, alpha: float) -> float\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_742(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"value", "like"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<double> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::scalar_like(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("scalar_like", "    scalar_like(value: float, like: Tensor) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_750(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"x"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::log1p(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("log1p", "    log1p(x: Tensor) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_771(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"x"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::relu(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("relu", "    relu(x: Tensor) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_774(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"x", "alpha"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::elu(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::elu(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("elu", "    elu(x: Tensor, alpha: float = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_800(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"x", "axes", "keepdims"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<bool>::check(a[2], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::min(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::min(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
-                        rosetta_py::Param<bool> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::min(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("min", "    min(x: Tensor, axes: list[int] = ..., keepdims: bool = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_825(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_606(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"x", "sizes", "axis"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::split(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-            {
-                static const char* const names[] = {"x", "count", "axis"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<long> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::split(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("split", "    split(x: Tensor, sizes: list[int], axis: int) -> list[Tensor]\n    split(x: Tensor, count: int, axis: int) -> list[Tensor]\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_859(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"theta", "size", "align_corners"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::nn::ImageSize>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<bool>::check(a[2], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ImageSize> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::affine_grid(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ImageSize> p1(a[1]);
-                        rosetta_py::Param<bool> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::affine_grid(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("affine_grid", "    affine_grid(theta: Tensor, size: ImageSize, align_corners: bool = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_869(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"parameters", "code", "features", "latent"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::UndercompleteDecoder(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::UndercompleteDecoder(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        rosetta_py::Param<long> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::UndercompleteDecoder(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("UndercompleteDecoder", "    UndercompleteDecoder(parameters: ParameterStore, code: Tensor, features: int = ..., latent: int = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_871(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"parameters", "input", "weight", "features", "latent"};
+                static const char* const names[] = {"store", "name", "x", "units", "options"};
                 PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
+                if (rosetta_py::collect(args, kwargs, names, 5, 4, a, &n)
                     && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
                     && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<double> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ContractiveAutoencoder(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
+                    && (n <= 4 || rosetta_py::Param<const datamunge::nn::DenseOptions &>::check(a[4], strict))) {
                     if (n == 4) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
                         rosetta_py::Param<long> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ContractiveAutoencoder(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::dense(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 5) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
                         rosetta_py::Param<long> p3(a[3]);
-                        rosetta_py::Param<long> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ContractiveAutoencoder(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const datamunge::nn::DenseOptions &> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::dense(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+            {
+                static const char* const names[] = {"store", "name", "x", "units", "activation"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::nn::Activation>::check(a[4], strict))) {
+                    if (n == 5) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<long> p3(a[3]);
+                        rosetta_py::Param<datamunge::nn::Activation> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::dense(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("ContractiveAutoencoder", "    ContractiveAutoencoder(parameters: ParameterStore, input: Tensor, weight: float, features: int = ..., latent: int = ...) -> ContractiveOutput\n", args, kwargs);
+        rosetta_py::no_overload("dense", "    dense(store: ParameterStore, name: str, x: Tensor, units: int, options: DenseOptions = ...) -> Tensor\n    dense(store: ParameterStore, name: str, x: Tensor, units: int, activation: Activation) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_903(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_637(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"T", "d", "base", "dtype", "offset"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<long>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::nn::DType>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::sinusoidal_encoding(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::sinusoidal_encoding(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::nn::DType> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::sinusoidal_encoding(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::nn::DType> p3(a[3]);
+                        rosetta_py::Param<long> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::sinusoidal_encoding(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("sinusoidal_encoding", "    sinusoidal_encoding(T: int, d: int, base: float = ..., dtype: DType = ..., offset: int = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_656(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::neg(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("neg", "    neg(x: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_703(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"a", "b"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::logical_and(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("logical_and", "    logical_and(a: Tensor, b: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_706(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::logical_not(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("logical_not", "    logical_not(x: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_749(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "indices"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::gather_nd(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("gather_nd", "    gather_nd(x: Tensor, indices: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_754(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "indices", "updates"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::scatter_nd_add(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("scatter_nd_add", "    scatter_nd_add(x: Tensor, indices: Tensor, updates: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_762(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"a", "b"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::outer(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("outer", "    outer(a: Tensor, b: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_778(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"a", "shape"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::ComplexTensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::ComplexTensor &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::complex_reshape(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("complex_reshape", "    complex_reshape(a: ComplexTensor, shape: list[int]) -> ComplexTensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_787(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::ComplexTensor &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::ComplexTensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::ifft2d(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ifft2d", "    ifft2d(x: ComplexTensor) -> ComplexTensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_791(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "fft_length"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::ComplexTensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<std::array<long, 2>>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::ComplexTensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::irfft2d(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::ComplexTensor &> p0(a[0]);
+                        rosetta_py::Param<std::array<long, 2>> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::irfft2d(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("irfft2d", "    irfft2d(x: ComplexTensor, fft_length: list[int] = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_803(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
@@ -2510,101 +2403,185 @@ PyObject* rosetta_function_903(PyObject* self, PyObject* args, PyObject* kwargs)
                     && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
                     if (n == 1) {
                         rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::cholesky(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::trace(p0.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("cholesky", "    cholesky(a: Tensor) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("trace", "    trace(a: Tensor) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_921(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_829(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
-        for (int pass = 1; pass < 2; ++pass) {
+        for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"backend"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::LinalgBackend>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<datamunge::nn::LinalgBackend> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::set_linalg_backend(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                static const char* const names[] = {"outputs", "inputs", "grad_outputs", "options"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::GradOptions &>::check(a[3], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::grad(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::grad(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p2(a[2]);
+                        rosetta_py::Param<const datamunge::nn::GradOptions &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::grad(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
-        }
-        rosetta_py::no_overload("set_linalg_backend", "    set_linalg_backend(backend: LinalgBackend) -> None\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_940(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"original", "reconstruction"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                static const char* const names[] = {"output", "inputs", "options"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    && (n <= 1 || rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::GradOptions &>::check(a[2], strict))) {
                     if (n == 2) {
                         rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ReconstructionScores(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::grad(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::GradOptions &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::grad(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("ReconstructionScores", "    ReconstructionScores(original: Tensor, reconstruction: Tensor) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("grad", "    grad(outputs: list[Tensor], inputs: list[Tensor], grad_outputs: list[Tensor] = ..., options: GradOptions = ...) -> list[Tensor]\n    grad(output: Tensor, inputs: list[Tensor], options: GradOptions = ...) -> list[Tensor]\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_984(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_835(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"moving", "captured"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::models::BigGanMoments &>::check(a[1], strict))) {
+                static const char* const names[] = {"length", "periodic", "dtype"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<long>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<bool>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::nn::DType>::check(a[2], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::hann_window(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
                     if (n == 2) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::models::BigGanMoments &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::BigGanCommitMoments(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<bool> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::hann_window(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<bool> p1(a[1]);
+                        rosetta_py::Param<datamunge::nn::DType> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::hann_window(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("BigGanCommitMoments", "    BigGanCommitMoments(moving: ParameterStore, captured: BigGanMoments) -> None\n", args, kwargs);
+        rosetta_py::no_overload("hann_window", "    hann_window(length: int, periodic: bool = ..., dtype: DType = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1004(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_909(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"discriminator", "source", "image"};
+                static const char* const names[] = {"height", "width", "options"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<long>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::DeformableOptions &>::check(a[2], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::DeformableOptions &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::deformable_output_size(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("deformable_output_size", "    deformable_output_size(height: int, width: int, options: DeformableOptions) -> ImageSize\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_913(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"shape", "samples", "seed"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<long> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<unsigned int>::check(a[2], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<long> &> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        rosetta_py::Param<unsigned int> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GaussianNoise(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("GaussianNoise", "    GaussianNoise(shape: list[int], samples: int, seed: int) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_930(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"parameters", "code", "selector"};
                 PyObject* a[3]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
                     && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
@@ -2614,207 +2591,376 @@ PyObject* rosetta_function_1004(PyObject* self, PyObject* args, PyObject* kwargs
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Pix2PixDiscriminate(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MaeDecode(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("Pix2PixDiscriminate", "    Pix2PixDiscriminate(discriminator: ParameterStore, source: Tensor, image: Tensor) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("MaeDecode", "    MaeDecode(parameters: ParameterStore, code: Tensor, selector: Tensor) -> MaskedAeOutput\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1014(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_944(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"generator", "w0", "w1", "noise4", "noise8", "version2", "first_style_override"};
-                PyObject* a[7]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 7, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                static const char* const names[] = {"codes", "labels", "classes"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<bool>::check(a[5], strict))
-                    && (n <= 6 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[6], strict))) {
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::StyleGanSynthesize(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::LatentClassMeans(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
-                    if (n == 6) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
-                        rosetta_py::Param<bool> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::StyleGanSynthesize(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 7) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
-                        rosetta_py::Param<bool> p5(a[5]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p6(a[6]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::StyleGanSynthesize(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("StyleGanSynthesize", "    StyleGanSynthesize(generator: ParameterStore, w0: Tensor, w1: Tensor, noise4: Tensor, noise8: Tensor, version2: bool = ..., first_style_override: Tensor = ...) -> StyleGanSynthesis\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1109(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "name", "input", "cfg", "training"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::models::GoogLeNetConfig &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))) {
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::GoogLeNetConfig &> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GoogLeNetAuxiliary(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("GoogLeNetAuxiliary", "    GoogLeNetAuxiliary(p: ParameterStore, name: str, input: Tensor, cfg: GoogLeNetConfig, training: bool) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1133(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "state", "name", "input", "width", "stride", "cfg"};
-                PyObject* a[7]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 7, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<int>::check(a[5], strict))
-                    && (n <= 6 || rosetta_py::Param<const datamunge::nn::models::PreactivationNormConfig &>::check(a[6], strict))) {
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<long> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::PreActBottleneck(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 6) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<long> p4(a[4]);
-                        rosetta_py::Param<int> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::PreActBottleneck(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 7) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<long> p4(a[4]);
-                        rosetta_py::Param<int> p5(a[5]);
-                        rosetta_py::Param<const datamunge::nn::models::PreactivationNormConfig &> p6(a[6]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::PreActBottleneck(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("PreActBottleneck", "    PreActBottleneck(p: ParameterStore, state: ParameterStore, name: str, input: Tensor, width: int, stride: int = ..., cfg: PreactivationNormConfig = ...) -> ResNetBlockOutputs\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1140(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "name", "input", "kernel", "gate_bias"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
                     if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<long> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::LatentClassMeans(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("LatentClassMeans", "    LatentClassMeans(codes: Tensor, labels: Tensor, classes: int = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_946(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"input"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::DoubleSampleRows(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("DoubleSampleRows", "    DoubleSampleRows(input: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_956(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"bytes"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<unsigned char> &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<unsigned char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::UnpackCodec(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("UnpackCodec", "    UnpackCodec(bytes: list[int]) -> CodecPacket\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1017(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"critic", "point"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    if (n == 2) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::HighwayConv2D(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::WassersteinCritic(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("WassersteinCritic", "    WassersteinCritic(critic: ParameterStore, point: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1034(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"generator", "z"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::StyleGanMap(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("StyleGanMap", "    StyleGanMap(generator: ParameterStore, z: Tensor) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1038(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"images", "steps", "features"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ImageRowSequence(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ImageRowSequence(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        rosetta_py::Param<long> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ImageRowSequence(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ImageRowSequence", "    ImageRowSequence(images: Tensor, steps: int = ..., features: int = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1057(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"anchors", "deltas", "variances", "max_log_scale"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::array<double, 4> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::decode_boxes(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const std::array<double, 4> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::decode_boxes(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 4) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<long> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::HighwayConv2D(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<long> p3(a[3]);
-                        rosetta_py::Param<double> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::HighwayConv2D(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const std::array<double, 4> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::decode_boxes(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("HighwayConv2D", "    HighwayConv2D(p: ParameterStore, name: str, input: Tensor, kernel: int = ..., gate_bias: float = ...) -> HighwayOutputs\n", args, kwargs);
+        rosetta_py::no_overload("decode_boxes", "    decode_boxes(anchors: Tensor, deltas: Tensor, variances: list[float] = ..., max_log_scale: float = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1173(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1061(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"boxes", "scores", "group_ids", "iou_threshold", "max_output_size", "score_threshold"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))) {
+                    if (n == 3) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::batched_non_max_suppression(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::batched_non_max_suppression(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        rosetta_py::Param<long> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::batched_non_max_suppression(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        rosetta_py::Param<long> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::batched_non_max_suppression(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("batched_non_max_suppression", "    batched_non_max_suppression(boxes: Tensor, scores: Tensor, group_ids: Tensor, iou_threshold: float = ..., max_output_size: int = ..., score_threshold: float = ...) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1088(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"initial", "final_rate", "duration", "step"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))) {
+                    if (n == 4) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<long> p2(a[2]);
+                        rosetta_py::Param<long> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::schedule::cosine(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("schedule_cosine", "    schedule_cosine(initial: float, final_rate: float, duration: int, step: int) -> float\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1179(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"c", "name", "y", "channels"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::models::RevContext &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::models::RevPair &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))) {
+                    if (n == 4) {
+                        rosetta_py::Param<const datamunge::nn::models::RevContext &> p0(a[0]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::models::RevPair &> p2(a[2]);
+                        rosetta_py::Param<int> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RevBlockInverse(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("RevBlockInverse", "    RevBlockInverse(c: RevContext, name: str, y: RevPair, channels: int) -> RevPair\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1192(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"large"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<bool>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<bool> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MobileNetV3Blocks(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("MobileNetV3Blocks", "    MobileNetV3Blocks(large: bool) -> list[MobileNetV3Block]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1216(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
@@ -2827,590 +2973,246 @@ PyObject* rosetta_function_1173(PyObject* self, PyObject* args, PyObject* kwargs
                     && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[1], strict))
                     && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::models::MobileNetV1Config &>::check(a[3], strict))
+                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::models::RegNetConfig &>::check(a[3], strict))
                     && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))) {
                     if (n == 3) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MobileNetV1(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RegNet(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                     if (n == 4) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::MobileNetV1Config &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MobileNetV1(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const datamunge::nn::models::RegNetConfig &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RegNet(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                     if (n == 5) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::MobileNetV1Config &> p3(a[3]);
+                        rosetta_py::Param<const datamunge::nn::models::RegNetConfig &> p3(a[3]);
                         rosetta_py::Param<bool> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MobileNetV1(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RegNet(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("MobileNetV1", "    MobileNetV1(p: ParameterStore, state: ParameterStore, image: Tensor, cfg: MobileNetV1Config = ..., training: bool = ...) -> MobileNetOutputs\n", args, kwargs);
+        rosetta_py::no_overload("RegNet", "    RegNet(p: ParameterStore, state: ParameterStore, image: Tensor, cfg: RegNetConfig = ..., training: bool = ...) -> MobileNetOutputs\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1177(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1310(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"x"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::HardSigmoid(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                static const char* const names[] = {"p", "image", "classes", "compact"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<bool>::check(a[3], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SSD(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SSD(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        rosetta_py::Param<bool> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SSD(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("HardSigmoid", "    HardSigmoid(x: Tensor) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("SSD", "    SSD(p: ParameterStore, image: Tensor, classes: int = ..., compact: bool = ...) -> SsdOutputs\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1196(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1330(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"c", "name", "x", "out", "relu", "ratio"};
+                static const char* const names[] = {"p", "name", "x", "hidden", "out", "bias"};
                 PyObject* a[6]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 6, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::models::MobileContext &>::check(a[0], strict))
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
                     && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
                     && (n <= 3 || rosetta_py::Param<long>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<int>::check(a[5], strict))) {
+                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))) {
                     if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::models::MobileContext &> p0(a[0]);
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
                         rosetta_py::Param<long> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GhostModule(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<long> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CenterHead(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 6) {
-                        rosetta_py::Param<datamunge::nn::models::MobileContext &> p0(a[0]);
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
                         rosetta_py::Param<long> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        rosetta_py::Param<int> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GhostModule(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("GhostModule", "    GhostModule(c: MobileContext, name: str, x: Tensor, out: int, relu: bool, ratio: int = ...) -> GhostModuleOutputs\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1213(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"filters", "multiplier", "divisor"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RoundFilters(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<int> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RoundFilters(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("RoundFilters", "    RoundFilters(filters: int, multiplier: float, divisor: int = ...) -> int\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1231(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "state", "name", "x", "channels", "groups", "stride", "reduction", "minimum", "training", "momentum", "update_stats"};
-                PyObject* a[12]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 12, 11, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<long>::check(a[5], strict))
-                    && (n <= 6 || rosetta_py::Param<int>::check(a[6], strict))
-                    && (n <= 7 || rosetta_py::Param<long>::check(a[7], strict))
-                    && (n <= 8 || rosetta_py::Param<long>::check(a[8], strict))
-                    && (n <= 9 || rosetta_py::Param<bool>::check(a[9], strict))
-                    && (n <= 10 || rosetta_py::Param<double>::check(a[10], strict))
-                    && (n <= 11 || rosetta_py::Param<bool>::check(a[11], strict))) {
-                    if (n == 11) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
                         rosetta_py::Param<long> p4(a[4]);
-                        rosetta_py::Param<long> p5(a[5]);
-                        rosetta_py::Param<int> p6(a[6]);
-                        rosetta_py::Param<long> p7(a[7]);
-                        rosetta_py::Param<long> p8(a[8]);
-                        rosetta_py::Param<bool> p9(a[9]);
-                        rosetta_py::Param<double> p10(a[10]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SelectiveKernel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get(), p10.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 12) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<long> p4(a[4]);
-                        rosetta_py::Param<long> p5(a[5]);
-                        rosetta_py::Param<int> p6(a[6]);
-                        rosetta_py::Param<long> p7(a[7]);
-                        rosetta_py::Param<long> p8(a[8]);
-                        rosetta_py::Param<bool> p9(a[9]);
-                        rosetta_py::Param<double> p10(a[10]);
-                        rosetta_py::Param<bool> p11(a[11]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SelectiveKernel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get(), p10.get(), p11.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CenterHead(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("SelectiveKernel", "    SelectiveKernel(p: ParameterStore, state: ParameterStore, name: str, x: Tensor, channels: int, groups: int, stride: int, reduction: int, minimum: int, training: bool, momentum: float, update_stats: bool = ...) -> SelectiveKernelOutputs\n", args, kwargs);
+        rosetta_py::no_overload("CenterHead", "    CenterHead(p: ParameterStore, name: str, x: Tensor, hidden: int, out: int, bias: float = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1232(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1414(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"name"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ConvNeXtLayout(p0.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("ConvNeXtLayout", "    ConvNeXtLayout(name: str) -> ConvNeXtSize\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1258(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"capsules"};
+                static const char* const names[] = {"input"};
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
                     if (n == 1) {
                         rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CapsuleLengths(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SegNetPoolWithIndices(p0.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("CapsuleLengths", "    CapsuleLengths(capsules: Tensor) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("SegNetPoolWithIndices", "    SegNetPoolWithIndices(input: Tensor) -> SegNetIndexedPool\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1261(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1439(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"overlaps", "threshold"};
+                static const char* const names[] = {"a", "b"};
                 PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MatchSsd(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
                     if (n == 2) {
                         rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MatchSsd(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InstanceMaskIoU(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("MatchSsd", "    MatchSsd(overlaps: Tensor, threshold: float = ...) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("InstanceMaskIoU", "    InstanceMaskIoU(a: Tensor, b: Tensor) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1264(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1491(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"rpn", "labels", "weights", "targets", "positives"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::models::Rpn &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[4], strict))) {
-                    if (n == 5) {
-                        rosetta_py::Param<const datamunge::nn::models::Rpn &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::RpnLoss(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("RpnLoss", "    RpnLoss(rpn: Rpn, labels: Tensor, weights: Tensor, targets: Tensor, positives: Tensor) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1269(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"images", "rows", "boxes", "side"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CropDetectionPatches(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<int> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CropDetectionPatches(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("CropDetectionPatches", "    CropDetectionPatches(images: Tensor, rows: Tensor, boxes: Tensor, side: int = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1312(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"cells", "range_scale", "dtype"};
+                static const char* const names[] = {"lengths", "time", "dtype"};
                 PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<int> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
+                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
                     && (n <= 2 || rosetta_py::Param<datamunge::nn::DType>::check(a[2], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const std::vector<int> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::FcosPoints(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
                     if (n == 2) {
-                        rosetta_py::Param<const std::vector<int> &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::FcosPoints(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::LengthMask(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 3) {
-                        rosetta_py::Param<const std::vector<int> &> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
                         rosetta_py::Param<datamunge::nn::DType> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::FcosPoints(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::LengthMask(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("FcosPoints", "    FcosPoints(cells: list[int], range_scale: float = ..., dtype: DType = ...) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("LengthMask", "    LengthMask(lengths: Tensor, time: int, dtype: DType = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1415(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1524(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"image", "cfg"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                static const char* const names[] = {"x", "height", "width"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::models::DenseCrfConfig &>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::DenseCrfKernel(p0.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::models::DenseCrfConfig &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::DenseCrfKernel(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("DenseCrfKernel", "    DenseCrfKernel(image: Tensor, cfg: DenseCrfConfig = ...) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1478(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "state", "signal", "config", "training", "keep", "gen"};
-                PyObject* a[7]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 7, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::models::TcnConfig &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))
-                    && (n <= 6 || rosetta_py::Param<datamunge::nn::Generator *>::check(a[6], strict))) {
+                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))) {
                     if (n == 3) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Tcn(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::TcnConfig &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Tcn(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::TcnConfig &> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Tcn(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 6) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::TcnConfig &> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        rosetta_py::Param<double> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Tcn(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 7) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::models::TcnConfig &> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        rosetta_py::Param<double> p5(a[5]);
-                        rosetta_py::Param<datamunge::nn::Generator *> p6(a[6]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Tcn(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("Tcn", "    Tcn(p: ParameterStore, state: ParameterStore, signal: Tensor, config: TcnConfig = ..., training: bool = ..., keep: float = ..., gen: Generator | None = ...) -> TcnOutput\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1492(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"d", "vocabulary"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::models::SentenceData &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::models::SentenceData &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
                         rosetta_py::Param<int> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SentenceWordCounts(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        rosetta_py::Param<int> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::DreamResize(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("SentenceWordCounts", "    SentenceWordCounts(d: SentenceData, vocabulary: int) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("DreamResize", "    DreamResize(x: Tensor, height: int, width: int) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1511(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1538(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"fit", "test"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::models::SaliencyData &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::models::SaliencyData &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::models::SaliencyData &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::models::SaliencyData &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SaliencyNearest(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("SaliencyNearest", "    SaliencyNearest(fit: SaliencyData, test: SaliencyData) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1564(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"prior_mu", "prior_lv", "head_mu", "head_lv", "residual"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))) {
-                    if (n == 4) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::HierarchyPosterior(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::HierarchyPosterior(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("HierarchyPosterior", "    HierarchyPosterior(prior_mu: Tensor, prior_lv: Tensor, head_mu: Tensor, head_lv: Tensor, residual: bool = ...) -> HierarchyGaussian\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1574(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"parameters", "code", "features", "latent", "hidden"};
+                static const char* const names[] = {"parameters", "top", "height", "width", "dimensions"};
                 PyObject* a[5]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
                     && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
@@ -3421,14 +3223,14 @@ PyObject* rosetta_function_1574(PyObject* self, PyObject* args, PyObject* kwargs
                     if (n == 2) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InfoVaeDecode(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Vq2TopDecoder(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 3) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
                         rosetta_py::Param<long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InfoVaeDecode(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Vq2TopDecoder(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 4) {
@@ -3436,7 +3238,7 @@ PyObject* rosetta_function_1574(PyObject* self, PyObject* args, PyObject* kwargs
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
                         rosetta_py::Param<long> p2(a[2]);
                         rosetta_py::Param<long> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InfoVaeDecode(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Vq2TopDecoder(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                     if (n == 5) {
@@ -3445,114 +3247,205 @@ PyObject* rosetta_function_1574(PyObject* self, PyObject* args, PyObject* kwargs
                         rosetta_py::Param<long> p2(a[2]);
                         rosetta_py::Param<long> p3(a[3]);
                         rosetta_py::Param<long> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InfoVaeDecode(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::Vq2TopDecoder(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("InfoVaeDecode", "    InfoVaeDecode(parameters: ParameterStore, code: Tensor, features: int = ..., latent: int = ..., hidden: int = ...) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("Vq2TopDecoder", "    Vq2TopDecoder(parameters: ParameterStore, top: Tensor, height: int = ..., width: int = ..., dimensions: int = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1585(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1584(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"warmup", "step", "ramp_steps"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<bool>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<bool> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CollapseBeta(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<bool> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
-                        rosetta_py::Param<int> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::CollapseBeta(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("CollapseBeta", "    CollapseBeta(warmup: bool, step: int, ramp_steps: int = ...) -> float\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1611(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"probability", "splits"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InceptionScoreSplits(p0.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<long> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::InceptionScoreSplits(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("InceptionScoreSplits", "    InceptionScoreSplits(probability: Tensor, splits: int = ...) -> InceptionSplitScores\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1628(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"per_model_nll"};
+                static const char* const names[] = {"tokens"};
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))) {
                     if (n == 1) {
                         rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::EqualDensityMixture(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SequenceDecoderInputs(p0.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("EqualDensityMixture", "    EqualDensityMixture(per_model_nll: Tensor) -> DensityMixtureOutput\n", args, kwargs);
+        rosetta_py::no_overload("SequenceDecoderInputs", "    SequenceDecoderInputs(tokens: Tensor) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1656(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1624(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"parameters", "input"};
+                static const char* const names[] = {"parameters", "image", "labels", "conditional", "input_channels", "output_channels"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<bool>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<long>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<long>::check(a[5], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GatedPixelConvolutional(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GatedPixelConvolutional(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<bool> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GatedPixelConvolutional(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<bool> p3(a[3]);
+                        rosetta_py::Param<long> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GatedPixelConvolutional(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<bool> p3(a[3]);
+                        rosetta_py::Param<long> p4(a[4]);
+                        rosetta_py::Param<long> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GatedPixelConvolutional(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("GatedPixelConvolutional", "    GatedPixelConvolutional(parameters: ParameterStore, image: Tensor, labels: Tensor = ..., conditional: bool = ..., input_channels: int = ..., output_channels: int = ...) -> GatedPixelOutput\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1626(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"input_gates", "previous_hidden", "previous_cell", "recurrent_kernel"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))) {
+                    if (n == 4) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::PixelRowLstmStep(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("PixelRowLstmStep", "    PixelRowLstmStep(input_gates: Tensor, previous_hidden: Tensor, previous_cell: Tensor, recurrent_kernel: Tensor) -> PixelRowLstmOutput\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1629(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"reverse", "dtype"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<bool>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<datamunge::nn::DType>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<bool> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MadeMasks(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<bool> p0(a[0]);
+                        rosetta_py::Param<datamunge::nn::DType> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::MadeMasks(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("MadeMasks", "    MadeMasks(reverse: bool, dtype: DType = ...) -> MadeMaskInventory\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1647(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"input", "epsilon"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::FlowActNormCalibration(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::FlowActNormCalibration(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("FlowActNormCalibration", "    FlowActNormCalibration(input: Tensor, epsilon: float = ...) -> ActNormCalibration\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1651(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"parameters", "latent"};
                 PyObject* a[2]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
                     && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
@@ -3560,285 +3453,363 @@ PyObject* rosetta_function_1656(PyObject* self, PyObject* args, PyObject* kwargs
                     if (n == 2) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::SplineDensity(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::GlowInverse(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("SplineDensity", "    SplineDensity(parameters: ParameterStore, input: Tensor) -> SplineDensityOutput\n", args, kwargs);
+        rosetta_py::no_overload("GlowInverse", "    GlowInverse(parameters: ParameterStore, latent: Tensor) -> FlowScaleOutput\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1698(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1662(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"depth", "parameter_count", "state_count"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        rosetta_py::Param<long> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::resnet_demo::FullResNetChecks(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("resnet_demo__FullResNetChecks", "    resnet_demo__FullResNetChecks(depth: int, parameter_count: int, state_count: int) -> None\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1707(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "state", "name", "input", "cfg"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))
+                static const char* const names[] = {"input", "angle", "log_frequency", "raw_projection", "perpendicular", "bias", "inverse"};
+                PyObject* a[7]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 7, 6, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
                     && (n <= 3 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<const datamunge::nn::models::PreactivationNormConfig &>::check(a[4], strict))) {
-                    if (n == 5) {
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
-                        rosetta_py::Param<datamunge::nn::ParameterStore &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                    && (n <= 4 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[5], strict))
+                    && (n <= 6 || rosetta_py::Param<bool>::check(a[6], strict))) {
+                    if (n == 6) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
-                        rosetta_py::Param<const datamunge::nn::models::PreactivationNormConfig &> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::preact::Normalize(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::PlanarFlow(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 7) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p3(a[3]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p4(a[4]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p5(a[5]);
+                        rosetta_py::Param<bool> p6(a[6]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::PlanarFlow(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("preact__Normalize", "    preact__Normalize(p: ParameterStore, state: ParameterStore, name: str, input: Tensor, cfg: PreactivationNormConfig) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("PlanarFlow", "    PlanarFlow(input: Tensor, angle: Tensor, log_frequency: Tensor, raw_projection: Tensor, perpendicular: Tensor, bias: Tensor, inverse: bool = ...) -> ElementaryFlowOutput\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1741(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1664(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::efficientnet_checks::DropConnectChecks(); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("efficientnet_checks__DropConnectChecks", "    efficientnet_checks__DropConnectChecks() -> None\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1762(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::non_local_checks::BlockChecks(); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("non_local_checks__BlockChecks", "    non_local_checks__BlockChecks() -> None\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1770(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::repvgg_checks::CostChecks(); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("repvgg_checks__CostChecks", "    repvgg_checks__CostChecks() -> None\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1789(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"p", "image", "epsilon"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
+                static const char* const names[] = {"parameters", "input", "block", "radial", "inverse"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
                     && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))) {
+                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<bool>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))) {
                     if (n == 3) {
                         rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
                         rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::ae::VariationalAutoencoder(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<int> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ElementaryFlow(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        rosetta_py::Param<bool> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ElementaryFlow(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        rosetta_py::Param<bool> p3(a[3]);
+                        rosetta_py::Param<bool> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::nn::models::ElementaryFlow(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("ae__VariationalAutoencoder", "    ae__VariationalAutoencoder(p: ParameterStore, image: Tensor, epsilon: Tensor) -> ae__VaeOutput\n", args, kwargs);
+        rosetta_py::no_overload("ElementaryFlow", "    ElementaryFlow(parameters: ParameterStore, input: Tensor, block: int, radial: bool = ..., inverse: bool = ...) -> ElementaryFlowOutput\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1797(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1687(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"labels", "digit"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::ae::FirstOfDigit(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("ae__FirstOfDigit", "    ae__FirstOfDigit(labels: Tensor, digit: int) -> int\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1819(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"x", "rows"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::sentence::Select(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("sentence__Select", "    sentence__Select(x: Tensor, rows: list[int]) -> Tensor\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1844(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"d", "rows"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::models::SaliencyData &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::nn::models::SaliencyData &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::sal::Pick(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("sal__Pick", "    sal__Pick(d: SaliencyData, rows: list[int]) -> SaliencyData\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_1863(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"cfg", "epoch_losses", "result"};
+                static const char* const names[] = {"directory", "cifar100", "split"};
                 PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const detector::DetectorTrainingConfig &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const detector::ApResult &>::check(a[2], strict))) {
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<bool>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::dataset_assets::EnsureCifar(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        rosetta_py::Param<bool> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::dataset_assets::EnsureCifar(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
                     if (n == 3) {
-                        rosetta_py::Param<const detector::DetectorTrainingConfig &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<const detector::ApResult &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detector::CheckDetectorDemonstration(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        rosetta_py::Param<bool> p1(a[1]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::dataset_assets::EnsureCifar(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("detector__CheckDetectorDemonstration", "    detector__CheckDetectorDemonstration(cfg: detector__DetectorTrainingConfig, epoch_losses: list[float], result: detector__ApResult) -> None\n", args, kwargs);
+        rosetta_py::no_overload("dataset_assets__EnsureCifar", "    dataset_assets__EnsureCifar(directory: str, cifar100: bool = ..., split: str = ...) -> None\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1869(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1710(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"scenes", "rows"};
+                static const char* const names[] = {"p", "objective"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::mobile_checks::GradientNorms(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("mobile_checks__GradientNorms", "    mobile_checks__GradientNorms(p: ParameterStore, objective: Tensor) -> list[float]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1718(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"root", "tf", "init", "records", "test_key"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[4], strict))) {
+                    if (n == 5) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p3(a[3]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::memory_components::CompareRecords(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("memory_components__CompareRecords", "    memory_components__CompareRecords(root: str, tf: str, init: str, records: list[str], test_key: str) -> None\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1732(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::ghostnet_checks::CostChecks(); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ghostnet_checks__CostChecks", "    ghostnet_checks__CostChecks() -> None\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1740(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::mnasnet_checks::GradientChecks(); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("mnasnet_checks__GradientChecks", "    mnasnet_checks__GradientChecks() -> None\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1776(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::sknet_checks::UnitChecks(); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("sknet_checks__UnitChecks", "    sknet_checks__UnitChecks() -> None\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1824(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"begin", "end"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<long>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<long>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<long> p0(a[0]);
+                        rosetta_py::Param<long> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::sentence::Range(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("sentence__Range", "    sentence__Range(begin: int, end: int) -> list[int]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1846(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"v"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<int> &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<int> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::sal::FromI(p0.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("sal__FromI", "    sal__FromI(v: list[int]) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1911(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"logits", "boxes", "scenes", "rows", "classes"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const detector::DetectionScenes &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<int> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<int>::check(a[4], strict))) {
+                    if (n == 5) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const detector::DetectionScenes &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<int> &> p3(a[3]);
+                        rosetta_py::Param<int> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detr::DecodeDetr(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("detr__DecodeDetr", "    detr__DecodeDetr(logits: Tensor, boxes: Tensor, scenes: detector__DetectionScenes, rows: list[int], classes: int) -> list[detector__Detection]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1925(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"crops", "rows"};
                 PyObject* a[2]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
                     && (n <= 0 || rosetta_py::Param<const detector::DetectionScenes &>::check(a[0], strict))
@@ -3846,215 +3817,325 @@ PyObject* rosetta_function_1869(PyObject* self, PyObject* args, PyObject* kwargs
                     if (n == 2) {
                         rosetta_py::Param<const detector::DetectionScenes &> p0(a[0]);
                         rosetta_py::Param<const std::vector<int> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detector::SceneImages(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolo::YoloV1PretrainingBatch(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("detector__SceneImages", "    detector__SceneImages(scenes: detector__DetectionScenes, rows: list[int]) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("yolo__YoloV1PretrainingBatch", "    yolo__YoloV1PretrainingBatch(crops: detector__DetectionScenes, rows: list[int]) -> tuple[Tensor, Tensor]\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1905(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1932(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"logits", "boxes", "queries", "scenes", "rows", "classes"};
+                static const char* const names[] = {"raw", "shape", "priors", "scenes", "rows", "coarse"};
                 PyObject* a[6]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 6, 6, a, &n)
                     && (n <= 0 || rosetta_py::Param<const std::vector<float> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<float> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<long>::check(a[2], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<long> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<std::array<float, 2>> &>::check(a[2], strict))
                     && (n <= 3 || rosetta_py::Param<const detector::DetectionScenes &>::check(a[3], strict))
                     && (n <= 4 || rosetta_py::Param<const std::vector<int> &>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<int>::check(a[5], strict))) {
+                    && (n <= 5 || rosetta_py::Param<bool>::check(a[5], strict))) {
                     if (n == 6) {
                         rosetta_py::Param<const std::vector<float> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<float> &> p1(a[1]);
-                        rosetta_py::Param<long> p2(a[2]);
+                        rosetta_py::Param<const std::vector<long> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::array<float, 2>> &> p2(a[2]);
                         rosetta_py::Param<const detector::DetectionScenes &> p3(a[3]);
                         rosetta_py::Param<const std::vector<int> &> p4(a[4]);
-                        rosetta_py::Param<int> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detr::MatchDetrTargets(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<bool> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolo::MakeYoloV2Targets(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("detr__MatchDetrTargets", "    detr__MatchDetrTargets(logits: list[float], boxes: list[float], queries: int, scenes: detector__DetectionScenes, rows: list[int], classes: int) -> detr__DetrTargets\n", args, kwargs);
+        rosetta_py::no_overload("yolo__MakeYoloV2Targets", "    yolo__MakeYoloV2Targets(raw: list[float], shape: list[int], priors: list[list[float]], scenes: detector__DetectionScenes, rows: list[int], coarse: bool) -> yolo__YoloV2Targets\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1920(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1948(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"scenes", "begin", "end"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const detector::DetectionScenes &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))) {
+                static const char* const names[] = {"p", "pooled", "width", "classes"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::nn::ParameterStore &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::maskrcnn::MaskHead(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
                     if (n == 3) {
-                        rosetta_py::Param<const detector::DetectionScenes &> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
                         rosetta_py::Param<int> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolo::YoloV1PretrainingCrops(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::maskrcnn::MaskHead(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::copy);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<datamunge::nn::ParameterStore &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        rosetta_py::Param<int> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::maskrcnn::MaskHead(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::copy);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("yolo__YoloV1PretrainingCrops", "    yolo__YoloV1PretrainingCrops(scenes: detector__DetectionScenes, begin: int, end: int) -> detector__DetectionScenes\n", args, kwargs);
+        rosetta_py::no_overload("maskrcnn__MaskHead", "    maskrcnn__MaskHead(p: ParameterStore, pooled: Tensor, width: int = ..., classes: int = ...) -> Tensor\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1955(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1968(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"features", "boxes", "indices", "image_size", "bins", "canonical"};
-                PyObject* a[6]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 6, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &>::check(a[0], strict))
+                static const char* const names[] = {"detections", "threshold", "top_k", "limit"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<detector::Detection> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<float>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<detector::Detection> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolact::FastNms(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<detector::Detection> &> p0(a[0]);
+                        rosetta_py::Param<float> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolact::FastNms(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<detector::Detection> &> p0(a[0]);
+                        rosetta_py::Param<float> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolact::FastNms(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<detector::Detection> &> p0(a[0]);
+                        rosetta_py::Param<float> p1(a[1]);
+                        rosetta_py::Param<int> p2(a[2]);
+                        rosetta_py::Param<int> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolact::FastNms(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("yolact__FastNms", "    yolact__FastNms(detections: list[detector__Detection], threshold: float = ..., top_k: int = ..., limit: int = ...) -> list[int]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+PyObject* rosetta_function_1969(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"net", "anchors", "scenes", "chunk", "classes"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::models::YolactOutputs &>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<const std::vector<std::array<float, 4>> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::vector<int> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<int>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<float>::check(a[5], strict))) {
+                    && (n <= 2 || rosetta_py::Param<const instance::InstanceScenes &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<int> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<int>::check(a[4], strict))) {
                     if (n == 5) {
-                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::models::YolactOutputs &> p0(a[0]);
                         rosetta_py::Param<const std::vector<std::array<float, 4>> &> p1(a[1]);
-                        rosetta_py::Param<const std::vector<int> &> p2(a[2]);
-                        rosetta_py::Param<int> p3(a[3]);
+                        rosetta_py::Param<const instance::InstanceScenes &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<int> &> p3(a[3]);
                         rosetta_py::Param<int> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::panoptic::PanopticRoiAlign(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::copy);
-                        return result;
-                    }
-                    if (n == 6) {
-                        rosetta_py::Param<const std::vector<datamunge::nn::Tensor> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<std::array<float, 4>> &> p1(a[1]);
-                        rosetta_py::Param<const std::vector<int> &> p2(a[2]);
-                        rosetta_py::Param<int> p3(a[3]);
-                        rosetta_py::Param<int> p4(a[4]);
-                        rosetta_py::Param<float> p5(a[5]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::panoptic::PanopticRoiAlign(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::copy);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolact::DecodeYolact(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("panoptic__PanopticRoiAlign", "    panoptic__PanopticRoiAlign(features: list[Tensor], boxes: list[list[float]], indices: list[int], image_size: int, bins: int, canonical: float = ...) -> Tensor\n", args, kwargs);
+        rosetta_py::no_overload("yolact__DecodeYolact", "    yolact__DecodeYolact(net: YolactOutputs, anchors: list[list[float]], scenes: instance__InstanceScenes, chunk: list[int], classes: int) -> list[instance__MaskDetection]\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_1985(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_1970(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"name"};
+                static const char* const names[] = {"predictions"};
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
+                    && (n <= 0 || rosetta_py::Param<const std::vector<detector::Detection> &>::check(a[0], strict))) {
                     if (n == 1) {
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::seg::SegmentationDirectoryString(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const std::vector<detector::Detection> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detection_evaluation::TensorPredictions(p0.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("seg__SegmentationDirectory", "    seg__SegmentationDirectory(name: str) -> str\n", args, kwargs);
+        rosetta_py::no_overload("detection_evaluation__TensorPredictions", "    detection_evaluation__TensorPredictions(predictions: list[detector__Detection]) -> list[DetectionEvaluationPrediction]\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-PyObject* rosetta_function_2034(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_2003(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         try {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"raw", "offset", "row", "col", "cells", "prior", "height", "width"};
-                PyObject* a[8]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 8, 8, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<float> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<int>::check(a[4], strict))
-                    && (n <= 5 || rosetta_py::Param<const std::array<float, 2> &>::check(a[5], strict))
-                    && (n <= 6 || rosetta_py::Param<int>::check(a[6], strict))
-                    && (n <= 7 || rosetta_py::Param<int>::check(a[7], strict))) {
-                    if (n == 8) {
-                        rosetta_py::Param<const std::vector<float> &> p0(a[0]);
+                static const char* const names[] = {"file", "column"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::replay::HistoryFile(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
                         rosetta_py::Param<int> p1(a[1]);
-                        rosetta_py::Param<int> p2(a[2]);
-                        rosetta_py::Param<int> p3(a[3]);
-                        rosetta_py::Param<int> p4(a[4]);
-                        rosetta_py::Param<const std::array<float, 2> &> p5(a[5]);
-                        rosetta_py::Param<int> p6(a[6]);
-                        rosetta_py::Param<int> p7(a[7]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolo::DecodeYoloV2Values(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::replay::HistoryFile(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("yolo__DecodeYoloV2", "    yolo__DecodeYoloV2(raw: list[float], offset: int, row: int, col: int, cells: int, prior: list[float], height: int, width: int) -> list[float]\n", args, kwargs);
+        rosetta_py::no_overload("replay__History", "    replay__History(file: str, column: int = ...) -> list[float]\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, nullptr);
 }
-static PyObject* rosetta_field_2202_get(PyObject* self, void*) {
+PyObject* rosetta_function_2029(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalDecoderOutput>(self);
-        return rosetta_py::result<decltype((native->hidden))>(native->hidden, self, rosetta_py::Return::copy);
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"directory", "size"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detector::StandardScenesDir(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        rosetta_py::Param<int> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::detector::StandardScenesDir(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("detector__StandardScenes", "    detector__StandardScenes(directory: str, size: int = ...) -> tuple[detector__DetectionScenes, detector__DetectionScenes]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
     }, nullptr);
 }
-static int rosetta_field_2202_set(PyObject* self, PyObject* value, void*) {
+PyObject* rosetta_function_2039(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"coarse", "middle", "fine", "priors", "scenes", "rows"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 6, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const datamunge::nn::Tensor &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<std::array<float, 2>> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<const detector::DetectionScenes &>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<const std::vector<int> &>::check(a[5], strict))) {
+                    if (n == 6) {
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p1(a[1]);
+                        rosetta_py::Param<const datamunge::nn::Tensor &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<std::array<float, 2>> &> p3(a[3]);
+                        rosetta_py::Param<const detector::DetectionScenes &> p4(a[4]);
+                        rosetta_py::Param<const std::vector<int> &> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::yolo::MakeYoloV3TargetsTensors(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("yolo__MakeYoloV3Targets", "    yolo__MakeYoloV3Targets(coarse: Tensor, middle: Tensor, fine: Tensor, priors: list[list[float]], scenes: detector__DetectionScenes, rows: list[int]) -> yolo__YoloV3Targets\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+static PyObject* rosetta_field_2319_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::CodecQuantizer>(self);
+        return rosetta_py::result<decltype((native->minimum))>(native->minimum, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_2319_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalDecoderOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->hidden)>>&> converted(value);
-        rosetta_py::assign_field(native->hidden, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::CodecQuantizer>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->minimum)>>&> converted(value);
+        rosetta_py::assign_field(native->minimum, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2203_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2320_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalDecoderOutput>(self);
-        return rosetta_py::result<decltype((native->reconstruction))>(native->reconstruction, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::CodecQuantizer>(self);
+        return rosetta_py::result<decltype((native->maximum))>(native->maximum, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2203_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2320_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalDecoderOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->reconstruction)>>&> converted(value);
-        rosetta_py::assign_field(native->reconstruction, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::CodecQuantizer>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->maximum)>>&> converted(value);
+        rosetta_py::assign_field(native->maximum, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_27_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_55_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -4066,42 +4147,200 @@ static int rosetta_class_27_init(PyObject* self, PyObject* args, PyObject* kwarg
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::ConvolutionalDecoderOutput* created = nullptr;
-                        created = new datamunge::nn::models::ConvolutionalDecoderOutput();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::ConvolutionalDecoderOutput>::value;
+                        datamunge::nn::models::CodecQuantizer* created = nullptr;
+                        created = new datamunge::nn::models::CodecQuantizer();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::CodecQuantizer>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("ConvolutionalDecoderOutput", "    ConvolutionalDecoderOutput()\n", args, kwargs);
+        rosetta_py::no_overload("CodecQuantizer", "    CodecQuantizer()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_27_methods[] = {
+static PyMethodDef rosetta_class_55_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_27_getset[] = {
-    {"hidden", rosetta_field_2202_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalDecoderOutput::hidden)>> ? rosetta_field_2202_set : nullptr, "First decoder's ReLU map [N,2H,2W,8].\n\nType: Tensor", nullptr},
-    {"reconstruction", rosetta_field_2203_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalDecoderOutput::reconstruction)>> ? rosetta_field_2203_set : nullptr, "Sigmoid image [N,4H,4W,1].\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_55_getset[] = {
+    {"minimum", rosetta_field_2319_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::CodecQuantizer::minimum)>> ? rosetta_field_2319_set : nullptr, "Owning finite fitting minima[D], D>0.\n\nType: list[float]", nullptr},
+    {"maximum", rosetta_field_2320_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::CodecQuantizer::maximum)>> ? rosetta_field_2320_set : nullptr, "Owning finite fitting maxima[D], maximum[j]>=minimum[j].\n\nType: list[float]", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_27_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_27_init)},
+static PyType_Slot rosetta_class_55_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_55_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_27_methods},
-    {Py_tp_getset, rosetta_class_27_getset},
-    {Py_tp_doc, const_cast<char*>("ConvolutionalDecoderOutput()\n--\n\nOwn the hidden map and reconstructed image from a spatial decoder.\n\nBoth handles retain autograd history; the caller owns parameters and fitting.\n\nAttributes\n----------\nhidden : Tensor\n    First decoder's ReLU map [N,2H,2W,8].\nreconstruction : Tensor\n    Sigmoid image [N,4H,4W,1].\n\nSee Also\n--------\nConvolutionalDecoder()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    dm::nn::ParameterStore p(1801);\n    const auto decoded = dm::nn::models::ConvolutionalDecoder(p, dm::nn::zeros({2, 7, 7, 4}));\n    // decoded.hidden is [2,14,14,8]; reconstruction is [2,28,28,1].")},
+    {Py_tp_methods, rosetta_class_55_methods},
+    {Py_tp_getset, rosetta_class_55_getset},
+    {Py_tp_doc, const_cast<char*>("CodecQuantizer()\n--\n\nOwn explicit per-coordinate Float32 ranges for a uniform byte quantizer.\n\nminimum and maximum must have the same positive width D, with finite ordered\nentries. Public vectors are independently copied when the record is copied;\nevery consuming operation revalidates them. No fitting, implicit normalization,\ngradient history or RNG is stored. Synchronize external mutation.\n\nAttributes\n----------\nminimum : list[float]\n    Owning finite fitting minima[D], D>0.\nmaximum : list[float]\n    Owning finite fitting maxima[D], maximum[j]>=minimum[j].\n\nSee Also\n--------\nFitCodecQuantizer()\nQuantizeCodec()\nDequantizeCodec()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    const dm::nn::models::CodecQuantizer range{{-1.f, .25f},{1.f,.25f}};\n    // Two coordinates: a signed interval and a constant fitting coordinate.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_27_spec = {"pydatamunge._nn_native.ConvolutionalDecoderOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_27_slots};
-static PyObject* rosetta_field_2362_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_55_spec = {"pydatamunge._nn_native.CodecQuantizer", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_55_slots};
+static PyObject* rosetta_field_2353_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::LogisticGanLoss>(self);
+        return rosetta_py::result<decltype((native->discriminator))>(native->discriminator, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2353_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::LogisticGanLoss>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->discriminator)>>&> converted(value);
+        rosetta_py::assign_field(native->discriminator, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_2354_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::LogisticGanLoss>(self);
+        return rosetta_py::result<decltype((native->generator))>(native->generator, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2354_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::LogisticGanLoss>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->generator)>>&> converted(value);
+        rosetta_py::assign_field(native->generator, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_61_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<int>([&]() -> int {
+        try {
+        auto* object = rosetta_py::instance(self);
+        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        datamunge::nn::models::LogisticGanLoss* created = nullptr;
+                        created = new datamunge::nn::models::LogisticGanLoss();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::LogisticGanLoss>::value;
+                        object->owned = 1; object->director = false;
+                        return 0;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("LogisticGanLoss", "    LogisticGanLoss()\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, -1);
+}
+static PyMethodDef rosetta_class_61_methods[] = {
+    {nullptr, nullptr, 0, nullptr}};
+static PyGetSetDef rosetta_class_61_getset[] = {
+    {"discriminator", rosetta_field_2353_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::LogisticGanLoss::discriminator)>> ? rosetta_field_2353_set : nullptr, "Owning scalar mean(softplus(-real))+mean(softplus(fake)).\n\nType: Tensor", nullptr},
+    {"generator", rosetta_field_2354_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::LogisticGanLoss::generator)>> ? rosetta_field_2354_set : nullptr, "Owning scalar mean(softplus(-fake)), non-saturating objective.\n\nType: Tensor", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}};
+static PyType_Slot rosetta_class_61_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_61_init)},
+    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
+    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
+    {Py_tp_methods, rosetta_class_61_methods},
+    {Py_tp_getset, rosetta_class_61_getset},
+    {Py_tp_doc, const_cast<char*>("LogisticGanLoss()\n--\n\nOwn live logistic discriminator and non-saturating generator scalar losses.\n\nPlain Tensor handles own their graph/storage lifetimes; no optimizer, labels,\nparameter store or training state is retained. Caller chooses update groups.\n\nAttributes\n----------\ndiscriminator : Tensor\n    Owning scalar mean(softplus(-real))+mean(softplus(fake)).\ngenerator : Tensor\n    Owning scalar mean(softplus(-fake)), non-saturating objective.\n\nSee Also\n--------\nLogisticGanObjectives()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    const auto out=dm::nn::models::LogisticGanObjectives(dm::nn::zeros({2,1}),dm::nn::zeros({3,1}));\n    // discriminator is 2*log(2), generator is log(2), with separate pool means.")},
+    {0, nullptr}};
+PyType_Spec rosetta_class_61_spec = {"pydatamunge._nn_native.LogisticGanLoss", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_61_slots};
+static PyObject* rosetta_field_2395_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::InfoCodes>(self);
+        return rosetta_py::result<decltype((native->category))>(native->category, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2395_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::InfoCodes>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->category)>>&> converted(value);
+        rosetta_py::assign_field(native->category, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_2396_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::InfoCodes>(self);
+        return rosetta_py::result<decltype((native->continuous))>(native->continuous, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2396_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::InfoCodes>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->continuous)>>&> converted(value);
+        rosetta_py::assign_field(native->continuous, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_2397_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::InfoCodes>(self);
+        return rosetta_py::result<decltype((native->raw))>(native->raw, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2397_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::InfoCodes>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->raw)>>&> converted(value);
+        rosetta_py::assign_field(native->raw, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_68_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<int>([&]() -> int {
+        try {
+        auto* object = rosetta_py::instance(self);
+        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        datamunge::nn::models::InfoCodes* created = nullptr;
+                        created = new datamunge::nn::models::InfoCodes();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::InfoCodes>::value;
+                        object->owned = 1; object->director = false;
+                        return 0;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("InfoCodes", "    InfoCodes()\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, -1);
+}
+static PyMethodDef rosetta_class_68_methods[] = {
+    {nullptr, nullptr, 0, nullptr}};
+static PyGetSetDef rosetta_class_68_getset[] = {
+    {"category", rosetta_field_2395_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoCodes::category)>> ? rosetta_field_2395_set : nullptr, "Owning Int32[N] generated categorical IDs, unrelated to dataset labels.\n\nType: Tensor", nullptr},
+    {"continuous", rosetta_field_2396_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoCodes::continuous)>> ? rosetta_field_2396_set : nullptr, "Owning floating[N,U] uniform codes, with final-cast rounding.\n\nType: Tensor", nullptr},
+    {"raw", rosetta_field_2397_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoCodes::raw)>> ? rosetta_field_2397_set : nullptr, "Owning Float64[N,U+1] exact accepted uint32 words, represented without precision\nloss.\n\nType: Tensor", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}};
+static PyType_Slot rosetta_class_68_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_68_init)},
+    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
+    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
+    {Py_tp_methods, rosetta_class_68_methods},
+    {Py_tp_getset, rosetta_class_68_getset},
+    {Py_tp_doc, const_cast<char*>("InfoCodes()\n--\n\nOwn categorical codes, continuous codes and the accepted raw words of an explicit prior.\n\ncategory is Int32[N], continuous is Float32/64[N,U], raw is Float64[N,U+1].\nRaw column0 holds the accepted categorical word; subsequent columns hold\nthe continuous words. Rejected words are not stored. All fields own storage\nafter this record is destroyed, have no autograd history, and retain no RNG.\nSynchronize external mutation of shared storage. Consumers revalidate codes.\n\nAttributes\n----------\ncategory : Tensor\n    Owning Int32[N] generated categorical IDs, unrelated to dataset labels.\ncontinuous : Tensor\n    Owning floating[N,U] uniform codes, with final-cast rounding.\nraw : Tensor\n    Owning Float64[N,U+1] exact accepted uint32 words, represented without precision\n    loss.\n\nSee Also\n--------\nInfoPrior()\nInfoGanGenerate()\nInfoGan()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    const auto codes=dm::nn::models::InfoPrior(3,5382);\n    // category:[3], continuous:[3,2], raw:[3,3]; no digit label is an input.")},
+    {0, nullptr}};
+PyType_Spec rosetta_class_68_spec = {"pydatamunge._nn_native.InfoCodes", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_68_slots};
+static PyObject* rosetta_field_2405_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->fake))>(native->fake, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2362_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2405_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4110,13 +4349,13 @@ static int rosetta_field_2362_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2363_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2406_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->real_logit))>(native->real_logit, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2363_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2406_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4125,13 +4364,13 @@ static int rosetta_field_2363_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2364_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2407_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->fake_logit))>(native->fake_logit, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2364_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2407_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4140,13 +4379,13 @@ static int rosetta_field_2364_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2365_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2408_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->real_probability))>(native->real_probability, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2365_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2408_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4155,13 +4394,13 @@ static int rosetta_field_2365_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2366_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2409_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->fake_probability))>(native->fake_probability, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2366_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2409_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4170,13 +4409,13 @@ static int rosetta_field_2366_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2367_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2410_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->discriminator_loss))>(native->discriminator_loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2367_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2410_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4185,13 +4424,13 @@ static int rosetta_field_2367_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2368_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2411_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->generator_loss))>(native->generator_loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2368_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2411_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4200,13 +4439,13 @@ static int rosetta_field_2368_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2369_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2412_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->source_generator_loss))>(native->source_generator_loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2369_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2412_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4215,13 +4454,13 @@ static int rosetta_field_2369_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2370_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2413_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->recognition_loss))>(native->recognition_loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2370_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2413_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4230,13 +4469,13 @@ static int rosetta_field_2370_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2371_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2414_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->categorical_loss))>(native->categorical_loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2371_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2414_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4245,13 +4484,13 @@ static int rosetta_field_2371_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2372_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2415_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->continuous_loss))>(native->continuous_loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2372_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2415_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4260,13 +4499,13 @@ static int rosetta_field_2372_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2373_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2416_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->mi_lower_bound))>(native->mi_lower_bound, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2373_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2416_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4275,13 +4514,13 @@ static int rosetta_field_2373_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2374_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2417_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->q_logits))>(native->q_logits, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2374_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2417_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4290,13 +4529,13 @@ static int rosetta_field_2374_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2375_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2418_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->q_probability))>(native->q_probability, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2375_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2418_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4305,13 +4544,13 @@ static int rosetta_field_2375_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2376_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2419_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
         return rosetta_py::result<decltype((native->q_mean))>(native->q_mean, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2376_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2419_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InfoGanOutput>(self);
@@ -4320,7 +4559,7 @@ static int rosetta_field_2376_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static int rosetta_class_61_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_71_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -4346,95 +4585,80 @@ static int rosetta_class_61_init(PyObject* self, PyObject* args, PyObject* kwarg
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_61_methods[] = {
+static PyMethodDef rosetta_class_71_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_61_getset[] = {
-    {"fake", rosetta_field_2362_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::fake)>> ? rosetta_field_2362_set : nullptr, "Live sigmoid generated coordinates[M,F].\n\nType: Tensor", nullptr},
-    {"real_logit", rosetta_field_2363_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::real_logit)>> ? rosetta_field_2363_set : nullptr, "Live image-only D source logits[N,1].\n\nType: Tensor", nullptr},
-    {"fake_logit", rosetta_field_2364_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::fake_logit)>> ? rosetta_field_2364_set : nullptr, "Live image-only D source logits[M,1].\n\nType: Tensor", nullptr},
-    {"real_probability", rosetta_field_2365_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::real_probability)>> ? rosetta_field_2365_set : nullptr, "Live sigmoid real-source reporting values[N,1].\n\nType: Tensor", nullptr},
-    {"fake_probability", rosetta_field_2366_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::fake_probability)>> ? rosetta_field_2366_set : nullptr, "Live sigmoid fake-source reporting values[M,1].\n\nType: Tensor", nullptr},
-    {"discriminator_loss", rosetta_field_2367_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::discriminator_loss)>> ? rosetta_field_2367_set : nullptr, "Live scalar stable logistic D objective.\n\nType: Tensor", nullptr},
-    {"generator_loss", rosetta_field_2368_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::generator_loss)>> ? rosetta_field_2368_set : nullptr, "Live scalar non-saturating source G loss plus recognition R, with\nweight1.\n\nType: Tensor", nullptr},
-    {"source_generator_loss", rosetta_field_2369_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::source_generator_loss)>> ? rosetta_field_2369_set : nullptr, "Live scalar mean softplus(-fake_logit), without recognition.\n\nType: Tensor", nullptr},
-    {"recognition_loss", rosetta_field_2370_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::recognition_loss)>> ? rosetta_field_2370_set : nullptr, "Live scalar categorical CE plus unit-Gaussian continuous NLL.\n\nType: Tensor", nullptr},
-    {"categorical_loss", rosetta_field_2371_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::categorical_loss)>> ? rosetta_field_2371_set : nullptr, "Live scalar generated-category mean CE.\n\nType: Tensor", nullptr},
-    {"continuous_loss", rosetta_field_2372_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::continuous_loss)>> ? rosetta_field_2372_set : nullptr, "Live scalar per-row summed unit-Gaussian NLL.\n\nType: Tensor", nullptr},
-    {"mi_lower_bound", rosetta_field_2373_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::mi_lower_bound)>> ? rosetta_field_2373_set : nullptr, "Live fixed-prior entropy minus R; not measured actual mutual information.\n\nType: Tensor", nullptr},
-    {"q_logits", rosetta_field_2374_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::q_logits)>> ? rosetta_field_2374_set : nullptr, "Live separate image-only Q categorical logits[M,C].\n\nType: Tensor", nullptr},
-    {"q_probability", rosetta_field_2375_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::q_probability)>> ? rosetta_field_2375_set : nullptr, "Live Q softmax generated-prior predictions[M,C].\n\nType: Tensor", nullptr},
-    {"q_mean", rosetta_field_2376_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::q_mean)>> ? rosetta_field_2376_set : nullptr, "Live Q unbounded unit-Gaussian means[M,U].\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_71_getset[] = {
+    {"fake", rosetta_field_2405_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::fake)>> ? rosetta_field_2405_set : nullptr, "Live sigmoid generated coordinates[M,F].\n\nType: Tensor", nullptr},
+    {"real_logit", rosetta_field_2406_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::real_logit)>> ? rosetta_field_2406_set : nullptr, "Live image-only D source logits[N,1].\n\nType: Tensor", nullptr},
+    {"fake_logit", rosetta_field_2407_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::fake_logit)>> ? rosetta_field_2407_set : nullptr, "Live image-only D source logits[M,1].\n\nType: Tensor", nullptr},
+    {"real_probability", rosetta_field_2408_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::real_probability)>> ? rosetta_field_2408_set : nullptr, "Live sigmoid real-source reporting values[N,1].\n\nType: Tensor", nullptr},
+    {"fake_probability", rosetta_field_2409_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::fake_probability)>> ? rosetta_field_2409_set : nullptr, "Live sigmoid fake-source reporting values[M,1].\n\nType: Tensor", nullptr},
+    {"discriminator_loss", rosetta_field_2410_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::discriminator_loss)>> ? rosetta_field_2410_set : nullptr, "Live scalar stable logistic D objective.\n\nType: Tensor", nullptr},
+    {"generator_loss", rosetta_field_2411_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::generator_loss)>> ? rosetta_field_2411_set : nullptr, "Live scalar non-saturating source G loss plus recognition R, with\nweight1.\n\nType: Tensor", nullptr},
+    {"source_generator_loss", rosetta_field_2412_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::source_generator_loss)>> ? rosetta_field_2412_set : nullptr, "Live scalar mean softplus(-fake_logit), without recognition.\n\nType: Tensor", nullptr},
+    {"recognition_loss", rosetta_field_2413_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::recognition_loss)>> ? rosetta_field_2413_set : nullptr, "Live scalar categorical CE plus unit-Gaussian continuous NLL.\n\nType: Tensor", nullptr},
+    {"categorical_loss", rosetta_field_2414_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::categorical_loss)>> ? rosetta_field_2414_set : nullptr, "Live scalar generated-category mean CE.\n\nType: Tensor", nullptr},
+    {"continuous_loss", rosetta_field_2415_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::continuous_loss)>> ? rosetta_field_2415_set : nullptr, "Live scalar per-row summed unit-Gaussian NLL.\n\nType: Tensor", nullptr},
+    {"mi_lower_bound", rosetta_field_2416_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::mi_lower_bound)>> ? rosetta_field_2416_set : nullptr, "Live fixed-prior entropy minus R; not measured actual mutual information.\n\nType: Tensor", nullptr},
+    {"q_logits", rosetta_field_2417_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::q_logits)>> ? rosetta_field_2417_set : nullptr, "Live separate image-only Q categorical logits[M,C].\n\nType: Tensor", nullptr},
+    {"q_probability", rosetta_field_2418_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::q_probability)>> ? rosetta_field_2418_set : nullptr, "Live Q softmax generated-prior predictions[M,C].\n\nType: Tensor", nullptr},
+    {"q_mean", rosetta_field_2419_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InfoGanOutput::q_mean)>> ? rosetta_field_2419_set : nullptr, "Live Q unbounded unit-Gaussian means[M,U].\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_61_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_61_init)},
+static PyType_Slot rosetta_class_71_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_71_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_61_methods},
-    {Py_tp_getset, rosetta_class_61_getset},
+    {Py_tp_methods, rosetta_class_71_methods},
+    {Py_tp_getset, rosetta_class_71_getset},
     {Py_tp_doc, const_cast<char*>("InfoGanOutput()\n--\n\nOwn fifteen live separate-Q InfoGAN endpoints without an experiment runner.\n\nEvery Tensor retains storage/graph after this record or its G/D/Q stores\nare destroyed. Q sees fake images alone; category and continuous codes enter\nG and the recognition loss, not D. No true digit label, checkpoint, optimizer,\nfitting counter or quadratic MMD is retained. The bound may be negative.\n\nAttributes\n----------\nfake : Tensor\n    Live sigmoid generated coordinates[M,F].\nreal_logit : Tensor\n    Live image-only D source logits[N,1].\nfake_logit : Tensor\n    Live image-only D source logits[M,1].\nreal_probability : Tensor\n    Live sigmoid real-source reporting values[N,1].\nfake_probability : Tensor\n    Live sigmoid fake-source reporting values[M,1].\ndiscriminator_loss : Tensor\n    Live scalar stable logistic D objective.\ngenerator_loss : Tensor\n    Live scalar non-saturating source G loss plus recognition R, with\n    weight1.\nsource_generator_loss : Tensor\n    Live scalar mean softplus(-fake_logit), without recognition.\nrecognition_loss : Tensor\n    Live scalar categorical CE plus unit-Gaussian continuous NLL.\ncategorical_loss : Tensor\n    Live scalar generated-category mean CE.\ncontinuous_loss : Tensor\n    Live scalar per-row summed unit-Gaussian NLL.\nmi_lower_bound : Tensor\n    Live fixed-prior entropy minus R; not measured actual mutual information.\nq_logits : Tensor\n    Live separate image-only Q categorical logits[M,C].\nq_probability : Tensor\n    Live Q softmax generated-prior predictions[M,C].\nq_mean : Tensor\n    Live Q unbounded unit-Gaussian means[M,U].\n\nSee Also\n--------\nInfoGan()\nInfoRecognitionLoss\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore g(5303),d(5309),q(5317);const auto c=n::models::InfoPrior(3,5351);\n    const auto\n    out=n::models::InfoGan(g,d,q,n::zeros({2,784}),n::zeros({3,16}),c.category,c.continuous);\n    // real logits have2 rows; fake/Q fields have3. No MMD enters fitting.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_61_spec = {"pydatamunge._nn_native.InfoGanOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_61_slots};
-static PyObject* rosetta_field_2419_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_71_spec = {"pydatamunge._nn_native.InfoGanOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_71_slots};
+static PyObject* rosetta_field_2478_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        return rosetta_py::result<decltype((native->score))>(native->score, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::AffineBatchNormCapture>(self);
+        return rosetta_py::result<decltype((native->value))>(native->value, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2419_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2478_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->score)>>&> converted(value);
-        rosetta_py::assign_field(native->score, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::AffineBatchNormCapture>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->value)>>&> converted(value);
+        rosetta_py::assign_field(native->value, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2420_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2479_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        return rosetta_py::result<decltype((native->features))>(native->features, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::AffineBatchNormCapture>(self);
+        return rosetta_py::result<decltype((native->mean))>(native->mean, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2420_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2479_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->features)>>&> converted(value);
-        rosetta_py::assign_field(native->features, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::AffineBatchNormCapture>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mean)>>&> converted(value);
+        rosetta_py::assign_field(native->mean, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2421_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2480_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        return rosetta_py::result<decltype((native->source))>(native->source, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::AffineBatchNormCapture>(self);
+        return rosetta_py::result<decltype((native->unbiased_variance))>(native->unbiased_variance, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2421_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2480_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->source)>>&> converted(value);
-        rosetta_py::assign_field(native->source, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::AffineBatchNormCapture>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->unbiased_variance)>>&> converted(value);
+        rosetta_py::assign_field(native->unbiased_variance, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2422_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        return rosetta_py::result<decltype((native->projection))>(native->projection, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_2422_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::BigGanDiscriminated>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->projection)>>&> converted(value);
-        rosetta_py::assign_field(native->projection, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_73_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_85_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -4446,68 +4670,112 @@ static int rosetta_class_73_init(PyObject* self, PyObject* args, PyObject* kwarg
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::BigGanDiscriminated* created = nullptr;
-                        created = new datamunge::nn::models::BigGanDiscriminated();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::BigGanDiscriminated>::value;
+                        datamunge::nn::AffineBatchNormCapture* created = nullptr;
+                        created = new datamunge::nn::AffineBatchNormCapture();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::AffineBatchNormCapture>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("BigGanDiscriminated", "    BigGanDiscriminated()\n", args, kwargs);
+        rosetta_py::no_overload("AffineBatchNormCapture", "    AffineBatchNormCapture()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_73_methods[] = {
+static PyMethodDef rosetta_class_85_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_73_getset[] = {
-    {"score", rosetta_field_2419_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BigGanDiscriminated::score)>> ? rosetta_field_2419_set : nullptr, "Owning live source+projection raw score[N,1].\n\nType: Tensor", nullptr},
-    {"features", rosetta_field_2420_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BigGanDiscriminated::features)>> ? rosetta_field_2420_set : nullptr, "Owning live sum-pooled residual features[N,4].\n\nType: Tensor", nullptr},
-    {"source", rosetta_field_2421_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BigGanDiscriminated::source)>> ? rosetta_field_2421_set : nullptr, "Owning live biased spectral linear source score[N,1].\n\nType: Tensor", nullptr},
-    {"projection", rosetta_field_2422_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BigGanDiscriminated::projection)>> ? rosetta_field_2422_set : nullptr, "Owning live inner product of class embedding with features[N,1].\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_85_getset[] = {
+    {"value", rosetta_field_2478_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::AffineBatchNormCapture::value)>> ? rosetta_field_2478_set : nullptr, "Owning normalized/affine input-shaped output with applicable graphs.\n\nType: Tensor", nullptr},
+    {"mean", rosetta_field_2479_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::AffineBatchNormCapture::mean)>> ? rosetta_field_2479_set : nullptr, "Owning detached channel mean[C], undefined for saved-statistics mode.\n\nType: Tensor", nullptr},
+    {"unbiased_variance", rosetta_field_2480_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::AffineBatchNormCapture::unbiased_variance)>> ? rosetta_field_2480_set : nullptr, "Owning detached sample variance[C], undefined for saved-statistics\nmode.\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_73_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_73_init)},
+static PyType_Slot rosetta_class_85_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_85_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_73_methods},
-    {Py_tp_getset, rosetta_class_73_getset},
-    {Py_tp_doc, const_cast<char*>("BigGanDiscriminated()\n--\n\nOwn raw discriminator scores, pooled features and their source/projection decomposition.\n\nscore/source/projection[N,1], features[N,4] retain storage and applicable\nfirst/higher input/weight paths after parent/stores disappear. No sigmoid,\nclass posterior, optimizer or cached-store reference is retained.\n\nAttributes\n----------\nscore : Tensor\n    Owning live source+projection raw score[N,1].\nfeatures : Tensor\n    Owning live sum-pooled residual features[N,4].\nsource : Tensor\n    Owning live biased spectral linear source score[N,1].\nprojection : Tensor\n    Owning live inner product of class embedding with features[N,1].\n\nSee Also\n--------\nBigGanDiscriminate()\nBigGanOutput\n\nReferences\n----------\n- Miyato and Koyama (2018), cGANs with Projection Discriminator,\n  https://arxiv.org/abs/1802.05637 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore d(6823),sn(0);\n    auto out=n::models::BigGanDiscriminate(d,sn,n::zeros({2,8,8,1}),n::zeros({2},n::DType::Int32));\n    // score=source+projection; changing only labels changes the projection term.")},
+    {Py_tp_methods, rosetta_class_85_methods},
+    {Py_tp_getset, rosetta_class_85_getset},
+    {Py_tp_doc, const_cast<char*>("AffineBatchNormCapture()\n--\n\nOwn fused affine normalized values and optional detached batch moments.\n\nvalue retains applicable input/gamma/beta graphs; mean and unbiased_variance[C]\nare detached as returned by batch_norm_train(), undefined in inference mode.\nFields retain storage after parent/input/store collection. No store reference,\noptimizer, moving write or callback is retained.\n\nAttributes\n----------\nvalue : Tensor\n    Owning normalized/affine input-shaped output with applicable graphs.\nmean : Tensor\n    Owning detached channel mean[C], undefined for saved-statistics mode.\nunbiased_variance : Tensor\n    Owning detached sample variance[C], undefined for saved-statistics\n    mode.\n\nSee Also\n--------\ncapture_affine_batch_norm()\nbatch_norm_train()\nbatch_norm_moving_values()\n\nReferences\n----------\n- Ioffe and Szegedy (2015), Batch Normalization, https://arxiv.org/abs/1502.03167 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    dm::nn::ParameterStore p(0),s(0);\n    auto out=dm::nn::capture_affine_batch_norm(p,s,\"bn\",dm::nn::ones({2,1}),true);\n    // out.mean[0]==1, unbiased_variance[0]==0; saved statistics remain0/1.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_73_spec = {"pydatamunge._nn_native.BigGanDiscriminated", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_73_slots};
-static PyObject* rosetta_field_2622_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_85_spec = {"pydatamunge._nn_native.AffineBatchNormCapture", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_85_slots};
+static PyObject* rosetta_field_2595_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::ImageFolder>(self);
-        return rosetta_py::result<decltype((native->class_names))>(native->class_names, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        return rosetta_py::result<decltype((native->l1))>(native->l1, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2622_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2595_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::ImageFolder>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->class_names)>>&> converted(value);
-        rosetta_py::assign_field(native->class_names, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->l1)>>&> converted(value);
+        rosetta_py::assign_field(native->l1, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2623_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2596_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::ImageFolder>(self);
-        return rosetta_py::result<decltype((native->images))>(native->images, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        return rosetta_py::result<decltype((native->kl))>(native->kl, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2623_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2596_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::ImageFolder>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->images)>>&> converted(value);
-        rosetta_py::assign_field(native->images, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->kl)>>&> converted(value);
+        rosetta_py::assign_field(native->kl, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_105_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static PyObject* rosetta_field_2597_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        return rosetta_py::result<decltype((native->unit_mean))>(native->unit_mean, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2597_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->unit_mean)>>&> converted(value);
+        rosetta_py::assign_field(native->unit_mean, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_2598_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        return rosetta_py::result<decltype((native->clipped_mean))>(native->clipped_mean, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2598_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->clipped_mean)>>&> converted(value);
+        rosetta_py::assign_field(native->clipped_mean, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_2599_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        return rosetta_py::result<decltype((native->total))>(native->total, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2599_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SparsityPenalty>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->total)>>&> converted(value);
+        rosetta_py::assign_field(native->total, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_102_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -4519,36 +4787,39 @@ static int rosetta_class_105_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::ImageFolder* created = nullptr;
-                        created = new datamunge::nn::ImageFolder();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::ImageFolder>::value;
+                        datamunge::nn::models::SparsityPenalty* created = nullptr;
+                        created = new datamunge::nn::models::SparsityPenalty();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::SparsityPenalty>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("ImageFolder", "    ImageFolder()\n", args, kwargs);
+        rosetta_py::no_overload("SparsityPenalty", "    SparsityPenalty()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_105_methods[] = {
+static PyMethodDef rosetta_class_102_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_105_getset[] = {
-    {"class_names", rosetta_field_2622_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::ImageFolder::class_names)>> ? rosetta_field_2622_set : nullptr, "Type: list[str]", nullptr},
-    {"images", rosetta_field_2623_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::ImageFolder::images)>> ? rosetta_field_2623_set : nullptr, "Type: list[ImageFile]", nullptr},
+static PyGetSetDef rosetta_class_102_getset[] = {
+    {"l1", rosetta_field_2595_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SparsityPenalty::l1)>> ? rosetta_field_2595_set : nullptr, "Mean absolute activation over B*F entries, not a weight penalty.\n\nType: Tensor", nullptr},
+    {"kl", rosetta_field_2596_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SparsityPenalty::kl)>> ? rosetta_field_2596_set : nullptr, "Mean Bernoulli target-to-clipped-unit-mean divergence over F units.\n\nType: Tensor", nullptr},
+    {"unit_mean", rosetta_field_2597_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SparsityPenalty::unit_mean)>> ? rosetta_field_2597_set : nullptr, "Unclipped mean activation of each unit over B observations, [F].\n\nType: Tensor", nullptr},
+    {"clipped_mean", rosetta_field_2598_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SparsityPenalty::clipped_mean)>> ? rosetta_field_2598_set : nullptr, "Unit means clipped to interior dtype-rounded endpoints, [F].\n\nType: Tensor", nullptr},
+    {"total", rosetta_field_2599_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SparsityPenalty::total)>> ? rosetta_field_2599_set : nullptr, "l1_weight*l1 + kl_weight*kl, scalar.\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_105_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_105_init)},
+static PyType_Slot rosetta_class_102_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_102_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_105_methods},
-    {Py_tp_getset, rosetta_class_105_getset},
-    {Py_tp_doc, const_cast<char*>("ImageFolder()\n--\n\nResult of scan_image_folder: class names (index = label) and files.\n\nAttributes\n----------\nclass_names : list[str]\nimages : list[ImageFile]")},
+    {Py_tp_methods, rosetta_class_102_methods},
+    {Py_tp_getset, rosetta_class_102_getset},
+    {Py_tp_doc, const_cast<char*>("SparsityPenalty()\n--\n\nOwn activation penalties and raw/clipped per-unit batch means.\n\nEvery field owns its tensor lifetime and retains continuous autograd paths.\nThis value contains no learned parameters, optimizer or fit. A nested value\ncopied from SparseAeOutput remains valid after the parent result is released.\n\nAttributes\n----------\nl1 : Tensor\n    Mean absolute activation over B*F entries, not a weight penalty.\nkl : Tensor\n    Mean Bernoulli target-to-clipped-unit-mean divergence over F units.\nunit_mean : Tensor\n    Unclipped mean activation of each unit over B observations, [F].\nclipped_mean : Tensor\n    Unit means clipped to interior dtype-rounded endpoints, [F].\ntotal : Tensor\n    l1_weight*l1 + kl_weight*kl, scalar.\n\nSee Also\n--------\nActivationSparsity()\nSparseAeOutput\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    const auto penalty=dm::nn::models::ActivationSparsity(dm::nn::full({2,3},.05),.1,.2);\n    // unit_mean is [3]; l1, kl and total are scalar tensors.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_105_spec = {"pydatamunge._nn_native.ImageFolder", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_105_slots};
-PyObject* rosetta_function_2675(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyType_Spec rosetta_class_102_spec = {"pydatamunge._nn_native.SparsityPenalty", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_102_slots};
+PyObject* rosetta_function_2705(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         try {
         for (int pass = 1; pass < 2; ++pass) {
@@ -4570,7 +4841,7 @@ PyObject* rosetta_function_2675(PyObject* self, PyObject* args, PyObject* kwargs
         }
     }, nullptr);
 }
-PyObject* rosetta_function_2676(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_2706(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         try {
         for (int pass = 1; pass < 2; ++pass) {
@@ -4594,7 +4865,7 @@ PyObject* rosetta_function_2676(PyObject* self, PyObject* args, PyObject* kwargs
         }
     }, nullptr);
 }
-PyObject* rosetta_function_2677(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_2707(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         try {
         for (int pass = 1; pass < 2; ++pass) {
@@ -4618,13 +4889,13 @@ PyObject* rosetta_function_2677(PyObject* self, PyObject* args, PyObject* kwargs
         }
     }, nullptr);
 }
-static PyObject* rosetta_field_2678_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2708_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
         return rosetta_py::result<decltype((native->one))>(native->one, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2678_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2708_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
@@ -4633,13 +4904,13 @@ static int rosetta_field_2678_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2679_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2709_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
         return rosetta_py::result<decltype((native->reduce_three))>(native->reduce_three, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2679_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2709_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
@@ -4648,13 +4919,13 @@ static int rosetta_field_2679_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2680_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2710_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
         return rosetta_py::result<decltype((native->three))>(native->three, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2680_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2710_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
@@ -4663,13 +4934,13 @@ static int rosetta_field_2680_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2681_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2711_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
         return rosetta_py::result<decltype((native->reduce_five))>(native->reduce_five, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2681_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2711_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
@@ -4678,13 +4949,13 @@ static int rosetta_field_2681_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2682_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2712_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
         return rosetta_py::result<decltype((native->five))>(native->five, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2682_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2712_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
@@ -4693,13 +4964,13 @@ static int rosetta_field_2682_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2683_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2713_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
         return rosetta_py::result<decltype((native->pool))>(native->pool, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2683_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2713_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::InceptionWidths>(self);
@@ -4708,7 +4979,7 @@ static int rosetta_field_2683_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static int rosetta_class_117_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_124_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -4734,119 +5005,122 @@ static int rosetta_class_117_init(PyObject* self, PyObject* args, PyObject* kwar
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_117_methods[] = {
-    {"OutputChannels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2675)), METH_VARARGS | METH_KEYWORDS, "OutputChannels($self)\n--\n\nSum the four concatenated branch output widths.\n\nReturns\n-------\nint\n    one+three+five+pool; call Divided(1) to validate widths.\n\nSee Also\n--------\nDivided()\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::nn::models::InceptionWidths w{2, 1, 3, 1, 4, 5};\n    const auto channels = w.OutputChannels(); // 14"},
-    {"Divided", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2676)), METH_VARARGS | METH_KEYWORDS, "Divided($self, divisor)\n--\n\nReturn a validated exact width-scaled copy.\n\nDoes not mutate this object.\n\nParameters\n----------\ndivisor : int\n    Positive integer dividing all six positive widths.\n\nReturns\n-------\nInceptionWidths\n    Independent width metadata with every component divided by divisor.\n\nRaises\n------\nValueError\n    For nonpositive widths/divisor or inexact division.\n\nSee Also\n--------\nOutputChannels()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto w = dm::nn::models::InceptionWidths{64, 96, 128, 16, 32, 32}.Divided(8);"},
-    {"KernelWeights", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2677)), METH_VARARGS | METH_KEYWORDS, "KernelWeights($self, _in, /)\n--\n\nCount kernel weights or convolution MACs per spatial position.\n\nUses input/reduced widths rather than applying expensive kernels at input width.\n\nParameters\n----------\n_in : int\n    Positive number of input channels.\n\nReturns\n-------\nint\n    64-bit kernel scalar count, excluding biases and pooling comparisons.\n\nRaises\n------\nValueError\n    For invalid widths or nonpositive input width.\n\nSee Also\n--------\nInceptionV1()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto count =\n        dm::nn::models::InceptionWidths{64, 96, 128, 16, 32, 32}.KernelWeights(192); // 163328"},
+static PyMethodDef rosetta_class_124_methods[] = {
+    {"OutputChannels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2705)), METH_VARARGS | METH_KEYWORDS, "OutputChannels($self)\n--\n\nSum the four concatenated branch output widths.\n\nReturns\n-------\nint\n    one+three+five+pool; call Divided(1) to validate widths.\n\nSee Also\n--------\nDivided()\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::nn::models::InceptionWidths w{2, 1, 3, 1, 4, 5};\n    const auto channels = w.OutputChannels(); // 14"},
+    {"Divided", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2706)), METH_VARARGS | METH_KEYWORDS, "Divided($self, divisor)\n--\n\nReturn a validated exact width-scaled copy.\n\nDoes not mutate this object.\n\nParameters\n----------\ndivisor : int\n    Positive integer dividing all six positive widths.\n\nReturns\n-------\nInceptionWidths\n    Independent width metadata with every component divided by divisor.\n\nRaises\n------\nValueError\n    For nonpositive widths/divisor or inexact division.\n\nSee Also\n--------\nOutputChannels()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto w = dm::nn::models::InceptionWidths{64, 96, 128, 16, 32, 32}.Divided(8);"},
+    {"KernelWeights", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2707)), METH_VARARGS | METH_KEYWORDS, "KernelWeights($self, _in, /)\n--\n\nCount kernel weights or convolution MACs per spatial position.\n\nUses input/reduced widths rather than applying expensive kernels at input width.\n\nParameters\n----------\n_in : int\n    Positive number of input channels.\n\nReturns\n-------\nint\n    64-bit kernel scalar count, excluding biases and pooling comparisons.\n\nRaises\n------\nValueError\n    For invalid widths or nonpositive input width.\n\nSee Also\n--------\nInceptionV1()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto count =\n        dm::nn::models::InceptionWidths{64, 96, 128, 16, 32, 32}.KernelWeights(192); // 163328"},
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_117_getset[] = {
-    {"one", rosetta_field_2678_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::one)>> ? rosetta_field_2678_set : nullptr, "Direct 1x1 branch output width.\n\nType: int", nullptr},
-    {"reduce_three", rosetta_field_2679_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::reduce_three)>> ? rosetta_field_2679_set : nullptr, "1x1 bottleneck before 3x3.\n\nType: int", nullptr},
-    {"three", rosetta_field_2680_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::three)>> ? rosetta_field_2680_set : nullptr, "3x3 branch output width.\n\nType: int", nullptr},
-    {"reduce_five", rosetta_field_2681_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::reduce_five)>> ? rosetta_field_2681_set : nullptr, "1x1 bottleneck before 5x5.\n\nType: int", nullptr},
-    {"five", rosetta_field_2682_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::five)>> ? rosetta_field_2682_set : nullptr, "5x5 branch output width.\n\nType: int", nullptr},
-    {"pool", rosetta_field_2683_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::pool)>> ? rosetta_field_2683_set : nullptr, "Post-pooling 1x1 output width.\n\nType: int", nullptr},
+static PyGetSetDef rosetta_class_124_getset[] = {
+    {"one", rosetta_field_2708_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::one)>> ? rosetta_field_2708_set : nullptr, "Direct 1x1 branch output width.\n\nType: int", nullptr},
+    {"reduce_three", rosetta_field_2709_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::reduce_three)>> ? rosetta_field_2709_set : nullptr, "1x1 bottleneck before 3x3.\n\nType: int", nullptr},
+    {"three", rosetta_field_2710_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::three)>> ? rosetta_field_2710_set : nullptr, "3x3 branch output width.\n\nType: int", nullptr},
+    {"reduce_five", rosetta_field_2711_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::reduce_five)>> ? rosetta_field_2711_set : nullptr, "1x1 bottleneck before 5x5.\n\nType: int", nullptr},
+    {"five", rosetta_field_2712_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::five)>> ? rosetta_field_2712_set : nullptr, "5x5 branch output width.\n\nType: int", nullptr},
+    {"pool", rosetta_field_2713_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionWidths::pool)>> ? rosetta_field_2713_set : nullptr, "Post-pooling 1x1 output width.\n\nType: int", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_117_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_117_init)},
+static PyType_Slot rosetta_class_124_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_124_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_117_methods},
-    {Py_tp_getset, rosetta_class_117_getset},
+    {Py_tp_methods, rosetta_class_124_methods},
+    {Py_tp_getset, rosetta_class_124_getset},
     {Py_tp_doc, const_cast<char*>("InceptionWidths()\n--\n\nPositive output and bottleneck widths for the four Inception-v1 branches.\n\nWidths are integer architecture metadata; no learned state or fitting.\n\nAttributes\n----------\none : int\n    Direct 1x1 branch output width.\nreduce_three : int\n    1x1 bottleneck before 3x3.\nthree : int\n    3x3 branch output width.\nreduce_five : int\n    1x1 bottleneck before 5x5.\nfive : int\n    5x5 branch output width.\npool : int\n    Post-pooling 1x1 output width.\n\nSee Also\n--------\nInceptionV1()\n\nReferences\n----------\n- Szegedy et al. (2015), https://arxiv.org/abs/1409.4842\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::nn::models::InceptionWidths w{64, 96, 128, 16, 32, 32};\n    const auto count = w.OutputChannels(); // 256")},
     {0, nullptr}};
-PyType_Spec rosetta_class_117_spec = {"pydatamunge._nn_native.InceptionWidths", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_117_slots};
-static PyObject* rosetta_field_2813_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_124_spec = {"pydatamunge._nn_native.InceptionWidths", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_124_slots};
+PyObject* rosetta_function_2723(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        return rosetta_py::result<decltype((native->stem))>(native->stem, self, rosetta_py::Return::copy);
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"index"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n) && rosetta_py::Param<const datamunge::nn::models::AlexNetOutputs &>::check(self, false)
+                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))) {
+                    rosetta_py::Param<const datamunge::nn::models::AlexNetOutputs &> self_param(self);
+                    if (n == 1) {
+                        rosetta_py::Param<int> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::alexnet__AlexNetOutputs__convolution_at(self_param.get(), p0.get()); }, self, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("convolution", "    convolution(index: int) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
     }, nullptr);
 }
-static int rosetta_field_2813_set(PyObject* self, PyObject* value, void*) {
+PyObject* rosetta_function_2724(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"index"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n) && rosetta_py::Param<const datamunge::nn::models::AlexNetOutputs &>::check(self, false)
+                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))) {
+                    rosetta_py::Param<const datamunge::nn::models::AlexNetOutputs &> self_param(self);
+                    if (n == 1) {
+                        rosetta_py::Param<int> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::alexnet__AlexNetOutputs__pooling_at(self_param.get(), p0.get()); }, self, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("pooling", "    pooling(index: int) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, nullptr);
+}
+static PyObject* rosetta_field_2725_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::AlexNetOutputs>(self);
+        return rosetta_py::result<decltype((native->fc6))>(native->fc6, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_2725_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->stem)>>&> converted(value);
-        rosetta_py::assign_field(native->stem, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::AlexNetOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->fc6)>>&> converted(value);
+        rosetta_py::assign_field(native->fc6, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2814_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2726_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        return rosetta_py::result<decltype((native->features))>(native->features, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::AlexNetOutputs>(self);
+        return rosetta_py::result<decltype((native->fc7))>(native->fc7, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2814_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2726_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->features)>>&> converted(value);
-        rosetta_py::assign_field(native->features, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::AlexNetOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->fc7)>>&> converted(value);
+        rosetta_py::assign_field(native->fc7, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2815_get(PyObject* self, void*) {
+static PyObject* rosetta_field_2727_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
+        auto* native = rosetta_py::native<datamunge::nn::models::AlexNetOutputs>(self);
         return rosetta_py::result<decltype((native->logits))>(native->logits, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_2815_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_2727_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
+        auto* native = rosetta_py::native<datamunge::nn::models::AlexNetOutputs>(self);
         rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->logits)>>&> converted(value);
         rosetta_py::assign_field(native->logits, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2816_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        return rosetta_py::result<decltype((native->stages))>(native->stages, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_2816_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->stages)>>&> converted(value);
-        rosetta_py::assign_field(native->stages, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_2817_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        return rosetta_py::result<decltype((native->transitions))>(native->transitions, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_2817_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->transitions)>>&> converted(value);
-        rosetta_py::assign_field(native->transitions, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_2818_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        return rosetta_py::result<decltype((native->layers))>(native->layers, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_2818_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DenseNetOutputs>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->layers)>>&> converted(value);
-        rosetta_py::assign_field(native->layers, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_142_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_127_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -4858,799 +5132,159 @@ static int rosetta_class_142_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::DenseNetOutputs* created = nullptr;
-                        created = new datamunge::nn::models::DenseNetOutputs();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::DenseNetOutputs>::value;
+                        datamunge::nn::models::AlexNetOutputs* created = nullptr;
+                        created = new datamunge::nn::models::AlexNetOutputs();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::AlexNetOutputs>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("DenseNetOutputs", "    DenseNetOutputs()\n", args, kwargs);
+        rosetta_py::no_overload("AlexNetOutputs", "    AlexNetOutputs()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_142_methods[] = {
+static PyMethodDef rosetta_class_127_methods[] = {
+    {"convolution", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2723)), METH_VARARGS | METH_KEYWORDS, "convolution($self, index)\n--\n\nParameters\n----------\nindex : int\n\nReturns\n-------\nTensor"},
+    {"pooling", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_2724)), METH_VARARGS | METH_KEYWORDS, "pooling($self, index)\n--\n\nParameters\n----------\nindex : int\n\nReturns\n-------\nTensor"},
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_142_getset[] = {
-    {"stem", rosetta_field_2813_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DenseNetOutputs::stem)>> ? rosetta_field_2813_set : nullptr, "Initial 2k-channel map, after BN/ReLU/pool only for ImageNet layout.\n\nType: Tensor", nullptr},
-    {"features", rosetta_field_2814_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DenseNetOutputs::features)>> ? rosetta_field_2814_set : nullptr, "Final learned BN/ReLU map before global mean.\n\nType: Tensor", nullptr},
-    {"logits", rosetta_field_2815_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DenseNetOutputs::logits)>> ? rosetta_field_2815_set : nullptr, "Unnormalised [N,classes] linear scores.\n\nType: Tensor", nullptr},
-    {"stages", rosetta_field_2816_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DenseNetOutputs::stages)>> ? rosetta_field_2816_set : nullptr, "End of each dense block.\n\nType: list[Tensor]", nullptr},
-    {"transitions", rosetta_field_2817_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DenseNetOutputs::transitions)>> ? rosetta_field_2817_set : nullptr, "Compressed, downsampled maps between blocks.\n\nType: list[Tensor]", nullptr},
-    {"layers", rosetta_field_2818_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DenseNetOutputs::layers)>> ? rosetta_field_2818_set : nullptr, "Every growing concatenation in execution order.\n\nType: list[Tensor]", nullptr},
+static PyGetSetDef rosetta_class_127_getset[] = {
+    {"fc6", rosetta_field_2725_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AlexNetOutputs::fc6)>> ? rosetta_field_2725_set : nullptr, "First dense ReLU, before dropout.\n\nType: Tensor", nullptr},
+    {"fc7", rosetta_field_2726_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AlexNetOutputs::fc7)>> ? rosetta_field_2726_set : nullptr, "Second dense ReLU, before dropout.\n\nType: Tensor", nullptr},
+    {"logits", rosetta_field_2727_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AlexNetOutputs::logits)>> ? rosetta_field_2727_set : nullptr, "Unnormalised [N,classes] scores.\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_142_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_142_init)},
+static PyType_Slot rosetta_class_127_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_127_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_142_methods},
-    {Py_tp_getset, rosetta_class_142_getset},
-    {Py_tp_doc, const_cast<char*>("DenseNetOutputs()\n--\n\nDenseNet stem, every growing map, block/transition maps and classifier outputs.\n\nHandles retain their storage/graphs; concatenated maps are materialized.\nParameters and moving moments remain in the caller-owned stores.\n\nAttributes\n----------\nstem : Tensor\n    Initial 2k-channel map, after BN/ReLU/pool only for ImageNet layout.\nfeatures : Tensor\n    Final learned BN/ReLU map before global mean.\nlogits : Tensor\n    Unnormalised [N,classes] linear scores.\nstages : list[Tensor]\n    End of each dense block.\ntransitions : list[Tensor]\n    Compressed, downsampled maps between blocks.\nlayers : list[Tensor]\n    Every growing concatenation in execution order.\n\nSee Also\n--------\nDenseNet()\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    n::ParameterStore p(17), state(17);\n    n::models::DenseNetConfig cfg;\n    cfg.cifar_layout = true;\n    cfg.depth = 10;\n    cfg.growth_rate = 2;\n    cfg.classes = 3;\n    const auto out = n::models::DenseNet(p, state, n::zeros({1, 8, 8, 3}), cfg);")},
+    {Py_tp_methods, rosetta_class_127_methods},
+    {Py_tp_getset, rosetta_class_127_getset},
+    {Py_tp_doc, const_cast<char*>("AlexNetOutputs()\n--\n\nIntermediate activations and logits from AlexNet.\n\nTensor handles retain storage and their differentiation graphs. No fitted state\nis copied into this result; learned leaves belong to the parameter store.\n\nAttributes\n----------\nfc6 : Tensor\n    First dense ReLU, before dropout.\nfc7 : Tensor\n    Second dense ReLU, before dropout.\nlogits : Tensor\n    Unnormalised [N,classes] scores.\n\nSee Also\n--------\nAlexNet()\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    n::ParameterStore p(17);\n    n::models::AlexNetConfig cfg;\n    cfg.image_size = 67;\n    cfg.width_divisor = 8;\n    cfg.classes = 3;\n    cfg.dense_width = 16;\n    const auto out = n::models::AlexNet(p, n::zeros({1, cfg.image_size, cfg.image_size, 3}), cfg);")},
     {0, nullptr}};
-PyType_Spec rosetta_class_142_spec = {"pydatamunge._nn_native.DenseNetOutputs", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_142_slots};
-static PyObject* rosetta_field_2939_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_127_spec = {"pydatamunge._nn_native.AlexNetOutputs", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_127_slots};
+static PyObject* rosetta_field_3347_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::RevPair>(self);
-        return rosetta_py::result<decltype((native->first))>(native->first, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->features))>(native->features, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2939_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3347_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::RevPair>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->first)>>&> converted(value);
-        rosetta_py::assign_field(native->first, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->features)>>&> converted(value);
+        rosetta_py::assign_field(native->features, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_2940_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3348_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::RevPair>(self);
-        return rosetta_py::result<decltype((native->second))>(native->second, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->cells))>(native->cells, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_2940_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3348_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::RevPair>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->second)>>&> converted(value);
-        rosetta_py::assign_field(native->second, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->cells)>>&> converted(value);
+        rosetta_py::assign_field(native->cells, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_164_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::nn::models::RevPair* created = nullptr;
-                        created = new datamunge::nn::models::RevPair();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::RevPair>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("RevPair", "    RevPair()\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
-static PyMethodDef rosetta_class_164_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_164_getset[] = {
-    {"first", rosetta_field_2939_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::RevPair::first)>> ? rosetta_field_2939_set : nullptr, "First half, matching second in shape and dtype.\n\nType: Tensor", nullptr},
-    {"second", rosetta_field_2940_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::RevPair::second)>> ? rosetta_field_2940_set : nullptr, "Second half; each last dimension is half the full unit width.\n\nType: Tensor", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_164_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_164_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_164_methods},
-    {Py_tp_getset, rosetta_class_164_getset},
-    {Py_tp_doc, const_cast<char*>("RevPair()\n--\n\nTwo equal-shaped NHWC channel halves for additive coupling.\n\nTensor handles retain storage and autograd graphs; no data is copied.\n\nAttributes\n----------\nfirst : Tensor\n    First half, matching second in shape and dtype.\nsecond : Tensor\n    Second half; each last dimension is half the full unit width.\n\nSee Also\n--------\nRevBlockForward()\nRevBlockInverse()\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    n::ParameterStore p(17), state(17);\n    n::models::RevContext c{p, state, false, .9, false, false};\n    n::models::RevPair x{n::ones({2, 5, 5, 4}), n::ones({2, 5, 5, 4})};")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_164_spec = {"pydatamunge._nn_native.RevPair", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_164_slots};
-static PyObject* rosetta_field_3188_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3349_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::RepVGGModel>(self);
-        return rosetta_py::result<decltype((native->blocks))>(native->blocks, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3188_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::RepVGGModel>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->blocks)>>&> converted(value);
-        rosetta_py::assign_field(native->blocks, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3189_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::RepVGGModel>(self);
-        return rosetta_py::result<decltype((native->width))>(native->width, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3189_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::RepVGGModel>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->width)>>&> converted(value);
-        rosetta_py::assign_field(native->width, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3190_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::RepVGGModel>(self);
-        return rosetta_py::result<decltype((native->groups))>(native->groups, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3190_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::RepVGGModel>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->groups)>>&> converted(value);
-        rosetta_py::assign_field(native->groups, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_212_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::nn::models::RepVGGModel* created = nullptr;
-                        created = new datamunge::nn::models::RepVGGModel();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::RepVGGModel>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("RepVGGModel", "    RepVGGModel()\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
-static PyMethodDef rosetta_class_212_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_212_getset[] = {
-    {"blocks", rosetta_field_3188_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::RepVGGModel::blocks)>> ? rosetta_field_3188_set : nullptr, "Four positive stage repeat counts, excluding stem.\n\nType: list[int]", nullptr},
-    {"width", rosetta_field_3189_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::RepVGGModel::width)>> ? rosetta_field_3189_set : nullptr, "Four released positive stage width multipliers.\n\nType: list[float]", nullptr},
-    {"groups", rosetta_field_3190_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::RepVGGModel::groups)>> ? rosetta_field_3190_set : nullptr, "One, two or four, applied to even blocks 2..26.\n\nType: int", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_212_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_212_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_212_methods},
-    {Py_tp_getset, rosetta_class_212_getset},
-    {Py_tp_doc, const_cast<char*>("RepVGGModel()\n--\n\nReleased RepVGG stage repeats, width multipliers and grouping metadata.\n\nValue metadata, no learned state or fitting.\n\nAttributes\n----------\nblocks : list[int]\n    Four positive stage repeat counts, excluding stem.\nwidth : list[float]\n    Four released positive stage width multipliers.\ngroups : int\n    One, two or four, applied to even blocks 2..26.\n\nSee Also\n--------\nRepVGG()\nRepVGGBlock()\nFuseRepVGGBlock()\n\nReferences\n----------\n- Ding et al. (2021), https://arxiv.org/abs/2101.03697; https://github.com/DingXiaoH/RepVGG/blob/main/repvgg.py\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto layout = dm::nn::models::RepVGGLayout(\"A0\");")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_212_spec = {"pydatamunge._nn_native.RepVGGModel", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_212_slots};
-static PyObject* rosetta_field_3267_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        return rosetta_py::result<decltype((native->ap50))>(native->ap50, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_3267_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->ap50)>>&> converted(value);
-        rosetta_py::assign_field(native->ap50, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3268_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        return rosetta_py::result<decltype((native->ap75))>(native->ap75, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_3268_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->ap75)>>&> converted(value);
-        rosetta_py::assign_field(native->ap75, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3269_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        return rosetta_py::result<decltype((native->ap))>(native->ap, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_3269_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->ap)>>&> converted(value);
-        rosetta_py::assign_field(native->ap, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3270_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        return rosetta_py::result<decltype((native->voc07))>(native->voc07, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_3270_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->voc07)>>&> converted(value);
-        rosetta_py::assign_field(native->voc07, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3271_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        return rosetta_py::result<decltype((native->classes))>(native->classes, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3271_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->classes)>>&> converted(value);
-        rosetta_py::assign_field(native->classes, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3272_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        return rosetta_py::result<decltype((native->per_class50))>(native->per_class50, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3272_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::DetectionDatasetEvaluation>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->per_class50)>>&> converted(value);
-        rosetta_py::assign_field(native->per_class50, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_232_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::nn::models::DetectionDatasetEvaluation* created = nullptr;
-                        created = new datamunge::nn::models::DetectionDatasetEvaluation();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::DetectionDatasetEvaluation>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("DetectionDatasetEvaluation", "    DetectionDatasetEvaluation()\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
-static PyMethodDef rosetta_class_232_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_232_getset[] = {
-    {"ap50", rosetta_field_3267_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DetectionDatasetEvaluation::ap50)>> ? rosetta_field_3267_set : nullptr, "Float64 scalar, VOC integral AP50 or COCO 101-point AP50.\n\nType: Tensor", nullptr},
-    {"ap75", rosetta_field_3268_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DetectionDatasetEvaluation::ap75)>> ? rosetta_field_3268_set : nullptr, "Float64 scalar COCO AP75; zero in VOC mode.\n\nType: Tensor", nullptr},
-    {"ap", rosetta_field_3269_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DetectionDatasetEvaluation::ap)>> ? rosetta_field_3269_set : nullptr, "Float64 scalar COCO AP50:.05:.95; zero in VOC mode.\n\nType: Tensor", nullptr},
-    {"voc07", rosetta_field_3270_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DetectionDatasetEvaluation::voc07)>> ? rosetta_field_3270_set : nullptr, "Float64 scalar VOC 11-point AP50; zero in COCO mode.\n\nType: Tensor", nullptr},
-    {"classes", rosetta_field_3271_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DetectionDatasetEvaluation::classes)>> ? rosetta_field_3271_set : nullptr, "Count of categories with at least one selected nonignored truth.\n\nType: int", nullptr},
-    {"per_class50", rosetta_field_3272_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::DetectionDatasetEvaluation::per_class50)>> ? rosetta_field_3272_set : nullptr, "Category-ID to AP50 tensor, absent categories omitted.\n\nType: dict[int, Tensor]", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_232_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_232_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_232_methods},
-    {Py_tp_getset, rosetta_class_232_getset},
-    {Py_tp_doc, const_cast<char*>("DetectionDatasetEvaluation()\n--\n\nRetain all-area AP means across categories with selected nonignored truth.\n\nRecords own metadata or tensor handles. No input mutation, learned state or fitting.\nImage/category identifiers and flags are host metadata; overlap and AP numerics\nuse Float64 tensors. Predictions are evaluated without running a detector.\n\nAttributes\n----------\nap50 : Tensor\n    Float64 scalar, VOC integral AP50 or COCO 101-point AP50.\nap75 : Tensor\n    Float64 scalar COCO AP75; zero in VOC mode.\nap : Tensor\n    Float64 scalar COCO AP50:.05:.95; zero in VOC mode.\nvoc07 : Tensor\n    Float64 scalar VOC 11-point AP50; zero in COCO mode.\nclasses : int\n    Count of categories with at least one selected nonignored truth.\nper_class50 : dict[int, Tensor]\n    Category-ID to AP50 tensor, absent categories omitted.\n\nSee Also\n--------\nEvaluateDetectionClass()\nEvaluateDetectionDataset()\n\nReferences\n----------\n- Everingham et al. (2010), The PASCAL Visual Object Classes (VOC) Challenge, https://doi.org/10.1007/s11263-009-0275-4; COCO reference evaluator, https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r = dm::nn::models::EvaluateDetectionDataset({}, {}, {1}, true);")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_232_spec = {"pydatamunge._nn_native.DetectionDatasetEvaluation", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_232_slots};
-static PyObject* rosetta_field_3420_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->classes))>(native->classes, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3420_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->classes)>>&> converted(value);
-        rosetta_py::assign_field(native->classes, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3421_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->width_divisor))>(native->width_divisor, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3421_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->width_divisor)>>&> converted(value);
-        rosetta_py::assign_field(native->width_divisor, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3422_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->dense_width))>(native->dense_width, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3422_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->dense_width)>>&> converted(value);
-        rosetta_py::assign_field(native->dense_width, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3423_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->compact))>(native->compact, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3423_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->compact)>>&> converted(value);
-        rosetta_py::assign_field(native->compact, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3424_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->batch_norm))>(native->batch_norm, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3424_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->batch_norm)>>&> converted(value);
-        rosetta_py::assign_field(native->batch_norm, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3425_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->keep_probability))>(native->keep_probability, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3425_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->keep_probability)>>&> converted(value);
-        rosetta_py::assign_field(native->keep_probability, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3426_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->momentum))>(native->momentum, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3426_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->momentum)>>&> converted(value);
-        rosetta_py::assign_field(native->momentum, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3427_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        return rosetta_py::result<decltype((native->update_stats))>(native->update_stats, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3427_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::YoloV1Config>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->update_stats)>>&> converted(value);
-        rosetta_py::assign_field(native->update_stats, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_261_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::nn::models::YoloV1Config* created = nullptr;
-                        created = new datamunge::nn::models::YoloV1Config();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::YoloV1Config>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("YoloV1Config", "    YoloV1Config()\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
-static PyMethodDef rosetta_class_261_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_261_getset[] = {
-    {"classes", rosetta_field_3420_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::classes)>> ? rosetta_field_3420_set : nullptr, "Positive cell-level class score count.\n\nType: int", nullptr},
-    {"width_divisor", rosetta_field_3421_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::width_divisor)>> ? rosetta_field_3421_set : nullptr, "Positive divisor of64 for convolution widths.\n\nType: int", nullptr},
-    {"dense_width", rosetta_field_3422_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::dense_width)>> ? rosetta_field_3422_set : nullptr, "Positive dense hidden width.\n\nType: int", nullptr},
-    {"compact", rosetta_field_3423_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::compact)>> ? rosetta_field_3423_set : nullptr, "Type: bool", nullptr},
-    {"batch_norm", rosetta_field_3424_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::batch_norm)>> ? rosetta_field_3424_set : nullptr, "Optional BN; requires nonnull same-dtype state store.\n\nType: bool", nullptr},
-    {"keep_probability", rosetta_field_3425_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::keep_probability)>> ? rosetta_field_3425_set : nullptr, "Type: float", nullptr},
-    {"momentum", rosetta_field_3426_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::momentum)>> ? rosetta_field_3426_set : nullptr, "Optional BN moving-state momentum in[0,1), epsilon1e-5.\n\nType: float", nullptr},
-    {"update_stats", rosetta_field_3427_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::YoloV1Config::update_stats)>> ? rosetta_field_3427_set : nullptr, "Update optional BN moving state only in training when true.\n\nType: bool", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_261_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_261_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_261_methods},
-    {Py_tp_getset, rosetta_class_261_getset},
-    {Py_tp_doc, const_cast<char*>("YoloV1Config()\n--\n\nConfigure source24-convolution YOLO v1 with paper dense or explicit compact head.\n\nFull defaults use448RGB, no BN,4096 dense units and20 classes. Compact56gray\nkeeps all24 convolutions but removes initial/22nd stride and fourth max-pool\nto retain7x7 features. Optional BN is a separate compact experiment.\n\nAttributes\n----------\nclasses : int\n    Positive cell-level class score count.\nwidth_divisor : int\n    Positive divisor of64 for convolution widths.\ndense_width : int\n    Positive dense hidden width.\ncompact : bool\nbatch_norm : bool\n    Optional BN; requires nonnull same-dtype state store.\nkeep_probability : float\nmomentum : float\n    Optional BN moving-state momentum in[0,1), epsilon1e-5.\nupdate_stats : bool\n    Update optional BN moving state only in training when true.\n\nSee Also\n--------\nYoloV1()\n\nReferences\n----------\n- Redmon et al. (2016), You Only Look Once: Unified, Real-Time Object Detection, https://arxiv.org/abs/1506.02640\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    n::ParameterStore p(17), state(17);\n    n::models::YoloV1Config c;\n    c.classes = 10;\n    c.compact = true;\n    c.width_divisor = 8;\n    c.dense_width = 8;\n    c.keep_probability = 1;\n    const auto net = n::models::YoloV1(p, &state, n::ones({1, 56, 56, 1}), c);")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_261_spec = {"pydatamunge._nn_native.YoloV1Config", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_261_slots};
-PyObject* rosetta_function_3438(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->nodes(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("nodes", "    nodes() -> int\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-PyObject* rosetta_function_3439(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        try {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"parent"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n) && rosetta_py::Param<const datamunge::nn::models::WordTree &>::check(self, false)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))) {
-                    rosetta_py::Param<const datamunge::nn::models::WordTree &> self_param(self);
-                    if (n == 1) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::wordtree__WordTree__group(self_param.get(), p0.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("group", "    group(parent: int) -> list[int]\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, nullptr);
-}
-static PyObject* rosetta_field_3440_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        return rosetta_py::result<decltype((native->parents))>(native->parents, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3440_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->parents)>>&> converted(value);
-        rosetta_py::assign_field(native->parents, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3441_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        return rosetta_py::result<decltype((native->maximum_depth))>(native->maximum_depth, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3441_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->maximum_depth)>>&> converted(value);
-        rosetta_py::assign_field(native->maximum_depth, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3442_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        return rosetta_py::result<decltype((native->path))>(native->path, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3442_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->path)>>&> converted(value);
-        rosetta_py::assign_field(native->path, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3443_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        return rosetta_py::result<decltype((native->active))>(native->active, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3443_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WordTree>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->active)>>&> converted(value);
-        rosetta_py::assign_field(native->active, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_265_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"parent"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<std::vector<int>>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<std::vector<int>> p0(a[0]);
-                        datamunge::nn::models::WordTree* created = nullptr;
-                        created = new datamunge::nn::models::WordTree(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::WordTree>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("WordTree", "    WordTree(parent: list[int])\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
-static PyMethodDef rosetta_class_265_methods[] = {
-    {"nodes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_3438)), METH_VARARGS | METH_KEYWORDS, "nodes($self)\n--\n\nReturn the validated number of hierarchy nodes.\n\nReturns\n-------\nint\n    Positive node count represented by the parent metadata."},
-    {"group", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_3439)), METH_VARARGS | METH_KEYWORDS, "group($self, parent)\n--\n\nChildren of `parent` (-1 for the roots); empty when it has none.\n\nParameters\n----------\nparent : int\n\nReturns\n-------\nlist[int]"},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_265_getset[] = {
-    {"parents", rosetta_field_3440_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WordTree::parents)>> ? rosetta_field_3440_set : nullptr, "Owned parent IDs, -1 for implicit-root children, otherwise earlier nodes.\n\nType: list[int]", nullptr},
-    {"maximum_depth", rosetta_field_3441_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WordTree::maximum_depth)>> ? rosetta_field_3441_set : nullptr, "Longest number of nodes on any node-to-root path.\n\nType: int", nullptr},
-    {"path", rosetta_field_3442_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WordTree::path)>> ? rosetta_field_3442_set : nullptr, "Flattened[nodes,maximum_depth] topology indices, zero-padded.\n\nType: list[int]", nullptr},
-    {"active", rosetta_field_3443_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WordTree::active)>> ? rosetta_field_3443_set : nullptr, "Flattened path0/1 metadata; padding contributes zero.\n\nType: list[float]", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_265_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_265_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_265_methods},
-    {Py_tp_getset, rosetta_class_265_getset},
-    {Py_tp_doc, const_cast<char*>("WordTree(parent)\n--\n\nOwn validated acyclic parent topology for sibling-softmax WordTree classes.\n\nThe root is implicit. Every parent is-1 or an earlier node; siblings form\none conditional softmax. Paths run from node to root with zero-index padding\nand an active metadata mask. Do not mutate public topology after construction.\nNo model weights, state, tensors, random draws or fitting are created.\n\nValidate and retain a parent-before-child WordTree hierarchy.\n\nMoves the supplied topology and builds deterministic sibling/path metadata.\nNo numerical probability computation, learned model state or fitting.\n\nParameters\n----------\nparent : list[int]\n    Nonempty owned vector of parent IDs; values-1 or less than their node index.\n\nAttributes\n----------\nparents : list[int]\n    Owned parent IDs, -1 for implicit-root children, otherwise earlier nodes.\nmaximum_depth : int\n    Longest number of nodes on any node-to-root path.\npath : list[int]\n    Flattened[nodes,maximum_depth] topology indices, zero-padded.\nactive : list[float]\n    Flattened path0/1 metadata; padding contributes zero.\n\nRaises\n------\nValueError\n    For empty topology, too many nodes for int32 indices or invalid parent ordering.\n\nSee Also\n--------\nWordTreeProbabilities()\nWordTreeLoss()\nWordTreeProbabilities()\n\nReferences\n----------\n- Redmon and Farhadi (2017), YOLO9000: Better, Faster, Stronger, https://arxiv.org/abs/1612.08242\n- Redmon and Farhadi (2017), YOLO9000: Better, Faster, Stronger, https://arxiv.org/abs/1612.08242\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::nn::models::WordTree tree({-1, -1, 0, 0, 1, 1});\n.. code-block:: cpp\n\n    dm::nn::models::WordTree tree({-1, -1, 0, 0, 1, 1});")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_265_spec = {"pydatamunge._nn_native.WordTree", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_265_slots};
-static PyObject* rosetta_field_3663_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::PanopticFeatures>(self);
-        return rosetta_py::result<decltype((native->pyramid))>(native->pyramid, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_3663_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::PanopticFeatures>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->pyramid)>>&> converted(value);
-        rosetta_py::assign_field(native->pyramid, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_3664_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::PanopticFeatures>(self);
-        return rosetta_py::result<decltype((native->semantic))>(native->semantic, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_3664_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::PanopticFeatures>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->semantic)>>&> converted(value);
-        rosetta_py::assign_field(native->semantic, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_315_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::nn::models::PanopticFeatures* created = nullptr;
-                        created = new datamunge::nn::models::PanopticFeatures();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::PanopticFeatures>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("PanopticFeatures", "    PanopticFeatures()\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
-static PyMethodDef rosetta_class_315_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_315_getset[] = {
-    {"pyramid", rosetta_field_3663_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::PanopticFeatures::pyramid)>> ? rosetta_field_3663_set : nullptr, "P2 through P6 high-to-low maps,shared instance/RPN features.\n\nType: list[Tensor]", nullptr},
-    {"semantic", rosetta_field_3664_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::PanopticFeatures::semantic)>> ? rosetta_field_3664_set : nullptr, "Floating[N,size,size,semantic_classes] linear semantic logits.\n\nType: Tensor", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_315_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_315_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_315_methods},
-    {Py_tp_getset, rosetta_class_315_getset},
-    {Py_tp_doc, const_cast<char*>("PanopticFeatures()\n--\n\nOwn five shared pyramid maps and input-aligned semantic logits.\n\nReturned tensors retain caller-store graphs. No independent fitted state.\n\nAttributes\n----------\npyramid : list[Tensor]\n    P2 through P6 high-to-low maps,shared instance/RPN features.\nsemantic : Tensor\n    Floating[N,size,size,semantic_classes] linear semantic logits.\n\nSee Also\n--------\nPanopticBackbone()\n\nReferences\n----------\n- Kirillov,Girshick,He and Dollár(2019),Panoptic Feature Pyramid Networks, https://arxiv.org/abs/1901.02446; aligned2x2 region sampling follows the source Mask R-CNN teaching convention.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    n::ParameterStore p(17), state(18);\n    n::models::PanopticConfig cfg;\n    cfg.size = 64;\n    cfg.depth = 18;\n    cfg.divisor = 8;\n    cfg.width = 32;\n    cfg.semantic_width = 16;\n    cfg.groups = 8;\n    cfg.semantic_classes = 3;\n    cfg.grayscale = true;\n    const auto net = n::models::PanopticBackbone(p, state, n::zeros({2, 64, 64, 1}), cfg);")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_315_spec = {"pydatamunge._nn_native.PanopticFeatures", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_315_slots};
-static PyObject* rosetta_field_3701_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
         return rosetta_py::result<decltype((native->channels))>(native->channels, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3701_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3349_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
         rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->channels)>>&> converted(value);
         rosetta_py::assign_field(native->channels, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3702_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3350_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        return rosetta_py::result<decltype((native->levels))>(native->levels, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->boxes_per_cell))>(native->boxes_per_cell, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3702_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3350_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->levels)>>&> converted(value);
-        rosetta_py::assign_field(native->levels, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->boxes_per_cell)>>&> converted(value);
+        rosetta_py::assign_field(native->boxes_per_cell, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3703_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3351_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        return rosetta_py::result<decltype((native->kernel))>(native->kernel, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->logits))>(native->logits, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_3703_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3351_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->kernel)>>&> converted(value);
-        rosetta_py::assign_field(native->kernel, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->logits)>>&> converted(value);
+        rosetta_py::assign_field(native->logits, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3704_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3352_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        return rosetta_py::result<decltype((native->mean))>(native->mean, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->probabilities))>(native->probabilities, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_3704_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3352_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mean)>>&> converted(value);
-        rosetta_py::assign_field(native->mean, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->probabilities)>>&> converted(value);
+        rosetta_py::assign_field(native->probabilities, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3705_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3353_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        return rosetta_py::result<decltype((native->standard_deviation))>(native->standard_deviation, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->deltas))>(native->deltas, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_3705_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3353_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::TcnConfig>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->standard_deviation)>>&> converted(value);
-        rosetta_py::assign_field(native->standard_deviation, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->deltas)>>&> converted(value);
+        rosetta_py::assign_field(native->deltas, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_327_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static PyObject* rosetta_field_3354_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        return rosetta_py::result<decltype((native->anchors))>(native->anchors, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_3354_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SsdOutputs>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->anchors)>>&> converted(value);
+        rosetta_py::assign_field(native->anchors, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_251_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -5662,84 +5296,132 @@ static int rosetta_class_327_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::TcnConfig* created = nullptr;
-                        created = new datamunge::nn::models::TcnConfig();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::TcnConfig>::value;
+                        datamunge::nn::models::SsdOutputs* created = nullptr;
+                        created = new datamunge::nn::models::SsdOutputs();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::SsdOutputs>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("TcnConfig", "    TcnConfig()\n", args, kwargs);
+        rosetta_py::no_overload("SsdOutputs", "    SsdOutputs()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_327_methods[] = {
+static PyMethodDef rosetta_class_251_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_327_getset[] = {
-    {"channels", rosetta_field_3701_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::TcnConfig::channels)>> ? rosetta_field_3701_set : nullptr, "Positive residual feature width;compact8.\n\nType: int", nullptr},
-    {"levels", rosetta_field_3702_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::TcnConfig::levels)>> ? rosetta_field_3702_set : nullptr, "Residual block count1..15,dilations powers of2.\n\nType: int", nullptr},
-    {"kernel", rosetta_field_3703_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::TcnConfig::kernel)>> ? rosetta_field_3703_set : nullptr, "Kernel width>=2 in both convolutions per block.\n\nType: int", nullptr},
-    {"mean", rosetta_field_3704_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::TcnConfig::mean)>> ? rosetta_field_3704_set : nullptr, "Finite fitting-only mean,used only to create normalization state.\n\nType: float", nullptr},
-    {"standard_deviation", rosetta_field_3705_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::TcnConfig::standard_deviation)>> ? rosetta_field_3705_set : nullptr, "Positive fitting-only population std creation default.\n\nType: float", nullptr},
+static PyGetSetDef rosetta_class_251_getset[] = {
+    {"features", rosetta_field_3347_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::features)>> ? rosetta_field_3347_set : nullptr, "Six floating NHWC maps, fine to coarse; first map is L2-rescaled.\n\nType: list[Tensor]", nullptr},
+    {"cells", rosetta_field_3348_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::cells)>> ? rosetta_field_3348_set : nullptr, "Square sides: full38/19/10/5/3/1, compact16/8/4/2/1/1.\n\nType: list[int]", nullptr},
+    {"channels", rosetta_field_3349_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::channels)>> ? rosetta_field_3349_set : nullptr, "Full512/1024/512/256/256/256 or compact64/128/128/128/128/128.\n\nType: list[int]", nullptr},
+    {"boxes_per_cell", rosetta_field_3350_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::boxes_per_cell)>> ? rosetta_field_3350_set : nullptr, "Per-level default counts4/6/6/6/4/4.\n\nType: list[int]", nullptr},
+    {"logits", rosetta_field_3351_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::logits)>> ? rosetta_field_3351_set : nullptr, "Floating [N,A,classes] unnormalized class scores.\n\nType: Tensor", nullptr},
+    {"probabilities", rosetta_field_3352_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::probabilities)>> ? rosetta_field_3352_set : nullptr, "Floating [N,A,classes] softmax probabilities.\n\nType: Tensor", nullptr},
+    {"deltas", rosetta_field_3353_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::deltas)>> ? rosetta_field_3353_set : nullptr, "Floating [N,A,4] class-agnostic normalized box offsets.\n\nType: Tensor", nullptr},
+    {"anchors", rosetta_field_3354_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SsdOutputs::anchors)>> ? rosetta_field_3354_set : nullptr, "Full8732 or compact1536, concatenated level/row/column/default order.\n\nType: int", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_327_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_327_init)},
+static PyType_Slot rosetta_class_251_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_251_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_327_methods},
-    {Py_tp_getset, rosetta_class_327_getset},
-    {Py_tp_doc, const_cast<char*>("TcnConfig()\n--\n\nConfigure causal residual widths,dilation depth and saved fitting-only normalization.\n\nArchitecture metadata only. Existing checkpoint mean/std override creation\ndefaults;no normalization statistic is estimated from inference prefixes.\n\nAttributes\n----------\nchannels : int\n    Positive residual feature width;compact8.\nlevels : int\n    Residual block count1..15,dilations powers of2.\nkernel : int\n    Kernel width>=2 in both convolutions per block.\nmean : float\n    Finite fitting-only mean,used only to create normalization state.\nstandard_deviation : float\n    Positive fitting-only population std creation default.\n\nSee Also\n--------\nTcn()\nTcnReceptiveField()\n\nReferences\n----------\n- Bai,Kolter and Koltun(2018),An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling, https://arxiv.org/abs/1803.01271;Salimans and Kingma(2016),Weight Normalization:A Simple Reparameterization to Accelerate Training of Deep Neural Networks, https://arxiv.org/abs/1602.07868. Source teaching variant uses explicit left padding,direct dilated tensor convolutions,two scalar fitting-normalization states and a last-time binary head.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    namespace m = n::models;\n    m::TcnConfig c{8, 6, 3, 0, 1};\n    const auto field = m::TcnReceptiveField(c); // 253")},
+    {Py_tp_methods, rosetta_class_251_methods},
+    {Py_tp_getset, rosetta_class_251_getset},
+    {Py_tp_doc, const_cast<char*>("SsdOutputs()\n--\n\nRetain SSD multi-scale feature maps and aligned prediction tensors.\n\nTensor handles own activation storage/graphs; learned leaves belong to the\nstore. Metadata lists align six levels. Background is the final class.\n\nAttributes\n----------\nfeatures : list[Tensor]\n    Six floating NHWC maps, fine to coarse; first map is L2-rescaled.\ncells : list[int]\n    Square sides: full38/19/10/5/3/1, compact16/8/4/2/1/1.\nchannels : list[int]\n    Full512/1024/512/256/256/256 or compact64/128/128/128/128/128.\nboxes_per_cell : list[int]\n    Per-level default counts4/6/6/6/4/4.\nlogits : Tensor\n    Floating [N,A,classes] unnormalized class scores.\nprobabilities : Tensor\n    Floating [N,A,classes] softmax probabilities.\ndeltas : Tensor\n    Floating [N,A,4] class-agnostic normalized box offsets.\nanchors : int\n    Full8732 or compact1536, concatenated level/row/column/default order.\n\nSee Also\n--------\nSSD()\nSsdMultiboxLoss()\n\nReferences\n----------\n- Liu et al. (2016), SSD: Single Shot MultiBox Detector, https://arxiv.org/abs/1512.02325; TorchVision reference, https://github.com/pytorch/vision/blob/main/torchvision/models/detection/ssd.py\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    n::ParameterStore p(17);\n    const auto out = n::models::SSD(p, n::zeros({1, 64, 64, 1}), 11, true);")},
     {0, nullptr}};
-PyType_Spec rosetta_class_327_spec = {"pydatamunge._nn_native.TcnConfig", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_327_slots};
-static PyObject* rosetta_field_3769_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_251_spec = {"pydatamunge._nn_native.SsdOutputs", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_251_slots};
+static PyObject* rosetta_field_3725_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WaveSplits>(self);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
         return rosetta_py::result<decltype((native->pools))>(native->pools, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3769_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3725_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WaveSplits>(self);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
         rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->pools)>>&> converted(value);
         rosetta_py::assign_field(native->pools, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3770_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3726_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WaveSplits>(self);
-        return rosetta_py::result<decltype((native->prompts))>(native->prompts, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        return rosetta_py::result<decltype((native->config))>(native->config, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3770_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3726_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WaveSplits>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->prompts)>>&> converted(value);
-        rosetta_py::assign_field(native->prompts, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->config)>>&> converted(value);
+        rosetta_py::assign_field(native->config, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3771_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3727_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::WaveSplits>(self);
-        return rosetta_py::result<decltype((native->prompt_source_ids))>(native->prompt_source_ids, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        return rosetta_py::result<decltype((native->mean))>(native->mean, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_3771_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3727_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::WaveSplits>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->prompt_source_ids)>>&> converted(value);
-        rosetta_py::assign_field(native->prompt_source_ids, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mean)>>&> converted(value);
+        rosetta_py::assign_field(native->mean, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_343_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static PyObject* rosetta_field_3728_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        return rosetta_py::result<decltype((native->stddev))>(native->stddev, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3728_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->stddev)>>&> converted(value);
+        rosetta_py::assign_field(native->stddev, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3729_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        return rosetta_py::result<decltype((native->weights))>(native->weights, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3729_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->weights)>>&> converted(value);
+        rosetta_py::assign_field(native->weights, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3730_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        return rosetta_py::result<decltype((native->time))>(native->time, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_3730_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->time)>>&> converted(value);
+        rosetta_py::assign_field(native->time, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_332_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -5751,112 +5433,145 @@ static int rosetta_class_343_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::WaveSplits* created = nullptr;
-                        created = new datamunge::nn::models::WaveSplits();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::WaveSplits>::value;
+                        datamunge::nn::models::SensorSplits* created = nullptr;
+                        created = new datamunge::nn::models::SensorSplits();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::SensorSplits>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("WaveSplits", "    WaveSplits()\n", args, kwargs);
+        rosetta_py::no_overload("SensorSplits", "    SensorSplits()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_343_methods[] = {
+static PyMethodDef rosetta_class_332_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_343_getset[] = {
-    {"pools", rosetta_field_3769_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WaveSplits::pools)>> ? rosetta_field_3769_set : nullptr, "Fit/validation/test speaker-disjoint windows.\n\nType: list[WaveData]", nullptr},
-    {"prompts", rosetta_field_3770_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WaveSplits::prompts)>> ? rosetta_field_3770_set : nullptr, "Int32[3,384] real held-out128seed+256reference.\n\nType: Tensor", nullptr},
-    {"prompt_source_ids", rosetta_field_3771_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::WaveSplits::prompt_source_ids)>> ? rosetta_field_3771_set : nullptr, "Int32[3] original held-out clip IDs.\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_332_getset[] = {
+    {"pools", rosetta_field_3725_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorSplits::pools)>> ? rosetta_field_3725_set : nullptr, "Ordered fitting/validation/test original observed records.\n\nType: list[SeriesData]", nullptr},
+    {"config", rosetta_field_3726_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorSplits::config)>> ? rosetta_field_3726_set : nullptr, "Original channels/classes and compact residual width8.\n\nType: SensorConfig", nullptr},
+    {"mean", rosetta_field_3727_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorSplits::mean)>> ? rosetta_field_3727_set : nullptr, "Float32[C] fitting channel population mean.\n\nType: Tensor", nullptr},
+    {"stddev", rosetta_field_3728_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorSplits::stddev)>> ? rosetta_field_3728_set : nullptr, "Positive Float32[C] fitting channel population standard deviation.\n\nType: Tensor", nullptr},
+    {"weights", rosetta_field_3729_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorSplits::weights)>> ? rosetta_field_3729_set : nullptr, "Float32[K] N/(K*class_count),from fitting labels only.\n\nType: Tensor", nullptr},
+    {"time", rosetta_field_3730_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorSplits::time)>> ? rosetta_field_3730_set : nullptr, "Original source length96ECG or100BasicMotions.\n\nType: int", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_343_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_343_init)},
+static PyType_Slot rosetta_class_332_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_332_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_343_methods},
-    {Py_tp_getset, rosetta_class_343_getset},
-    {Py_tp_doc, const_cast<char*>("WaveSplits()\n--\n\nOwn all original speaker-disjoint pools and held-out prompt codes.\n\nPinned custom27clip FSDD subset;not the official take-based test protocol.\n\nAttributes\n----------\npools : list[WaveData]\n    Fit/validation/test speaker-disjoint windows.\nprompts : Tensor\n    Int32[3,384] real held-out128seed+256reference.\nprompt_source_ids : Tensor\n    Int32[3] original held-out clip IDs.\n\nSee Also\n--------\nWaveStack()\n\nReferences\n----------\n- van den Oord et al.(2016),WaveNet:A Generative Model for Raw Audio, https://arxiv.org/abs/1609.03499. Teaching unconditional stack uses source two-tap causal ingress,12gated layers/dilations1..32 twice,omits the final unused residual projection,and a mu-law256 categorical head;not a paper-quality speech model.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    namespace m = n::models;\n    const auto data = m::LoadWaveStack(\"build/cnn-datasets/wavenet\");")},
+    {Py_tp_methods, rosetta_class_332_methods},
+    {Py_tp_getset, rosetta_class_332_getset},
+    {Py_tp_doc, const_cast<char*>("SensorSplits()\n--\n\nOwn original signal partitions and explicit fitting-only normalization/class weights.\n\nPools are fitting,validation,test. ECG200 shape96x1/classes2 and\nBasicMotions100x6/classes4 retain original channel/class order. Mean/std\nand class weights derive only from fitting tensors,roundedFloat32 once.\nNo actor/patient identity information is inferred from row IDs.\n\nAttributes\n----------\npools : list[SeriesData]\n    Ordered fitting/validation/test original observed records.\nconfig : SensorConfig\n    Original channels/classes and compact residual width8.\nmean : Tensor\n    Float32[C] fitting channel population mean.\nstddev : Tensor\n    Positive Float32[C] fitting channel population standard deviation.\nweights : Tensor\n    Float32[K] N/(K*class_count),from fitting labels only.\ntime : int\n    Original source length96ECG or100BasicMotions.\n\nSee Also\n--------\nLoadSensor()\nSensorCnn()\n\nReferences\n----------\n- Official ECG200 source, https://www.timeseriesclassification.com/description.php\?Dataset=ECG200;official BasicMotions source, https://www.timeseriesclassification.com/description.php\?Dataset=BasicMotions. Preserve original source class indices;custom20% training-only validation split does not establish patient/participant-disjoint evaluation.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    namespace m = n::models;\n    const auto d = m::LoadSensor(\"build/cnn-datasets/ecg_sensor/ECG200\");")},
     {0, nullptr}};
-PyType_Spec rosetta_class_343_spec = {"pydatamunge._nn_native.WaveSplits", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_343_slots};
-static PyObject* rosetta_field_3795_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_332_spec = {"pydatamunge._nn_native.SensorSplits", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_332_slots};
+static PyObject* rosetta_field_3731_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        return rosetta_py::result<decltype((native->attribution))>(native->attribution, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->accuracy))>(native->accuracy, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3795_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3731_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->attribution)>>&> converted(value);
-        rosetta_py::assign_field(native->attribution, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->accuracy)>>&> converted(value);
+        rosetta_py::assign_field(native->accuracy, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3796_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3732_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        return rosetta_py::result<decltype((native->mean_gradient))>(native->mean_gradient, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->balanced))>(native->balanced, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3796_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3732_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mean_gradient)>>&> converted(value);
-        rosetta_py::assign_field(native->mean_gradient, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->balanced)>>&> converted(value);
+        rosetta_py::assign_field(native->balanced, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3797_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3733_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        return rosetta_py::result<decltype((native->path_gradient))>(native->path_gradient, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->macro_f1))>(native->macro_f1, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3797_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3733_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->path_gradient)>>&> converted(value);
-        rosetta_py::assign_field(native->path_gradient, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->macro_f1)>>&> converted(value);
+        rosetta_py::assign_field(native->macro_f1, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3798_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3734_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        return rosetta_py::result<decltype((native->nodes))>(native->nodes, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->nll))>(native->nll, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3798_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3734_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->nodes)>>&> converted(value);
-        rosetta_py::assign_field(native->nodes, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->nll)>>&> converted(value);
+        rosetta_py::assign_field(native->nll, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_3799_get(PyObject* self, void*) {
+static PyObject* rosetta_field_3735_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        return rosetta_py::result<decltype((native->steps))>(native->steps, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->auc0))>(native->auc0, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_3799_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_3735_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::IntegratedResult>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->steps)>>&> converted(value);
-        rosetta_py::assign_field(native->steps, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->auc0)>>&> converted(value);
+        rosetta_py::assign_field(native->auc0, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_348_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static PyObject* rosetta_field_3736_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->confusion))>(native->confusion, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_3736_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->confusion)>>&> converted(value);
+        rosetta_py::assign_field(native->confusion, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3737_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        return rosetta_py::result<decltype((native->recall))>(native->recall, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_3737_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::SensorScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->recall)>>&> converted(value);
+        rosetta_py::assign_field(native->recall, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_333_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -5868,45 +5583,443 @@ static int rosetta_class_348_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::IntegratedResult* created = nullptr;
-                        created = new datamunge::nn::models::IntegratedResult();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::IntegratedResult>::value;
+                        datamunge::nn::models::SensorScore* created = nullptr;
+                        created = new datamunge::nn::models::SensorScore();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::SensorScore>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("IntegratedResult", "    IntegratedResult()\n", args, kwargs);
+        rosetta_py::no_overload("SensorScore", "    SensorScore()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_348_methods[] = {
+static PyMethodDef rosetta_class_333_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_348_getset[] = {
-    {"attribution", rosetta_field_3795_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::IntegratedResult::attribution)>> ? rosetta_field_3795_set : nullptr, "Float32input-shaped(x-baseline)*mean path derivative.\n\nType: Tensor", nullptr},
-    {"mean_gradient", rosetta_field_3796_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::IntegratedResult::mean_gradient)>> ? rosetta_field_3796_set : nullptr, "Float32input-shaped mean of all sampled derivatives.\n\nType: Tensor", nullptr},
-    {"path_gradient", rosetta_field_3797_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::IntegratedResult::path_gradient)>> ? rosetta_field_3797_set : nullptr, "Float32[steps,N,...]all actual midpoint input derivatives.\n\nType: Tensor", nullptr},
-    {"nodes", rosetta_field_3798_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::IntegratedResult::nodes)>> ? rosetta_field_3798_set : nullptr, "Float64[steps]nodes(k+.5)/steps.\n\nType: Tensor", nullptr},
-    {"steps", rosetta_field_3799_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::IntegratedResult::steps)>> ? rosetta_field_3799_set : nullptr, "Positive actual quadrature count,0for an unpopulated result.\n\nType: int", nullptr},
+static PyGetSetDef rosetta_class_333_getset[] = {
+    {"accuracy", rosetta_field_3731_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::accuracy)>> ? rosetta_field_3731_set : nullptr, "Equal-record correct fraction,first class wins logit ties.\n\nType: float", nullptr},
+    {"balanced", rosetta_field_3732_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::balanced)>> ? rosetta_field_3732_set : nullptr, "Equal-class mean recall,every class must have true support.\n\nType: float", nullptr},
+    {"macro_f1", rosetta_field_3733_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::macro_f1)>> ? rosetta_field_3733_set : nullptr, "Equal-class mean2TP/(true support+predicted support).\n\nType: float", nullptr},
+    {"nll", rosetta_field_3734_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::nll)>> ? rosetta_field_3734_set : nullptr, "Unweighted equal-record stable Double categorical NLL.\n\nType: float", nullptr},
+    {"auc0", rosetta_field_3735_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::auc0)>> ? rosetta_field_3735_set : nullptr, "Type: float", nullptr},
+    {"confusion", rosetta_field_3736_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::confusion)>> ? rosetta_field_3736_set : nullptr, "Row-major Int32 true-row/predicted-column discrete counts.\n\nType: list[int]", nullptr},
+    {"recall", rosetta_field_3737_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SensorScore::recall)>> ? rosetta_field_3737_set : nullptr, "Double per-source-class recalls in original index order.\n\nType: list[float]", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_348_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_348_init)},
+static PyType_Slot rosetta_class_333_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_333_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_348_methods},
-    {Py_tp_getset, rosetta_class_348_getset},
-    {Py_tp_doc, const_cast<char*>("IntegratedResult()\n--\n\nOwn midpoint integrated attributions,mean derivatives and every evaluated path coordinate.\n\nOwning tensors retain all sampled derivatives in step-major/case-minor order.\nNo learned state or optimizer;baseline and fixed target choices define the quantity.\n\nAttributes\n----------\nattribution : Tensor\n    Float32input-shaped(x-baseline)*mean path derivative.\nmean_gradient : Tensor\n    Float32input-shaped mean of all sampled derivatives.\npath_gradient : Tensor\n    Float32[steps,N,...]all actual midpoint input derivatives.\nnodes : Tensor\n    Float64[steps]nodes(k+.5)/steps.\nsteps : int\n    Positive actual quadrature count,0for an unpopulated result.\n\nSee Also\n--------\nIntegratedGradients()\nVanillaInputGradient()\n\nReferences\n----------\n- Sundararajan,Taly and Yan(2017),Axiomatic Attribution for Deep Networks, https://arxiv.org/abs/1703.01365. This implementation uses straight-line MIDPOINT quadrature,fixed explicit classes,Float64path arithmetic followed byFloat32model evaluation. Finite-node completeness is approximate at nonlinear/piecewise-linear boundaries and depends on the chosen baseline.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    namespace m = n::models;\n    const auto x = n::ones({2, 1, 2, 1}), base = n::zeros(x.shape());\n    const auto out = m::IntegratedGradients(x, base, n::zeros({2}, n::DType::Int32), 16, 8,\n                                            [](const n::Tensor &points, const n::Tensor &) {\n                                              return n::ones(points.shape());\n                                            });")},
+    {Py_tp_methods, rosetta_class_333_methods},
+    {Py_tp_getset, rosetta_class_333_getset},
+    {Py_tp_doc, const_cast<char*>("SensorScore()\n--\n\nOwn tensor-reduced sensor classification diagnostics in source-compatible presentation fields.\n\nNumerical reductions use tensors;Double/vector fields serialize final\nscalar metrics and discrete class counts for existing C++ examples.\nEvery true class must occur;macro scores weight each source class equally.\n\nAttributes\n----------\naccuracy : float\n    Equal-record correct fraction,first class wins logit ties.\nbalanced : float\n    Equal-class mean recall,every class must have true support.\nmacro_f1 : float\n    Equal-class mean2TP/(true support+predicted support).\nnll : float\n    Unweighted equal-record stable Double categorical NLL.\nauc0 : float\nconfusion : list[int]\n    Row-major Int32 true-row/predicted-column discrete counts.\nrecall : list[float]\n    Double per-source-class recalls in original index order.\n\nSee Also\n--------\nScoreSensor()\n\nReferences\n----------\n- Official ECG200, https://www.timeseriesclassification.com/description.php\?Dataset=ECG200;official BasicMotions, https://www.timeseriesclassification.com/description.php\?Dataset=BasicMotions. Source indices and equal-class diagnostics are preserved;these are small source-record-held-out teaching comparisons,not patient/participant benchmark claims.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    namespace m = n::models;\n    const auto z = n::tensor({2., 0., 0., 2.}, {2, 2});\n    const auto labels = n::tensor({0, 1}).to(n::DType::Int32);\n    const auto s = m::ScoreSensor(z, labels, 2);")},
     {0, nullptr}};
-PyType_Spec rosetta_class_348_spec = {"pydatamunge._nn_native.IntegratedResult", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_348_slots};
-static PyObject* rosetta_field_4051_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_333_spec = {"pydatamunge._nn_native.SensorScore", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_333_slots};
+static PyObject* rosetta_field_3761_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::CharacterSplits>(self);
+        return rosetta_py::result<decltype((native->pools))>(native->pools, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_3761_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::CharacterSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->pools)>>&> converted(value);
+        rosetta_py::assign_field(native->pools, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3762_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::CharacterSplits>(self);
+        return rosetta_py::result<decltype((native->config))>(native->config, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_3762_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::CharacterSplits>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->config)>>&> converted(value);
+        rosetta_py::assign_field(native->config, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_340_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<int>([&]() -> int {
+        try {
+        auto* object = rosetta_py::instance(self);
+        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        datamunge::nn::models::CharacterSplits* created = nullptr;
+                        created = new datamunge::nn::models::CharacterSplits();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::CharacterSplits>::value;
+                        object->owned = 1; object->director = false;
+                        return 0;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("CharacterSplits", "    CharacterSplits()\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, -1);
+}
+static PyMethodDef rosetta_class_340_methods[] = {
+    {nullptr, nullptr, 0, nullptr}};
+static PyGetSetDef rosetta_class_340_getset[] = {
+    {"pools", rosetta_field_3761_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::CharacterSplits::pools)>> ? rosetta_field_3761_set : nullptr, "Ordered raw-character fitting/validation/test observations.\n\nType: list[SentenceData]", nullptr},
+    {"config", rosetta_field_3762_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::CharacterSplits::config)>> ? rosetta_field_3762_set : nullptr, "Compact256/16/64/69 shape metadata from original prepared inventory.\n\nType: CharacterConfig", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}};
+static PyType_Slot rosetta_class_340_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_340_init)},
+    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
+    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
+    {Py_tp_methods, rosetta_class_340_methods},
+    {Py_tp_getset, rosetta_class_340_getset},
+    {Py_tp_doc, const_cast<char*>("CharacterSplits()\n--\n\nOwn genuine raw-character source partitions and compact six-convolution configuration.\n\nPools are fitting,validation,test,matching original word-CNN source IDs/labels.\nCompact time256/channels16/dense64/alphabet69 retains all18learned leaves.\n\nAttributes\n----------\npools : list[SentenceData]\n    Ordered raw-character fitting/validation/test observations.\nconfig : CharacterConfig\n    Compact256/16/64/69 shape metadata from original prepared inventory.\n\nSee Also\n--------\nLoadCharacters()\n\nReferences\n----------\n- Zhang,Zhao and LeCun(2015),Character-level Convolutional Networks for Text Classification, https://arxiv.org/abs/1509.01626;official Pang/Lee MR v1.0 corpus, https://www.cs.cornell.edu/people/pabo/movie-review-data/. Source binary teaching adaptation uses reversed last256raw Latin1bytes and same source rows as word CNN,not paper-length full training or benchmark accuracy.\n\nExamples\n--------\n.. code-block:: cpp\n\n    namespace n = dm::nn;\n    namespace m = n::models;\n    const auto d = m::LoadCharacters(\"build/cnn-datasets/character\");")},
+    {0, nullptr}};
+PyType_Spec rosetta_class_340_spec = {"pydatamunge._nn_native.CharacterSplits", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_340_slots};
+static PyObject* rosetta_field_3839_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        return rosetta_py::result<decltype((native->decoder_base))>(native->decoder_base, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3839_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->decoder_base)>>&> converted(value);
+        rosetta_py::assign_field(native->decoder_base, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3840_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        return rosetta_py::result<decltype((native->decoder1))>(native->decoder1, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3840_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->decoder1)>>&> converted(value);
+        rosetta_py::assign_field(native->decoder1, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3841_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        return rosetta_py::result<decltype((native->spatial_logits))>(native->spatial_logits, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3841_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->spatial_logits)>>&> converted(value);
+        rosetta_py::assign_field(native->spatial_logits, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3842_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        return rosetta_py::result<decltype((native->logits))>(native->logits, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3842_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->logits)>>&> converted(value);
+        rosetta_py::assign_field(native->logits, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3843_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        return rosetta_py::result<decltype((native->probability))>(native->probability, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3843_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::ConvolutionalVaeDecoderOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->probability)>>&> converted(value);
+        rosetta_py::assign_field(native->probability, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_355_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<int>([&]() -> int {
+        try {
+        auto* object = rosetta_py::instance(self);
+        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        datamunge::nn::models::ConvolutionalVaeDecoderOutput* created = nullptr;
+                        created = new datamunge::nn::models::ConvolutionalVaeDecoderOutput();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::ConvolutionalVaeDecoderOutput>::value;
+                        object->owned = 1; object->director = false;
+                        return 0;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ConvolutionalVaeDecoderOutput", "    ConvolutionalVaeDecoderOutput()\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, -1);
+}
+static PyMethodDef rosetta_class_355_methods[] = {
+    {nullptr, nullptr, 0, nullptr}};
+static PyGetSetDef rosetta_class_355_getset[] = {
+    {"decoder_base", rosetta_field_3839_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalVaeDecoderOutput::decoder_base)>> ? rosetta_field_3839_set : nullptr, "Projected/ReLU spatial base [B,H/4,W/4,base_channels].\n\nType: Tensor", nullptr},
+    {"decoder1", rosetta_field_3840_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalVaeDecoderOutput::decoder1)>> ? rosetta_field_3840_set : nullptr, "First repeated/convolved ReLU map [B,H/2,W/2,channels].\n\nType: Tensor", nullptr},
+    {"spatial_logits", rosetta_field_3841_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalVaeDecoderOutput::spatial_logits)>> ? rosetta_field_3841_set : nullptr, "Final repeated/convolved log-odds [B,H,W,1].\n\nType: Tensor", nullptr},
+    {"logits", rosetta_field_3842_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalVaeDecoderOutput::logits)>> ? rosetta_field_3842_set : nullptr, "Same log-odds flattened [B,H*W].\n\nType: Tensor", nullptr},
+    {"probability", rosetta_field_3843_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::ConvolutionalVaeDecoderOutput::probability)>> ? rosetta_field_3843_set : nullptr, "Sigmoid decoder probabilities [B,H*W], not sampled pixels.\n\nType: Tensor", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}};
+static PyType_Slot rosetta_class_355_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_355_init)},
+    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
+    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
+    {Py_tp_methods, rosetta_class_355_methods},
+    {Py_tp_getset, rosetta_class_355_getset},
+    {Py_tp_doc, const_cast<char*>("ConvolutionalVaeDecoderOutput()\n--\n\nOwn all decoder stages from a Gaussian sample to Bernoulli pixel probabilities.\n\nEvery field owns its lifetime and continuous autograd history. The decoder has\nno image, target, encoder feature or skip input and stores no RNG/optimizer.\n\nAttributes\n----------\ndecoder_base : Tensor\n    Projected/ReLU spatial base [B,H/4,W/4,base_channels].\ndecoder1 : Tensor\n    First repeated/convolved ReLU map [B,H/2,W/2,channels].\nspatial_logits : Tensor\n    Final repeated/convolved log-odds [B,H,W,1].\nlogits : Tensor\n    Same log-odds flattened [B,H*W].\nprobability : Tensor\n    Sigmoid decoder probabilities [B,H*W], not sampled pixels.\n\nSee Also\n--------\nConvolutionalVaeDecode()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore p(2011);\n    const auto out=n::models::ConvolutionalVaeDecode(p,n::zeros({2,2}));\n    // out.decoder_base[2,7,7,4]; probability[2,784]; six leaves/957 scalars.")},
+    {0, nullptr}};
+PyType_Spec rosetta_class_355_spec = {"pydatamunge._nn_native.ConvolutionalVaeDecoderOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_355_slots};
+static PyObject* rosetta_field_3923_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        return rosetta_py::result<decltype((native->log_joint))>(native->log_joint, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3923_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->log_joint)>>&> converted(value);
+        rosetta_py::assign_field(native->log_joint, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3924_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        return rosetta_py::result<decltype((native->log_product))>(native->log_product, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3924_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->log_product)>>&> converted(value);
+        rosetta_py::assign_field(native->log_product, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3925_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        return rosetta_py::result<decltype((native->per_case))>(native->per_case, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3925_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->per_case)>>&> converted(value);
+        rosetta_py::assign_field(native->per_case, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3926_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        return rosetta_py::result<decltype((native->mean))>(native->mean, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3926_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::EmpiricalTcOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mean)>>&> converted(value);
+        rosetta_py::assign_field(native->mean, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_368_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<int>([&]() -> int {
+        try {
+        auto* object = rosetta_py::instance(self);
+        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        datamunge::nn::models::EmpiricalTcOutput* created = nullptr;
+                        created = new datamunge::nn::models::EmpiricalTcOutput();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::EmpiricalTcOutput>::value;
+                        object->owned = 1; object->director = false;
+                        return 0;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("EmpiricalTcOutput", "    EmpiricalTcOutput()\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, -1);
+}
+static PyMethodDef rosetta_class_368_methods[] = {
+    {nullptr, nullptr, 0, nullptr}};
+static PyGetSetDef rosetta_class_368_getset[] = {
+    {"log_joint", rosetta_field_3923_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::EmpiricalTcOutput::log_joint)>> ? rosetta_field_3923_set : nullptr, "log((1/R)*sum_r product_d q_r(z_d)), [B], nats.\n\nType: Tensor", nullptr},
+    {"log_product", rosetta_field_3924_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::EmpiricalTcOutput::log_product)>> ? rosetta_field_3924_set : nullptr, "sum_d log((1/R)*sum_r q_r(z_d)), [B], nats.\n\nType: Tensor", nullptr},
+    {"per_case", rosetta_field_3925_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::EmpiricalTcOutput::per_case)>> ? rosetta_field_3925_set : nullptr, "Signed log_joint-log_product for each supplied sample, [B], nats.\n\nType: Tensor", nullptr},
+    {"mean", rosetta_field_3926_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::EmpiricalTcOutput::mean)>> ? rosetta_field_3926_set : nullptr, "Arithmetic mean of per_case over B supplied samples, scalar nats.\n\nType: Tensor", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}};
+static PyType_Slot rosetta_class_368_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_368_init)},
+    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
+    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
+    {Py_tp_methods, rosetta_class_368_methods},
+    {Py_tp_getset, rosetta_class_368_getset},
+    {Py_tp_doc, const_cast<char*>("EmpiricalTcOutput()\n--\n\nOwn exact finite-mixture log densities and signed pointwise total-correlation ratios.\n\nAll fields own lifetime and retain sample/reference-head gradients. A negative\npointwise ratio or finite sample mean is preserved, not clipped to zero.\n\nAttributes\n----------\nlog_joint : Tensor\n    log((1/R)*sum_r product_d q_r(z_d)), [B], nats.\nlog_product : Tensor\n    sum_d log((1/R)*sum_r q_r(z_d)), [B], nats.\nper_case : Tensor\n    Signed log_joint-log_product for each supplied sample, [B], nats.\nmean : Tensor\n    Arithmetic mean of per_case over B supplied samples, scalar nats.\n\nSee Also\n--------\nEmpiricalTotalCorrelation()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    const auto\n    out=n::models::EmpiricalTotalCorrelation(n::zeros({2,3}),n::zeros({1,3}),n::zeros({1,3}));\n    // One diagonal Gaussian factorizes: out.per_case is [0,0], up to roundoff.")},
+    {0, nullptr}};
+PyType_Spec rosetta_class_368_spec = {"pydatamunge._nn_native.EmpiricalTcOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_368_slots};
+static PyObject* rosetta_field_3930_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        return rosetta_py::result<decltype((native->value))>(native->value, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3930_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->value)>>&> converted(value);
+        rosetta_py::assign_field(native->value, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3931_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        return rosetta_py::result<decltype((native->log_determinant))>(native->log_determinant, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3931_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->log_determinant)>>&> converted(value);
+        rosetta_py::assign_field(native->log_determinant, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3932_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        return rosetta_py::result<decltype((native->scale))>(native->scale, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3932_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->scale)>>&> converted(value);
+        rosetta_py::assign_field(native->scale, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_3933_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        return rosetta_py::result<decltype((native->shift))>(native->shift, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_3933_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::AffinePosteriorFlowOutput>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->shift)>>&> converted(value);
+        rosetta_py::assign_field(native->shift, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_370_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<int>([&]() -> int {
+        try {
+        auto* object = rosetta_py::instance(self);
+        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
+                    if (n == 0) {
+                        datamunge::nn::models::AffinePosteriorFlowOutput* created = nullptr;
+                        created = new datamunge::nn::models::AffinePosteriorFlowOutput();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::AffinePosteriorFlowOutput>::value;
+                        object->owned = 1; object->director = false;
+                        return 0;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("AffinePosteriorFlowOutput", "    AffinePosteriorFlowOutput()\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
+    }, -1);
+}
+static PyMethodDef rosetta_class_370_methods[] = {
+    {nullptr, nullptr, 0, nullptr}};
+static PyGetSetDef rosetta_class_370_getset[] = {
+    {"value", rosetta_field_3930_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AffinePosteriorFlowOutput::value)>> ? rosetta_field_3930_set : nullptr, "Transformed [B,L] code, retaining the original coordinate ordering.\n\nType: Tensor", nullptr},
+    {"log_determinant", rosetta_field_3931_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AffinePosteriorFlowOutput::log_determinant)>> ? rosetta_field_3931_set : nullptr, "Signed forward/inverse log absolute determinant [B], nats.\n\nType: Tensor", nullptr},
+    {"scale", rosetta_field_3932_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AffinePosteriorFlowOutput::scale)>> ? rosetta_field_3932_set : nullptr, "Bounded forward log scales [B,L/2], also returned for inverse calls.\n\nType: Tensor", nullptr},
+    {"shift", rosetta_field_3933_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::AffinePosteriorFlowOutput::shift)>> ? rosetta_field_3933_set : nullptr, "Forward affine shifts [B,L/2], also returned for inverse calls.\n\nType: Tensor", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}};
+static PyType_Slot rosetta_class_370_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_370_init)},
+    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
+    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
+    {Py_tp_methods, rosetta_class_370_methods},
+    {Py_tp_getset, rosetta_class_370_getset},
+    {Py_tp_doc, const_cast<char*>("AffinePosteriorFlowOutput()\n--\n\nOwn the transformed code and signed log-Jacobian of one conditional affine coupling.\n\nAll fields own lifetime and retain code, context and parameter derivatives.\nThe context is held fixed when interpreting the code-to-code Jacobian.\n\nAttributes\n----------\nvalue : Tensor\n    Transformed [B,L] code, retaining the original coordinate ordering.\nlog_determinant : Tensor\n    Signed forward/inverse log absolute determinant [B], nats.\nscale : Tensor\n    Bounded forward log scales [B,L/2], also returned for inverse calls.\nshift : Tensor\n    Forward affine shifts [B,L/2], also returned for inverse calls.\n\nSee Also\n--------\nConditionalAffinePosteriorFlow()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore p(3049);\n    const auto out=n::models::ConditionalAffinePosteriorFlow(\n        p,\"flow0\",n::zeros({2,4}),n::ones({2,2}));\n    // out.value is [2,4]; out.log_determinant is [2].")},
+    {0, nullptr}};
+PyType_Spec rosetta_class_370_spec = {"pydatamunge._nn_native.AffinePosteriorFlowOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_370_slots};
+static PyObject* rosetta_field_4059_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->decoder_inputs))>(native->decoder_inputs, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4051_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4059_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -5915,13 +6028,13 @@ static int rosetta_field_4051_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4052_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4060_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->encoder_state))>(native->encoder_state, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4052_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4060_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -5930,13 +6043,13 @@ static int rosetta_field_4052_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4053_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4061_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->encoder_states))>(native->encoder_states, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4053_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4061_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -5945,13 +6058,13 @@ static int rosetta_field_4053_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4054_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4062_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->mu))>(native->mu, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4054_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4062_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -5960,13 +6073,13 @@ static int rosetta_field_4054_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4055_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4063_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->log_variance))>(native->log_variance, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4055_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4063_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -5975,13 +6088,13 @@ static int rosetta_field_4055_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4056_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4064_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->z))>(native->z, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4056_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4064_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -5990,13 +6103,13 @@ static int rosetta_field_4056_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4057_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4065_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->decoder_initial))>(native->decoder_initial, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4057_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4065_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6005,13 +6118,13 @@ static int rosetta_field_4057_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4058_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4066_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->decoder_states))>(native->decoder_states, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4058_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4066_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6020,13 +6133,13 @@ static int rosetta_field_4058_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4059_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4067_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->logits))>(native->logits, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4059_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4067_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6035,13 +6148,13 @@ static int rosetta_field_4059_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4060_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4068_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->probability))>(native->probability, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4060_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4068_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6050,13 +6163,13 @@ static int rosetta_field_4060_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4061_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4069_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->predicted_ids))>(native->predicted_ids, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4061_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4069_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6065,13 +6178,13 @@ static int rosetta_field_4061_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4062_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4070_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->mask))>(native->mask, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4062_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4070_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6080,13 +6193,13 @@ static int rosetta_field_4062_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4063_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4071_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->token_nll))>(native->token_nll, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4063_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4071_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6095,13 +6208,13 @@ static int rosetta_field_4063_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4064_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4072_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->nll))>(native->nll, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4064_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4072_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6110,13 +6223,13 @@ static int rosetta_field_4064_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4065_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4073_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->kl))>(native->kl, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4065_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4073_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6125,13 +6238,13 @@ static int rosetta_field_4065_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4066_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4074_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->correct))>(native->correct, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4066_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4074_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6140,13 +6253,13 @@ static int rosetta_field_4066_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4067_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4075_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->valid_tokens))>(native->valid_tokens, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4067_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4075_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6155,13 +6268,13 @@ static int rosetta_field_4067_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4068_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4076_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
         return rosetta_py::result<decltype((native->loss))>(native->loss, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4068_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4076_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::SequenceVaeOutput>(self);
@@ -6170,7 +6283,7 @@ static int rosetta_field_4068_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static int rosetta_class_384_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_385_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -6196,146 +6309,27 @@ static int rosetta_class_384_init(PyObject* self, PyObject* args, PyObject* kwar
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_384_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_384_getset[] = {
-    {"decoder_inputs", rosetta_field_4051_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::decoder_inputs)>> ? rosetta_field_4051_set : nullptr, "Int32[B,7], BOS then previous target.\n\nType: Tensor", nullptr},
-    {"encoder_state", rosetta_field_4052_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::encoder_state)>> ? rosetta_field_4052_set : nullptr, "Final masked GRU state[B,16].\n\nType: Tensor", nullptr},
-    {"encoder_states", rosetta_field_4053_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::encoder_states)>> ? rosetta_field_4053_set : nullptr, "Complete masked encoder history[B,7,16].\n\nType: Tensor", nullptr},
-    {"mu", rosetta_field_4054_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::mu)>> ? rosetta_field_4054_set : nullptr, "Diagonal posterior means[B,4].\n\nType: Tensor", nullptr},
-    {"log_variance", rosetta_field_4055_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::log_variance)>> ? rosetta_field_4055_set : nullptr, "Posterior log variances[B,4], unclipped.\n\nType: Tensor", nullptr},
-    {"z", rosetta_field_4056_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::z)>> ? rosetta_field_4056_set : nullptr, "Explicit Gaussian posterior sample[B,4].\n\nType: Tensor", nullptr},
-    {"decoder_initial", rosetta_field_4057_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::decoder_initial)>> ? rosetta_field_4057_set : nullptr, "tanh(dense(z))[B,16], the decoder's latent input.\n\nType: Tensor", nullptr},
-    {"decoder_states", rosetta_field_4058_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::decoder_states)>> ? rosetta_field_4058_set : nullptr, "Unmasked teacher decoder history[B,7,16].\n\nType: Tensor", nullptr},
-    {"logits", rosetta_field_4059_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::logits)>> ? rosetta_field_4059_set : nullptr, "Shared token projection[B,7,19].\n\nType: Tensor", nullptr},
-    {"probability", rosetta_field_4060_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::probability)>> ? rosetta_field_4060_set : nullptr, "Token softmax[B,7,19]; PAD steps still have raw probabilities.\n\nType: Tensor", nullptr},
-    {"predicted_ids", rosetta_field_4061_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::predicted_ids)>> ? rosetta_field_4061_set : nullptr, "Hard argmax Int32[B,7], including predictions at PAD targets.\n\nType: Tensor", nullptr},
-    {"mask", rosetta_field_4062_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::mask)>> ? rosetta_field_4062_set : nullptr, "Floating non-PAD target indicator[B,7].\n\nType: Tensor", nullptr},
-    {"token_nll", rosetta_field_4063_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::token_nll)>> ? rosetta_field_4063_set : nullptr, "Categorical cross entropy times target mask[B,7], nats.\n\nType: Tensor", nullptr},
-    {"nll", rosetta_field_4064_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::nll)>> ? rosetta_field_4064_set : nullptr, "Time-summed masked NLL[B], including EOS.\n\nType: Tensor", nullptr},
-    {"kl", rosetta_field_4065_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::kl)>> ? rosetta_field_4065_set : nullptr, "Analytic standard-normal KL[B], summed over four coordinates.\n\nType: Tensor", nullptr},
-    {"correct", rosetta_field_4066_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::correct)>> ? rosetta_field_4066_set : nullptr, "Number of correct non-PAD teacher predictions[B].\n\nType: Tensor", nullptr},
-    {"valid_tokens", rosetta_field_4067_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::valid_tokens)>> ? rosetta_field_4067_set : nullptr, "Number of non-PAD targets[B].\n\nType: Tensor", nullptr},
-    {"loss", rosetta_field_4068_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::loss)>> ? rosetta_field_4068_set : nullptr, "Scalar batch mean(nll+kl), not a token average.\n\nType: Tensor", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_384_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_384_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_384_methods},
-    {Py_tp_getset, rosetta_class_384_getset},
-    {Py_tp_doc, const_cast<char*>("SequenceVaeOutput()\n--\n\nOwn every endpoint of a seven-step masked-GRU Gaussian sentence VAE.\n\nAll eighteen fields own lifetime, including discrete Int32 decoder inputs and\npredictions. Continuous fields retain parameter/noise gradients, except hard\nargmax accuracy. The loss is the unweighted negative ELBO, in nats per sentence;\nuse AnnealedSequenceObjective for a different KL weight. No optimizer is hidden.\n\nAttributes\n----------\ndecoder_inputs : Tensor\n    Int32[B,7], BOS then previous target.\nencoder_state : Tensor\n    Final masked GRU state[B,16].\nencoder_states : Tensor\n    Complete masked encoder history[B,7,16].\nmu : Tensor\n    Diagonal posterior means[B,4].\nlog_variance : Tensor\n    Posterior log variances[B,4], unclipped.\nz : Tensor\n    Explicit Gaussian posterior sample[B,4].\ndecoder_initial : Tensor\n    tanh(dense(z))[B,16], the decoder's latent input.\ndecoder_states : Tensor\n    Unmasked teacher decoder history[B,7,16].\nlogits : Tensor\n    Shared token projection[B,7,19].\nprobability : Tensor\n    Token softmax[B,7,19]; PAD steps still have raw probabilities.\npredicted_ids : Tensor\n    Hard argmax Int32[B,7], including predictions at PAD targets.\nmask : Tensor\n    Floating non-PAD target indicator[B,7].\ntoken_nll : Tensor\n    Categorical cross entropy times target mask[B,7], nats.\nnll : Tensor\n    Time-summed masked NLL[B], including EOS.\nkl : Tensor\n    Analytic standard-normal KL[B], summed over four coordinates.\ncorrect : Tensor\n    Number of correct non-PAD teacher predictions[B].\nvalid_tokens : Tensor\n    Number of non-PAD targets[B].\nloss : Tensor\n    Scalar batch mean(nll+kl), not a token average.\n\nSee Also\n--------\nSequenceVariationalAutoencoder()\nSequenceTeacher()\nAnnealedSequenceObjective()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore p(3109);\n    const auto\n    out=n::models::SequenceVariationalAutoencoder(p,n::full({1,7},3,n::DType::Int32),n::zeros({1,4}));\n    // out.z equals out.mu; loss is mean(nll+kl), with PAD targets excluded from NLL.")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_384_spec = {"pydatamunge._nn_native.SequenceVaeOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_384_slots};
-static PyObject* rosetta_field_4069_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        return rosetta_py::result<decltype((native->initial))>(native->initial, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_4069_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->initial)>>&> converted(value);
-        rosetta_py::assign_field(native->initial, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4070_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        return rosetta_py::result<decltype((native->states))>(native->states, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_4070_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->states)>>&> converted(value);
-        rosetta_py::assign_field(native->states, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4071_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        return rosetta_py::result<decltype((native->logits))>(native->logits, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_4071_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->logits)>>&> converted(value);
-        rosetta_py::assign_field(native->logits, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4072_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        return rosetta_py::result<decltype((native->probability))>(native->probability, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_4072_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->probability)>>&> converted(value);
-        rosetta_py::assign_field(native->probability, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4073_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        return rosetta_py::result<decltype((native->predicted_ids))>(native->predicted_ids, self, rosetta_py::Return::copy);
-    }, nullptr);
-}
-static int rosetta_field_4073_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::SequenceTeacherOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->predicted_ids)>>&> converted(value);
-        rosetta_py::assign_field(native->predicted_ids, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_385_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        try {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::nn::models::SequenceTeacherOutput* created = nullptr;
-                        created = new datamunge::nn::models::SequenceTeacherOutput();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::SequenceTeacherOutput>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("SequenceTeacherOutput", "    SequenceTeacherOutput()\n", args, kwargs);
-        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
-        }
-    }, -1);
-}
 static PyMethodDef rosetta_class_385_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
 static PyGetSetDef rosetta_class_385_getset[] = {
-    {"initial", rosetta_field_4069_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceTeacherOutput::initial)>> ? rosetta_field_4069_set : nullptr, "Latent-derived initial decoder state[B,16].\n\nType: Tensor", nullptr},
-    {"states", rosetta_field_4070_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceTeacherOutput::states)>> ? rosetta_field_4070_set : nullptr, "Every decoder state[B,7,16].\n\nType: Tensor", nullptr},
-    {"logits", rosetta_field_4071_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceTeacherOutput::logits)>> ? rosetta_field_4071_set : nullptr, "Raw token scores[B,7,19].\n\nType: Tensor", nullptr},
-    {"probability", rosetta_field_4072_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceTeacherOutput::probability)>> ? rosetta_field_4072_set : nullptr, "Token softmax[B,7,19].\n\nType: Tensor", nullptr},
-    {"predicted_ids", rosetta_field_4073_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceTeacherOutput::predicted_ids)>> ? rosetta_field_4073_set : nullptr, "Hard argmax Int32[B,7].\n\nType: Tensor", nullptr},
+    {"decoder_inputs", rosetta_field_4059_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::decoder_inputs)>> ? rosetta_field_4059_set : nullptr, "Int32[B,7], BOS then previous target.\n\nType: Tensor", nullptr},
+    {"encoder_state", rosetta_field_4060_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::encoder_state)>> ? rosetta_field_4060_set : nullptr, "Final masked GRU state[B,16].\n\nType: Tensor", nullptr},
+    {"encoder_states", rosetta_field_4061_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::encoder_states)>> ? rosetta_field_4061_set : nullptr, "Complete masked encoder history[B,7,16].\n\nType: Tensor", nullptr},
+    {"mu", rosetta_field_4062_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::mu)>> ? rosetta_field_4062_set : nullptr, "Diagonal posterior means[B,4].\n\nType: Tensor", nullptr},
+    {"log_variance", rosetta_field_4063_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::log_variance)>> ? rosetta_field_4063_set : nullptr, "Posterior log variances[B,4], unclipped.\n\nType: Tensor", nullptr},
+    {"z", rosetta_field_4064_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::z)>> ? rosetta_field_4064_set : nullptr, "Explicit Gaussian posterior sample[B,4].\n\nType: Tensor", nullptr},
+    {"decoder_initial", rosetta_field_4065_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::decoder_initial)>> ? rosetta_field_4065_set : nullptr, "tanh(dense(z))[B,16], the decoder's latent input.\n\nType: Tensor", nullptr},
+    {"decoder_states", rosetta_field_4066_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::decoder_states)>> ? rosetta_field_4066_set : nullptr, "Unmasked teacher decoder history[B,7,16].\n\nType: Tensor", nullptr},
+    {"logits", rosetta_field_4067_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::logits)>> ? rosetta_field_4067_set : nullptr, "Shared token projection[B,7,19].\n\nType: Tensor", nullptr},
+    {"probability", rosetta_field_4068_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::probability)>> ? rosetta_field_4068_set : nullptr, "Token softmax[B,7,19]; PAD steps still have raw probabilities.\n\nType: Tensor", nullptr},
+    {"predicted_ids", rosetta_field_4069_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::predicted_ids)>> ? rosetta_field_4069_set : nullptr, "Hard argmax Int32[B,7], including predictions at PAD targets.\n\nType: Tensor", nullptr},
+    {"mask", rosetta_field_4070_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::mask)>> ? rosetta_field_4070_set : nullptr, "Floating non-PAD target indicator[B,7].\n\nType: Tensor", nullptr},
+    {"token_nll", rosetta_field_4071_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::token_nll)>> ? rosetta_field_4071_set : nullptr, "Categorical cross entropy times target mask[B,7], nats.\n\nType: Tensor", nullptr},
+    {"nll", rosetta_field_4072_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::nll)>> ? rosetta_field_4072_set : nullptr, "Time-summed masked NLL[B], including EOS.\n\nType: Tensor", nullptr},
+    {"kl", rosetta_field_4073_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::kl)>> ? rosetta_field_4073_set : nullptr, "Analytic standard-normal KL[B], summed over four coordinates.\n\nType: Tensor", nullptr},
+    {"correct", rosetta_field_4074_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::correct)>> ? rosetta_field_4074_set : nullptr, "Number of correct non-PAD teacher predictions[B].\n\nType: Tensor", nullptr},
+    {"valid_tokens", rosetta_field_4075_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::valid_tokens)>> ? rosetta_field_4075_set : nullptr, "Number of non-PAD targets[B].\n\nType: Tensor", nullptr},
+    {"loss", rosetta_field_4076_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::SequenceVaeOutput::loss)>> ? rosetta_field_4076_set : nullptr, "Scalar batch mean(nll+kl), not a token average.\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
 static PyType_Slot rosetta_class_385_slots[] = {
     {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_385_init)},
@@ -6343,55 +6337,100 @@ static PyType_Slot rosetta_class_385_slots[] = {
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
     {Py_tp_methods, rosetta_class_385_methods},
     {Py_tp_getset, rosetta_class_385_getset},
-    {Py_tp_doc, const_cast<char*>("SequenceTeacherOutput()\n--\n\nOwn a target-free teacher decoder's initial state, full history and token scores.\n\nFloating fields retain continuous z/parameter paths. Prefix IDs and hard\npredictions have no derivative. Handles own lifetime, without a reference to\na model, input or fitting state.\n\nAttributes\n----------\ninitial : Tensor\n    Latent-derived initial decoder state[B,16].\nstates : Tensor\n    Every decoder state[B,7,16].\nlogits : Tensor\n    Raw token scores[B,7,19].\nprobability : Tensor\n    Token softmax[B,7,19].\npredicted_ids : Tensor\n    Hard argmax Int32[B,7].\n\nSee Also\n--------\nSequenceTeacher()\nSequenceVaeOutput\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore p(3109);\n    const auto out=n::models::SequenceTeacher(p,n::zeros({2,4}),n::ones({2,7},n::DType::Int32));\n    // Owns logits/probability[2,7,19], states[2,7,16] and initial[2,16].")},
+    {Py_tp_doc, const_cast<char*>("SequenceVaeOutput()\n--\n\nOwn every endpoint of a seven-step masked-GRU Gaussian sentence VAE.\n\nAll eighteen fields own lifetime, including discrete Int32 decoder inputs and\npredictions. Continuous fields retain parameter/noise gradients, except hard\nargmax accuracy. The loss is the unweighted negative ELBO, in nats per sentence;\nuse AnnealedSequenceObjective for a different KL weight. No optimizer is hidden.\n\nAttributes\n----------\ndecoder_inputs : Tensor\n    Int32[B,7], BOS then previous target.\nencoder_state : Tensor\n    Final masked GRU state[B,16].\nencoder_states : Tensor\n    Complete masked encoder history[B,7,16].\nmu : Tensor\n    Diagonal posterior means[B,4].\nlog_variance : Tensor\n    Posterior log variances[B,4], unclipped.\nz : Tensor\n    Explicit Gaussian posterior sample[B,4].\ndecoder_initial : Tensor\n    tanh(dense(z))[B,16], the decoder's latent input.\ndecoder_states : Tensor\n    Unmasked teacher decoder history[B,7,16].\nlogits : Tensor\n    Shared token projection[B,7,19].\nprobability : Tensor\n    Token softmax[B,7,19]; PAD steps still have raw probabilities.\npredicted_ids : Tensor\n    Hard argmax Int32[B,7], including predictions at PAD targets.\nmask : Tensor\n    Floating non-PAD target indicator[B,7].\ntoken_nll : Tensor\n    Categorical cross entropy times target mask[B,7], nats.\nnll : Tensor\n    Time-summed masked NLL[B], including EOS.\nkl : Tensor\n    Analytic standard-normal KL[B], summed over four coordinates.\ncorrect : Tensor\n    Number of correct non-PAD teacher predictions[B].\nvalid_tokens : Tensor\n    Number of non-PAD targets[B].\nloss : Tensor\n    Scalar batch mean(nll+kl), not a token average.\n\nSee Also\n--------\nSequenceVariationalAutoencoder()\nSequenceTeacher()\nAnnealedSequenceObjective()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    n::ParameterStore p(3109);\n    const auto\n    out=n::models::SequenceVariationalAutoencoder(p,n::full({1,7},3,n::DType::Int32),n::zeros({1,4}));\n    // out.z equals out.mu; loss is mean(nll+kl), with PAD targets excluded from NLL.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_385_spec = {"pydatamunge._nn_native.SequenceTeacherOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_385_slots};
-static PyObject* rosetta_field_4180_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_385_spec = {"pydatamunge._nn_native.SequenceVaeOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_385_slots};
+static PyObject* rosetta_field_4100_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::InceptionSplitScores>(self);
-        return rosetta_py::result<decltype((native->scores))>(native->scores, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        return rosetta_py::result<decltype((native->image))>(native->image, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4180_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4100_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::InceptionSplitScores>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->scores)>>&> converted(value);
-        rosetta_py::assign_field(native->scores, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->image)>>&> converted(value);
+        rosetta_py::assign_field(native->image, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4181_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4101_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::InceptionSplitScores>(self);
-        return rosetta_py::result<decltype((native->mean))>(native->mean, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        return rosetta_py::result<decltype((native->original))>(native->original, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4181_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4101_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::InceptionSplitScores>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mean)>>&> converted(value);
-        rosetta_py::assign_field(native->mean, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->original)>>&> converted(value);
+        rosetta_py::assign_field(native->original, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4182_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4102_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::InceptionSplitScores>(self);
-        return rosetta_py::result<decltype((native->population_std))>(native->population_std, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        return rosetta_py::result<decltype((native->domain))>(native->domain, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4182_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4102_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::InceptionSplitScores>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->population_std)>>&> converted(value);
-        rosetta_py::assign_field(native->population_std, converted.get());
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->domain)>>&> converted(value);
+        rosetta_py::assign_field(native->domain, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_400_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static PyObject* rosetta_field_4103_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        return rosetta_py::result<decltype((native->digit))>(native->digit, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_4103_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->digit)>>&> converted(value);
+        rosetta_py::assign_field(native->digit, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_4104_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        return rosetta_py::result<decltype((native->source))>(native->source, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_4104_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->source)>>&> converted(value);
+        rosetta_py::assign_field(native->source, converted.get());
+        return 0;
+    }, -1);
+}
+static PyObject* rosetta_field_4105_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        return rosetta_py::result<decltype((native->unused))>(native->unused, self, rosetta_py::Return::copy);
+    }, nullptr);
+}
+static int rosetta_field_4105_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<datamunge::nn::models::StarDomains>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->unused)>>&> converted(value);
+        rosetta_py::assign_field(native->unused, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_391_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -6403,43 +6442,46 @@ static int rosetta_class_400_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::InceptionSplitScores* created = nullptr;
-                        created = new datamunge::nn::models::InceptionSplitScores();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::InceptionSplitScores>::value;
+                        datamunge::nn::models::StarDomains* created = nullptr;
+                        created = new datamunge::nn::models::StarDomains();
+                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::StarDomains>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("InceptionSplitScores", "    InceptionSplitScores()\n", args, kwargs);
+        rosetta_py::no_overload("StarDomains", "    StarDomains()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_400_methods[] = {
+static PyMethodDef rosetta_class_391_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_400_getset[] = {
-    {"scores", rosetta_field_4180_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionSplitScores::scores)>> ? rosetta_field_4180_set : nullptr, "Owning detached Float64[splits] scores in source row order.\n\nType: Tensor", nullptr},
-    {"mean", rosetta_field_4181_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionSplitScores::mean)>> ? rosetta_field_4181_set : nullptr, "Owning detached Float64 scalar arithmetic split-score mean.\n\nType: Tensor", nullptr},
-    {"population_std", rosetta_field_4182_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::InceptionSplitScores::population_std)>> ? rosetta_field_4182_set : nullptr, "Owning detached Float64 scalar population spread, divisor splits.\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_391_getset[] = {
+    {"image", rosetta_field_4100_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::StarDomains::image)>> ? rosetta_field_4100_set : nullptr, "Owning live selected/transformed[Nselected,28,28,1].\n\nType: Tensor", nullptr},
+    {"original", rosetta_field_4101_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::StarDomains::original)>> ? rosetta_field_4101_set : nullptr, "Owning exact selected untransformed images, diagnostic only.\n\nType: Tensor", nullptr},
+    {"domain", rosetta_field_4102_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::StarDomains::domain)>> ? rosetta_field_4102_set : nullptr, "Owning Int32[Nselected] observed-order domain IDs0..2.\n\nType: Tensor", nullptr},
+    {"digit", rosetta_field_4103_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::StarDomains::digit)>> ? rosetta_field_4103_set : nullptr, "Owning Int32[Nselected] digit metadata0..9, never a model input.\n\nType: Tensor", nullptr},
+    {"source", rosetta_field_4104_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::StarDomains::source)>> ? rosetta_field_4104_set : nullptr, "Owning original source IDs[Nselected], input ID dtype preserved.\n\nType: Tensor", nullptr},
+    {"unused", rosetta_field_4105_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::StarDomains::unused)>> ? rosetta_field_4105_set : nullptr, "Owning IDs of unused rows[N-Nselected], input ID dtype preserved.\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_400_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_400_init)},
+static PyType_Slot rosetta_class_391_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_391_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_400_methods},
-    {Py_tp_getset, rosetta_class_400_getset},
-    {Py_tp_doc, const_cast<char*>("InceptionSplitScores()\n--\n\nOwn contiguous-split Inception scores, their mean and population standard deviation.\n\nThree owning detached Float64 fields; population_std uses divisor splits,\nnot splits-1. These splits partition one supplied pool, so their spread is\nnot a confidence interval over independently fitted generators.\n\nAttributes\n----------\nscores : Tensor\n    Owning detached Float64[splits] scores in source row order.\nmean : Tensor\n    Owning detached Float64 scalar arithmetic split-score mean.\npopulation_std : Tensor\n    Owning detached Float64 scalar population spread, divisor splits.\n\nSee Also\n--------\nInceptionScoreSplits()\nInceptionScore()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    #include <datamunge/nn/generative_metrics.hpp>\n    namespace n=dm::nn;\n    auto out=n::models::InceptionScoreSplits(n::full({8,4},.25),4);\n    // scores[4] are1, mean1, population_std0.")},
+    {Py_tp_methods, rosetta_class_391_methods},
+    {Py_tp_getset, rosetta_class_391_getset},
+    {Py_tp_doc, const_cast<char*>("StarDomains()\n--\n\nOwn selected three-domain rows, exact originals, metadata and explicitly unused\nidentities.\n\nSix flat fields retain storage and applicable image gather/transform graphs\nbeyond parent collection. domain/digit are Int32; source/unused preserve input\nID dtype. Selection order is the original global row order. No fitted state.\n\nAttributes\n----------\nimage : Tensor\n    Owning live selected/transformed[Nselected,28,28,1].\noriginal : Tensor\n    Owning exact selected untransformed images, diagnostic only.\ndomain : Tensor\n    Owning Int32[Nselected] observed-order domain IDs0..2.\ndigit : Tensor\n    Owning Int32[Nselected] digit metadata0..9, never a model input.\nsource : Tensor\n    Owning original source IDs[Nselected], input ID dtype preserved.\nunused : Tensor\n    Owning IDs of unused rows[N-Nselected], input ID dtype preserved.\n\nSee Also\n--------\nSplitStarDomains()\nStarDomainImages()\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    namespace n=dm::nn;\n    auto labels=n::cast(n::arange(0,30,1,n::DType::Float64)/3.,n::DType::Int32);\n    auto\n    pool=n::models::SplitStarDomains(n::ones({30,28,28,1}),labels,n::arange(0,30,1,n::DType::Int64),1);\n    // pool.image has30 rows; each class/domain has1 row; unused is empty.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_400_spec = {"pydatamunge._nn_native.InceptionSplitScores", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_400_slots};
-static PyObject* rosetta_field_4183_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_391_spec = {"pydatamunge._nn_native.StarDomains", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_391_slots};
+static PyObject* rosetta_field_4191_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::BinaryPixelData>(self);
         return rosetta_py::result<decltype((native->gray))>(native->gray, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4183_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4191_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::BinaryPixelData>(self);
@@ -6448,13 +6490,13 @@ static int rosetta_field_4183_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4184_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4192_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<datamunge::nn::models::BinaryPixelData>(self);
         return rosetta_py::result<decltype((native->images))>(native->images, self, rosetta_py::Return::copy);
     }, nullptr);
 }
-static int rosetta_field_4184_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4192_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<datamunge::nn::models::BinaryPixelData>(self);
@@ -6463,7 +6505,7 @@ static int rosetta_field_4184_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static int rosetta_class_401_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_402_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -6489,67 +6531,82 @@ static int rosetta_class_401_init(PyObject* self, PyObject* args, PyObject* kwar
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_401_methods[] = {
+static PyMethodDef rosetta_class_402_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_401_getset[] = {
-    {"gray", rosetta_field_4183_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BinaryPixelData::gray)>> ? rosetta_field_4183_set : nullptr, "Owning detached Float32[N,8,8,1] resized gray values in[0,1].\n\nType: Tensor", nullptr},
-    {"images", rosetta_field_4184_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BinaryPixelData::images)>> ? rosetta_field_4184_set : nullptr, "Owning detached Float32[N,8,8,1] exact zero/one thresholded values.\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_402_getset[] = {
+    {"gray", rosetta_field_4191_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BinaryPixelData::gray)>> ? rosetta_field_4191_set : nullptr, "Owning detached Float32[N,8,8,1] resized gray values in[0,1].\n\nType: Tensor", nullptr},
+    {"images", rosetta_field_4192_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::BinaryPixelData::images)>> ? rosetta_field_4192_set : nullptr, "Owning detached Float32[N,8,8,1] exact zero/one thresholded values.\n\nType: Tensor", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_401_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_401_init)},
+static PyType_Slot rosetta_class_402_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_402_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_401_methods},
-    {Py_tp_getset, rosetta_class_401_getset},
+    {Py_tp_methods, rosetta_class_402_methods},
+    {Py_tp_getset, rosetta_class_402_getset},
     {Py_tp_doc, const_cast<char*>("BinaryPixelData()\n--\n\nOwn resized gray values and their thresholded binary image batch.\n\nTwo detached Float32[N,8,8,1] tensors own independent storage beyond input\nand parent lifetimes. gray uses Double interpolation and one final cast;\nimages uses gray>=.5, including exact ties. No fitting or model is retained.\n\nAttributes\n----------\ngray : Tensor\n    Owning detached Float32[N,8,8,1] resized gray values in[0,1].\nimages : Tensor\n    Owning detached Float32[N,8,8,1] exact zero/one thresholded values.\n\nSee Also\n--------\nBinaryPixels()\nBernoulliPixels()\n\nReferences\n----------\n- Preserves the repository binary-pixel MNIST teaching protocol: half-pixel\n  bilinear28->8, Double accumulation and Float32 threshold at .5.\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    #include <datamunge/nn/autoregressive_pixels.hpp>\n    auto out=dm::nn::models::BinaryPixels(dm::nn::full({2,28,28,1},.5));\n    // out.gray[2,8,8,1] is .5; out.images is all ones.")},
     {0, nullptr}};
-PyType_Spec rosetta_class_401_spec = {"pydatamunge._nn_native.BinaryPixelData", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_401_slots};
-static PyObject* rosetta_field_4254_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_402_spec = {"pydatamunge._nn_native.BinaryPixelData", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_402_slots};
+static PyObject* rosetta_field_4632_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::NormalFlowDensityOutput>(self);
-        return rosetta_py::result<decltype((native->base_log_probability))>(native->base_log_probability, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        return rosetta_py::result<decltype((native->nll))>(native->nll, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4254_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4632_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::NormalFlowDensityOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->base_log_probability)>>&> converted(value);
-        rosetta_py::assign_field(native->base_log_probability, converted.get());
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->nll)>>&> converted(value);
+        rosetta_py::assign_field(native->nll, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4255_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4633_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::NormalFlowDensityOutput>(self);
-        return rosetta_py::result<decltype((native->log_probability))>(native->log_probability, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        return rosetta_py::result<decltype((native->mse))>(native->mse, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4255_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4633_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::NormalFlowDensityOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->log_probability)>>&> converted(value);
-        rosetta_py::assign_field(native->log_probability, converted.get());
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->mse)>>&> converted(value);
+        rosetta_py::assign_field(native->mse, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4256_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4634_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::nn::models::NormalFlowDensityOutput>(self);
-        return rosetta_py::result<decltype((native->loss))>(native->loss, self, rosetta_py::Return::copy);
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        return rosetta_py::result<decltype((native->exact))>(native->exact, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4256_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4634_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::nn::models::NormalFlowDensityOutput>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->loss)>>&> converted(value);
-        rosetta_py::assign_field(native->loss, converted.get());
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->exact)>>&> converted(value);
+        rosetta_py::assign_field(native->exact, converted.get());
         return 0;
     }, -1);
 }
-static int rosetta_class_414_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static PyObject* rosetta_field_4635_get(PyObject* self, void*) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        return rosetta_py::result<decltype((native->samples))>(native->samples, self, rosetta_py::Return::automatic);
+    }, nullptr);
+}
+static int rosetta_field_4635_set(PyObject* self, PyObject* value, void*) {
+    return rosetta_py::guard<int>([&]() -> int {
+        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
+        auto* native = rosetta_py::native<wavestack::WaveScore>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->samples)>>&> converted(value);
+        rosetta_py::assign_field(native->samples, converted.get());
+        return 0;
+    }, -1);
+}
+static int rosetta_class_461_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -6561,127 +6618,113 @@ static int rosetta_class_414_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        datamunge::nn::models::NormalFlowDensityOutput* created = nullptr;
-                        created = new datamunge::nn::models::NormalFlowDensityOutput();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::nn::models::NormalFlowDensityOutput>::value;
+                        wavestack::WaveScore* created = nullptr;
+                        created = new wavestack::WaveScore();
+                        object->ptr = created; object->info = &rosetta_py::Info<wavestack::WaveScore>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("NormalFlowDensityOutput", "    NormalFlowDensityOutput()\n", args, kwargs);
+        rosetta_py::no_overload("wavestack__WaveScore", "    wavestack__WaveScore()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_414_methods[] = {
+static PyMethodDef rosetta_class_461_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_414_getset[] = {
-    {"base_log_probability", rosetta_field_4254_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::NormalFlowDensityOutput::base_log_probability)>> ? rosetta_field_4254_set : nullptr, "Owning live matching Float32/64[N] standard Gaussian log density.\n\nType: Tensor", nullptr},
-    {"log_probability", rosetta_field_4255_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::NormalFlowDensityOutput::log_probability)>> ? rosetta_field_4255_set : nullptr, "Owning live matching Float32/64[N] base+forward_logdet.\n\nType: Tensor", nullptr},
-    {"loss", rosetta_field_4256_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::nn::models::NormalFlowDensityOutput::loss)>> ? rosetta_field_4256_set : nullptr, "Owning live matching floating scalar negative row mean, nats/row.\n\nType: Tensor", nullptr},
+static PyGetSetDef rosetta_class_461_getset[] = {
+    {"nll", rosetta_field_4632_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(wavestack::WaveScore::nll)>> ? rosetta_field_4632_set : nullptr, "Type: float", nullptr},
+    {"mse", rosetta_field_4633_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(wavestack::WaveScore::mse)>> ? rosetta_field_4633_set : nullptr, "Type: float", nullptr},
+    {"exact", rosetta_field_4634_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(wavestack::WaveScore::exact)>> ? rosetta_field_4634_set : nullptr, "Type: float", nullptr},
+    {"samples", rosetta_field_4635_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(wavestack::WaveScore::samples)>> ? rosetta_field_4635_set : nullptr, "Type: int", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_414_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_414_init)},
+static PyType_Slot rosetta_class_461_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_461_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_414_methods},
-    {Py_tp_getset, rosetta_class_414_getset},
-    {Py_tp_doc, const_cast<char*>("NormalFlowDensityOutput()\n--\n\nOwn live base/density fields and a mean negative log likelihood.\n\nThree flat Tensor handles retain their applicable input/parameter graphs\nand storage after parent collection. No model/store, optimizer or RNG is\nretained separately; applicable learned leaves belong to the graph.\n\nAttributes\n----------\nbase_log_probability : Tensor\n    Owning live matching Float32/64[N] standard Gaussian log density.\nlog_probability : Tensor\n    Owning live matching Float32/64[N] base+forward_logdet.\nloss : Tensor\n    Owning live matching floating scalar negative row mean, nats/row.\n\nSee Also\n--------\nNormalFlowDensity()\nNiceDensity()\n\nReferences\n----------\n- Dinh, Krueger and Bengio(2014), NICE, https://arxiv.org/abs/1410.8516 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    #include <dm/dm.hpp>\n    auto z=dm::nn::zeros({2,2});\n    auto out=dm::nn::models::NormalFlowDensity(z,dm::nn::full({},0));\n    // base/log_probability[2], scalar loss approximately 1.837877 nats/row.")},
+    {Py_tp_methods, rosetta_class_461_methods},
+    {Py_tp_getset, rosetta_class_461_getset},
+    {Py_tp_doc, const_cast<char*>("wavestack__WaveScore()\n--\n\nAttributes\n----------\nnll : float\nmse : float\nexact : float\nsamples : int")},
     {0, nullptr}};
-PyType_Spec rosetta_class_414_spec = {"pydatamunge._nn_native.NormalFlowDensityOutput", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_414_slots};
-static PyObject* rosetta_field_4543_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_461_spec = {"pydatamunge._nn_native.wavestack__WaveScore", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_461_slots};
+static PyObject* rosetta_field_4682_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        return rosetta_py::result<decltype((native->count))>(native->count, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        return rosetta_py::result<decltype((native->ap50))>(native->ap50, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4543_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4682_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->count)>>&> converted(value);
-        rosetta_py::assign_field(native->count, converted.get());
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->ap50)>>&> converted(value);
+        rosetta_py::assign_field(native->ap50, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4544_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4683_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        return rosetta_py::result<decltype((native->height))>(native->height, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        return rosetta_py::result<decltype((native->ap50_voc07))>(native->ap50_voc07, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4544_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4683_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->height)>>&> converted(value);
-        rosetta_py::assign_field(native->height, converted.get());
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->ap50_voc07)>>&> converted(value);
+        rosetta_py::assign_field(native->ap50_voc07, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4545_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4684_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        return rosetta_py::result<decltype((native->width))>(native->width, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        return rosetta_py::result<decltype((native->ap75))>(native->ap75, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4545_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4684_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->width)>>&> converted(value);
-        rosetta_py::assign_field(native->width, converted.get());
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->ap75)>>&> converted(value);
+        rosetta_py::assign_field(native->ap75, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4546_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4685_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        return rosetta_py::result<decltype((native->classes))>(native->classes, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        return rosetta_py::result<decltype((native->coco))>(native->coco, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4546_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4685_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->classes)>>&> converted(value);
-        rosetta_py::assign_field(native->classes, converted.get());
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->coco)>>&> converted(value);
+        rosetta_py::assign_field(native->coco, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4547_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4686_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        return rosetta_py::result<decltype((native->images))>(native->images, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        return rosetta_py::result<decltype((native->per_class50))>(native->per_class50, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4547_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4686_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->images)>>&> converted(value);
-        rosetta_py::assign_field(native->images, converted.get());
+        auto* native = rosetta_py::native<detector::ApResult>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->per_class50)>>&> converted(value);
+        rosetta_py::assign_field(native->per_class50, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4548_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        return rosetta_py::result<decltype((native->labels))>(native->labels, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_4548_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<seg::SegmentationData>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->labels)>>&> converted(value);
-        rosetta_py::assign_field(native->labels, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_447_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_468_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -6693,115 +6736,131 @@ static int rosetta_class_447_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        seg::SegmentationData* created = nullptr;
-                        created = new seg::SegmentationData();
-                        object->ptr = created; object->info = &rosetta_py::Info<seg::SegmentationData>::value;
+                        detector::ApResult* created = nullptr;
+                        created = new detector::ApResult();
+                        object->ptr = created; object->info = &rosetta_py::Info<detector::ApResult>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("seg__SegmentationData", "    seg__SegmentationData()\n", args, kwargs);
+        rosetta_py::no_overload("detector__ApResult", "    detector__ApResult()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_447_methods[] = {
+static PyMethodDef rosetta_class_468_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_447_getset[] = {
-    {"count", rosetta_field_4543_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(seg::SegmentationData::count)>> ? rosetta_field_4543_set : nullptr, "Type: int", nullptr},
-    {"height", rosetta_field_4544_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(seg::SegmentationData::height)>> ? rosetta_field_4544_set : nullptr, "Type: int", nullptr},
-    {"width", rosetta_field_4545_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(seg::SegmentationData::width)>> ? rosetta_field_4545_set : nullptr, "Type: int", nullptr},
-    {"classes", rosetta_field_4546_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(seg::SegmentationData::classes)>> ? rosetta_field_4546_set : nullptr, "Type: int", nullptr},
-    {"images", rosetta_field_4547_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(seg::SegmentationData::images)>> ? rosetta_field_4547_set : nullptr, "Type: list[float]", nullptr},
-    {"labels", rosetta_field_4548_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(seg::SegmentationData::labels)>> ? rosetta_field_4548_set : nullptr, "Type: list[int]", nullptr},
+static PyGetSetDef rosetta_class_468_getset[] = {
+    {"ap50", rosetta_field_4682_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detector::ApResult::ap50)>> ? rosetta_field_4682_set : nullptr, "Type: float", nullptr},
+    {"ap50_voc07", rosetta_field_4683_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detector::ApResult::ap50_voc07)>> ? rosetta_field_4683_set : nullptr, "Type: float", nullptr},
+    {"ap75", rosetta_field_4684_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detector::ApResult::ap75)>> ? rosetta_field_4684_set : nullptr, "Type: float", nullptr},
+    {"coco", rosetta_field_4685_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detector::ApResult::coco)>> ? rosetta_field_4685_set : nullptr, "Type: float", nullptr},
+    {"per_class50", rosetta_field_4686_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detector::ApResult::per_class50)>> ? rosetta_field_4686_set : nullptr, "Type: list[float]", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_447_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_447_init)},
+static PyType_Slot rosetta_class_468_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_468_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_447_methods},
-    {Py_tp_getset, rosetta_class_447_getset},
-    {Py_tp_doc, const_cast<char*>("seg__SegmentationData()\n--\n\nAttributes\n----------\ncount : int\nheight : int\nwidth : int\nclasses : int\nimages : list[float]\nlabels : list[int]")},
+    {Py_tp_methods, rosetta_class_468_methods},
+    {Py_tp_getset, rosetta_class_468_getset},
+    {Py_tp_doc, const_cast<char*>("detector__ApResult()\n--\n\nAttributes\n----------\nap50 : float\nap50_voc07 : float\nap75 : float\ncoco : float\nper_class50 : list[float]")},
     {0, nullptr}};
-PyType_Spec rosetta_class_447_spec = {"pydatamunge._nn_native.seg__SegmentationData", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_447_slots};
-static PyObject* rosetta_field_4711_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_468_spec = {"pydatamunge._nn_native.detector__ApResult", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_468_slots};
+PyObject* rosetta_function_4765(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        return rosetta_py::result<decltype((native->y))>(native->y, self, rosetta_py::Return::automatic);
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"name"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n) && rosetta_py::Param<const yolo::YoloV1PretrainedWeights &>::check(self, false)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
+                    rosetta_py::Param<const yolo::YoloV1PretrainedWeights &> self_param(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::yolo__YoloV1PretrainedWeights__parameter(self_param.get(), p0.get()); }, self, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("parameter", "    parameter(name: str) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
     }, nullptr);
 }
-static int rosetta_field_4711_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->y)>>&> converted(value);
-        rosetta_py::assign_field(native->y, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4712_get(PyObject* self, void*) {
+PyObject* rosetta_function_4766(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        return rosetta_py::result<decltype((native->x))>(native->x, self, rosetta_py::Return::automatic);
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n) && rosetta_py::Param<const yolo::YoloV1PretrainedWeights &>::check(self, false)) {
+                    rosetta_py::Param<const yolo::YoloV1PretrainedWeights &> self_param(self);
+                    if (n == 0) {
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::yolo__YoloV1PretrainedWeights__parameter_names(self_param.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("parameter_names", "    parameter_names() -> list[str]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
     }, nullptr);
 }
-static int rosetta_field_4712_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->x)>>&> converted(value);
-        rosetta_py::assign_field(native->x, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4713_get(PyObject* self, void*) {
+PyObject* rosetta_function_4767(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        return rosetta_py::result<decltype((native->stride))>(native->stride, self, rosetta_py::Return::automatic);
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {nullptr};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n) && rosetta_py::Param<const yolo::YoloV1PretrainedWeights &>::check(self, false)) {
+                    rosetta_py::Param<const yolo::YoloV1PretrainedWeights &> self_param(self);
+                    if (n == 0) {
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::yolo__YoloV1PretrainedWeights__state_names(self_param.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("state_names", "    state_names() -> list[str]\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
     }, nullptr);
 }
-static int rosetta_field_4713_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->stride)>>&> converted(value);
-        rosetta_py::assign_field(native->stride, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4714_get(PyObject* self, void*) {
+PyObject* rosetta_function_4768(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        return rosetta_py::result<decltype((native->minimum))>(native->minimum, self, rosetta_py::Return::automatic);
+        try {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"name"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n) && rosetta_py::Param<const yolo::YoloV1PretrainedWeights &>::check(self, false)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
+                    rosetta_py::Param<const yolo::YoloV1PretrainedWeights &> self_param(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::nn_python_extend::yolo__YoloV1PretrainedWeights__state_value(self_param.get(), p0.get()); }, self, rosetta_py::Return::copy);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("state_value", "    state_value(name: str) -> Tensor\n", args, kwargs);
+        } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
+        }
     }, nullptr);
 }
-static int rosetta_field_4714_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->minimum)>>&> converted(value);
-        rosetta_py::assign_field(native->minimum, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_4715_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        return rosetta_py::result<decltype((native->maximum))>(native->maximum, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_4715_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<fcos::FcosPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->maximum)>>&> converted(value);
-        rosetta_py::assign_field(native->maximum, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_473_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_484_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -6813,45 +6872,44 @@ static int rosetta_class_473_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        fcos::FcosPoint* created = nullptr;
-                        created = new fcos::FcosPoint();
-                        object->ptr = created; object->info = &rosetta_py::Info<fcos::FcosPoint>::value;
+                        yolo::YoloV1PretrainedWeights* created = nullptr;
+                        created = new yolo::YoloV1PretrainedWeights();
+                        object->ptr = created; object->info = &rosetta_py::Info<yolo::YoloV1PretrainedWeights>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("fcos__FcosPoint", "    fcos__FcosPoint()\n", args, kwargs);
+        rosetta_py::no_overload("yolo__YoloV1PretrainedWeights", "    yolo__YoloV1PretrainedWeights()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_473_methods[] = {
+static PyMethodDef rosetta_class_484_methods[] = {
+    {"parameter", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_4765)), METH_VARARGS | METH_KEYWORDS, "parameter($self, name)\n--\n\nParameters\n----------\nname : str\n\nReturns\n-------\nTensor"},
+    {"parameter_names", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_4766)), METH_VARARGS | METH_KEYWORDS, "parameter_names($self)\n--\n\nReturns\n-------\nlist[str]"},
+    {"state_names", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_4767)), METH_VARARGS | METH_KEYWORDS, "state_names($self)\n--\n\nReturns\n-------\nlist[str]"},
+    {"state_value", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_4768)), METH_VARARGS | METH_KEYWORDS, "state_value($self, name)\n--\n\nParameters\n----------\nname : str\n\nReturns\n-------\nTensor"},
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_473_getset[] = {
-    {"y", rosetta_field_4711_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(fcos::FcosPoint::y)>> ? rosetta_field_4711_set : nullptr, "Type: float", nullptr},
-    {"x", rosetta_field_4712_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(fcos::FcosPoint::x)>> ? rosetta_field_4712_set : nullptr, "Type: float", nullptr},
-    {"stride", rosetta_field_4713_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(fcos::FcosPoint::stride)>> ? rosetta_field_4713_set : nullptr, "Type: float", nullptr},
-    {"minimum", rosetta_field_4714_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(fcos::FcosPoint::minimum)>> ? rosetta_field_4714_set : nullptr, "Type: float", nullptr},
-    {"maximum", rosetta_field_4715_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(fcos::FcosPoint::maximum)>> ? rosetta_field_4715_set : nullptr, "Type: float", nullptr},
+static PyGetSetDef rosetta_class_484_getset[] = {
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_473_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_473_init)},
+static PyType_Slot rosetta_class_484_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_484_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_473_methods},
-    {Py_tp_getset, rosetta_class_473_getset},
-    {Py_tp_doc, const_cast<char*>("fcos__FcosPoint()\n--\n\nAttributes\n----------\ny : float\nx : float\nstride : float\nminimum : float\nmaximum : float")},
+    {Py_tp_methods, rosetta_class_484_methods},
+    {Py_tp_getset, rosetta_class_484_getset},
+    {Py_tp_doc, const_cast<char*>("yolo__YoloV1PretrainedWeights()\n--\n\n")},
     {0, nullptr}};
-PyType_Spec rosetta_class_473_spec = {"pydatamunge._nn_native.fcos__FcosPoint", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_473_slots};
-static PyObject* rosetta_field_4810_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_484_spec = {"pydatamunge._nn_native.yolo__YoloV1PretrainedWeights", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_484_slots};
+static PyObject* rosetta_field_4818_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->batch))>(native->batch, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4810_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4818_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6860,13 +6918,13 @@ static int rosetta_field_4810_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4811_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4819_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->anchors))>(native->anchors, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4811_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4819_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6875,13 +6933,13 @@ static int rosetta_field_4811_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4812_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4820_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->side))>(native->side, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4812_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4820_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6890,13 +6948,13 @@ static int rosetta_field_4812_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4813_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4821_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->cells))>(native->cells, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4813_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4821_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6905,13 +6963,13 @@ static int rosetta_field_4813_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4814_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4822_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->classes))>(native->classes, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4814_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4822_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6920,13 +6978,13 @@ static int rosetta_field_4814_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4815_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4823_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->labels))>(native->labels, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4815_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4823_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6935,13 +6993,13 @@ static int rosetta_field_4815_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4816_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4824_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->deltas))>(native->deltas, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4816_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4824_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6950,13 +7008,13 @@ static int rosetta_field_4816_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4817_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4825_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->pairs))>(native->pairs, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4817_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4825_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6965,13 +7023,13 @@ static int rosetta_field_4817_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4818_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4826_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->mask_targets))>(native->mask_targets, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4818_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4826_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6980,13 +7038,13 @@ static int rosetta_field_4818_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4819_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4827_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->crop))>(native->crop, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4819_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4827_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -6995,13 +7053,13 @@ static int rosetta_field_4819_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4820_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4828_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
         return rosetta_py::result<decltype((native->semantic))>(native->semantic, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4820_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4828_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
         auto* native = rosetta_py::native<yolact::YolactTargets>(self);
@@ -7010,7 +7068,7 @@ static int rosetta_field_4820_set(PyObject* self, PyObject* value, void*) {
         return 0;
     }, -1);
 }
-static int rosetta_class_497_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_498_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -7036,106 +7094,91 @@ static int rosetta_class_497_init(PyObject* self, PyObject* args, PyObject* kwar
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_497_methods[] = {
+static PyMethodDef rosetta_class_498_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_497_getset[] = {
-    {"batch", rosetta_field_4810_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::batch)>> ? rosetta_field_4810_set : nullptr, "Type: int", nullptr},
-    {"anchors", rosetta_field_4811_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::anchors)>> ? rosetta_field_4811_set : nullptr, "Type: int", nullptr},
-    {"side", rosetta_field_4812_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::side)>> ? rosetta_field_4812_set : nullptr, "Type: int", nullptr},
-    {"cells", rosetta_field_4813_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::cells)>> ? rosetta_field_4813_set : nullptr, "Type: int", nullptr},
-    {"classes", rosetta_field_4814_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::classes)>> ? rosetta_field_4814_set : nullptr, "Type: int", nullptr},
-    {"labels", rosetta_field_4815_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::labels)>> ? rosetta_field_4815_set : nullptr, "Type: list[int]", nullptr},
-    {"deltas", rosetta_field_4816_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::deltas)>> ? rosetta_field_4816_set : nullptr, "Type: list[float]", nullptr},
-    {"pairs", rosetta_field_4817_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::pairs)>> ? rosetta_field_4817_set : nullptr, "Type: list[tuple[int, int]]", nullptr},
-    {"mask_targets", rosetta_field_4818_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::mask_targets)>> ? rosetta_field_4818_set : nullptr, "Type: list[float]", nullptr},
-    {"crop", rosetta_field_4819_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::crop)>> ? rosetta_field_4819_set : nullptr, "Type: list[float]", nullptr},
-    {"semantic", rosetta_field_4820_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::semantic)>> ? rosetta_field_4820_set : nullptr, "Type: list[float]", nullptr},
+static PyGetSetDef rosetta_class_498_getset[] = {
+    {"batch", rosetta_field_4818_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::batch)>> ? rosetta_field_4818_set : nullptr, "Type: int", nullptr},
+    {"anchors", rosetta_field_4819_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::anchors)>> ? rosetta_field_4819_set : nullptr, "Type: int", nullptr},
+    {"side", rosetta_field_4820_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::side)>> ? rosetta_field_4820_set : nullptr, "Type: int", nullptr},
+    {"cells", rosetta_field_4821_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::cells)>> ? rosetta_field_4821_set : nullptr, "Type: int", nullptr},
+    {"classes", rosetta_field_4822_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::classes)>> ? rosetta_field_4822_set : nullptr, "Type: int", nullptr},
+    {"labels", rosetta_field_4823_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::labels)>> ? rosetta_field_4823_set : nullptr, "Type: list[int]", nullptr},
+    {"deltas", rosetta_field_4824_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::deltas)>> ? rosetta_field_4824_set : nullptr, "Type: list[float]", nullptr},
+    {"pairs", rosetta_field_4825_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::pairs)>> ? rosetta_field_4825_set : nullptr, "Type: list[tuple[int, int]]", nullptr},
+    {"mask_targets", rosetta_field_4826_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::mask_targets)>> ? rosetta_field_4826_set : nullptr, "Type: list[float]", nullptr},
+    {"crop", rosetta_field_4827_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::crop)>> ? rosetta_field_4827_set : nullptr, "Type: list[float]", nullptr},
+    {"semantic", rosetta_field_4828_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(yolact::YolactTargets::semantic)>> ? rosetta_field_4828_set : nullptr, "Type: list[float]", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_497_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_497_init)},
+static PyType_Slot rosetta_class_498_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_498_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_497_methods},
-    {Py_tp_getset, rosetta_class_497_getset},
+    {Py_tp_methods, rosetta_class_498_methods},
+    {Py_tp_getset, rosetta_class_498_getset},
     {Py_tp_doc, const_cast<char*>("yolact__YolactTargets()\n--\n\nAttributes\n----------\nbatch : int\nanchors : int\nside : int\ncells : int\nclasses : int\nlabels : list[int]\ndeltas : list[float]\npairs : list[tuple[int, int]]\nmask_targets : list[float]\ncrop : list[float]\nsemantic : list[float]")},
     {0, nullptr}};
-PyType_Spec rosetta_class_497_spec = {"pydatamunge._nn_native.yolact__YolactTargets", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_497_slots};
-static PyObject* rosetta_field_4824_get(PyObject* self, void*) {
+PyType_Spec rosetta_class_498_spec = {"pydatamunge._nn_native.yolact__YolactTargets", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_498_slots};
+static PyObject* rosetta_field_4855_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
+        auto* native = rosetta_py::native<detection::Detection>(self);
         return rosetta_py::result<decltype((native->image))>(native->image, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4824_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4855_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
+        auto* native = rosetta_py::native<detection::Detection>(self);
         rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->image)>>&> converted(value);
         rosetta_py::assign_field(native->image, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4825_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4856_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
+        auto* native = rosetta_py::native<detection::Detection>(self);
         return rosetta_py::result<decltype((native->label))>(native->label, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4825_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4856_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
+        auto* native = rosetta_py::native<detection::Detection>(self);
         rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->label)>>&> converted(value);
         rosetta_py::assign_field(native->label, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4826_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4857_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
+        auto* native = rosetta_py::native<detection::Detection>(self);
         return rosetta_py::result<decltype((native->box))>(native->box, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4826_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4857_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
+        auto* native = rosetta_py::native<detection::Detection>(self);
         rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->box)>>&> converted(value);
         rosetta_py::assign_field(native->box, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4827_get(PyObject* self, void*) {
+static PyObject* rosetta_field_4858_get(PyObject* self, void*) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
-        return rosetta_py::result<decltype((native->difficult))>(native->difficult, self, rosetta_py::Return::automatic);
+        auto* native = rosetta_py::native<detection::Detection>(self);
+        return rosetta_py::result<decltype((native->score))>(native->score, self, rosetta_py::Return::automatic);
     }, nullptr);
 }
-static int rosetta_field_4827_set(PyObject* self, PyObject* value, void*) {
+static int rosetta_field_4858_set(PyObject* self, PyObject* value, void*) {
     return rosetta_py::guard<int>([&]() -> int {
         if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->difficult)>>&> converted(value);
-        rosetta_py::assign_field(native->difficult, converted.get());
+        auto* native = rosetta_py::native<detection::Detection>(self);
+        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->score)>>&> converted(value);
+        rosetta_py::assign_field(native->score, converted.get());
         return 0;
     }, -1);
 }
-static PyObject* rosetta_field_4828_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
-        return rosetta_py::result<decltype((native->crowd))>(native->crowd, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_4828_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<detection_evaluation::EvaluationTruth>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->crowd)>>&> converted(value);
-        rosetta_py::assign_field(native->crowd, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_499_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+static int rosetta_class_505_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         try {
         auto* object = rosetta_py::instance(self);
@@ -7147,36 +7190,35 @@ static int rosetta_class_499_init(PyObject* self, PyObject* args, PyObject* kwar
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        detection_evaluation::EvaluationTruth* created = nullptr;
-                        created = new detection_evaluation::EvaluationTruth();
-                        object->ptr = created; object->info = &rosetta_py::Info<detection_evaluation::EvaluationTruth>::value;
+                        detection::Detection* created = nullptr;
+                        created = new detection::Detection();
+                        object->ptr = created; object->info = &rosetta_py::Info<detection::Detection>::value;
                         object->owned = 1; object->director = false;
                         return 0;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("detection_evaluation__EvaluationTruth", "    detection_evaluation__EvaluationTruth()\n", args, kwargs);
+        rosetta_py::no_overload("detection__Detection", "    detection__Detection()\n", args, kwargs);
         } catch (const std::exception& error) { rosetta_py::fail(PyExc_RuntimeError, error.what());
         }
     }, -1);
 }
-static PyMethodDef rosetta_class_499_methods[] = {
+static PyMethodDef rosetta_class_505_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_499_getset[] = {
-    {"image", rosetta_field_4824_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection_evaluation::EvaluationTruth::image)>> ? rosetta_field_4824_set : nullptr, "Type: int", nullptr},
-    {"label", rosetta_field_4825_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection_evaluation::EvaluationTruth::label)>> ? rosetta_field_4825_set : nullptr, "Type: int", nullptr},
-    {"box", rosetta_field_4826_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection_evaluation::EvaluationTruth::box)>> ? rosetta_field_4826_set : nullptr, "Type: list[float]", nullptr},
-    {"difficult", rosetta_field_4827_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection_evaluation::EvaluationTruth::difficult)>> ? rosetta_field_4827_set : nullptr, "Type: bool", nullptr},
-    {"crowd", rosetta_field_4828_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection_evaluation::EvaluationTruth::crowd)>> ? rosetta_field_4828_set : nullptr, "Type: bool", nullptr},
+static PyGetSetDef rosetta_class_505_getset[] = {
+    {"image", rosetta_field_4855_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection::Detection::image)>> ? rosetta_field_4855_set : nullptr, "Type: int", nullptr},
+    {"label", rosetta_field_4856_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection::Detection::label)>> ? rosetta_field_4856_set : nullptr, "Type: int", nullptr},
+    {"box", rosetta_field_4857_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection::Detection::box)>> ? rosetta_field_4857_set : nullptr, "Type: detection__Box", nullptr},
+    {"score", rosetta_field_4858_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(detection::Detection::score)>> ? rosetta_field_4858_set : nullptr, "Type: float", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_499_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_499_init)},
+static PyType_Slot rosetta_class_505_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_505_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_499_methods},
-    {Py_tp_getset, rosetta_class_499_getset},
-    {Py_tp_doc, const_cast<char*>("detection_evaluation__EvaluationTruth()\n--\n\nAttributes\n----------\nimage : int\nlabel : int\nbox : list[float]\ndifficult : bool\ncrowd : bool")},
+    {Py_tp_methods, rosetta_class_505_methods},
+    {Py_tp_getset, rosetta_class_505_getset},
+    {Py_tp_doc, const_cast<char*>("detection__Detection()\n--\n\nAttributes\n----------\nimage : int\nlabel : int\nbox : detection__Box\nscore : float")},
     {0, nullptr}};
-PyType_Spec rosetta_class_499_spec = {"pydatamunge._nn_native.detection_evaluation__EvaluationTruth", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_499_slots};
+PyType_Spec rosetta_class_505_spec = {"pydatamunge._nn_native.detection__Detection", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_505_slots};
 } // namespace ROSETTA_PY_MODULE

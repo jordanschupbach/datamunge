@@ -91,4 +91,164 @@ and 2 have opposite first scores because the peak is respectively below
 and above the mean peak. They have the same score on the second mode
 because their early-to-late trend is the same.
 
+>> Modes around the mean, scores and reconstructions
+
+An eigenfunction is easier to read when it is added to the mean curve.
+`plot_fpca_modes` draws the mean and the mean ± 2√λ_k φ_k, which shows a
+subject two score standard deviations along each component.
+`plot_fpca_scores` places the subjects on the first two components, and
+`plot_fpca_reconstruction` rebuilds chosen curves from the mean and the
+first k components.
+
+```{cpp, id=functional_pca_plots, file="figures/functional_pca_plots.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/fda/functional_pca.hpp>
+#include <datamunge/fda/functional_pca_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+int main() {
+    namespace dm = datamunge;
+    // The six curves above.
+    const std::vector<double> time{0, .5, 1.25, 2.5, 4, 5.5, 6.75, 7.5, 8};
+    const std::array peak{-2., 2., -1., 1., 0., 0.};
+    const std::array trend{-.5, -.5, .75, .75, -.25, -.25};
+    dm::linalg::DenseMatrix<double> curves(peak.size(), time.size());
+    for (std::size_t i = 0; i < curves.rows(); ++i)
+        for (std::size_t j = 0; j < curves.cols(); ++j) {
+            const double bump = (time[j] - 4) / 2.25;
+            curves(i, j) = 4 + (3 + peak[i]) * std::exp(-bump * bump) + trend[i] * (time[j] - 4) / 4;
+        }
+    const auto fit = dm::fda::functional_pca(time, curves, 2);
+    auto modes = dm::fda::plot_fpca_modes(time, fit);
+    auto scores = dm::fda::plot_fpca_scores(fit.scores);
+    auto rec = dm::fda::plot_fpca_reconstruction(time, curves, fit.mean, fit.eigenfunctions, fit.scores, {0, 2}, {0, 1, 2});
+    for (const auto& p : {modes.panel(0), modes.panel(1)}) std::println("{}: {}.\n", p.title_text(), p.subtitle_text());
+    std::println("{}.\n", scores.subtitle_text());
+    for (const auto& p : {rec.panel(0), rec.panel(1)}) std::println("{}: {}.\n", p.title_text(), p.subtitle_text());
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 3).add(modes.panel(0)).add(modes.panel(1)).add(scores).add(rec.panel(0)).add(rec.panel(1))
+        .size(1500, 900).fit_panels().save_svg("build/functional_pca_plots.svg");
+}
+```
+// result_begin: markdown
+component 1 (84.89% of variance): mean ± 2·sd: largest change 2.828 at t = 4.
+
+component 2 (15.11% of variance): mean ± 2·sd: largest change 1.183 at t = 8.
+
+6 subjects; score SD 2.342 and 0.988.
+
+subject 1: RMSE k=0: 0.998; k=1: 0.364; k=2: 0.
+
+subject 3: RMSE k=0: 0.716; k=1: 0.545; k=2: 0.
+
+\image(figures/functional_pca_plots.svg)
+// result_end
+\caption(Functional PCA of the six curves. Top left and middle: the mean curve (black) with two score standard deviations of each component added (red) and subtracted (blue). Top right: the subjects' scores on the two components. Bottom: observed values (black dots) of subjects 1 and 3 with reconstructions from the mean alone (k = 0) and from one or two components.)
+\alttext(Top left: adding component 1 raises the central peak from 7 to nearly 10, while subtracting it flattens the curve to about 4. Top middle: component 2 tilts the curve, raising the start and lowering the end or the reverse, with no change at t = 4. Top right: six labelled points, 1 and 2 at the left and right ends of the first axis, 3 and 4 above, and 5 and 6 at the same point just below the centre. Bottom: for both subjects the green two-component line passes through every observed dot, while the mean (blue) misses the peak height.)
+
+Component 1 changes the height of the central peak. Two standard
+deviations raise or lower it by 2.828 at t = 4, while its ends barely
+move. Component 2 tilts the curve and is largest at the end of the
+interval (1.183 at t = 8). It leaves t = 4 unchanged, so the late and
+early values move in opposite directions. The scores lay out the design.
+Subjects 1 and 2 sit at opposite ends of component 1, and 3 and 4 lie
+symmetrically between them with higher component-2 scores. Subjects 5 and
+6 have identical scores, so their markers coincide. The curves were
+generated from two factors, so the mean plus two components reconstructs
+every observation: the RMSE falls from 0.998 (k = 0) through 0.364
+(k = 1) to 0 at three decimals (k = 2) for subject 1, and from 0.716
+through 0.545 to 0 for subject 3. For subject 3, the first component
+alone helps less, because much of its departure from the mean is the
+tilt captured by component 2.
+
+
+>> Displaying many curves: the functional boxplot
+
+With dozens of curves, a spaghetti plot hides both the typical shape and
+the unusual curves. The functional boxplot of Sun and Genton orders curves
+by modified band depth, the average share of the interval on which a curve
+lies inside the band spanned by a pair of curves. It then draws the
+deepest curve as the median, shades the region spanned by the deepest
+half, and adds whiskers. Curves crossing a fence, set at 1.5 times the
+central region's pointwise range, are flagged as outliers. The 40
+synthetic curves below include three planted outliers: curve 38 is
+shifted up, curve 39 has a narrow spike at t = 0.7, and curve 40 has
+three cycles instead of one.
+
+```{cpp, id=functional_boxplot, file="figures/functional_boxplot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/fda/functional_boxplot.hpp>
+#include <datamunge/plot/plot.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+int main() {
+    namespace dm = datamunge;
+    const double pi = std::numbers::pi;
+    std::vector<double> t;
+    for (int j = 0; j < 50; ++j) t.push_back(j / 49.0);
+    // 37 ordinary curves with deterministic amplitude, offset and phase, then three planted outliers.
+    dm::linalg::DenseMatrix<double> curves(40, t.size());
+    for (std::size_t i = 0; i < 40; ++i)
+        for (std::size_t j = 0; j < t.size(); ++j) {
+            const double a = 1 + 0.25 * std::sin(1.7 * i), b = 0.35 * std::cos(2.3 * i), ph = 0.15 * std::sin(0.9 * i);
+            double y = a * std::sin(2 * pi * (t[j] + ph)) + b;
+            if (i == 37) y += 2.5;                                                         // shifted up
+            if (i == 38) y += 3.0 * std::exp(-std::pow((t[j] - 0.7) / 0.04, 2));           // a narrow spike
+            if (i == 39) y = 0.9 * std::sin(6 * pi * t[j]);                                // three cycles instead of one
+            curves(i, j) = y;
+        }
+    const auto box = dm::fda::functional_boxplot(curves);
+    std::print("Outliers (1-based):");
+    for (auto i : box.outliers) std::print(" {}", i + 1);
+    std::println(".\nDeepest curve: {} (depth {:.3f}). Depth of curves 38, 39, 40: {:.3f}, {:.3f}, {:.3f}.", box.median + 1, box.depth[box.median],
+                 box.depth[37], box.depth[38], box.depth[39]);
+    std::size_t rank40 = 0;
+    for (double d : box.depth) rank40 += d < box.depth[39];
+    std::println("Curve 40 is deeper than {} of the 40 curves.", rank40);
+    for (std::size_t i : {37, 38, 39}) {
+        std::size_t outside = 0;
+        for (std::size_t j = 0; j < t.size(); ++j) outside += curves(i, j) > box.fence_upper[j] || curves(i, j) < box.fence_lower[j];
+        std::println("Curve {} is outside a fence at {} of {} grid points.", i + 1, outside, t.size());
+    }
+    std::println("Shallowest curve: {}.", std::ranges::min_element(box.depth) - box.depth.begin() + 1);
+    std::filesystem::create_directories("build");
+    dm::fda::plot_functional_boxplot(t, curves).size(900, 520).save_svg("build/functional_boxplot.svg");
+}
+```
+// result_begin: markdown
+Outliers (1-based): 38 39.
+Deepest curve: 29 (depth 0.527). Depth of curves 38, 39, 40: 0.052, 0.349, 0.333.
+Curve 40 is deeper than 14 of the 40 curves.
+Curve 38 is outside a fence at 14 of 50 grid points.
+Curve 39 is outside a fence at 2 of 50 grid points.
+Curve 40 is outside a fence at 0 of 50 grid points.
+Shallowest curve: 38.
+\image(figures/functional_boxplot.svg)
+// result_end
+\caption(Functional boxplot of 40 synthetic curves on 50 grid points: the deepest curve (black), the band spanned by the deepest half of the curves (purple), whiskers (blue), the other curves (grey), and flagged outliers (red, labelled by curve number).)
+\alttext(A purple band follows one sine-like cycle from about 0 to 1 high at t = 0.2 down to about −1 near t = 0.7, with the black median curve inside it. Blue whiskers enclose the grey curves and dip into a three-cycle wiggle between t = 0.15 and 0.35 and around t = 0.8. Two red outliers: curve 38 runs about 2.5 above the band along the whole interval, and curve 39 follows the band except for a narrow spike to 2 at t = 0.7.)
+
+Both magnitude outliers are flagged. Curve 38 has the lowest depth of all
+(0.052). It is still outside a fence at only 14 of the 50 grid points, since the
+fences are wide where the curves spread out. Curve 39 crosses a fence at
+just 2 grid points, at its spike. Its depth (0.349) is otherwise
+ordinary, because it lies inside the bands for most of the interval. The
+shape outlier, curve 40, is *not* flagged. It crosses no fence, and its three cycles stay within
+the whiskers (they produce the wiggles in the blue lines), and its depth
+of 0.333 is greater than that of 14 of the 40 curves. Band depth and the
+1.5-range fences detect curves that are too large or too small, not
+curves with the wrong shape. A shape outlier needs a different check,
+such as one based on the curve's derivative or on its scores in
+functional PCA. The deepest curve is curve 29, with depth 0.527.
+
+
 [Ramsay and Silverman (2005), chapter 8|https://doi.org/10.1007/b98888]

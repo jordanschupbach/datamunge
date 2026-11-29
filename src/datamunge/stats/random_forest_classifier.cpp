@@ -2,6 +2,10 @@
 /// @brief Random forest classifier: fitting, out-of-bag summaries, importance and plots.
 
 #include <datamunge/stats/random_forest_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
 
 #include <datamunge/plot/class_regions.hpp>
 
@@ -38,9 +42,7 @@ std::size_t argmax_index(const std::vector<double>& v) {
 }
 
 /// @brief Series colours for the plots, one per class.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 } // namespace
 
@@ -214,6 +216,24 @@ std::size_t RandomForestClassifier::tree_vote(std::size_t t, const std::vector<d
     return tree_classes_[t][trees_[t].predict_row(buffer)];
 }
 
+std::vector<std::vector<std::size_t>> RandomForestClassifier::training_leaves() const {
+    std::vector<std::vector<std::size_t>> leaves(trees_.size(), std::vector<std::size_t>(observations_, 0));
+    std::vector<double> buffer;
+    for (std::size_t t = 0; t < trees_.size(); ++t) {
+        const auto nodes = trees_[t].tree_nodes();
+        const auto& columns = tree_columns_[t];
+        buffer.resize(columns.size());
+        for (std::size_t i = 0; i < observations_; ++i) {
+            for (std::size_t j = 0; j < columns.size(); ++j) buffer[j] = training_x_(i, columns[j]);
+            std::size_t k = 0;
+            for (std::size_t guard = 0; !nodes[k].leaf && guard <= nodes.size(); ++guard)
+                k = buffer[nodes[k].feature] <= nodes[k].threshold ? nodes[k].left : nodes[k].right;
+            leaves[t][i] = k;
+        }
+    }
+    return leaves;
+}
+
 std::vector<std::size_t> RandomForestClassifier::tree_votes(const std::vector<double>& x) const {
     if (x.size() != predictor_names_.size())
         throw std::invalid_argument("RandomForestClassifier::tree_votes: expected " + std::to_string(predictor_names_.size())
@@ -296,6 +316,31 @@ std::vector<double> RandomForestClassifier::oob_accuracy_path() const {
                                   : std::numeric_limits<double>::quiet_NaN());
     }
     return path;
+}
+
+std::vector<std::vector<double>> RandomForestClassifier::oob_class_error_paths() const {
+    const std::size_t K = classes_.size();
+    std::vector<std::vector<double>> counts(observations_, std::vector<double>(K, 0.0));
+    std::vector<char>                seen(observations_, 0), wrong(observations_, 0);
+    std::vector<std::size_t>         n_seen(K, 0), n_wrong(K, 0);
+    std::vector<std::vector<double>> paths(K);
+    for (auto& p : paths) p.reserve(trees_.size());
+    for (std::size_t t = 0; t < trees_.size(); ++t) {
+        for (std::size_t i = 0; i < observations_; ++i) {
+            if (in_bag_counts_[t][i] != 0) continue;
+            const std::size_t k = training_class_[i];
+            counts[i][training_votes_[t][i]] += 1.0;
+            if (!seen[i]) seen[i] = 1, ++n_seen[k];
+            const char now = argmax_index(counts[i]) != k;
+            n_wrong[k] += static_cast<std::size_t>(now);
+            n_wrong[k] -= static_cast<std::size_t>(wrong[i]);
+            wrong[i] = now;
+        }
+        for (std::size_t k = 0; k < K; ++k)
+            paths[k].push_back(n_seen[k] > 0 ? static_cast<double>(n_wrong[k]) / static_cast<double>(n_seen[k])
+                                             : std::numeric_limits<double>::quiet_NaN());
+    }
+    return paths;
 }
 
 std::vector<double> RandomForestClassifier::oob_tree_accuracies() const {
@@ -514,7 +559,7 @@ graphics::RPlot RandomForestClassifier::plot_classification(const dstruct::DataF
             xs.push_back(*x);
             ys.push_back(*y);
         }
-        plot.points(xs, ys, classes_[c], kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
     }
 
     std::vector<double> mis_x, mis_y;
@@ -553,7 +598,7 @@ graphics::RPlot RandomForestClassifier::plot_decision_regions(const std::string&
     const auto   box   = limits.value_or(std::array<double, 4>{feature_min_[xi] - x_pad, feature_max_[xi] + x_pad,
                                                                feature_min_[yi] - y_pad, feature_max_[yi] + y_pad});
 
-    const std::size_t          n_colors = sizeof(kSeriesColors) / sizeof(kSeriesColors[0]);
+    const std::size_t          n_colors = kSeriesColors.size();
     std::vector<graphics::RGB> fills;
     for (std::size_t c = 0; c < classes_.size(); ++c)
         for (const double white : {0.55, 0.75, 0.9}) fills.push_back(graphics::tint(kSeriesColors[c % n_colors], white));
@@ -581,4 +626,19 @@ graphics::RPlot RandomForestClassifier::plot_decision_regions(const std::string&
     return plot;
 }
 
+
+graphics::RPlot RandomForestClassifier::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
+}
+
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout RandomForestClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion, plot_feature_importance()});
+}
+
+}  // namespace datamunge::stats

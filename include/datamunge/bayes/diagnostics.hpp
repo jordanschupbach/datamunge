@@ -13,6 +13,7 @@
 #include <concepts>
 #include <cstddef>
 #include <functional>
+#include <array>
 #include <vector>
 
 namespace datamunge::bayes {
@@ -273,5 +274,65 @@ struct WaicResult {
 /// - Vehtari, Gelman and Gabry (2017), section 2.2, https://doi.org/10.1007/s11222-016-9696-4
 /// @see WaicResult, WaicPoint
 WaicResult waic(const std::vector<std::vector<double>>& log_likelihood);
+
+/// @brief Shortest interval containing a given share of the draws (the highest-density interval
+///        for a unimodal posterior).
+///
+/// Among the intervals \f$[x_{(i)},x_{(i+k-1)}]\f$ of the sorted draws with
+/// \f$k=\lceil\text{mass}\cdot n\rceil\f$, returns the shortest (Chen and Shao). For a skewed posterior it
+/// is shifted toward the mode relative to the equal-tailed interval.
+/// @param draws Posterior draws (at least 2, finite).
+/// @param mass Share of draws inside, in (0, 1).
+/// @return {lower, upper}.
+/// @throws std::invalid_argument For fewer than 2 draws, a non-finite draw or mass outside (0, 1).
+/// @par Example
+/// @code
+/// const auto h = dm::bayes::highest_density_interval({0, 1, 1.1, 1.2, 1.3, 5}, 0.6);
+/// std::println("{} {}", h[0], h[1]); // 1 1.3
+/// @endcode
+/// @par References
+/// - M.-H. Chen and Q.-M. Shao (1999). "Monte Carlo estimation of Bayesian credible and HPD
+///   intervals". *Journal of Computational and Graphical Statistics* 8(1), 69-92.
+///   doi:10.1080/10618600.1999.10474802
+/// @see summarize_draws()
+std::array<double, 2> highest_density_interval(std::vector<double> draws, double mass = 0.95);
+
+/// @brief Effective sample size for estimating the p-quantile: the ESS of the indicator
+///        \f$I(\theta\le q_p)\f$ over split chains (Vehtari et al. 2021, section 4.3).
+/// @param chains Draws, one row per chain (equal lengths, at least 4 each).
+/// @param p Probability in (0, 1).
+/// @return The effective sample size (the total draw count when the indicator is constant).
+/// @throws std::invalid_argument For invalid chains or p.
+/// @par Example
+/// @code
+/// const std::vector<std::vector<double>> c{{1, 4, 2, 8, 5, 7, 3, 6}, {3, 6, 0, 9, 2, 4, 8, 1}};
+/// std::println("{}", dm::bayes::quantile_effective_sample_size(c, 0.5) > 0); // true
+/// @endcode
+/// @par References
+/// - A. Vehtari, A. Gelman, D. Simpson, B. Carpenter and P.-C. Bürkner (2021). "Rank-normalization,
+///   folding, and localization: an improved R-hat for assessing convergence of MCMC". *Bayesian
+///   Analysis* 16(2), 667-718. doi:10.1214/20-BA1221
+/// @see local_effective_sample_size(), bulk_tail_effective_sample_size()
+double quantile_effective_sample_size(const std::vector<std::vector<double>>& chains, double p);
+
+/// @brief Effective sample size for the probability of the interval between two quantiles: the
+///        ESS of \f$I(q_{p_1}<\theta\le q_{p_2})\f$ over split chains (Vehtari et al. 2021, "local
+///        efficiency"). Small values in one region show where the sampler struggles.
+/// @param chains Draws, one row per chain (equal lengths, at least 4 each).
+/// @param p1 Lower probability in [0, 1).
+/// @param p2 Upper probability in (p1, 1].
+/// @return The effective sample size.
+/// @throws std::invalid_argument For invalid chains or probabilities.
+/// @par Example
+/// @code
+/// const std::vector<std::vector<double>> c{{1, 4, 2, 8, 5, 7, 3, 6}, {3, 6, 0, 9, 2, 4, 8, 1}};
+/// std::println("{}", dm::bayes::local_effective_sample_size(c, 0.25, 0.75) > 0); // true
+/// @endcode
+/// @par References
+/// - A. Vehtari, A. Gelman, D. Simpson, B. Carpenter and P.-C. Bürkner (2021). "Rank-normalization,
+///   folding, and localization: an improved R-hat for assessing convergence of MCMC". *Bayesian
+///   Analysis* 16(2), 667-718. doi:10.1214/20-BA1221
+/// @see quantile_effective_sample_size()
+double local_effective_sample_size(const std::vector<std::vector<double>>& chains, double p1, double p2);
 
 } // namespace datamunge::bayes

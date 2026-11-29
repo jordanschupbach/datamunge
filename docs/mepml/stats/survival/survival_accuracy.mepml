@@ -175,4 +175,203 @@ The integrated Brier score over (0.25, 6) is 0.152 for the Cox model against 0.1
 
 The AUC matches `riskRegression::Score` and the Brier and integrated Brier scores (with the Kaplan–Meier reference) match `pec::pec` and `pec::crps` on the `pbc` data, including tied markers and a grid that does not start at 0.
 
+> Draw the ROC curves behind the AUC
+
+The figures in this and the next two sections use one training sample of
+400 to fit the Cox model and an independent test sample of 400 to evaluate
+it. `plot_time_dependent_roc` draws the ROC curve of the linear predictor
+\(\hat\beta^\top x\) at chosen horizons and the AUC over time. Its cases at
+\(t\) are the subjects who failed by \(t\), weighted by inverse censoring
+probability, and its controls are those still event-free.
+
+```{cpp, id=acc-roc, file="figures/acc-roc.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::SurvivalObservation;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// The simulation above: Weibull shape 1.5, rate 0.1 exp(0.8 x1 + 0.4 x2), censoring uniform on (0, 8).
+void simulate(std::size_t n, std::mt19937_64& random, std::vector<SurvivalObservation>& obs, Matrix& x) {
+    std::normal_distribution<double> z;
+    std::uniform_real_distribution<double> u(0, 1);
+    obs.clear();
+    x = Matrix(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        x(i, 0) = z(random), x(i, 1) = z(random);
+        const double rate = .1 * std::exp(.8 * x(i, 0) + .4 * x(i, 1));
+        const double t = std::pow(-std::log(u(random)) / rate, 1 / 1.5), c = 8 * u(random);
+        obs.push_back({std::min(t, c), t <= c});
+    }
+}
+
+int main() {
+    std::mt19937_64 random(3);
+    std::vector<SurvivalObservation> train, test;
+    Matrix xtrain, xtest;
+    simulate(400, random, train, xtrain);
+    simulate(400, random, test, xtest);
+    std::vector<dm::stats::CountingRecord> records;
+    for (const auto& o : train) records.push_back({0, o.time, o.event});
+    const auto fit = dm::stats::fit_cox_counting(records, xtrain);
+    std::filesystem::create_directories("build");
+    std::vector<double> marker(test.size());
+    for (std::size_t i = 0; i < test.size(); ++i)
+        marker[i] = fit.coefficients[0] * xtest(i, 0) + fit.coefficients[1] * xtest(i, 1);
+    std::vector<double> grid;
+    for (double t = .5; t <= 6.001; t += .125) grid.push_back(t);
+    dm::stats::plot_time_dependent_roc(test, marker, {1, 3, 6}, grid).save_svg("build/acc-roc.svg");
+}
+```
+// result_begin: markdown
+\image(figures/acc-roc.svg)
+// result_end
+\caption(Cumulative/dynamic ROC curves of the Cox linear predictor on a test sample of 400 at t = 1, 3 and 6 (left), and its IPCW AUC from t = 0.5 to 6 (right).)
+\alttext(Left: three ROC step curves above the diagonal. The t = 6 curve (green, AUC 0.889) rises steeply to about 0.8 at a false-positive rate of 0.1; the t = 3 (red, 0.793) and t = 1 (blue, 0.748) curves rise more gradually. Right: AUC(t) wanders between 0.73 and 0.79 up to time 4, then climbs to about 0.9 at time 6, with dots at the three horizons.)
+
+The AUC rises with the horizon, from 0.75 at \(t=1\) to 0.89 at \(t=6\).
+Early cases are compared with nearly everyone, including many controls with
+similar risk who will fail soon after. By \(t=6\) the controls are the
+long survivors, whose linear predictors are clearly lower. Late values rest
+on few controls, so the curve is noisier there.
+
+
+> Check calibration at a horizon
+
+Discrimination ignores the size of the predicted probabilities.
+`plot_survival_calibration` splits the test subjects into ten groups by
+predicted 3-year survival and compares each group's Kaplan–Meier survival at
+3 with its mean prediction.
+
+```{cpp, id=acc-calibration, file="figures/acc-calibration.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::SurvivalObservation;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// The simulation above: Weibull shape 1.5, rate 0.1 exp(0.8 x1 + 0.4 x2), censoring uniform on (0, 8).
+void simulate(std::size_t n, std::mt19937_64& random, std::vector<SurvivalObservation>& obs, Matrix& x) {
+    std::normal_distribution<double> z;
+    std::uniform_real_distribution<double> u(0, 1);
+    obs.clear();
+    x = Matrix(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        x(i, 0) = z(random), x(i, 1) = z(random);
+        const double rate = .1 * std::exp(.8 * x(i, 0) + .4 * x(i, 1));
+        const double t = std::pow(-std::log(u(random)) / rate, 1 / 1.5), c = 8 * u(random);
+        obs.push_back({std::min(t, c), t <= c});
+    }
+}
+
+int main() {
+    std::mt19937_64 random(3);
+    std::vector<SurvivalObservation> train, test;
+    Matrix xtrain, xtest;
+    simulate(400, random, train, xtrain);
+    simulate(400, random, test, xtest);
+    std::vector<dm::stats::CountingRecord> records;
+    for (const auto& o : train) records.push_back({0, o.time, o.event});
+    const auto fit = dm::stats::fit_cox_counting(records, xtrain);
+    std::filesystem::create_directories("build");
+    std::vector<double> predicted;
+    for (std::size_t i = 0; i < test.size(); ++i)
+        predicted.push_back(fit.predict_survival(3, {xtest(i, 0), xtest(i, 1)}));
+    dm::stats::plot_survival_calibration(test, predicted, 3).save_svg("build/acc-calibration.svg");
+}
+```
+// result_begin: markdown
+\image(figures/acc-calibration.svg)
+// result_end
+\caption(Calibration of the Cox model's predicted 3-year survival on the test sample: Kaplan–Meier survival at 3 in ten groups of 40 against their mean prediction, with 95% Greenwood intervals.)
+\alttext(Ten blue points with vertical intervals, rising from (0.12, 0.05) to (0.93, 0.85), close to the grey diagonal line of perfect calibration. Two middle groups sit off the line in opposite directions, at (0.53, 0.65) and (0.61, 0.45), but every interval crosses the diagonal.)
+
+The points follow the diagonal from 5% to 90% survival, and every interval
+covers it. The zigzag in the middle is sampling noise: with 40 subjects per
+group, a 95% interval is about ±0.15 wide. A model fitted with the right
+covariates and a flexible baseline should calibrate like this; a misspecified
+one bends away from the diagonal at one end.
+
+
+> Compare models by prediction error
+
+`plot_prediction_error` draws the Brier score over time for one or more
+models against the covariate-free Kaplan–Meier prediction. A second Cox model
+that uses only \(x_1\) shows what dropping the weaker covariate costs.
+
+```{cpp, id=acc-brier, file="figures/acc-brier.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::SurvivalObservation;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// The simulation above: Weibull shape 1.5, rate 0.1 exp(0.8 x1 + 0.4 x2), censoring uniform on (0, 8).
+void simulate(std::size_t n, std::mt19937_64& random, std::vector<SurvivalObservation>& obs, Matrix& x) {
+    std::normal_distribution<double> z;
+    std::uniform_real_distribution<double> u(0, 1);
+    obs.clear();
+    x = Matrix(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        x(i, 0) = z(random), x(i, 1) = z(random);
+        const double rate = .1 * std::exp(.8 * x(i, 0) + .4 * x(i, 1));
+        const double t = std::pow(-std::log(u(random)) / rate, 1 / 1.5), c = 8 * u(random);
+        obs.push_back({std::min(t, c), t <= c});
+    }
+}
+
+int main() {
+    std::mt19937_64 random(3);
+    std::vector<SurvivalObservation> train, test;
+    Matrix xtrain, xtest;
+    simulate(400, random, train, xtrain);
+    simulate(400, random, test, xtest);
+    std::vector<dm::stats::CountingRecord> records;
+    for (const auto& o : train) records.push_back({0, o.time, o.event});
+    const auto fit = dm::stats::fit_cox_counting(records, xtrain);
+    std::filesystem::create_directories("build");
+    std::vector<dm::stats::CountingRecord> again = records;
+    Matrix x1(xtrain.rows(), 1);
+    for (std::size_t i = 0; i < xtrain.rows(); ++i) x1(i, 0) = xtrain(i, 0);
+    const auto small = dm::stats::fit_cox_counting(again, x1);
+    std::vector<double> grid;
+    for (double t = .25; t <= 6.001; t += .25) grid.push_back(t);
+    Matrix full(test.size(), grid.size()), reduced(test.size(), grid.size());
+    for (std::size_t i = 0; i < test.size(); ++i)
+        for (std::size_t k = 0; k < grid.size(); ++k) {
+            full(i, k) = fit.predict_survival(grid[k], {xtest(i, 0), xtest(i, 1)});
+            reduced(i, k) = small.predict_survival(grid[k], {xtest(i, 0)});
+        }
+    dm::stats::plot_prediction_error(test, {full, reduced}, {"Cox x1 + x2", "Cox x1"}, grid)
+        .save_svg("build/acc-brier.svg");
+}
+```
+// result_begin: markdown
+\image(figures/acc-brier.svg)
+// result_end
+\caption(Brier scores over time on the test sample for the full Cox model (blue), a Cox model with only x1 (red) and the Kaplan–Meier reference (grey), with integrated Brier scores and skill.)
+\alttext(Three curves from time 0.25 to 6. All start near 0.015. The grey Kaplan–Meier curve rises to about 0.25 around time 3.5 and falls to 0.2; the two Cox curves rise to about 0.19 and fall to about 0.13, with the blue full model below the red x1-only model after time 3. The legend gives integrated Brier scores 0.198, 0.151 and 0.156; the subtitle gives skills 24.1% and 21.4%.)
+
+Both models clearly beat the covariate-free prediction once there are
+events to predict. Dropping \(x_2\), whose log hazard ratio is half of
+\(x_1\)'s, costs only 2.7 points of skill (0.156 against 0.151 integrated).
+Most of the difference comes late, when the extra covariate separates the
+survivors.
+
+
 [Graf, Schmoor, Sauerbrei and Schumacher (1999)|https://doi.org/10.1002/(SICI)1097-0258(19990915/30)18:17/18%3C2529::AID-SIM274%3E3.0.CO;2-5] · [Heagerty, Lumley and Pepe (2000)|https://doi.org/10.1111/j.0006-341X.2000.00337.x] · [Blanche, Dartigues and Jacqmin-Gadda (2013)|https://doi.org/10.1002/sim.5958]

@@ -387,6 +387,7 @@ void LMM::fit(const dstruct::DataFrame& data) {
 
     // BLUPs: b_g = Lambda*Lambda' * Z_g' * M_g^-1 * r_g.
     random_effects_.assign(group_labels_.size(), std::vector<double>(q, 0.0));
+    conditional_variances_.assign(group_labels_.size(), std::vector<double>(q, 0.0));
     fitted_.resize(n);
     residuals_.resize(n);
     for (std::size_t g = 0; g < group_rows_.size(); ++g) {
@@ -418,6 +419,25 @@ void LMM::fit(const dstruct::DataFrame& data) {
         }
         random_effects_[g] = b;
 
+        // Conditional variances: sigma^2 (G - G Z_g' M_g^-1 Z_g G), G = Lambda Lambda'.
+        {
+            DenseMatrix<double> gmat(q, q, 0.0), zg_g(ng, q, 0.0);
+            for (std::size_t i = 0; i < q; ++i)
+                for (std::size_t k = 0; k < q; ++k)
+                    for (std::size_t c = 0; c < q; ++c) gmat(i, k) += lambda_(i, c) * lambda_(k, c);
+            for (std::size_t a = 0; a < ng; ++a)
+                for (std::size_t k = 0; k < q; ++k)
+                    for (std::size_t c = 0; c < q; ++c) zg_g(a, k) += random_effect_design_(rows[a], c) * gmat(c, k);
+            const DenseMatrix<double> w = final_fit.blocks[g].chol_m.solve(zg_g);
+            std::vector<double> variances(q);
+            for (std::size_t i = 0; i < q; ++i) {
+                double reduction = 0.0;
+                for (std::size_t a = 0; a < ng; ++a) reduction += zg_g(a, i) * w(a, i);
+                variances[i] = std::max(0.0, sigma2_ * (gmat(i, i) - reduction));
+            }
+            conditional_variances_[g] = std::move(variances);
+        }
+
         for (std::size_t a = 0; a < ng; ++a) {
             double shift = 0.0;
             for (std::size_t k = 0; k < q; ++k) shift += random_effect_design_(rows[a], k) * b[k];
@@ -427,6 +447,43 @@ void LMM::fit(const dstruct::DataFrame& data) {
             residuals_[rows[a]] = response_[rows[a]] - fitted_[rows[a]];
         }
     }
+}
+
+double LMM::residual_variance_at(const std::vector<double>& theta) const {
+    const std::size_t q = random_effect_names_.size();
+    if (theta.size() != q * (q + 1) / 2) throw std::invalid_argument("LMM::residual_variance_at: theta must have q(q+1)/2 entries");
+    return compute_profile(theta, design_matrix_, response_, random_effect_design_, group_rows_, q, options_.reml).sigma2;
+}
+
+std::vector<double> LMM::marginal_fitted_values() const {
+    std::vector<double> out(response_.size(), 0.0);
+    for (std::size_t i = 0; i < out.size(); ++i)
+        for (std::size_t j = 0; j < coefficients_.size(); ++j) out[i] += design_matrix_(i, j) * coefficients_[j];
+    return out;
+}
+
+std::vector<std::vector<double>> LMM::group_least_squares_effects() const {
+    const std::size_t q = random_effect_names_.size();
+    const auto marginal = marginal_fitted_values();
+    std::vector<std::vector<double>> out(group_rows_.size(),
+                                         std::vector<double>(q, std::numeric_limits<double>::quiet_NaN()));
+    for (std::size_t g = 0; g < group_rows_.size(); ++g) {
+        const auto& rows = group_rows_[g];
+        DenseMatrix<double> ztz(q, q, 0.0);
+        std::vector<double> ztr(q, 0.0);
+        for (const auto r : rows)
+            for (std::size_t i = 0; i < q; ++i) {
+                ztr[i] += random_effect_design_(r, i) * (response_[r] - marginal[r]);
+                for (std::size_t k = 0; k < q; ++k) ztz(i, k) += random_effect_design_(r, i) * random_effect_design_(r, k);
+            }
+        if (rows.size() < q) continue;
+        const auto factor = linalg::cholesky(ztz);
+        if (!factor.ok) continue;
+        bool well_conditioned = true;
+        for (std::size_t i = 0; i < q; ++i) well_conditioned = well_conditioned && factor.L(i, i) > 1e-8 * std::sqrt(std::max(ztz(i, i), 1.0));
+        if (well_conditioned) out[g] = factor.solve(ztr);
+    }
+    return out;
 }
 
 double LMM::deviance_at(const std::vector<double>& theta) const {

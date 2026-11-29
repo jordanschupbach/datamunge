@@ -175,4 +175,87 @@ graphics::Diagram DAG::diagram(const std::vector<graphics::DiagramPoint>& positi
     return result;
 }
 
+std::vector<DagPath> dag_paths(const DAG& graph, std::size_t from, std::size_t to, const std::vector<std::size_t>& given,
+                               std::size_t max_paths) {
+    const std::size_t n = graph.size();
+    if (from >= n || to >= n)
+        throw std::out_of_range("dag_paths: node index out of range");
+    if (from == to)
+        throw std::invalid_argument("dag_paths: endpoints must differ");
+    for (const auto g : given)
+        if (g >= n)
+            throw std::out_of_range("dag_paths: conditioning node out of range");
+    std::vector<std::vector<std::size_t>> children(n);
+    for (std::size_t v = 0; v < n; ++v)
+        for (const auto p : graph.parents(v))
+            children[p].push_back(v);
+    const auto is_parent = [&](std::size_t a, std::size_t b) { // a -> b
+        const auto& ps = graph.parents(b);
+        return std::find(ps.begin(), ps.end(), a) != ps.end();
+    };
+    // Nodes that are in the conditioning set or have a descendant in it.
+    std::vector<bool> conditioned(n, false), activates(n, false);
+    for (const auto g : given)
+        conditioned[g] = true;
+    for (std::size_t v = 0; v < n; ++v) {
+        std::vector<std::size_t> stack{v};
+        std::vector<bool> seen(n, false);
+        while (!stack.empty() && !activates[v]) {
+            const auto u = stack.back();
+            stack.pop_back();
+            if (seen[u])
+                continue;
+            seen[u] = true;
+            if (conditioned[u])
+                activates[v] = true;
+            for (const auto c : children[u])
+                stack.push_back(c);
+        }
+    }
+    std::vector<DagPath> out;
+    std::vector<std::size_t> path{from};
+    std::vector<bool> on_path(n, false);
+    on_path[from] = true;
+    const auto classify = [&] {
+        DagPath p{path};
+        p.causal = true;
+        for (std::size_t k = 0; k + 1 < path.size(); ++k)
+            p.causal = p.causal && is_parent(path[k], path[k + 1]);
+        p.backdoor = is_parent(path[1], path[0]);
+        p.open = true;
+        for (std::size_t k = 1; k + 1 < path.size(); ++k) {
+            const auto v = path[k];
+            const bool collider = is_parent(path[k - 1], v) && is_parent(path[k + 1], v);
+            if (collider ? !activates[v] : conditioned[v]) {
+                p.open = false;
+                break;
+            }
+        }
+        out.push_back(std::move(p));
+    };
+    const auto search = [&](auto&& self, std::size_t u) -> void {
+        if (out.size() >= max_paths)
+            return;
+        std::vector<std::size_t> next(graph.parents(u).begin(), graph.parents(u).end());
+        next.insert(next.end(), children[u].begin(), children[u].end());
+        for (const auto v : next) {
+            if (on_path[v])
+                continue;
+            path.push_back(v);
+            if (v == to) {
+                classify();
+            } else {
+                on_path[v] = true;
+                self(self, v);
+                on_path[v] = false;
+            }
+            path.pop_back();
+            if (out.size() >= max_paths)
+                return;
+        }
+    };
+    search(search, from);
+    return out;
+}
+
 } // namespace datamunge::causal

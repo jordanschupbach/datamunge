@@ -631,6 +631,104 @@ int main(){auto archive=dm::nn::load_npz("build/sarsa_source.npz");auto get=[&](
 \image(figures/sarsa_results.svg)
 // result_end
 
+>> Training monitors
+
+Return curves show what an agent achieves. Training monitors show what
+its learning process is doing. This block reruns SARSA on the cliff with
+ε decaying linearly from 1 to 0.01 over the first 300 of 500 episodes
+(α 0.5, γ 1). At every step it logs ε, the entropy of the ε-greedy
+behaviour distribution in the current state, the absolute TD error, and
+the start state's greedy value. `plot_training_monitors` draws each
+series with a 200-step moving average; the TD error is on a log scale.
+
+```{cpp, id=sarsa_monitors, file="figures/sarsa_monitors.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace f = dm::rl::foundations;
+
+int main() {
+  // SARSA on the cliff with ε decaying linearly from 1 to 0.01 over the first 300 of 500 episodes.
+  dm::rl::environments::CliffWalking env;
+  f::QTable q(48, 4);
+  std::mt19937_64 rng(7);
+  const int episodes = 500;
+  dm::rl::TrainingMonitor eps{"epsilon"}, entropy{"behaviour-policy entropy (nats)"}, td{"|TD error|", {}, {}, true}, q_start{"Q(start, greedy action)"};
+  double step = 0;
+  // Entropy of the ε-greedy distribution at state s (ties in the greedy action split the 1 − ε share).
+  const auto policy_entropy = [&](int s, double e) {
+    float best = q.Max(s);
+    int ties = 0;
+    for (int a = 0; a < 4; ++a) ties += q(s, a) == best;
+    double h = 0;
+    for (int a = 0; a < 4; ++a) {
+      const double p = e / 4 + (q(s, a) == best ? (1 - e) / ties : 0.0);
+      if (p > 0) h -= p * std::log(p);
+    }
+    return h;
+  };
+  for (int ep = 0; ep < episodes; ++ep) {
+    const float e = std::max(0.01f, 1.f - 0.99f * float(ep) / 300.f);
+    int s = int(env.reset(ep)[0]);
+    int a = q.EpsilonGreedy(s, e, rng);
+    while (true) {
+      const auto r = env.step(a);
+      const int s2 = int(r.obs[0]);
+      const int a2 = q.EpsilonGreedy(s2, e, rng);
+      const float delta = r.reward + (r.terminated ? 0.f : q(s2, a2)) - q(s, a);
+      ++step;
+      eps.steps.push_back(step), eps.values.push_back(e);
+      entropy.steps.push_back(step), entropy.values.push_back(policy_entropy(s, e));
+      td.steps.push_back(step), td.values.push_back(std::abs(delta));
+      q(s, a) += 0.5f * delta;
+      q_start.steps.push_back(step), q_start.values.push_back(q.Max(36));
+      s = s2, a = a2;
+      if (r.done()) break;
+    }
+  }
+  const auto ep_end = [&](double from, double to) {
+    double m = 0;
+    std::size_t k = 0;
+    for (std::size_t i = 0; i < td.steps.size(); ++i)
+      if (td.steps[i] > from && td.steps[i] <= to) m += td.values[i], ++k;
+    return m / double(k);
+  };
+  std::println("{:.0f} steps in {} episodes. Mean |TD error| over the first 1000 steps {:.3f}, over the last 1000 {:.3f}.", step, episodes,
+               ep_end(0, 1000), ep_end(step - 1000, step));
+  std::println("Q(start, greedy) at the end {:.2f}; behaviour entropy over the last 1000 steps {:.3f} nats (ln 4 = {:.3f}).", q_start.values.back(),
+               std::accumulate(entropy.values.end() - 1000, entropy.values.end(), 0.0) / 1000, std::log(4.0));
+  const auto lowest = std::ranges::min_element(q_start.values) - q_start.values.begin();
+  const auto floor_step = std::ranges::find_if(eps.values, [](double e) { return e <= 0.0101; }) - eps.values.begin();
+  std::println("Q(start, greedy) is lowest, {:.1f}, at step {}; ε reaches 0.01 at step {} ({:.0f}% of all steps).", q_start.values[lowest],
+               lowest + 1, floor_step + 1, 100.0 * double(floor_step + 1) / step);
+  std::filesystem::create_directories("build");
+  dm::rl::plot_training_monitors({eps, entropy, td, q_start}, 200, "SARSA on the cliff, ε decaying from 1 to 0.01 over 300 episodes")
+      .save("build/sarsa_monitors.svg");
+}
+```
+// result_begin: markdown
+43147 steps in 500 episodes. Mean |TD error| over the first 1000 steps 35.525, over the last 1000 4.393.
+Q(start, greedy) at the end -17.41; behaviour entropy over the last 1000 steps 0.052 nats (ln 4 = 1.386).
+Q(start, greedy) is lowest, -798.2, at step 13862; ε reaches 0.01 at step 39286 (91% of all steps).
+\image(figures/sarsa_monitors.svg)
+// result_end
+\caption(Four quantities logged at every one of the 43147 environment steps of a SARSA run on the cliff, plotted against step: ε, the entropy of the ε-greedy behaviour distribution in the current state, the absolute TD error (log scale, after averaging) and the greedy value of the start state. Faint lines are 29-step bin means, bold lines a 200-step moving average.)
+\alttext(Top left: ε falls from 1, slowly at first and then faster, reaching 0.01 at about step 39000 and staying there. Top right: the entropy stays near 1.39 nats until about step 30000, then drops to about 0.05 together with ε. Bottom left: log10 of the TD error hovers near 1.7 until about step 38000, then falls and becomes noisy between about −1 and 1. Bottom right: the start state's value falls from 0 to about −700 by step 14000, stays there until about step 30000, then climbs back to near −17 by step 40000.)
+
+The monitors show things the return curve hides. ε decays linearly in
+episodes, but plotted against steps it falls slowly at first. The early
+random-walk episodes take hundreds of steps each, so 91% of all steps
+come before ε reaches 0.01 at episode 300 (step 39286). While ε is
+large the behaviour policy stays almost uniform, at an entropy of
+1.386 nats = ln 4 over the first 200 steps. The start value records
+what SARSA is learning: the value of the policy it is following. Under
+a near-random policy that policy falls off the cliff repeatedly, and
+Q(start) sinks to −798.2 at step 13862. It recovers to −17.41 only
+when ε becomes small, close to the −17 of the 17-step safe path. The TD error
+tells the same story. Its mean falls from 35.5 over the first 1000
+steps to 4.4 over the last 1000. It stays high for as long as heavy exploration keeps sending the agent off the cliff.
+
+
 > Interpretation and provenance
 
 Read online reward, greedy evaluation and any auxiliary bonus as separate quantities. The source checks remain part of the executable experiment; success means those particular seeded checks passed. No result here asserts TensorFlow equivalence without its recorded fixtures. Canonical APIs contain reusable state representations and mathematical operations; every fitting, episode and convergence loop is visible in this report.

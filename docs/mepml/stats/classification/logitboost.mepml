@@ -125,6 +125,74 @@ Actual held-out accuracy 0.95.
 \caption(Actual held-out two-petal Iris confusion matrix.)
 \alttext(True species run top to bottom and predicted species left to right; all20 test rows were excluded from fitting and no test-based hyperparameter tuning is performed.)
 
+> What the forty stumps add up to
+
+Every LogitBoost round adds half a regression stump on one predictor to
+the score \(F\). Grouping the stumps by predictor therefore writes the
+fitted model exactly as an additive model,
+\(F(x)=f_1(\text{length})+f_2(\text{width})\), where each \(f_j\) is a
+step function. `plot_stump_shapes` draws each \(f_j\), centred to mean
+zero over the 80 training flowers, with those flowers as a rug.
+
+```{cpp, id=logitboost-shapes, file="figures/logitboost-shapes.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto study = dm::algorithms::logitboost_iris_study();
+    // Each round adds 0.5 * stump(x) to F.
+    std::vector<dm::stats::StumpTerm> terms;
+    std::size_t per[2] = {0, 0};
+    for (const auto& s : study.model.stumps) {
+        terms.push_back({s.feature, s.threshold, 0.5 * s.left_value, 0.5 * s.right_value});
+        ++per[s.feature];
+    }
+    std::println("{} rounds: {} stumps on Petal.Length, {} on Petal.Width.\n", terms.size(), per[0], per[1]);
+    std::println("| predictor | distinct thresholds |");
+    std::println("| :--- | :--- |");
+    for (std::size_t j = 0; j < 2; ++j) {
+        std::vector<double> t;
+        for (const auto& s : study.model.stumps)
+            if (s.feature == j) t.push_back(s.threshold);
+        std::ranges::sort(t);
+        t.erase(std::unique(t.begin(), t.end()), t.end());
+        std::string list;
+        for (double v : t) list += std::format("{}{:g}", list.empty() ? "" : ", ", v);
+        std::println("| {} | {} |", j == 0 ? "Petal.Length" : "Petal.Width", list);
+    }
+    const auto layout = dm::stats::plot_stump_shapes(terms, {"Petal.Length", "Petal.Width"}, study.training.features);
+    std::println("\n{}; {}.", layout.panel(0).subtitle_text(), layout.panel(1).subtitle_text());
+    layout.save_svg("build/logitboost-shapes.svg");
+}
+```
+// result_begin: markdown
+40 rounds: 16 stumps on Petal.Length, 24 on Petal.Width.
+
+| predictor | distinct thresholds |
+| :--- | :--- |
+| Petal.Length | 4.75, 4.95, 5.15 |
+| Petal.Width | 1.45, 1.55, 1.75 |
+
+16 stumps; range 10.267; 24 stumps; range 9.8338.
+\image(figures/logitboost-shapes.svg)
+// result_end
+\caption(The two additive components of the 40-round LogitBoost model on the 80 training flowers (versicolor 0, virginica 1): the summed half-stump contributions to \(F\) for petal length (left, 16 stumps) and petal width (right, 24 stumps), each centred to mean zero over the training flowers. Ticks: the training values.)
+\alttext(Two step functions. Left, petal length: flat near minus 4.2 up to 4.75 cm, then stepping up through about minus 2.6 and plus 1.9 to a plateau near plus 6.1 above 5.15 cm. Right, petal width: about minus 2.5 below 1.45 cm, a small rise to about minus 1.9, a dip to about minus 6.2 between 1.55 and 1.75 cm, then a jump to about plus 3.6 above 1.75 cm.)
+
+Forty rounds use only three distinct thresholds per predictor, so the
+fitted model is two coarse step functions. Petal length is monotone: longer
+petals point to *virginica*, mostly through the jumps at 4.95 and 5.15 cm.
+Petal width is not monotone. Widths between 1.55 and 1.75 cm count more
+strongly for *versicolor* than narrower ones, before the jump at 1.75 cm.
+Nothing in the method stops repeated stumps on one predictor from building
+such a shape. Each component spans about 10 units of log-odds (ranges 10.27
+and 9.83), so \(F\) moves across about 20. This is why the held-out
+probabilities in the table above reach \(7\times10^{-8}\) and
+\(1-5\times10^{-11}\): unlimited rounds on nearly separated data drive
+the scores far from zero.
+
+
 > Original diagonal classification fixture
 
 Retain mt19937_64 seed3, 300 candidate pairs sampled x then y uniformly

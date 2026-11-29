@@ -82,3 +82,68 @@ int main() {
 Greedy evaluation solved 16 of 16 start pairs.
 \image(figures/independent_q.svg)
 // result_end
+
+>> Each agent's own progress
+
+Joint arrivals hide how each learner is doing. `plot_agent_returns`
+draws a per-agent quantity over episodes. Here it is the number of
+steps each agent needs to reach its own goal, read from the saved
+transition trace.
+
+```{cpp, id=independent_q_agents, file="figures/independent_q_agents.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+int main() {
+  // Trace rows: episode, s0, s1, a0, a1, next0, next1, terminal (see the program above).
+  std::vector<double> trace;
+  for (const auto& [k, v] : dm::nn::load_npz("build/independent_q_audit.npz"))
+    if (k == "trace") trace = v.to_vector<double>();
+  const std::size_t rows = trace.size() / 8;
+  // Steps each agent takes to reach its own goal (cell 4); 20, the horizon, if it never does.
+  std::vector<std::vector<double>> steps(2, std::vector<double>(384, 20));
+  std::vector<int> count(384, 0);
+  for (std::size_t r = 0; r < rows; ++r) {
+    const auto* row = &trace[r * 8];
+    const int ep = int(row[0]);
+    ++count[ep];
+    for (int i = 0; i < 2; ++i)
+      if (row[5 + i] == 4 && steps[i][ep] == 20 && row[1 + i] != 4) steps[i][ep] = count[ep];
+  }
+  // Waiting: steps between an agent's own arrival and the joint arrival that ends the episode.
+  for (int i = 0; i < 2; ++i) {
+    double first = 0, last = 0, wait = 0;
+    for (int ep = 0; ep < 384; ++ep) {
+      (ep < 128 ? first : last) += ep < 128 || ep >= 256 ? steps[i][ep] / 128 : 0;
+      wait += (count[ep] - steps[i][ep]) / 384;
+    }
+    std::println("Agent {}: mean steps to own goal, episodes 1–128 {:.2f}, episodes 257–384 {:.2f}; mean wait for the other agent {:.2f}.", i, first, last,
+                 wait);
+  }
+  std::filesystem::create_directories("build");
+  auto p = dm::rl::plot_agent_returns({"agent 0", "agent 1"}, steps, 16, "steps to reach own goal", false,
+                                      "Independent Q-learning: steps to each agent's goal (16-episode average)");
+  std::println("{}.", p.subtitle_text());
+  p.size(900, 460).save("build/independent_q_agents.svg");
+}
+```
+// result_begin: markdown
+Agent 0: mean steps to own goal, episodes 1–128 5.37, episodes 257–384 2.89; mean wait for the other agent 1.42.
+Agent 1: mean steps to own goal, episodes 1–128 5.69, episodes 257–384 2.95; mean wait for the other agent 1.20.
+last 16 episodes: agent 0 3.25, agent 1 2.44.
+\image(figures/independent_q_agents.svg)
+// result_end
+\caption(Steps each of the two independent Q-learners takes to reach its own goal cell in each of the 384 training episodes (faint), with a 16-episode moving average (bold); an agent that never arrives is counted at the 20-step horizon.)
+\alttext(Two noisy curves starting at the 20-step horizon in the first few episodes, falling to about 5 steps by episode 30, then wandering between about 2.5 and 6 until episode 130 and settling between about 2 and 4 afterwards. The two agents' curves overlap closely throughout.)
+
+The two learners progress almost identically, as they should: their
+chains, rewards and schedules are the same. Over the first 128
+episodes, with a random action half of the time, agent 0 needs 5.37
+steps on average and agent 1 5.69. Over the last 128 episodes, when one action in five is random, they need 2.89 and 2.95. The shortest
+possible average from a uniform start in cells 0–3 is 2.5 steps. The
+shared reward forces waiting. On average an agent spends 1.42 (agent 0)
+and 1.20 (agent 1) steps at its goal before the other arrives and the
+episode ends. That is the coordination cost the joint-arrival bars
+above cannot show.
+
+

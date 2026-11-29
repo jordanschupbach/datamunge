@@ -100,3 +100,148 @@ int main() {
 Test accuracy 69/192. Cross-entropy 2.1788 → 1.8373.
 \image(figures/keyword_spotting.svg)
 // result_end
+
+>> What the network hears
+
+Recall per keyword says nothing about the clips themselves.
+`plot_audio_panels` shows two test clips in three views: the waveform, the
+power spectrogram (400-sample frames every 320 samples, 512-point FFT) and
+the 32-band log-mel features the CNN actually receives. Each column is titled
+with the true word and the three most probable words. The two clips are the
+test clip the model is most sure of and gets right, and the one it is most
+sure of and gets wrong.
+
+```{cpp, id=keyword_spotting_audio, file="figures/keyword_spotting_audio.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/audio_plots.hpp>
+#include <datamunge/plot/prediction_panels.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  const auto* configured = std::getenv("DATAMUNGE_SPEECH_COMMANDS_DIR");
+  const auto root = configured ? std::filesystem::path(configured)
+                               : std::filesystem::path(std::getenv("HOME")) / "projects/tflow_examples/output/datasets/speech_commands";
+  std::map<std::string, n::Tensor> clips, saved;
+  for (const auto& [k, v] : n::load_npz((root / "test.npz").string())) clips.emplace(k, v);
+  for (const auto& [k, v] : n::load_npz("build/keyword_spotting.npz")) saved.emplace(k, v);
+  const std::vector<std::string> words{"down", "go", "left", "no", "right", "stop", "up", "yes"};
+  // Test-set probabilities of the trained CNN, from the saved scores.
+  const auto s = saved.at("scores").to_vector<double>();
+  std::vector<std::vector<double>> logits;
+  for (std::size_t i = 0; i < s.size() / 8; ++i) logits.emplace_back(s.begin() + i * 8, s.begin() + (i + 1) * 8);
+  const auto p = g::class_probabilities(logits);
+  const auto label = saved.at("label").to_vector<int>();
+  // The most confident right and the most confident wrong test clip.
+  std::size_t best_right = 0, best_wrong = 0;
+  double pr = -1, pw = -1;
+  for (std::size_t i = 0; i < p.size(); ++i) {
+    const auto top = g::top_k_classes(p[i], 1)[0];
+    const double q = p[i][top];
+    if (int(top) == label[i] && q > pr) pr = q, best_right = i;
+    if (int(top) != label[i] && q > pw) pw = q, best_wrong = i;
+  }
+  const auto features = saved.at("features").to_vector<double>();  // [192, 49, 32] log mel
+  std::vector<g::AudioExample> shown;
+  for (auto i : {best_right, best_wrong}) {
+    const auto audio = n::slice_axis(clips.at("waveform"), 0, std::int64_t(i), std::int64_t(i) + 1);  // [1, 16000]
+    const auto power = n::power_spectrogram(n::stft(audio, 400, 320, 512)).to_vector<double>();      // [1, 49, 257]
+    g::AudioExample ex{audio.to_vector<double>(), {}, {}, words[label[i]], {}};
+    for (std::size_t f = 0; f < 49; ++f) {
+      ex.spectrogram.emplace_back(power.begin() + f * 257, power.begin() + (f + 1) * 257);
+      ex.mel.emplace_back(features.begin() + (i * 49 + f) * 32, features.begin() + (i * 49 + f + 1) * 32);
+    }
+    for (auto c : g::top_k_classes(p[i], 3)) ex.predictions.emplace_back(words[c], p[i][c]);
+    std::print("test clip {}: truth {}; top-3", i, ex.truth);
+    for (const auto& [w, q] : ex.predictions) std::print(" {} {:.3f}", w, q);
+    std::println("");
+    shown.push_back(std::move(ex));
+  }
+  std::filesystem::create_directories("build");
+  g::plot_audio_panels(shown, {.sample_rate = 16000, .frame_step = 320.0 / 16000, .top_db = 80,
+                               .title = "Keyword CNN: most confident right and most confident wrong test clip"})
+      .size(1200, 900).fit_panels().save_svg("build/keyword_spotting_audio.svg");
+}
+```
+// result_begin: markdown
+test clip 180: truth yes; top-3 yes 0.999 left 0.001 down 0.000
+test clip 133: truth stop; top-3 yes 0.989 left 0.009 right 0.001
+\image(figures/keyword_spotting_audio.svg)
+// result_end
+\caption(Two one-second test clips: left, test clip 180 ("yes"), classified right with probability 0.999; right, test clip 133 ("stop"), the most confidently wrong clip, called "yes" with 0.989. Rows: waveform, power spectrogram in dB (frequency bins averaged in groups of five), and the 32-band log-mel input on a range shared by both clips.)
+\alttext(Two columns of three panels. Left: a waveform with a voiced burst from about 0.25 to 0.55 seconds followed by noisy energy to about 0.8 seconds, which the spectrograms show as low-frequency bands and then a bright high-frequency patch. Right: near silence, a short burst of high-frequency energy around 0.7 seconds, and a loud voiced segment starting near 0.9 seconds that runs into the end of the clip.)
+
+The "yes" clip is a clean, centred word: a voiced part with strong
+low-frequency bands and then a broad high-frequency patch above about
+3 kHz. The "stop" clip is quite different. It is mostly silent, has a
+short high-frequency burst near 0.7 s, and its loud voiced part starts
+only about 0.1 s before the clip ends, so it is cut off. The network
+calls it "yes" with probability 0.989. A high-frequency patch is the
+clip's most prominent feature, as it is in the "yes" clip, but these
+two examples cannot show that the network relies on it. They do show
+that a probability near 1 is no guarantee for this model, which gets
+69 of the 192 test clips right.
+
+>> Which words are confused
+
+The recall plot gives one number per word. `plot_network_confusion` takes
+the saved test logits and labels and draws the Stage 1 confusion matrix.
+Each row is a true word and each column a predicted word, coloured by the
+share of that row, with counts in brackets. The table compares how often
+each word occurs with how often it is predicted.
+
+```{cpp, id=keyword_spotting_confusion, file="figures/keyword_spotting_confusion.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/classifier_figures.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::Tensor scores, label;
+  for (const auto& [k, v] : n::load_npz("build/keyword_spotting.npz")) {
+    if (k == "scores") scores = v;
+    if (k == "label") label = v;
+  }
+  const std::vector<std::string> words{"down", "go", "left", "no", "right", "stop", "up", "yes"};
+  // How often each word is predicted, against how often it occurs.
+  const auto z = scores.to_vector<double>();
+  const auto y = label.to_vector<int>();
+  std::vector<int> predicted(8, 0), actual(8, 0);
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    ++actual[y[i]];
+    ++predicted[std::max_element(z.begin() + i * 8, z.begin() + (i + 1) * 8) - (z.begin() + i * 8)];
+  }
+  std::println("| word | test clips | predicted |\n| --- | ---: | ---: |");
+  for (int k = 0; k < 8; ++k) std::println("| {} | {} | {} |", words[k], actual[k], predicted[k]);
+  std::filesystem::create_directories("build");
+  n::plot_network_confusion(scores, label, words, true)
+      .title("Keyword CNN on the 192 test clips (row-normalised)")
+      .size(760, 640)
+      .save_svg("build/keyword_spotting_confusion.svg");
+}
+```
+// result_begin: markdown
+| word | test clips | predicted |
+| --- | ---: | ---: |
+| down | 24 | 1 |
+| go | 24 | 47 |
+| left | 24 | 23 |
+| no | 24 | 24 |
+| right | 24 | 25 |
+| stop | 24 | 33 |
+| up | 24 | 5 |
+| yes | 24 | 34 |
+\image(figures/keyword_spotting_confusion.svg)
+// result_end
+\caption(Confusion matrix of the keyword CNN's arg-max predictions on the 192 test clips (24 per word): rows are true words, columns predicted words, coloured by the share of each row, with counts in brackets.)
+\alttext(An 8 by 8 grid. The diagonal is bright only for stop (0.75), yes (0.67) and go (0.58). The go column is bright in many rows: down, no and up clips are often called go. The down and up columns are almost empty, and right and left clips are spread across several columns.)
+
+The diagonal ranges from 0.75 for stop down to 0.04 for down and up,
+which are almost never predicted at all. Down is predicted for 1 clip
+and up for 5, against 24 of each. Their clips go elsewhere. Ten of the
+24 down clips are called go, and so are 7 up clips and 9 no clips. Go is
+predicted 47 times, nearly twice its 24 true clips. Stop (33 predictions) and yes (34)
+are also overused. A model at 69/192 accuracy (35.9%) thus behaves less
+like a uniformly weak classifier than like one that knows a few words
+and maps the rest onto them.
+
+

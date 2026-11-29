@@ -56,6 +56,9 @@ struct SmcStage {
     bool resampled{};           ///< Whether the particles were resampled.
     double acceptance_rate{};   ///< Mean Metropolis acceptance of the move step.
     double scale{};             ///< Proposal scale multiplier used.
+    /** @brief When resampled, the index of each new particle's parent among the previous stage's
+     *         particles (for genealogy plots); empty otherwise. */
+    std::vector<std::size_t> ancestors;
 };
 
 /// @brief Output of sequential_monte_carlo().

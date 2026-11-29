@@ -124,4 +124,61 @@ The exact two-sided factor for \(n=60\) is 1.9599 and the one-sided factor is 1.
 
 For normal data, the normal-theory upper bound covers 90% of the population in 95.0% of samples, as designed. For right-skewed lognormal data the same bound attains only 81.8% confidence because the normal model understates the upper tail. The order-statistic bound keeps its guarantee for both populations. It is more conservative, with a median content of 0.97 rather than 0.95.
 
+>> Compare the intervals
+
+Confidence, prediction and tolerance intervals are easy to confuse.
+`plot_statistical_intervals` draws all of them for one sample, under
+the observations, together with the population's true mean and its true
+central 90%.
+
+```{cpp, id=statistical-intervals, file="figures/statistical-intervals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/tolerance_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // The same 60 fills as above, from N(500, 2.5^2).
+    std::mt19937_64 random(30);
+    std::normal_distribution<double> fill(500, 2.5);
+    std::vector<double> grams(60);
+    for (auto& v : grams)
+        v = fill(random);
+    // Central 90% of the population: 500 -/+ 1.6449 x 2.5.
+    auto plot = dm::stats::plot_statistical_intervals(
+        grams, {.coverage = 0.9, .confidence = 0.95, .true_mean = 500, .true_lower = 500 - 1.644854 * 2.5,
+                .true_upper = 500 + 1.644854 * 2.5, .x_label = "Fill weight (g)"});
+    std::println("{}", plot.subtitle_text());
+    std::filesystem::create_directories("build");
+    plot.size(1000, 520).save_svg("build/statistical-intervals.svg");
+}
+```
+// result_begin: markdown
+mean 500.1, SD 2.5; red: true mean; green: true central 90%
+\image(figures/statistical-intervals.svg)
+// result_end
+\caption(The 60 fill weights (top row, mean as the large dot) with four 95% intervals: a confidence interval for the mean, a prediction interval for one further fill, the 90%/95% normal tolerance interval and the 90%/95% distribution-free tolerance interval. The red line is the true mean of 500 g; the green lines bound the true central 90% of fills, 495.9 to 504.1 g.)
+\alttext(Horizontal interval chart. The sample points spread from about 495.5 to 507.1 g. The confidence interval for the mean is narrow, 499.5 to 500.8, and contains the red line at 500. The prediction interval runs from 495.1 to 505.2, the normal tolerance interval from 495.3 to 505.0, and the distribution-free interval from 495.5 to 507.1. The three wide intervals each extend past both green lines at 495.9 and 504.1.)
+
+The confidence interval for the mean is about an eighth as wide as the
+others because it describes the average fill, not individual fills.
+Forty-nine of the 60 fills lie outside it, so it says nothing about
+how many packs are underweight. The prediction interval covers one future fill
+with 95% probability. The tolerance interval makes a stronger claim, with
+95% confidence that it covers 90% of all fills, but here it is no wider
+than the prediction interval. That is a coincidence of the levels: a
+95% prediction interval and a 90%/95% tolerance interval have similar
+factors (2.02 and 1.96) at n = 60. Both normal intervals contain the
+true central 90%, as they should most of the time. The distribution-free
+interval is simply the sample range. The one heavy fill at 507.1 g
+stretches it upward, the price of making no distributional
+assumption.
+
+
+
 [Odeh (1978)|https://doi.org/10.1080/03610917808812070] · [Howe (1969)|https://doi.org/10.1080/01621459.1969.10500999] · [Wilks (1941)|https://doi.org/10.1214/aoms/1177731788] · [Krishnamoorthy and Mathew (2009)|https://doi.org/10.1002/9780470473900] · [R tolerance|https://cran.r-project.org/package=tolerance]

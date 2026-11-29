@@ -514,6 +514,73 @@ The adaptive intervals still cover 93.1% (normalised) and 91.0% (CQR). They were
 not guaranteed to, but their scores are roughly identically distributed across
 \(x\), so the shift hardly changes the score distribution.
 
+>> Where the marginal guarantee fails
+
+`plot_conformal_intervals` takes any set of test intervals and shows
+where they miss: the band with uncovered points in red, and the
+coverage in bins of the covariate with ±2 standard errors. Here it
+shows the absolute-residual interval in ten bins of \(x\).
+
+```{cpp, id=cp-conditional, file="figures/cp-conditional.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/conformal_plots.hpp>
+
+using DF = dm::dstruct::DataFrame;
+
+DF draw(dm::random::Xoshiro256StarStar &rng, std::size_t n) {
+    std::vector<double> x(n), y(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        x[i] = rng.uniform(0.0, 10.0);
+        y[i] = 1.0 + 0.5 * x[i] + (0.2 + 0.3 * x[i]) * rng.normal(0.0, 1.0);
+    }
+    DF d;
+    d.add_column("x", x);
+    d.add_column("y", y);
+    return d;
+}
+
+int main() {
+    std::filesystem::create_directories("build");
+    // The same training, calibration and test sets as above.
+    dm::random::Xoshiro256StarStar rng(7);
+    const DF train = draw(rng, 500), cal = draw(rng, 500), test = draw(rng, 5000);
+    const auto y_cal = cal.get_column<double>("y").values();
+    const auto y_test = test.get_column<double>("y").values();
+    const auto x_test = test.get_column<double>("x").values();
+    const dm::stats::LM lm(train, "y ~ x");
+    const dm::stats::SplitConformalRegressor absolute(lm.predict(cal), y_cal, {.alpha = 0.1});
+    std::vector<double> lo, hi;
+    for (const double mu : lm.predict(test)) {
+        const auto [l, u] = absolute.predict_interval(mu);
+        lo.push_back(l), hi.push_back(u);
+    }
+    auto fig = dm::stats::plot_conformal_intervals(
+        x_test, y_test, lo, hi, {.alpha = 0.1, .bins = 10, .title = "Absolute-residual conformal interval"});
+    std::print("{}\n\n{}\n", fig.panel(0).subtitle_text(), fig.panel(1).subtitle_text());
+    fig.size(1300, 520).fit_panels().save_svg("build/cp-conditional.svg");
+}
+```
+// result_begin: markdown
+coverage 89.8% (target 90%); mean width 6.34
+
+10 bins: 69.1% to 100.0%; bars ±2 SE; red: target
+\image(figures/cp-conditional.svg)
+// result_end
+\caption(Left: the 90% absolute-residual conformal band (pale blue) for the first 600 of the 5000 test points, with covered points in grey and misses in red. Right: coverage of all 5000 test points in ten equal-width bins of x, with ±2 binomial standard errors and the 90% target (red line).)
+\alttext(Left: a straight band of constant width rising from about −2 to 4 at x = 0 to about 3 to 9 at x = 10. The grey points fan out from a tight strip near x = 0 to a wide spread near x = 10. Red points, the misses, appear only from x ≈ 3 on, and become dense above and below the band beyond x = 8. Right: coverage is 1.0 in the first three bins and falls steadily, through 0.92 in the bin centred at 5.5, to 0.69 in the last bin; the error bars widen as coverage falls.)
+
+The marginal coverage is 89.8%, as guaranteed. The bins show what
+lies behind that number. Not one of the test points with \(x<3\) falls
+outside the interval. Coverage then declines steadily, crossing the
+target near \(x=5.5\) and reaching 69.1% for \(x\ge 9\), where almost
+one point in three is missed. The ±2 SE bars exclude 90% in every bin
+except the one centred at 5.5, so this is not sampling noise. A single
+constant-width band cannot match noise whose spread grows sixteenfold;
+it averages over-coverage on the left against under-coverage on the
+right. The normalised and CQR intervals above adapt their width and
+spread the coverage evenly.
+
+
 > Checking the theory
 
 >> The exact marginal coverage
@@ -913,6 +980,96 @@ Class-conditional calibration computes one threshold per species from about 23
 to 50 calibration penguins each. It brings every species to 91.1–91.6%, at a
 cost of slightly larger sets (1.011 on average) and some two-species sets
 (3.9%).
+
+>> Set sizes and class coverage
+
+`plot_conformal_sets` summarizes prediction sets from one or more
+conformal classifiers: how often a set holds 0, 1, 2 or 3 species, and
+the coverage within each true species. The evaluations are pooled over
+the same 500 splits as above.
+
+```{cpp, id=cp-sets, file="figures/cp-sets.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/conformal_plots.hpp>
+
+using DF = dm::dstruct::DataFrame;
+using Evaluation = dm::stats::SplitConformalClassifier::Evaluation;
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto all = dm::datasets::penguins();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < all.nrows(); ++i)
+        if (all.optional_double_at("bill_length_mm", i) && all.optional_double_at("bill_depth_mm", i))
+            keep.push_back(i);
+    const DF data = all.take_rows(keep);
+    const std::size_t n = data.nrows(), third = n / 3;
+    const std::vector<std::pair<std::string, dm::stats::ConformalClassifierOptions>> methods{
+        {"LAC", {.alpha = 0.1, .score = "lac"}},
+        {"APS", {.alpha = 0.1, .score = "aps"}},
+        {"LAC, class-conditional", {.alpha = 0.1, .score = "lac", .class_conditional = true}}};
+    // Pool the evaluations over the same 500 random splits as above.
+    std::vector<Evaluation> pooled(methods.size());
+    for (auto& e : pooled) e.size_counts.assign(4, 0), e.class_coverage.assign(3, 0.0);
+    dm::random::Xoshiro256StarStar rng(21);
+    const int reps = 500;
+    std::vector<std::string> classes;
+    for (int r = 0; r < reps; ++r) {
+        std::vector<std::size_t> idx(n);
+        std::iota(idx.begin(), idx.end(), 0);
+        for (std::size_t i = n - 1; i > 0; --i)
+            std::swap(idx[i], idx[std::size_t(rng.uniform(0.0, 1.0) * double(i + 1))]);
+        const DF train = data.take_rows({idx.begin(), idx.begin() + long(third)});
+        const DF cal = data.take_rows({idx.begin() + long(third), idx.begin() + long(2 * third)});
+        const DF test = data.take_rows({idx.begin() + long(2 * third), idx.end()});
+        const dm::stats::NaiveBayesClassifier nb(train, "species ~ bill_length_mm + bill_depth_mm");
+        classes = nb.classes();
+        const auto pc = nb.predict_detail(cal), pt = nb.predict_detail(test);
+        const auto yc = cal.get_column<std::string>("species").values();
+        const auto yt = test.get_column<std::string>("species").values();
+        for (std::size_t m = 0; m < methods.size(); ++m) {
+            const auto ev = dm::stats::SplitConformalClassifier(pc.probability, yc, classes, methods[m].second)
+                                .evaluate(pt.probability, yt);
+            auto& p = pooled[m];
+            p.coverage += ev.coverage / reps, p.average_set_size += ev.average_set_size / reps;
+            p.empty_rate += ev.empty_rate / reps;
+            for (std::size_t s = 0; s < ev.size_counts.size(); ++s) p.size_counts[s] += ev.size_counts[s];
+            for (std::size_t c = 0; c < 3; ++c) p.class_coverage[c] += ev.class_coverage[c] / reps;
+        }
+    }
+    std::vector<std::string> names;
+    for (const auto& m : methods) names.push_back(m.first);
+    std::println("| Method | Coverage | Mean size | Empty | {} | {} | {} |", classes[0], classes[1], classes[2]);
+    std::println("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t m = 0; m < methods.size(); ++m)
+        std::println("| {} | {:.3f} | {:.3f} | {:.3f} | {:.3f} | {:.3f} | {:.3f} |", names[m], pooled[m].coverage,
+                     pooled[m].average_set_size, pooled[m].empty_rate, pooled[m].class_coverage[0],
+                     pooled[m].class_coverage[1], pooled[m].class_coverage[2]);
+    auto fig = dm::stats::plot_conformal_sets(pooled, names, classes, 0.1);
+    fig.size(1300, 520).fit_panels().save_svg("build/cp-sets.svg");
+}
+```
+// result_begin: markdown
+| Method | Coverage | Mean size | Empty | Adelie | Chinstrap | Gentoo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LAC | 0.905 | 0.946 | 0.056 | 0.955 | 0.774 | 0.919 |
+| APS | 0.906 | 1.390 | 0.061 | 0.936 | 0.816 | 0.918 |
+| LAC, class-conditional | 0.912 | 1.011 | 0.028 | 0.911 | 0.916 | 0.911 |
+\image(figures/cp-sets.svg)
+// result_end
+\caption(Prediction sets for the penguins at α = 0.1, pooled over 500 random splits: LAC (blue), APS (red) and class-conditional LAC (green). Left: share of test penguins whose set holds 0, 1, 2 or 3 species. Right: coverage among penguins of each true species, with the 90% target (black line).)
+\alttext(Left: LAC and class-conditional LAC put about 94% and 93% of penguins in singleton sets; APS splits between singletons (49%) and pairs (45%). Empty sets are 5.6% for LAC, 6.1% for APS and 2.8% for class-conditional LAC; three-species sets do not occur. Right: for Adélie, LAC covers 95.5%, APS 93.6%, class-conditional 91.1%. For Chinstrap, LAC is lowest at 77.4% and APS 81.6%, both below the line, while class-conditional reaches 91.6%. For Gentoo all three are near 92%.)
+
+The left panel shows the cost of each score. LAC and its
+class-conditional version almost always return one species. APS returns
+a pair for 45% of penguins, about the same 90% coverage bought with
+sets 47% larger on average (1.39 against 0.95). The right panel shows
+what the marginal 90% hides: plain LAC under-covers Chinstraps (77.4%)
+and over-covers Adélies (95.5%), and APS narrows that gap only to
+81.6%. Calibrating each species separately puts all three within 91.1%
+to 91.6%. It needs only 3.9% two-species sets to do so, compared with
+APS's 45%.
+
 
 > Conclusion
 

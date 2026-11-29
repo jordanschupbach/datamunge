@@ -81,3 +81,52 @@ Use `tensor_smooth()` to evaluate the interaction alone, and `predict()`
 for the response including the main effects.
 
 [Wood, Low-Rank Scale-Invariant Tensor Product Smooths|https://doi.org/10.1111/j.1541-0420.2006.00574.x]
+
+> Draw every term
+
+The term panel shows the two linear main effects and the tensor interaction as
+filled contours over the observed time × depth grid. Under the flexible time
+penalty, the interaction carries the sine in time with an amplitude that
+changes sign across depth.
+
+```{cpp, id=tensor-gam-terms, file="figures/tensor_gam_terms.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/smoother_plots.hpp>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    std::vector<double> time, depth, response, observed_time, observed_response;
+    constexpr double slice = .875;
+    for (int i = 0; i <= 8; ++i)
+        for (int j = 0; j <= 8; ++j) {
+            const auto t = i / 8., d = j / 8.;
+            const auto y = 2 + .3*t - .6*d + (d - .5)*std::sin(2*std::numbers::pi*t)
+                         + .04*std::cos(2*i + j);
+            time.push_back(t);
+            depth.push_back(d);
+            response.push_back(y);
+            if (d == slice) {
+                observed_time.push_back(t);
+                observed_response.push_back(y);
+            }
+        }
+
+    const stats::GAMOptions options{
+        .smooths = {{0}, {0}},
+        .tensor_smooths = {{{{0, 7, .01}, {1, 5, 6}}}},
+    };
+    const auto fit = stats::fit_gam(response, {time, depth}, options);
+    std::filesystem::create_directories("build");
+    stats::plot_gam_terms(fit, {"time", "depth"}).save_svg("build/tensor_gam_terms.svg");
+    std::println("The interaction uses {:.1f} effective degrees of freedom.", fit.tensor_edf(0));
+}
+```
+// result_begin: markdown
+The interaction uses 5.8 effective degrees of freedom.
+\image(figures/tensor_gam_terms.svg)
+// result_end
+\caption(Linear time and depth effects, with partial residuals and bands, and the fitted tensor interaction as filled contours (time penalty 0.01, depth penalty 6).)
+\alttext(Two panels show straight lines for time (rising) and depth (falling). The third panel is a filled contour plot over time and depth. Its colours alternate along time like a sine wave, and the pattern reverses from shallow to deep.)

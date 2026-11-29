@@ -479,6 +479,224 @@ int main() {
 \image(figures/cnn_cifar10_confusion.svg)
 // result_end
 
+>> Top-3 predictions on the first test images
+
+The confusion matrix counts only the top-1 class. `plot_top_k_predictions`
+shows the three most probable classes for individual test images, with the
+softmax probability of each. The first eight official test images are
+shown, without selection. The line under the title gives the top-1 and
+top-3 accuracy over all 10000.
+
+```{cpp, id=cnn_cifar10_top_k, file="figures/cnn_cifar10_top_k.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/prediction_panels.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  std::filesystem::path cache;
+  if (const auto* p = std::getenv("DATAMUNGE_DATA_DIR")) cache = p;
+  else if (const auto* p = std::getenv("XDG_CACHE_HOME")) cache = std::filesystem::path(p) / "datamunge/datasets";
+  else cache = std::filesystem::path(std::getenv("HOME")) / ".cache/datamunge/datasets";
+  const auto test = n::load_cifar10((cache / "cifar10").string(), "test");
+  // Logits of the selected network on all 10000 official test images, saved by the training block.
+  n::Tensor logits, truth;
+  for (const auto& [k, v] : n::load_npz("build/cnn_cifar10_confusion.npz")) {
+    if (k == "logits") logits = v;
+    if (k == "truth") truth = v;
+  }
+  const auto z = logits.to_vector<double>();
+  std::vector<std::vector<double>> rows;
+  for (std::size_t i = 0; i < 10000; ++i) rows.emplace_back(z.begin() + i * 10, z.begin() + (i + 1) * 10);
+  const auto probabilities = g::class_probabilities(rows);
+  const auto labels = truth.to_vector<int>();
+  const auto pixels = test.images.to_vector<double>();  // [10000, 32, 32, 3] on [0, 1]
+  std::vector<g::SheetImage> images;
+  for (std::size_t i = 0; i < 10000; ++i)
+    images.push_back({32, 32, 3, std::vector<double>(pixels.begin() + i * 3072, pixels.begin() + (i + 1) * 3072), ""});
+  const std::vector<std::string> names{"airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"};
+  for (auto i : g::select_predictions(probabilities, labels, 8, g::PredictionSelection::First)) {
+    const auto t = g::top_k_classes(probabilities[i], 3);
+    std::println("{}: true {}; top-3 {} {:.2f}, {} {:.2f}, {} {:.2f}", i, names[labels[i]], names[t[0]], probabilities[i][t[0]], names[t[1]],
+                 probabilities[i][t[1]], names[t[2]], probabilities[i][t[2]]);
+  }
+  std::filesystem::create_directories("build");
+  g::plot_top_k_predictions(images, probabilities, labels,
+                            {.class_names = names, .k = 3, .count = 8, .columns = 4, .select = g::PredictionSelection::First, .title = "First eight CIFAR-10 test images: top-3 classes"})
+      .save_svg("build/cnn_cifar10_top_k.svg");
+}
+```
+// result_begin: markdown
+0: true cat; top-3 cat 0.79, dog 0.10, frog 0.09
+1: true ship; top-3 automobile 0.57, ship 0.43, airplane 0.00
+2: true ship; top-3 ship 0.52, airplane 0.41, automobile 0.03
+3: true airplane; top-3 ship 0.47, airplane 0.31, automobile 0.19
+4: true frog; top-3 frog 0.92, bird 0.04, cat 0.02
+5: true frog; top-3 frog 0.68, cat 0.14, dog 0.10
+6: true automobile; top-3 automobile 0.70, cat 0.16, dog 0.06
+7: true frog; top-3 bird 0.37, deer 0.23, frog 0.21
+\image(figures/cnn_cifar10_top_k.svg)
+// result_end
+\caption(The first eight official CIFAR-10 test images with the selected network's three most probable classes and softmax probabilities. Green: the true class; red: a wrong top-1 class. Images whose top-1 class is wrong are marked "(missed)".)
+\alttext(Eight small colour photographs in two rows, each beside three horizontal bars labelled with class names. Five have a green top bar: a cat, a ship, two frogs and a car. Three have a red top bar: a ship called automobile, an airplane called ship, and a frog called bird.)
+
+Five of the eight are right at top-1 (73.2% over all 10000). All three errors keep the true class in the top three. The ship
+called automobile has ship second at 0.43, the airplane called ship has
+airplane second at 0.31, and the green frog called bird has frog third
+at 0.21. That fits the overall gap between top-1 accuracy (73.2%) and
+top-3 accuracy (93.7%). Many errors are near misses between a few
+plausible classes. The probabilities also show how sure each answer is.
+The second frog is right at 0.68, and the second ship is right at
+only 0.52, against 0.41 for airplane.
+
+
+>> The most confidently wrong test images
+
+The same panel can select the misclassified images whose wrong top-1
+class has the highest probability. These are the network's most confident
+errors, not a random sample of its mistakes.
+
+```{cpp, id=cnn_cifar10_most_confused, file="figures/cnn_cifar10_most_confused.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/prediction_panels.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  std::filesystem::path cache;
+  if (const auto* p = std::getenv("DATAMUNGE_DATA_DIR")) cache = p;
+  else if (const auto* p = std::getenv("XDG_CACHE_HOME")) cache = std::filesystem::path(p) / "datamunge/datasets";
+  else cache = std::filesystem::path(std::getenv("HOME")) / ".cache/datamunge/datasets";
+  const auto test = n::load_cifar10((cache / "cifar10").string(), "test");
+  // Logits of the selected network on all 10000 official test images, saved by the training block.
+  n::Tensor logits, truth;
+  for (const auto& [k, v] : n::load_npz("build/cnn_cifar10_confusion.npz")) {
+    if (k == "logits") logits = v;
+    if (k == "truth") truth = v;
+  }
+  const auto z = logits.to_vector<double>();
+  std::vector<std::vector<double>> rows;
+  for (std::size_t i = 0; i < 10000; ++i) rows.emplace_back(z.begin() + i * 10, z.begin() + (i + 1) * 10);
+  const auto probabilities = g::class_probabilities(rows);
+  const auto labels = truth.to_vector<int>();
+  const auto pixels = test.images.to_vector<double>();  // [10000, 32, 32, 3] on [0, 1]
+  std::vector<g::SheetImage> images;
+  for (std::size_t i = 0; i < 10000; ++i)
+    images.push_back({32, 32, 3, std::vector<double>(pixels.begin() + i * 3072, pixels.begin() + (i + 1) * 3072), ""});
+  const std::vector<std::string> names{"airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"};
+  // Confidence of the wrong top-1 among all misclassified images, and the most common confusions there.
+  const auto wrong = g::select_predictions(probabilities, labels, 10000, g::PredictionSelection::MostConfused);
+  std::size_t above90 = 0;
+  for (auto i : wrong) above90 += probabilities[i][g::top_k_classes(probabilities[i], 1)[0]] > 0.9;
+  std::println("{} of 10000 test images misclassified; {} of them with top-1 probability above 0.9.", wrong.size(), above90);
+  for (std::size_t q = 0; q < 8; ++q) {
+    const auto i = wrong[q];
+    const auto t = g::top_k_classes(probabilities[i], 3);
+    std::println("{}: true {} (p = {:.3f}, rank {}); predicted {} {:.3f}", i, names[labels[i]], probabilities[i][labels[i]],
+                 std::find(t.begin(), t.end(), std::size_t(labels[i])) == t.end() ? std::string(">3") : std::to_string(std::find(t.begin(), t.end(), std::size_t(labels[i])) - t.begin() + 1),
+                 names[t[0]], probabilities[i][t[0]]);
+  }
+  std::filesystem::create_directories("build");
+  g::plot_top_k_predictions(images, probabilities, labels,
+                            {.class_names = names, .k = 3, .count = 8, .columns = 4, .select = g::PredictionSelection::MostConfused, .title = "Most confidently wrong CIFAR-10 test images"})
+      .save_svg("build/cnn_cifar10_most_confused.svg");
+}
+```
+// result_begin: markdown
+2683 of 10000 test images misclassified; 99 of them with top-1 probability above 0.9.
+7559: true ship (p = 0.007, rank 2); predicted automobile 0.992
+6930: true bird (p = 0.008, rank 2); predicted airplane 0.992
+9960: true bird (p = 0.010, rank 2); predicted airplane 0.989
+6832: true automobile (p = 0.011, rank 2); predicted truck 0.985
+7892: true automobile (p = 0.015, rank 2); predicted truck 0.985
+4590: true truck (p = 0.000, rank >3); predicted bird 0.985
+7112: true bird (p = 0.014, rank 2); predicted airplane 0.984
+2532: true airplane (p = 0.007, rank 2); predicted automobile 0.983
+\image(figures/cnn_cifar10_most_confused.svg)
+// result_end
+\caption(The eight misclassified test images with the highest wrong top-1 probability, out of 2683 errors on 10000 test images, with the three most probable classes. Green: the true class, when it is among the three.)
+\alttext(Eight colour photographs, each with a long red top bar near 0.98 or 0.99. They include a ship called automobile, three birds in flight against pale sky called airplane, two cars called truck, a truck called bird and a dark airplane image called automobile. Seven show a short green bar at about 0.01 for the true class in second place.)
+
+The most confident errors are confident indeed. Each puts 0.983 to
+0.992 on a wrong class, and 99 of the 2683 errors put more than 0.9 on
+it. The pairs are mostly visually close. Three birds in flight against
+pale sky are called airplane, and two cars are called truck. In seven of
+the eight the true class is second, with probability 0.007 to 0.015. The
+one exception is a truck called bird, where the true class gets less
+than 0.001 and is not in the top three. High softmax probability is
+therefore not a guarantee of a correct label for this network. The
+calibration of these probabilities is a separate question that this
+panel does not answer.
+
+
+>> Are the probabilities calibrated?
+
+The confident errors above raise the question of whether the softmax
+probabilities mean what they say. `plot_network_calibration` takes the
+saved test logits and labels and draws the Stage 1 reliability diagram of
+top-label confidence. Images are binned by the probability of the
+predicted class, and the share actually correct in each bin is plotted
+against the mean confidence there. The table lists the same bins.
+
+```{cpp, id=cnn_cifar10_calibration, file="figures/cnn_cifar10_calibration.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/classifier_figures.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::Tensor logits, truth;
+  for (const auto& [k, v] : n::load_npz("build/cnn_cifar10_confusion.npz")) {
+    if (k == "logits") logits = v;
+    if (k == "truth") truth = v;
+  }
+  const auto t = n::top_label_confidence(logits, truth);
+  const auto curve = dm::stats::calibration_curve(t.correct, t.confidence, 10);
+  // Ten equal-width confidence bins; only nonempty bins are listed.
+  std::println("| images | mean confidence | accuracy | gap |\n| ---: | ---: | ---: | ---: |");
+  for (std::size_t b = 0; b < curve.count.size(); ++b)
+    std::println("| {} | {:.3f} | {:.3f} | {:+.3f} |", curve.count[b], curve.mean_predicted[b], curve.observed[b], curve.observed[b] - curve.mean_predicted[b]);
+  std::println("\nECE {:.4f}; Brier score of the top-label outcome {:.4f}.", curve.ece, curve.brier);
+  auto plot = n::plot_network_calibration(logits, truth, "CIFAR-10 CNN", 10);
+  std::println("\n{}; {}.", plot.subtitle_text(), plot.legend_entries()[0].label);
+  std::filesystem::create_directories("build");
+  plot.title("Top-label reliability on the 10000 test images").size(760, 560).save_svg("build/cnn_cifar10_calibration.svg");
+}
+```
+// result_begin: markdown
+| images | mean confidence | accuracy | gap |
+| ---: | ---: | ---: | ---: |
+| 5 | 0.185 | 0.000 | -0.185 |
+| 211 | 0.269 | 0.265 | -0.004 |
+| 745 | 0.355 | 0.358 | +0.003 |
+| 1147 | 0.452 | 0.480 | +0.029 |
+| 1228 | 0.548 | 0.564 | +0.016 |
+| 1142 | 0.651 | 0.653 | +0.002 |
+| 1147 | 0.751 | 0.783 | +0.032 |
+| 1416 | 0.852 | 0.880 | +0.028 |
+| 2959 | 0.963 | 0.967 | +0.004 |
+
+ECE 0.0147; Brier score of the top-label outcome 0.1495.
+
+CIFAR-10 CNN: accuracy 73.2%, mean confidence 0.717; CIFAR-10 CNN: ECE 0.015.
+\image(figures/cnn_cifar10_calibration.svg)
+// result_end
+\caption(Share of test images classified correctly against the mean top-label softmax probability, in ten equal-width confidence bins, with Wilson 95% intervals and the diagonal of perfect calibration; the histogram underneath shows how the 10000 confidences are spread.)
+\alttext(A blue reliability curve that lies on or just above the grey diagonal from a confidence of about 0.27 to 0.96, with one far-off point at confidence 0.19 and accuracy 0 that has a very wide interval. The histogram underneath rises towards the right, with its tallest bar near confidence 1.)
+
+Unlike the large networks studied by Guo et al. (2017), this small CNN
+is not overconfident. Its mean confidence is 0.717 against an accuracy
+of 73.2%, and the expected calibration error is 0.015. In every bin
+from confidence 0.3 upwards, accuracy is equal to or slightly above
+confidence, by at most 0.032, so it is if anything a little
+underconfident. The only large gap is the lowest bin, where 5 images
+with mean confidence 0.185 are all wrong. Five images are too few to
+matter, as the width of its interval shows. The 2959 images with
+confidence above 0.9 are right 96.7% of the time. The confident errors
+in the panel above are therefore the expected few percent of a
+well-calibrated top bin, not a sign of systematic overconfidence.
+
+
 > Conclusion
 
 The input preview preserves RGB channels, and the seeded crop check establishes padding

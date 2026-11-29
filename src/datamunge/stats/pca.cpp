@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/linalg/eigen.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/stats/pca.hpp>
 #include <iomanip>
 #include <iostream>
@@ -28,14 +29,7 @@ double finite_value(long double value) {
 }
 
 /// @brief Six plotting colours, recycled in external-group lexical order.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235},
-    {220, 38, 38},
-    {22, 163, 74},
-    {217, 119, 6},
-    {124, 58, 237},
-    {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Copies distinct external group strings in lexical order.
 /// @param labels Borrowed fitted-row labels.
@@ -338,7 +332,7 @@ graphics::RPlot PCA::plot_scores(
       ys.push_back(scores_(i, component_y));
     }
     plot.points(
-        xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        xs, ys, groups[g], graphics::class_color(g));
   }
 
   const auto         ratio = explained_variance_ratio();

@@ -170,6 +170,341 @@ Maximum actual information/KF state difference 5.684341886081e-14; minimum symme
 \caption(Actual causal and full-sequence smoothed estimates on the original linear observations.)
 \alttext(Truth, observations, filtered and smoothed positions are displayed, with computed realized MSE and covariance diagnostics kept distinct.)
 
+>> Tracks with uncertainty: the unobserved velocity
+
+Only position is measured, so the velocity estimate shows best how
+uncertainty shrinks. `filter_track` takes one coordinate and its
+standard deviation from a state sequence, and `plot_filter_track` draws
+the predicted, filtered and smoothed velocity with ±2 sd bands over the
+true velocity 2. The predicted states come from rerunning the same
+filter step by step with `kalman_capture_step`.
+
+```{cpp, id=kalman_velocity_track, file="figures/kalman_velocity_track.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/filter/filter_plots.hpp>
+
+namespace f = dm::filter;
+const std::vector<std::vector<double>> F{{1, 1}, {0, 1}}, H{{1, 0}}, Q{{.01, 0}, {0, .01}}, R{{4}};
+
+// The linear study's model, rerun step by step to keep the predicted states.
+struct Run {
+  f::KalmanStudyData data = f::kalman_demo_data();
+  f::KalmanFamilyStudy study = f::kalman_family_study(data);
+  std::vector<f::KalmanState> predicted, filtered;
+  Run() {
+    f::KalmanFilter k(F, H, Q, R, {0, 0}, {{100, 0}, {0, 100}});
+    for (const auto& z : data.linear_measurements) {
+      const auto s = f::kalman_capture_step(k, z);
+      predicted.push_back(s.predicted), filtered.push_back(s.filtered);
+    }
+    double diff = 0;
+    for (std::size_t i = 0; i < filtered.size(); ++i)
+      for (int r = 0; r < 2; ++r) diff = std::max(diff, std::abs(filtered[i].x[r] - study.linear.filtered[i].x[r]));
+    std::println("Step-by-step rerun matches the study's filtered states to {:.1e}.\n", diff);
+  }
+};
+
+int main() {
+  Run r;
+  const std::vector<double> truth(r.filtered.size(), 2.0);  // true velocity
+  auto p = f::plot_filter_track({f::filter_track("predicted", r.predicted, 1), f::filter_track("filtered", r.filtered, 1),
+                                 f::filter_track("smoothed", r.study.linear.smoothed, 1)},
+                                {.truth = truth, .y_range = {-4, 8}, .y_label = "velocity", .title = "Velocity: predicted, filtered and RTS-smoothed (±2 sd)"});
+  std::println("{}.", p.subtitle_text());
+  for (std::size_t i : {0, 1, 2, 4, 9, 49})
+    std::println("Step {}: filtered velocity {:.3f} ± {:.3f}; smoothed {:.3f} ± {:.3f}.", i + 1, r.filtered[i].x[1], 2 * std::sqrt(r.filtered[i].P[1][1]),
+                 r.study.linear.smoothed[i].x[1], 2 * std::sqrt(r.study.linear.smoothed[i].P[1][1]));
+  std::filesystem::create_directories("build");
+  p.save_svg("build/kalman_velocity_track.svg");
+}
+```
+// result_begin: markdown
+Step-by-step rerun matches the study's filtered states to 0.0e+00.
+
+RMSE (share inside ±2 sd): predicted 0.49 (100%), filtered 0.401 (100%), smoothed 0.09 (100%).
+Step 1: filtered velocity 0.441 ± 14.282; smoothed 1.919 ± 0.464.
+Step 2: filtered velocity 3.565 ± 5.054; smoothed 1.916 ± 0.423.
+Step 3: filtered velocity 2.905 ± 2.711; smoothed 1.914 ± 0.385.
+Step 5: filtered velocity 2.011 ± 1.276; smoothed 1.923 ± 0.323.
+Step 10: filtered velocity 1.784 ± 0.586; smoothed 2.014 ± 0.260.
+Step 50: filtered velocity 2.113 ± 0.508; smoothed 2.113 ± 0.508.
+\image(figures/kalman_velocity_track.svg)
+// result_end
+\caption(Velocity estimates of the linear fifty-step study (only position is measured; true velocity 2, black): predicted (blue), filtered (red) and RTS-smoothed (green), each with a ±2 sd band. Values outside −4 to 8 are drawn at the edge of the window.)
+\alttext(Three lines with shaded bands around a flat black line at 2. In the first five steps the blue and red bands are very wide, reaching the edges of the window, and the blue and red lines jump between 0 and about 3.6. From about step 8 all three lines stay close to 2 inside narrow bands of roughly ±0.5. The green smoothed line is almost flat at 2 from the first step, inside the narrowest band.)
+
+Velocity is never measured. The filter learns it from differences of
+noisy positions. At step 1 the filtered velocity is 0.441 ± 14.282
+(±2 sd), essentially the prior. Two measurements later it is
+2.905 ± 2.711, and by step 10 it is 1.784 ± 0.586. The model
+lets the velocity change only through the process noise Q, so the
+predicted velocity is the previous filtered value with a slightly wider
+band: the blue line is the red one shifted by a step. The smoother sees
+the whole sequence. At step 1 it already gives 1.919 ± 0.464, and its
+RMSE against the true velocity is 0.09, against 0.401 filtered and
+0.49 predicted. At step 50 both coincide, at 2.113 ± 0.508, because no
+later data remain. The truth lies inside the ±2 sd band at all 50 steps
+for all three estimates. That is consistent with the bands, but with a
+constant truth and strongly correlated errors it is weak evidence; the
+innovation checks below are sharper.
+
+
+>> Innovation diagnostics
+
+If the model is right, the innovations ν = z − H x̂ (the measurement
+minus its prediction) are independent, zero-mean and have covariance
+S = H P Hᵀ + R. `kalman_innovations` computes them from the predicted
+states, and `plot_innovations` checks the three properties: the
+innovations against ±2√S, their autocorrelation, and the normalized
+innovation squared νᵀS⁻¹ν, which is χ² with one degree of freedom
+here, against its per-step and time-averaged 95% limits.
+
+```{cpp, id=kalman_innovations, file="figures/kalman_innovations.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/filter/filter_plots.hpp>
+
+namespace f = dm::filter;
+const std::vector<std::vector<double>> F{{1, 1}, {0, 1}}, H{{1, 0}}, Q{{.01, 0}, {0, .01}}, R{{4}};
+
+// The linear study's model, rerun step by step to keep the predicted states.
+struct Run {
+  f::KalmanStudyData data = f::kalman_demo_data();
+  f::KalmanFamilyStudy study = f::kalman_family_study(data);
+  std::vector<f::KalmanState> predicted, filtered;
+  Run() {
+    f::KalmanFilter k(F, H, Q, R, {0, 0}, {{100, 0}, {0, 100}});
+    for (const auto& z : data.linear_measurements) {
+      const auto s = f::kalman_capture_step(k, z);
+      predicted.push_back(s.predicted), filtered.push_back(s.filtered);
+    }
+    double diff = 0;
+    for (std::size_t i = 0; i < filtered.size(); ++i)
+      for (int r = 0; r < 2; ++r) diff = std::max(diff, std::abs(filtered[i].x[r] - study.linear.filtered[i].x[r]));
+    std::println("Step-by-step rerun matches the study's filtered states to {:.1e}.\n", diff);
+  }
+};
+
+int main() {
+  Run r;
+  const auto in = f::kalman_innovations(r.predicted, r.data.linear_measurements, H, R);
+  const auto nis = f::normalized_innovation_squared(in);
+  std::println("Innovation variance S: step 1 {:.2f}, step 5 {:.3f}, step 50 {:.3f}.", in.S[0][0][0], in.S[4][0][0], in.S[49][0][0]);
+  const auto big = std::ranges::max_element(nis) - nis.begin();
+  std::println("Largest NIS {:.3f} at step {} (innovation {:.3f}).", nis[big], big + 1, in.nu[big][0]);
+  // The same check with a misspecified model: measurement variance assumed 1 instead of 4.
+  std::vector<f::KalmanState> pred;
+  f::KalmanFilter k(F, H, Q, {{1}}, {0, 0}, {{100, 0}, {0, 100}});
+  for (const auto& z : r.data.linear_measurements) pred.push_back(f::kalman_capture_step(k, z).predicted);
+  const auto wrong = f::normalized_innovation_squared(f::kalman_innovations(pred, r.data.linear_measurements, H, {{1}}));
+  double mw = 0;
+  for (double q : wrong) mw += q / wrong.size();
+  std::println("With R = 1 assumed instead of 4, the mean NIS is {:.3f}.", mw);
+  auto l = f::plot_innovations(in, 15, "Innovations of the linear filter");
+  for (std::size_t p = 0; p < 3; ++p) std::println("{}.", l.panel(p).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/kalman_innovations.svg");
+}
+```
+// result_begin: markdown
+Step-by-step rerun matches the study's filtered states to 0.0e+00.
+
+Innovation variance S: step 1 204.01, step 5 9.851, step 50 5.513.
+Largest NIS 5.269 at step 25 (innovation -5.390).
+With R = 1 assumed instead of 4, the mean NIS is 2.820.
+49 of 50 inside ±2√S (98%).
+no lag outside ±0.277.
+mean 0.74 (95% range 0.647 to 1.428); 1 of 50 above 5.024.
+\image(figures/kalman_innovations.svg)
+// result_end
+\caption(Innovation diagnostics of the linear filter on the fifty-step study. Left: each innovation with its ±2√S band. Middle: autocorrelation of the standardized innovations at lags 1 to 15 with ±1.96/√50 bounds (red). Right: normalized innovation squared with the per-step 95% χ²(1) limits (red), the 95% range of the 50-step average (green band) and the observed average (green line).)
+\alttext(Left: the band starts at about ±29 and narrows within ten steps to about ±5; the innovations scatter between about −5 and 4 inside it. Middle: fifteen bars between about −0.23 and 0.15, all inside red lines at ±0.28. Right: most points lie below 1; one point near 5.3 at step 25 is above the upper red line near 5.0; the green average line at about 0.74 lies inside the green band from about 0.65 to 1.43.)
+
+The innovations pass all three checks. 49 of the 50 lie inside ±2√S;
+the exception is step 25, with innovation −5.390 and NIS 5.269, just
+above the per-step limit of 5.024. With 50 steps, one such point is what
+the 95% limit leads one to expect. No autocorrelation up to lag 15
+leaves ±0.277, so the filter is not leaving predictable structure in
+the measurements. The average NIS is 0.74, inside the 95% range
+0.647 to 1.428 for fifty independent χ²(1) values. It is in the lower
+half, so the filter is, if anything, slightly cautious. The band in the
+left panel also shows how fast the prior is forgotten: S is 204.01 at
+step 1, 9.851 at step 5 and 5.513 at step 50, just above the
+measurement variance 4. The test has power. Assuming a measurement
+variance of 1 instead of the true 4 makes the filter overconfident,
+and the mean NIS rises to 2.820, far above the upper limit.
+
+
+>> Covariance ellipses
+
+The bands above show one coordinate at a time. The update acts on the
+joint distribution of position and velocity. `state_ellipse` takes two
+coordinates of a state, and `plot_covariance_ellipses` draws 95%
+ellipses. On the left the measurement of position alone is a vertical
+band. On the right, every second filtered ellipse from step 4 to step
+16 is drawn, with their centres joined.
+
+```{cpp, id=kalman_ellipses, file="figures/kalman_ellipses.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/filter/filter_plots.hpp>
+
+namespace f = dm::filter;
+const std::vector<std::vector<double>> F{{1, 1}, {0, 1}}, H{{1, 0}}, Q{{.01, 0}, {0, .01}}, R{{4}};
+
+// The linear study's model, rerun step by step to keep the predicted states.
+struct Run {
+  f::KalmanStudyData data = f::kalman_demo_data();
+  f::KalmanFamilyStudy study = f::kalman_family_study(data);
+  std::vector<f::KalmanState> predicted, filtered;
+  Run() {
+    f::KalmanFilter k(F, H, Q, R, {0, 0}, {{100, 0}, {0, 100}});
+    for (const auto& z : data.linear_measurements) {
+      const auto s = f::kalman_capture_step(k, z);
+      predicted.push_back(s.predicted), filtered.push_back(s.filtered);
+    }
+    double diff = 0;
+    for (std::size_t i = 0; i < filtered.size(); ++i)
+      for (int r = 0; r < 2; ++r) diff = std::max(diff, std::abs(filtered[i].x[r] - study.linear.filtered[i].x[r]));
+    std::println("Step-by-step rerun matches the study's filtered states to {:.1e}.\n", diff);
+  }
+};
+
+int main() {
+  Run r;
+  const std::size_t k = 2;  // step 3
+  const auto& pr = r.predicted[k];
+  const auto& po = r.filtered[k];
+  const double z = r.data.linear_measurements[k][0];
+  const auto corr = [](const f::KalmanState& s) { return s.P[0][1] / std::sqrt(s.P[0][0] * s.P[1][1]); };
+  std::println("Step 3: measurement {:.3f}; predicted ({:.3f}, {:.3f}), sd ({:.3f}, {:.3f}), correlation {:.3f}.", z, pr.x[0], pr.x[1], std::sqrt(pr.P[0][0]),
+               std::sqrt(pr.P[1][1]), corr(pr));
+  std::println("Step 3: filtered ({:.3f}, {:.3f}), sd ({:.3f}, {:.3f}), correlation {:.3f}.", po.x[0], po.x[1], std::sqrt(po.P[0][0]), std::sqrt(po.P[1][1]), corr(po));
+  auto one = f::plot_covariance_ellipses({f::state_ellipse("predicted", pr), f::state_ellipse("filtered", po)},
+                                         {.band_center = z, .band_sd = 2, .x_label = "position", .y_label = "velocity", .title = "One update (step 3)"});
+  std::println("{}.", one.subtitle_text());
+  std::vector<f::CovarianceEllipse> along;
+  for (std::size_t i = 3; i < 16; i += 2) along.push_back(f::state_ellipse("filtered", r.filtered[i]));
+  auto track = f::plot_covariance_ellipses(along, {.connect_means = true, .x_label = "position", .y_label = "velocity",
+                                                   .title = "Filtered ellipses, steps 4 to 16"});
+  for (std::size_t i : {3, 9, 15}) std::println("Step {}: velocity sd {:.3f}, correlation {:.3f}.", i + 1, std::sqrt(r.filtered[i].P[1][1]), corr(r.filtered[i]));
+  auto l = dm::graphics::RLayout::create(1, 2);
+  l.add(one).add(track).title("95% covariance ellipses in the position–velocity plane").size(1300, 560).fit_panels();
+  std::filesystem::create_directories("build");
+  l.save("build/kalman_ellipses.svg");
+}
+```
+// result_begin: markdown
+Step-by-step rerun matches the study's filtered states to 0.0e+00.
+
+Step 3: measurement 6.948; predicted (8.360, 3.565), sd (4.109, 2.529), correlation 0.939.
+Step 3: filtered (7.218, 2.905), sd (1.798, 1.355), correlation 0.767.
+95% ellipses; area predicted 67.305, filtered 29.458.
+Step 4: velocity sd 0.881, correlation 0.791.
+Step 10: velocity sd 0.293, correlation 0.715.
+Step 16: velocity sd 0.255, correlation 0.639.
+\image(figures/kalman_ellipses.svg)
+// result_end
+\caption(95% covariance ellipses of the linear filter in the position–velocity plane. Left: step 3, the predicted ellipse (blue), the position measurement 6.948 with its 95% band (orange, sd 2), and the filtered ellipse (red). Right: filtered ellipses at steps 4, 6, …, 16, centres joined by a grey line.)
+\alttext(Left: a long, thin blue ellipse tilted upwards from about (−2, −2) to (18, 10); an orange vertical band from about 3 to 11 with a line at 7; a smaller red ellipse inside the overlap of the two, from about (2, 0) to (12, 6). Right: seven blue ellipses moving right from position about 10 to 31, the first tall and tilted reaching velocity 5, the later ones smaller, flatter and alike, centred near velocity 2.)
+
+The predicted ellipse at step 3 is long and thin, with correlation
+0.939 between position and velocity: after two measurements the
+filter knows that a larger position implies a larger velocity, but not
+where along that line the truth is. The measurement fixes position only,
+so it is a vertical band, and the update keeps the part of the
+predicted ellipse that lies in the band. Velocity is learnt through the
+correlation. Its sd falls from 2.529 to 1.355 although velocity was not
+measured, and the 95% area falls from 67.305 to 29.458. The mean moves
+from (8.360, 3.565) to (7.218, 2.905), down and to the left along the
+ellipse's axis towards the measurement 6.948. Along the track the
+ellipses shrink and settle: the velocity sd is 0.881 at step 4, 0.293
+at step 10 and 0.255 at step 16, while the correlation falls from
+0.791 to 0.639. By step 16 the ellipse area is 3.935 and the shape has
+nearly stopped changing, which is the steady state the gain traces
+below show.
+
+
+>> Gain and variance traces
+
+The gain K = P Hᵀ S⁻¹ says how much of each innovation enters each
+state coordinate. `kalman_gain` computes it from a predicted
+covariance, and `plot_gain_traces` draws both entries over the fifty
+steps beside the predicted and filtered variances.
+
+```{cpp, id=kalman_gain, file="figures/kalman_gain.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/filter/filter_plots.hpp>
+
+namespace f = dm::filter;
+const std::vector<std::vector<double>> F{{1, 1}, {0, 1}}, H{{1, 0}}, Q{{.01, 0}, {0, .01}}, R{{4}};
+
+// The linear study's model, rerun step by step to keep the predicted states.
+struct Run {
+  f::KalmanStudyData data = f::kalman_demo_data();
+  f::KalmanFamilyStudy study = f::kalman_family_study(data);
+  std::vector<f::KalmanState> predicted, filtered;
+  Run() {
+    f::KalmanFilter k(F, H, Q, R, {0, 0}, {{100, 0}, {0, 100}});
+    for (const auto& z : data.linear_measurements) {
+      const auto s = f::kalman_capture_step(k, z);
+      predicted.push_back(s.predicted), filtered.push_back(s.filtered);
+    }
+    double diff = 0;
+    for (std::size_t i = 0; i < filtered.size(); ++i)
+      for (int r = 0; r < 2; ++r) diff = std::max(diff, std::abs(filtered[i].x[r] - study.linear.filtered[i].x[r]));
+    std::println("Step-by-step rerun matches the study's filtered states to {:.1e}.\n", diff);
+  }
+};
+
+int main() {
+  Run r;
+  std::vector<std::vector<std::vector<double>>> K;
+  for (const auto& p : r.predicted) K.push_back(f::kalman_gain(p.P, H, R));
+  for (std::size_t i : {0, 1, 4, 9, 49}) std::println("Step {}: gain ({:.4f}, {:.4f}).", i + 1, K[i][0][0], K[i][1][0]);
+  // Check: the filtered mean equals predicted + K ν.
+  double worst = 0;
+  for (std::size_t i = 0; i < K.size(); ++i) {
+    const double nu = r.data.linear_measurements[i][0] - r.predicted[i].x[0];
+    for (int a = 0; a < 2; ++a) worst = std::max(worst, std::abs(r.predicted[i].x[a] + K[i][a][0] * nu - r.filtered[i].x[a]));
+  }
+  std::println("Largest difference between predicted + Kν and the filtered mean: {:.1e}.", worst);  // exact
+  auto l = f::plot_gain_traces(K, r.filtered, r.predicted, {"position", "velocity"}, "Kalman gain and state variance, linear study");
+  std::println("{}.\n{}.", l.panel(0).subtitle_text(), l.panel(1).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/kalman_gain.svg");
+}
+```
+// result_begin: markdown
+Step-by-step rerun matches the study's filtered states to 0.0e+00.
+
+Step 1: gain (0.9804, 0.4902).
+Step 2: gain (0.9364, 0.8426).
+Step 5: gain (0.5939, 0.1962).
+Step 10: gain (0.3589, 0.0628).
+Step 50: gain (0.2744, 0.0426).
+Largest difference between predicted + Kν and the filtered mean: 0.0e+00.
+final K[0] 0.274, K[1] 0.043; within 1% of final from step 19.
+final variance position 1.098, velocity 0.064.
+\image(figures/kalman_gain.svg)
+// result_end
+\caption(Kalman gain and state variances of the linear filter over the fifty steps. Left: the gain entries for position (blue) and velocity (red). Right: predicted (light) and filtered (dark) variances of position (blue) and velocity (red) on a log scale.)
+\alttext(Left: the blue position gain falls smoothly from about 0.98 to about 0.27 and is flat from about step 20; the red velocity gain rises from about 0.49 to 0.84 at step 2, then falls quickly and is flat near 0.04 from about step 15. Right: four curves start between about 4 and 200 and fall to flat levels by about step 20, position near 1 to 1.5 and velocity near 0.06 to 0.08, the light predicted curves just above the dark filtered ones.)
+
+At step 1 the prior is so vague that the filter takes almost the whole
+measurement: the position gain is 0.9804. The velocity gain is 0.4902
+at first and peaks at 0.8426 at step 2, once two positions give a
+difference to learn a velocity from. Both then fall as the state becomes
+known: at step 10 the gains are 0.3589 and 0.0628. From step 19 on,
+both stay within 1% of their final values, 0.274 and 0.043. This is
+the steady-state filter. Q, R and the model are constant, so after the
+first steps the gain no longer depends on the data. Each measurement
+then moves the position by about a quarter of its innovation and the
+velocity by about 4% of it. The variances level off at the same time:
+1.098 for position and 0.064 for velocity after filtering, with each
+prediction adding back the process noise and the velocity's
+contribution to position. The gain computed from the predicted
+covariance reproduces every filtered mean exactly as predicted + Kν.
+
+
 > Keep all four nonlinear estimators, including poor outcomes
 
 The original sensor is h(x)=2 position+sin(position), with
@@ -243,6 +578,173 @@ int main() {
 // result_end
 \caption(All original nonlinear estimator trajectories are shown rather than replacing poor outcomes.)
 \alttext(Truth and the full EKF, UKF, ensemble and particle trajectories reveal actual differences on the same original observations.)
+
+>> Inside the particle filter
+
+The particle trajectory in the table hides how the filter got there.
+`ParticleFilter` now keeps the weighted particles of its last update
+from before resampling, and `particle_step` reads one coordinate of
+them. `plot_particle_filter` draws the particle cloud with the weighted
+mean, the effective sample size 1/Σw², and histograms of the scaled
+weights N·w. The run repeats the study's filter (300 particles, seed
+7) step by step and draws the unobserved velocity.
+
+```{cpp, id=kalman_particles, file="figures/kalman_particles.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/filter/filter_plots.hpp>
+
+namespace f = dm::filter;
+
+struct Motion : f::VectorFunction {  // x ← F x with F = [[1, 1], [0, 1]]
+  std::vector<double> evaluate(const std::vector<double>& x) override { return {x[0] + x[1], x[1]}; }
+};
+struct Sensor : f::VectorFunction {  // z = 2 position + sin(position)
+  std::vector<double> evaluate(const std::vector<double>& x) override { return {2 * x[0] + std::sin(x[0])}; }
+};
+
+int main() {
+  const auto data = f::kalman_demo_data();
+  const auto study = f::kalman_family_study(data);
+  Motion fm;
+  Sensor hm;
+  f::ParticleFilter pf(fm, hm, {{.01, 0}, {0, .01}}, {{.25}}, {0, 0}, {{100, 0}, {0, 100}}, 300, 7);
+  std::vector<f::ParticleStep> position, velocity;
+  std::vector<double> ess;
+  double diff = 0;
+  for (std::size_t k = 0; k < data.nonlinear_measurements.size(); ++k) {
+    pf.predict();
+    pf.update(data.nonlinear_measurements[k]);
+    position.push_back(f::particle_step(pf, 0)), velocity.push_back(f::particle_step(pf, 1));
+    ess.push_back(pf.effective_sample_size());
+    diff = std::max(diff, std::abs(pf.state()[0] - study.particle[k].x[0]));
+  }
+  std::println("Rerun matches the study's PF positions to {:.1e}.", diff);
+  for (std::size_t k : {0, 1, 2, 9, 49}) std::println("Step {}: ESS {:.2f}.", k + 1, ess[k]);
+  const auto [elo, ehi] = std::minmax_element(ess.begin() + 3, ess.end());
+  std::println("Steps 4 to 50: ESS from {:.2f} (step {}) to {:.2f} (step {}).", *elo, elo - ess.begin() + 1, *ehi, ehi - ess.begin() + 1);
+  const auto [v1lo, v1hi] = std::ranges::minmax(velocity[0].values);
+  const auto [v9lo, v9hi] = std::ranges::minmax(velocity[9].values);
+  std::println("Particle velocities: step 1 from {:.2f} to {:.2f}; step 10 from {:.2f} to {:.2f}.", v1lo, v1hi, v9lo, v9hi);
+  const auto vel = f::kalman_state_column(study.particle, 1);
+  std::println("Weighted-mean velocity: step 1 {:.3f}, step 10 {:.3f}, step 50 {:.3f}.", vel[0], vel[9], vel[49]);
+  for (std::size_t k : {0, 25, 49}) {
+    auto w = velocity[k].weights;
+    const auto tiny = std::ranges::count_if(w, [&](double x) { return x * w.size() < 1e-4; });
+    std::ranges::sort(w, std::greater<>());
+    double mass = 0;
+    std::size_t carry = 0;
+    while (mass < 0.9) mass += w[carry++];
+    std::println("Step {}: {} particles with N·w below 1e-4; {} particles carry 90% of the weight.", k + 1, tiny, carry);
+  }
+  const std::vector<double> truth(velocity.size(), 2.0);
+  auto l = f::plot_particle_filter(velocity, {.truth = truth, .y_range = {-4, 8}, .y_label = "velocity", .title = "Bootstrap particle filter, 300 particles: velocity"});
+  for (std::size_t p = 0; p < 3; ++p) std::println("{}.", l.panel(p).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/kalman_particles.svg");
+}
+```
+// result_begin: markdown
+Rerun matches the study's PF positions to 0.0e+00.
+Step 1: ESS 8.71.
+Step 2: ESS 34.17.
+Step 3: ESS 20.06.
+Step 10: ESS 231.42.
+Step 50: ESS 96.34.
+Steps 4 to 50: ESS from 66.19 (step 6) to 287.76 (step 11).
+Particle velocities: step 1 from -26.28 to 30.34; step 10 from 1.52 to 2.46.
+Weighted-mean velocity: step 1 2.941, step 10 2.083, step 50 2.052.
+Step 1: 271 particles with N·w below 1e-4; 10 particles carry 90% of the weight.
+Step 26: 3 particles with N·w below 1e-4; 170 particles carry 90% of the weight.
+Step 50: 65 particles with N·w below 1e-4; 90 particles carry 90% of the weight.
+mean RMSE 0.123; 100 of 300 drawn.
+ESS 8.709 to 287.761 of 300; below N/10 at step 1, 3.
+largest N·w: step 1 52.156, step 26 2.333, step 50 4.359.
+\image(figures/kalman_particles.svg)
+// result_end
+\caption(The study's bootstrap particle filter (300 particles, seed 7) on the fifty nonlinear observations, velocity coordinate. Left: 100 of the 300 weighted particles at each step before resampling (grey; values outside −4 to 8 drawn at the edge), the weighted mean (red) and the true velocity 2 (black). Middle: effective sample size 1/Σw² with lines at N = 300 and N/10. Right: histograms of the scaled weights N·w at steps 1, 26 and 50.)
+\alttext(Left: at steps 1 and 2 the grey particles spread over the whole window, many at its edges; from step 3 on they form a narrow column near 2 at every step, around the red mean. Middle: the blue ESS line starts below 30, then jumps between about 66 and 288 for the rest of the run. Right: at step 1 (green) about 270 particles sit in the leftmost bin below 1e-4, the rest spread up to about 50; at step 26 (orange) most weights lie between 0.1 and 3; step 50 (purple) has about 65 in the leftmost bin and the rest between 0.001 and about 4.)
+
+The first update is the hard one. The prior is wide, with velocity sd
+10, so the predicted particles spread from −26.28 to 30.34. Only a few
+of them predict a measurement close to the first observation. At step
+1, 271 of the 300 particles get a scaled weight below 10⁻⁴, 10
+particles carry 90% of the weight, and the ESS is 8.71. Resampling
+then copies those few particles, and the process noise spreads them
+again. The ESS is below N/10 at steps 1 and 3 only. By step 10 the
+particles' velocities lie between 1.52 and 2.46 and the ESS is
+231.42. From step 4 to step 50 the ESS moves between 66.19 and 287.76
+from step to step without trend, because the filter resamples every step whatever
+the ESS. Weight degeneracy can come back: at step 50, 65 particles get
+a weight below 10⁻⁴ and 90 particles carry 90% of the weight, compared
+with 170 at step 26. The weighted-mean velocity has RMSE 0.123
+against the true 2; it is 2.941 at step 1, 2.083 at step 10 and
+2.052 at step 50.
+
+
+>> Errors and consistency of the four nonlinear filters
+
+The table above reports each filter's realized MSE. A filter also
+states its own uncertainty, and a good filter's errors should match it.
+`plot_filter_comparison` draws each filter's absolute position error
+and its average normalized estimation error squared (NEES), e²/P. For a
+consistent filter the NEES averaged over 50 steps falls in the 95%
+range of χ²(50)/50.
+
+```{cpp, id=kalman_comparison, file="figures/kalman_comparison.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/filter/filter_plots.hpp>
+
+int main() {
+  namespace f = dm::filter;
+  const auto s = f::kalman_family_study(f::kalman_demo_data());
+  const auto& truth = s.data.nonlinear_truth;
+  const std::vector<f::FilterRun> runs{{"EKF", s.ekf}, {"UKF", s.ukf}, {"EnKF", s.ensemble}, {"PF", s.particle}};
+  for (const auto& r : runs) {
+    double worst = 0, nees_max = 0;
+    std::size_t at = 0, n_at = 0;
+    for (std::size_t k = 0; k < truth.size(); ++k) {
+      const double e = std::abs(r.states[k].x[0] - truth[k]), q = e * e / r.states[k].P[0][0];
+      if (e > worst) worst = e, at = k + 1;
+      if (q > nees_max) nees_max = q, n_at = k + 1;
+    }
+    double late = 0;
+    for (std::size_t k = 10; k < truth.size(); ++k) late += std::pow(r.states[k].x[0] - truth[k], 2) / r.states[k].P[0][0] / double(truth.size() - 10);
+    std::println("{}: largest error {:.3f} at step {}; largest NEES {:.1f} at step {}; average NEES over steps 11 to 50 {:.3f}.", r.name, worst, at, nees_max, n_at, late);
+  }
+  auto l = f::plot_filter_comparison(runs, truth, 0, "Four nonlinear filters, position error and consistency");
+  std::println("{}.\n{}.", l.panel(0).subtitle_text(), l.panel(1).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/kalman_comparison.svg");
+}
+```
+// result_begin: markdown
+EKF: largest error 0.615 at step 1; largest NEES 13.6 at step 1; average NEES over steps 11 to 50 0.577.
+UKF: largest error 1.930 at step 4; largest NEES 13.6 at step 1; average NEES over steps 11 to 50 0.598.
+EnKF: largest error 0.375 at step 33; largest NEES 2.2 at step 33; average NEES over steps 11 to 50 0.589.
+PF: largest error 0.353 at step 37; largest NEES 3.3 at step 5; average NEES over steps 11 to 50 0.586.
+RMSE: EKF 0.178, UKF 0.438, EnKF 0.162, PF 0.174.
+EKF 0.823, UKF 0.85, EnKF 0.59, PF 0.7; 3 of 4 inside 0.647 to 1.428.
+\image(figures/kalman_comparison.svg)
+// result_end
+\caption(Position errors and consistency of the EKF, UKF, EnKF and particle filter on the fifty nonlinear observations. Left: absolute position error at each step on a log scale. Right: the average over the 50 steps of the normalized estimation error squared e²/P for each filter, with the 95% range of χ²(50)/50 (green band) and its expected value 1 (green line).)
+\alttext(Left: four jagged lines between about 0.005 and 2 that follow each other closely from about step 7 on; the red UKF line is well above the others at steps 3 to 6, near 1 to 2. Right: four dots, EKF at about 0.82, UKF about 0.85 and PF about 0.70 inside the green band from about 0.65 to 1.43, and EnKF at about 0.59 just below it.)
+
+After the first few steps the four filters make almost the same
+errors, as
+all four see the same measurements. The
+differences are early. The UKF's position error reaches 1.930 at step
+4, while the EKF's largest error is 0.615, at step 1. This start is
+the main reason the UKF's RMSE is 0.438 against 0.162 to 0.178 for
+the others. The UKF's own variance was large then, though: its average
+NEES, 0.85, is inside the consistent range 0.647 to 1.428, like the
+EKF's 0.823 and the particle filter's 0.7. The EnKF has the smallest
+RMSE, 0.162, but its average NEES of 0.59 is below the range. Its
+ensemble reports more uncertainty than its errors show. Over steps 11
+to 50 alone, all four average between 0.577 and 0.598, so after the
+start every filter is somewhat cautious in about the same way. Both
+the EKF and the UKF reach their largest NEES, 13.6, at step 1, when the
+broad prior meets the nonlinear sensor.
+
 
 > Retain both fixed-gain tracker controls
 

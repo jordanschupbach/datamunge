@@ -912,6 +912,950 @@ and 10 points). The hierarchical model therefore reports one modest common
 effect of about 4 points with wide uncertainty, and no school whose coaching
 stands out.
 
+> Diagnostic plots
+
+The tables above summarise each run with a few numbers. The figures in this
+section, all drawn by `dm::bayes` plotting functions from the same two runs,
+show where those numbers come from. Each block re-runs both samplers with the
+settings of §5.3 and the same seeds.
+
+>> Trace plots
+
+`plot_trace` draws each chain against iteration. For NUTS runs it can
+include the 1,000 warmup iterations, shaded, which show how the chains
+reached the posterior and how the step size settled.
+
+```{cpp, id=es-trace, file="figures/es-trace.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::filesystem::create_directories("build");
+    by::plot_trace(runs.centred, {0, 1}, {"μ", "log τ"}).save_svg("build/es-trace.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-trace.svg)
+// result_end
+\caption(Trace plots of μ and log τ for the four centred chains, including the 1,000 warmup iterations (shaded), followed by 2,000 kept iterations.)
+\alttext(Top: the four chains of μ overlap as stationary noise between about −7 and 17 throughout. Bottom: log τ mostly moves between −1 and 3, but each chain makes occasional dips below −1 and then stays there, flat, for tens of iterations. The longest is in chain 4, which repeats the value −1.46 for 50 iterations ending at iteration 2,607; chain 3 repeats −1.47 for 31 iterations ending at iteration 1,524. Subtitles: μ has R-hat 1.004 and bulk ESS 997; log τ has R-hat 1.019, bulk ESS 303 and tail ESS 130.)
+
+The trace of \(\mu\) looks healthy. The trace of \(\log\tau\) shows the funnel. When a
+chain enters the neck (small \(\tau\)), the step size tuned for the body of
+the posterior is too large, proposals are rejected or diverge, and the chain
+sticks. These flat runs are the reason the tail ESS of \(\log\tau\) is only
+130 and its \(\hat R\), 1.019, exceeds 1.01. They are easy to miss among
+8,000 iterations, which is why the rank plot below is recommended over trace
+plots.
+
+
+>> Rank plots
+
+`plot_rank` ranks all 8,000 draws of a parameter together and draws a
+histogram of each chain's ranks. Here it compares \(\log\tau\) under the
+two parameterisations.
+
+```{cpp, id=es-rank, file="figures/es-rank.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::filesystem::create_directories("build");
+    by::plot_rank({by::chains_of(runs.centred, 1), by::chains_of(runs.non_centred, 1)},
+                  {"log τ, centred", "log τ, non-centred"})
+        .save_svg("build/es-rank.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-rank.svg)
+// result_end
+\caption(Rank histograms of log τ for each of four chains, in 20 bins of 400 pooled ranks, for the centred (top) and non-centred (bottom) runs; the grey band is the central 99% range of a bin count when ranks are uniform.)
+\alttext(Top: most bins lie inside the band, but in the lowest-rank bin chain 4 has about 189 draws, far above the band's upper edge near 125, while chains 1 and 2 have about 68 and 58, below its lower edge near 77. Chain 3 dips below the band in the highest bin. Bottom: all four chains stay near 100 per bin, within or at the edge of the band.)
+
+The centred rank plot shows the disagreement directly: chain 4 has three
+times as many of the lowest ranks as chain 2. The lowest 5% of \(\log\tau\)
+values come mostly from the long time chain 4 spent stuck in the neck. The
+non-centred chains are interchangeable. A rank plot is more sensitive than a
+trace plot because it removes the scale of the parameter. Any region one
+chain overvisits shows up as a bin out of the band, wherever it is in the
+distribution.
+
+
+>> A marginal posterior
+
+`plot_posterior` draws one marginal posterior with its median, a 95%
+highest-density interval and, optionally, a region of practical equivalence
+(ROPE). Here it shows the common effect \(\mu\) from the non-centred run,
+with a ROPE of ±1 point, a difference too small to matter for an SAT
+coaching programme.
+
+```{cpp, id=es-posterior, file="figures/es-posterior.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    const auto mu = by::pool_chains({by::chains_of(runs.non_centred, 0)})[0];
+    std::filesystem::create_directories("build");
+    const auto plot = by::plot_posterior(mu, "μ", {.rope = std::array{-1.0, 1.0}});
+    std::println("{}", plot.subtitle_text());
+    plot.save_svg("build/es-posterior.svg");
+}
+```
+// result_begin: markdown
+median 4.33; 95% HDI [-2.34, 10.7]; P(in ROPE [-1, 1]) = 0.097
+\image(figures/es-posterior.svg)
+// result_end
+\caption(Posterior of the common effect μ from the non-centred run: histogram, kernel density, median and 95% highest-density interval (black bar), with the ROPE of ±1 point shaded red.)
+\alttext(A roughly symmetric posterior centred near 4, spanning about −8 to 17, with a peak density near 0.12. A black bar below the axis runs from −2.34 to 10.7 with an open circle at the median 4.33. A narrow red band from −1 to 1 covers the left shoulder of the distribution. Subtitle: median 4.33; 95% HDI [−2.34, 10.7]; P(in ROPE [−1, 1]) = 0.097.)
+
+The posterior favours a positive common effect of about 4 points, but the
+95% interval includes zero. The ROPE makes the question more useful than
+whether \(\mu=0\): the probability that the effect is negligible (within
+±1 point) is 0.10, and the probability that it is larger than 1 point is
+0.84. Neither is decisive, so the data cannot settle whether coaching
+works on average.
+
+
+>> Many parameters at once
+
+`plot_posterior_intervals` summarises many parameters: medians with 50%
+and 95% intervals, or the full densities as ridgelines. Both show the eight
+school effects from the non-centred run, with the common mean's posterior
+median as the reference line.
+
+```{cpp, id=es-intervals, file="figures/es-intervals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::vector<by::ChainDraws> thetas;
+    for (std::size_t j = 0; j < 8; ++j) thetas.push_back(theta(runs.non_centred, j, false));
+    const auto draws = by::pool_chains(thetas);
+    auto mu = by::pool_chains({by::chains_of(runs.non_centred, 0)})[0];
+    std::ranges::nth_element(mu, mu.begin() + mu.size() / 2);
+    const double median = mu[mu.size() / 2];
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2)
+        .add(by::plot_posterior_intervals(draws, school_names, false, median))
+        .add(by::plot_posterior_intervals(draws, school_names, true, median))
+        .size(1300, 560)
+        .fit_panels()
+        .save_svg("build/es-intervals.svg");
+    std::println("Median of μ: {:.2f}.", median);
+}
+```
+// result_begin: markdown
+Median of μ: 4.33.
+\image(figures/es-intervals.svg)
+// result_end
+\caption(Posterior medians with 50% and 95% equal-tailed intervals (left) and posterior densities as ridgelines (right) of the eight school effects, non-centred run; the vertical line is the posterior median of μ, 4.33.)
+\alttext(Left: eight rows, θ_A at the top to θ_H at the bottom. All medians lie between about 4 and 6. The 50% intervals span about 5 points, and the 95% intervals run from about −8 to between 12 and 20. θ_A and θ_G have the highest medians and the longest right tails. Right: eight similar, overlapping densities, each centred near the reference line, with long right tails for θ_A and θ_G.)
+
+Partial pooling has pulled every school toward the common mean. The
+observed effects range from \(-3\) to 28; the posterior medians range only
+from about 4 to 6. School A's estimate of 28 is the most shrunk, and only a
+long right tail remains of it. The intervals overlap almost entirely, so the
+data cannot rank the schools. The ridgelines show what the intervals hide:
+the distributions are skewed, with heavier right tails for the schools with
+large observed effects.
+
+
+>> Divergences in the pair plot
+
+`plot_pairs` draws every pair of parameters with the draws from divergent
+transitions in red. For the centred run it shows \(\mu\), \(\log\tau\)
+and the effects of schools A and B.
+
+```{cpp, id=es-pairs, file="figures/es-pairs.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    const auto draws = by::pool_chains({by::chains_of(runs.centred, 0), by::chains_of(runs.centred, 1),
+                                         theta(runs.centred, 0, true), theta(runs.centred, 1, true)});
+    const auto divergent = by::divergent_flags(runs.centred);
+    std::filesystem::create_directories("build");
+    by::plot_pairs(draws, {"μ", "log τ", "θ_A", "θ_B"}, divergent).save_svg("build/es-pairs.svg");
+    double low = 0, all = 0;
+    std::size_t d = 0;
+    for (std::size_t i = 0; i < divergent.size(); ++i) {
+        all += draws[1][i] / divergent.size();
+        if (divergent[i]) low += draws[1][i], ++d;
+    }
+    std::println("{} divergent draws; mean log τ {:.2f} among them, {:.2f} overall.", d, low / d, all);
+}
+```
+// result_begin: markdown
+100 divergent draws; mean log τ -0.31 among them, 0.99 overall.
+\image(figures/es-pairs.svg)
+// result_end
+\caption(Pair plot of μ, log τ, θ_A and θ_B from the centred run: histograms on the diagonal, 1,000 thinned draws (grey) and all 100 divergent draws (red) off the diagonal.)
+\alttext(Off-diagonal panels show grey clouds with red points concentrated at the bottom of every panel involving log τ, between about −1.6 and −0.5, where the clouds narrow into a funnel: at low log τ, θ_A and θ_B are squeezed close to μ. In the θ_A–μ and θ_B–μ panels the red points lie along the diagonal line θ = μ. The log τ histogram has a sharp edge near −1.6 with little mass below it.)
+
+The divergences are not scattered. They sit in the neck of the funnel,
+where small \(\tau\) forces every \(\theta_j\) close to \(\mu\). The
+divergent draws have a mean \(\log\tau\) of \(-0.31\), against 0.99 over
+all draws. This concentration is what makes divergences a diagnosis, not
+just a warning. The sampler cannot follow the posterior below about
+\(\log\tau=-1.6\), so the centred draws miss the neck. The non-centred
+parameterisation reaches \(\log\tau\) as low as \(-9\).
+
+
+>> Parallel coordinates
+
+`plot_parallel` draws each draw as a line across all ten parameters
+(standardized), with the divergent draws in red on top.
+
+```{cpp, id=es-parallel, file="figures/es-parallel.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::vector<by::ChainDraws> p{by::chains_of(runs.centred, 0), by::chains_of(runs.centred, 1)};
+    for (std::size_t j = 0; j < 8; ++j) p.push_back(theta(runs.centred, j, true));
+    std::vector<std::string> names{"μ", "log τ"};
+    names.insert(names.end(), school_names.begin(), school_names.end());
+    std::filesystem::create_directories("build");
+    by::plot_parallel(by::pool_chains(p), names, by::divergent_flags(runs.centred)).save_svg("build/es-parallel.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-parallel.svg)
+// result_end
+\caption(Parallel-coordinates plot of the ten standardized parameters of the centred run: 400 thinned non-divergent draws (grey) and the 100 divergent draws (red).)
+\alttext(Grey lines spread between about −3 and 3 at every parameter. The red lines spread at μ, converge sharply to about −2 to −2.7 standard deviations at log τ, then spread again over the θ_j, mostly between −1.5 and 1.5.)
+
+Every divergent draw has a \(\log\tau\) about two standard deviations
+below its mean, and nothing else distinguishes them. The parallel-coordinates
+plot finds this pattern without choosing which pairs to plot, which helps
+when a model has many parameters. Across the \(\theta_j\) the red lines are
+also flatter than the grey ones, because small \(\tau\) makes the school
+effects nearly equal.
+
+
+>> Autocorrelation by chain
+
+`plot_chain_autocorrelation` draws each chain's autocorrelation function.
+Here it shows \(\log\tau\) in both runs.
+
+```{cpp, id=es-acf, file="figures/es-acf.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::filesystem::create_directories("build");
+    by::plot_chain_autocorrelation({by::chains_of(runs.centred, 1), by::chains_of(runs.non_centred, 1)},
+                                   {"log τ, centred", "log τ, non-centred"}, 40)
+        .save_svg("build/es-acf.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-acf.svg)
+// result_end
+\caption(Autocorrelation of log τ to lag 40 for each chain, centred (top) and non-centred (bottom) runs.)
+\alttext(Top: all four centred chains decay slowly. Chains 1 and 2 cross zero near lag 20, chain 4 near lag 35, and chain 3 is still at 0.15 at lag 40. Subtitle: ESS 270 of 8000 draws. Bottom: all non-centred chains fall to about 0.37 at lag 1 and near zero by lag 5. Subtitle: ESS 2397 of 8000 draws.)
+
+The centred chains need about 20 to 40 iterations to forget their position
+in \(\log\tau\), and they differ in how slowly they do it, because the
+autocorrelation depends on how long each chain spent stuck. The non-centred
+chains decorrelate within a few iterations. The ratio of effective sample
+sizes, about 9, matches the table above (270 against 2,397), with one more
+cost on top: each centred iteration took eight times as many leapfrog steps.
+
+
+>> Where the effective draws are
+
+`plot_ess` breaks the effective sample size of one parameter down by
+region of its distribution, by quantile, and by number of draws. Here it shows
+\(\log\tau\) in the centred run.
+
+```{cpp, id=es-ess, file="figures/es-ess.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::filesystem::create_directories("build");
+    by::plot_ess(by::chains_of(runs.centred, 1), "log τ").save_svg("build/es-ess.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-ess.svg)
+// result_end
+\caption(Effective-sample-size diagnostics of log τ in the centred run: local ESS of 20 quantile intervals (left), ESS for quantiles 0.05 to 0.95 (centre), and bulk and tail ESS using the first k draws of every chain (right). Red lines mark 400.)
+\alttext(Left: local ESS rises from about 120 in the lowest 5% interval to about 6,300 in the middle intervals and falls to about 2,200 in the top interval. Only the lowest interval is below 400. Centre: quantile ESS rises from about 130 at the 5% quantile, below 400 up to the 15% quantile, to 2,200 at the 95% quantile. Right: bulk ESS grows irregularly from 70 to a peak of 370 at 5,600 total draws and then falls to 303; tail ESS jumps between 80 and 330 and ends at 130. Both stay below 400.)
+
+The breakdown locates the problem. The sampler explores the middle and
+upper part of the \(\log\tau\) distribution well, but the lowest 5%, the
+neck of the funnel, has about 120 effective draws, and quantiles there are
+poorly estimated. The right panel shows that running longer does not help.
+ESS should grow in proportion to the number of draws, and here it does not,
+because each new excursion into the neck adds a long stuck run. That is a
+sign of a sampler problem, not of too few iterations.
+
+
+>> Convergence across parameters
+
+With many parameters, `plot_convergence` shows the rank-normalized
+\(\hat R\) and the bulk and tail ESS of every parameter against the
+thresholds 1.01 and 400. Here it shows all ten parameters of the centred run
+on their natural scales (\(\mu\), \(\log\tau\) and \(\theta_j\)).
+
+```{cpp, id=es-convergence, file="figures/es-convergence.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::vector<by::ChainDraws> p{by::chains_of(runs.centred, 0), by::chains_of(runs.centred, 1)};
+    for (std::size_t j = 0; j < 8; ++j) p.push_back(theta(runs.centred, j, true));
+    std::vector<std::string> names{"μ", "log τ"};
+    names.insert(names.end(), school_names.begin(), school_names.end());
+    std::filesystem::create_directories("build");
+    by::plot_convergence(p, names).save_svg("build/es-convergence.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-convergence.svg)
+// result_end
+\caption(Rank-normalized R-hat (left), and bulk and tail ESS (right), of the ten parameters of the centred run, with thresholds 1.01 and 400 (red lines).)
+\alttext(Left: nine parameters have R-hat between 1.001 and 1.005; log τ, in red, is at 1.019, right of the line. Right: log τ has bulk ESS 303 and tail ESS 130, both left of the 400 line; μ has about 1,000 and 1,130; the θ_j have bulk ESS between 1,300 and 1,800 and tail ESS between 1,900 and 3,400.)
+
+Only \(\log\tau\) fails, and it fails both checks. Scanning every
+parameter against the thresholds is the quickest way to find such a
+parameter in a large model. The figure also shows why checking only the
+parameters of interest is risky. The school effects all pass, and their
+posteriors look reasonable, but they depend on \(\tau\), whose small values
+the sampler under-represents. The \(\theta_j\) intervals are therefore too
+narrow by an amount these diagnostics cannot show.
+
+
+>> Energy
+
+`plot_energy` compares the distribution of the Hamiltonian energy with
+that of its change between iterations, and reports the E-BFMI of each chain.
+
+```{cpp, id=es-energy, file="figures/es-energy.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    auto left = by::plot_energy(runs.centred), right = by::plot_energy(runs.non_centred);
+    left.title("Energy, centred"), right.title("Energy, non-centred");
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(left).add(right).size(1300, 460).fit_panels().save_svg("build/es-energy.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-energy.svg)
+// result_end
+\caption(Densities of the centred Hamiltonian energy (blue) and of its change between successive iterations (red), for the centred (left) and non-centred (right) runs, with each chain's E-BFMI.)
+\alttext(Left: the energy-transition density is tall and narrow, about −8 to 8, while the marginal energy density is wide and flat, about −20 to 20. Subtitle: E-BFMI by chain 0.22, 0.23, 0.20, 0.15. Right: the two densities nearly coincide, both about −10 to 10. Subtitle: E-BFMI 0.96, 0.94, 0.97, 0.96.)
+
+Each NUTS iteration can change the energy only by resampling the momentum,
+so the red density sets how far the sampler moves between energy levels per
+iteration. In the centred run that is much narrower than the range of energy
+levels the posterior spans, so the sampler needs many iterations to cross it.
+Every centred chain has E-BFMI below the 0.3 warning level. In the
+non-centred run the two distributions match, and E-BFMI is near 1, the ideal.
+
+
+>> Sampler parameters
+
+`plot_sampler_parameters` draws the step size, tree depth and acceptance
+statistic of every iteration, warmup included. Here it shows the centred run.
+
+```{cpp, id=es-sampler, file="figures/es-sampler.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    std::filesystem::create_directories("build");
+    by::plot_sampler_parameters(runs.centred).save_svg("build/es-sampler.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-sampler.svg)
+// result_end
+\caption(Sampler parameters of the four centred chains by iteration, warmup shaded: log10 step size (top), tree depth (middle) and acceptance statistic (bottom), with divergent iterations as red points.)
+\alttext(Top: the step size jumps around during the first iterations, settles near 10^−0.6 for the rest of warmup, and is then fixed at 0.226 to 0.261. Middle: tree depth varies mostly between 4 and 7 during sampling; red divergence points appear throughout, several at depth 2 to 4. Bottom: the acceptance statistic is mostly between 0.6 and 1 around the black target 0.8, with deep drops toward 0; the 100 red points lie mostly below 0.5.)
+
+Adaptation has worked as designed: the step size settled during warmup, and
+the average acceptance matches the target. The problem is that one step size
+cannot suit the whole posterior. It is tuned for the body, so in the neck
+the acceptance statistic collapses and the trajectory diverges, often after
+only a few doublings (low tree depth). A run in which the adapted step size
+gives the target acceptance on average can still fail locally, which is why
+the remedy is to reparameterise rather than to tune.
+
+
+>> Prior against posterior
+
+`plot_prior_posterior` overlays prior and posterior draws of each
+parameter. The prior draws come from the model's priors directly:
+\(\mu\sim N(0,5^2)\), \(\tau\sim\) half-Cauchy(0, 5) and
+\(\theta_A\mid\mu,\tau\sim N(\mu,\tau^2)\). The posterior draws come
+from the non-centred run.
+
+```{cpp, id=es-prior, file="figures/es-prior.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/plots.hpp>
+
+namespace by = dm::bayes;
+using dm::autodiff::Var;
+
+// The eight-schools model, centred and non-centred, sampled as in the sections above:
+// parameters (mu, log tau, theta_1..8) or (mu, log tau, eta_1..8).
+struct Runs {
+    std::vector<by::NUTSResult> centred, non_centred;
+};
+
+Runs sample() {
+    const auto schools = dm::datasets::eight_schools();
+    const auto y = schools.get_column("effect").values();
+    const auto sigma = schools.get_column("std_error").values();
+    const std::size_t J = y.size();
+    const auto model = [&](bool centred) {
+        return by::AutodiffModel([=](dm::autodiff::Tape&, const std::vector<Var>& p) {
+            const Var mu = p[0], log_tau = p[1], tau = dm::autodiff::exp(log_tau);
+            Var lp = by::normal_lpdf(mu, 0.0, 5.0) + by::cauchy_lpdf(tau, 0.0, 5.0) + log_tau;
+            // Same summation order as above, so the runs reproduce the tables exactly.
+            for (std::size_t j = 0; j < J; ++j)
+                lp = centred ? lp + by::normal_lpdf(p[2 + j], mu, tau) + by::normal_lpdf(y[j], p[2 + j], sigma[j])
+                             : lp + by::normal_lpdf(p[2 + j], 0.0, 1.0) +
+                                   by::normal_lpdf(y[j], mu + tau * p[2 + j], sigma[j]);
+            return lp;
+        });
+    };
+    by::NUTSOptions options;
+    options.num_samples = 2000;
+    options.initial_step_size = 0.5;
+    auto c = model(true), nc = model(false);
+    return {by::NUTS(options).sample_chains(c, std::vector<double>(J + 2, 0.0), 4),
+            by::NUTS(options).sample_chains(nc, std::vector<double>(J + 2, 0.0), 4)};
+}
+
+// theta_j from a draw: stored directly (centred) or mu + tau eta_j (non-centred).
+by::ChainDraws theta(const std::vector<by::NUTSResult>& run, std::size_t j, bool centred) {
+    return by::chains_of(run, [=](const std::vector<double>& q) {
+        return centred ? q[2 + j] : q[0] + std::exp(q[1]) * q[2 + j];
+    });
+}
+
+const std::vector<std::string> school_names{"θ_A", "θ_B", "θ_C", "θ_D", "θ_E", "θ_F", "θ_G", "θ_H"};
+
+int main() {
+    const auto runs = sample();
+    dm::random::SplitMix64 rng(5);
+    std::vector<std::vector<double>> prior(3);
+    for (int i = 0; i < 8000; ++i) {
+        const double mu = 5 * rng.normal();
+        const double tau = std::abs(5 * std::tan(std::numbers::pi * (rng.uniform01() - 0.5)));
+        prior[0].push_back(mu), prior[1].push_back(tau), prior[2].push_back(mu + tau * rng.normal());
+    }
+    const auto posterior = by::pool_chains(
+        {by::chains_of(runs.non_centred, 0), by::chains_of(runs.non_centred, [](const auto& q) { return std::exp(q[1]); }),
+         theta(runs.non_centred, 0, false)});
+    std::filesystem::create_directories("build");
+    by::plot_prior_posterior(prior, posterior, {"μ", "τ", "θ_A"}).save_svg("build/es-prior.svg");
+}
+```
+// result_begin: markdown
+\image(figures/es-prior.svg)
+// result_end
+\caption(Prior (grey) and posterior (blue) densities of μ, τ and θ_A; the posterior comes from the non-centred run and the prior from 8,000 direct draws.)
+\alttext(Left: the prior of μ is centred at 0, spanning about −10 to 10; the posterior is narrower and shifted to about 4. Centre: the half-Cauchy prior of τ peaks at 0 with a long tail to 30 and beyond; the posterior peaks near 1 and has a lighter tail. Right: the prior of θ_A is wide and centred at 0; the posterior is narrower and centred near 6. Subtitles: posterior/prior IQR 0.66, 0.35 and 0.54.)
+
+The data narrow every parameter, but none by much. The posterior IQR of
+\(\mu\) is two-thirds of the prior's, and that of \(\tau\) a third. With
+only eight schools, each measured with a standard error of 9 to 18 points,
+the posterior of \(\tau\) still has a long tail, so the prior's tail matters
+for the conclusions about between-school variation. A sensitivity analysis
+with a different prior scale for \(\tau\) is worthwhile here.
+
+
 > Summary
 
 - A sampler should be checked against an exact answer where possible. The

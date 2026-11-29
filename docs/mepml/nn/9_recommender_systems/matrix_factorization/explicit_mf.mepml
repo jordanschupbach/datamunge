@@ -113,3 +113,107 @@ int main() {
 | als | 0.579280 |
 \image(figures/explicit_mf.svg)
 // result_end
+
+>> Latent factors and precision at k
+
+RMSE measures rating error, but a recommender is used to rank. The block
+reloads the saved factors. For each user it ranks the held-out items by
+predicted score and counts how many of the top k the user rated 3.5 or
+more. `precision_at_k` works from per-user candidate scores, so any
+ranker fits. Here it compares SGD, ALS and a popularity ranker that uses
+each item's mean fitting rating. `plot_latent_factors` draws users and
+items on two of the three SGD factors, with items coloured by their mean
+rating.
+
+```{cpp, id=explicit_mf_ranking, file="figures/explicit_mf_ranking.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/recommender_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  // Factors and ratings saved by the block above.
+  std::map<std::string, n::Tensor> a;
+  for (const auto& [k, v] : n::load_npz("build/explicit_ratings.npz")) a.emplace(k, v);
+  const auto matrix = [](const n::Tensor& t) {
+    const auto v = t.to_vector<double>();
+    return dm::linalg::DenseMatrix<double>(t.size(0), t.size(1), v);
+  };
+  const auto fit = matrix(a.at("fit")), test = matrix(a.at("test"));
+  const int users = 32, items = 36;
+  // Item mean of the fitting ratings: a popularity ranker and the colour of each item.
+  std::vector<double> sum(items, 0), count(items, 0), item_mean(items, 0);
+  for (std::size_t r = 0; r < fit.rows(); ++r) sum[int(fit(r, 1))] += fit(r, 2), ++count[int(fit(r, 1))];
+  for (int i = 0; i < items; ++i) item_mean[i] = count[i] ? sum[i] / count[i] : 0;
+  const auto su = matrix(a.at("sgd_users")), si = matrix(a.at("sgd_items"));
+  const auto au = matrix(a.at("als_users")), ai = matrix(a.at("als_items"));
+  const auto dot = [](const auto& U, const auto& V, int u, int i) {
+    double s = 0;
+    for (std::size_t c = 0; c < U.cols(); ++c) s += U(u, c) * V(i, c);
+    return s;
+  };
+  // Each user's held-out items are the candidates; a held-out rating of 3.5 or more is relevant.
+  std::vector<std::vector<double>> sgd(users), als(users), pop(users);
+  std::vector<std::vector<int>> relevant(users);
+  for (std::size_t r = 0; r < test.rows(); ++r) {
+    const int u = int(test(r, 0)), i = int(test(r, 1));
+    sgd[u].push_back(dot(su, si, u, i)), als[u].push_back(dot(au, ai, u, i)), pop[u].push_back(item_mean[i]);
+    relevant[u].push_back(test(r, 2) >= 3.5);
+  }
+  double chance = 0;
+  std::size_t with = 0, fewest = 99, total_relevant = 0;
+  for (int u = 0; u < users; ++u) {
+    if (relevant[u].empty()) continue;
+    const auto hits = std::ranges::count(relevant[u], 1);
+    chance += double(hits) / relevant[u].size(), ++with, total_relevant += hits;
+    fewest = std::min(fewest, relevant[u].size());
+  }
+  chance /= with;
+  std::println("{} users with held-out items (at least {} each); {} of {} held-out ratings are 3.5 or more.\n", with, fewest, total_relevant, test.rows());
+  constexpr std::size_t K = 5;
+  const auto curves = std::vector{dm::stats::precision_at_k("SGD", sgd, relevant, K), dm::stats::precision_at_k("ALS", als, relevant, K),
+                                  dm::stats::precision_at_k("item mean", pop, relevant, K)};
+  auto pk = dm::stats::plot_precision_at_k(curves, chance);
+  auto map = dm::stats::plot_latent_factors(su, si, {.item_values = item_mean, .item_value_label = "item mean", .title = "SGD factors"});
+  std::println("{}.\n\n{}.\n", pk.subtitle_text(), map.subtitle_text());
+  const auto [lowest, highest] = std::ranges::minmax(item_mean);
+  std::println("Item means range from {:.3f} to {:.3f}.\n", lowest, highest);
+  std::println("| k | SGD | ALS | item mean | users |\n| ---: | ---: | ---: | ---: | ---: |");
+  for (std::size_t k = 0; k < K; ++k)
+    std::println("| {} | {:.3f} | {:.3f} | {:.3f} | {} |", k + 1, curves[0].precision[k], curves[1].precision[k], curves[2].precision[k], curves[0].users[k]);
+  dm::graphics::RLayout::create(1, 2).add(map).add(pk).size(1300, 520).fit_panels().save_svg("build/explicit_mf_ranking.svg");
+}
+```
+// result_begin: markdown
+32 users with held-out items (at least 6 each); 40 of 210 held-out ratings are 3.5 or more.
+
+at k = 5: SGD 0.181; ALS 0.225; item mean 0.206; chance 0.19.
+
+32 users, 36 items, rank 3; these factors hold 68.5% of the item-factor sum of squares.
+
+Item means range from 2.905 to 3.146.
+
+| k | SGD | ALS | item mean | users |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.188 | 0.281 | 0.250 | 32 |
+| 2 | 0.156 | 0.250 | 0.203 | 32 |
+| 3 | 0.198 | 0.240 | 0.198 | 32 |
+| 4 | 0.180 | 0.227 | 0.188 | 32 |
+| 5 | 0.181 | 0.225 | 0.206 | 32 |
+\image(figures/explicit_mf_ranking.svg)
+// result_end
+\caption(Left: the 32 users (grey) and 36 items (coloured by mean fitting rating) on the first two of the three SGD factors. Right: precision at k for ranking each user's held-out items by SGD, ALS and item mean, with the chance level.)
+\alttext(Left: grey user points and coloured item points scattered around the origin between about −0.55 and 0.4 on factor 1 and −0.45 and 0.5 on factor 2, with no visible grouping by colour. The colour bar runs only from about 2.9 to 3.15. Right: four nearly flat lines between 0.15 and 0.29. ALS (red) is highest throughout, falling from 0.28 at k = 1 to 0.23 at k = 5. Item mean (green) starts at 0.25 and settles near 0.2, and SGD (blue) stays around the chance line at 0.19.)
+
+Each user has at least 6 held-out items, and 40 of the 210 held-out
+ratings are 3.5 or more. A random order therefore gives precision 0.19 on
+average. With 32 users, one extra hit at k = 1 moves precision by 0.031,
+so small differences here are noise. Even so, the ranking disagrees with
+the RMSE table. ALS, whose ratings were the least accurate (RMSE 0.579),
+ranks best at every k (0.281 at k = 1, 0.225 at k = 5). SGD, which tied
+the mean baseline on RMSE, stays at chance (0.156 to 0.198). The two
+factors shown carry 68.5% of the item-factor sum of squares. The items'
+mean ratings span only 2.905 to 3.146, and their colours show no
+pattern in this plane, which is consistent with the short three-epoch fit
+learning little user-specific structure.
+
+

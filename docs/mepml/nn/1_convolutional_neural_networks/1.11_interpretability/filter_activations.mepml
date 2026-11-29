@@ -365,6 +365,98 @@ All64learnedRGBdisplay filters share signed absolute peak 0.650995195;BGRinputwe
 \caption(All block5_conv4 channels at 4 by 4, per-observation/channel maxima; relative response amplitudes are discarded. Sixteen columns; first 32 rows are dog channels 0..511, next 32 rows are painting channels 0..511. Within each block, channel=row*16+column. Zero maps stay black; none is omitted or ranked.)
 \alttext(Complete two-observation block5_conv4 channel mosaic with explicitly declared display scale.)
 
+>> Labelled filter and feature-map sheets
+
+The mosaics above show everything but name nothing. The two sheets here
+are labelled. `plot_conv_filters` tiles the 64 first-layer kernels as `f0` to
+`f63` on one shared signed scale. `plot_feature_maps` takes the feature maps of
+chosen layers for one input and shows each layer's eight channels with the
+largest mean response, labelled by channel index. Each row is on its own scale,
+from zero to that layer's peak, because the layers have different units. Every
+tile is drawn at the same size, so the 4×4 maps of `block5_conv4` line up with
+the 64×64 maps of `block1_conv1`. Larger maps are average-pooled to 32×32 cells
+to keep the SVG small.
+
+```{cpp, id=filter_activations_labelled_filters, file="figures/filter_activations_labelled_filters.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/feature_map_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::Tensor kernel;
+  for (const auto& [k, v] : n::load_npz("build/filter_activations_features.npz"))
+    if (k == "first_kernel") kernel = v;
+  // The VGG weights expect BGR input; reverse the input-channel axis so tiles show RGB.
+  kernel = n::reverse(kernel, {2});
+  std::println("kernel shape {}; largest |weight| {:.4f}.", kernel.shape(), n::max(n::abs(kernel)).item());
+  std::filesystem::create_directories("build");
+  n::plot_conv_filters(kernel, -1, 16, "block1_conv1: all 64 learned 3×3 RGB filters")
+      .save_svg("build/filter_activations_labelled_filters.svg");
+}
+```
+// result_begin: markdown
+kernel shape [3, 3, 3, 64]; largest |weight| 0.6510.
+\image(figures/filter_activations_labelled_filters.svg)
+// result_end
+\caption(The 64 learned block1_conv1 kernels, labelled f0 to f63, each 3×3 with its RGB weights on one shared signed scale: mid-grey is zero, and each colour channel reaches 0 or 255 at ±0.651, the largest absolute weight.)
+\alttext(Four rows of sixteen small 3×3 colour tiles labelled f0 to f63. Many are greyish with a light-dark split across the tile (edge detectors), and some are nearly uniform colours such as green (f12), purple (f8, f15) or blue-grey (f22, f25).)
+
+These are the same weights as in the unlabelled grid above, now with
+filter numbers, so a filter seen in the grid can be found in the feature
+maps below by index. Tiles that are nearly one colour respond to the
+colour of a region. Tiles with a light side and a dark side respond to
+an edge at that orientation.
+
+
+```{cpp, id=filter_activations_labelled_maps, file="figures/filter_activations_labelled_maps.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/feature_map_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> a;
+  for (const auto& [k, v] : n::load_npz("build/filter_activations_features.npz")) a.emplace(k, v);
+  std::filesystem::create_directories("build");
+  // Feature maps of the first observation (the dog photograph) at the five taps.
+  const std::vector<std::string> taps{"block1_conv1", "block2_conv2", "block3_conv4", "block4_conv4", "block5_conv4"};
+  std::vector<std::pair<std::string, n::Tensor>> layers;
+  std::println("| layer | map size | peak | silent channels | strongest channels by mean |\n| :--- | :--- | ---: | ---: | :--- |");
+  for (const auto& tap : taps) {
+    const auto x = n::slice_axis(a.at(tap), 0, 0, 1);
+    const auto s = n::select_feature_maps(x, 8);
+    std::string strongest;
+    for (auto c : s.channels) strongest += std::format("{}{}", strongest.empty() ? "" : ", ", c);
+    std::println("| {} | {}×{} | {:.4g} | {} of {} | {} |", tap, x.size(1), x.size(2), s.peak, s.silent, x.size(3), strongest);
+    layers.push_back({tap, x});
+  }
+  n::plot_feature_maps(layers, 8, "Dog photograph: eight strongest channels per layer")
+      .save_svg("build/filter_activations_labelled_maps.svg");
+}
+```
+// result_begin: markdown
+| layer | map size | peak | silent channels | strongest channels by mean |
+| :--- | :--- | ---: | ---: | :--- |
+| block1_conv1 | 64×64 | 538.4 | 0 of 64 | 31, 59, 12, 27, 63, 51, 10, 0 |
+| block2_conv2 | 32×32 | 4179 | 0 of 128 | 100, 125, 27, 65, 126, 86, 64, 46 |
+| block3_conv4 | 16×16 | 9566 | 0 of 256 | 63, 126, 194, 49, 81, 56, 87, 198 |
+| block4_conv4 | 8×8 | 3331 | 12 of 512 | 454, 449, 106, 5, 46, 127, 54, 233 |
+| block5_conv4 | 4×4 | 196.8 | 320 of 512 | 316, 426, 437, 159, 177, 446, 138, 31 |
+\image(figures/filter_activations_labelled_maps.svg)
+// result_end
+\caption(Feature maps of the dog photograph at the five taps: for each layer, the eight channels with the largest mean response (labelled cN by channel index), coloured from 0 (dark) to the layer's peak (yellow). Only the 64×64 block1_conv1 maps are larger than 32×32; they are average-pooled to 32×32 cells.)
+\alttext(Five rows of eight square tiles. The block1_conv1 row shows recognisable dog outlines and edges. The block2_conv2 row shows curved edge fragments. The block3_conv4 row shows blurrier blobs. The block4_conv4 and block5_conv4 rows are coarse 8×8 and 4×4 blocks with a few bright cells.)
+
+Every row is on its own scale, because the layer peaks differ by a
+factor of about 50: 538.4 at block1_conv1, 4,179 at block2_conv2, 9,566 at
+block3_conv4, 3,331 at block4_conv4 and 196.8 at block5_conv4. Early
+channels respond to edges and regions you can name in the photograph:
+c31 outlines the dog and c12 is dark where the dog is. Deeper
+channels respond to fewer, coarser places. Silence also grows with depth.
+No channel is zero everywhere in the first three taps, but 12 of 512 are
+at block4_conv4 and 320 of 512 at block5_conv4. The shown block5
+channels are therefore among the 192 that respond at all.
+
+
 > Every per-channel response and sparsity summary
 
 Plot every channel's actual mean activation and positive-pixel fraction for

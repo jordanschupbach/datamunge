@@ -28,8 +28,12 @@ children pure and is the unique best split. Root depth is zero;
 max_depth=1 permits this one question.
 
 The diagram below comes from the fitted model's actual stored nodes.
-Left means x<=3.5, right means x>3.5. It is not a separately
-constructed illustration of what we think the model did.
+Each internal node names the predictor it asks about, and its branches
+carry the two answers, x ≤ 3.5 on the left and x > 3.5 on the right.
+Each leaf names its predicted class on a tint of that class's colour.
+Every node also shows its training count, its impurity and a bar of its
+training class mix. It is not a separately constructed illustration of
+what we think the model did.
 
 ```{cpp, results="markdown", file="figures/dt_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
@@ -56,8 +60,8 @@ Tiny fit: 6 observations; 3 nodes; 2 leaves; depth 1; accuracy 100.00%.
 
 \image(figures/dt_tiny.svg)
 // result_end
-\caption(The actual fitted root asks x<=3.5. Its six rows split into two pure three-row leaves, reducing Gini impurity from one half to zero.)
-\alttext(A native fitted-tree diagram shows a root with threshold 3.5 and two pure leaves predicting A and B.)
+\caption(The actual fitted root asks about x, with branches x ≤ 3.5 and x > 3.5. Its six rows split into two pure three-row leaves, reducing Gini impurity from one half to zero.)
+\alttext(A fitted-tree diagram shows a root asking x, with a half-and-half class bar and Gini 0.500. Its x ≤ 3.5 branch leads to a pure leaf predicting A, and its x > 3.5 branch to a pure leaf predicting B, three rows each.)
 
 > What this CART implementation optimizes
 
@@ -145,8 +149,8 @@ Tree: 9 nodes, 5 leaves, depth 3. Training accuracy 97.33%.
 
 \image(figures/dt_iris_tree.svg)
 // result_end
-\caption(The original nine-node, five-leaf tree is retained. It first separates setosa at Petal.Length<=2.45, then uses petal width and length; four training rows are misclassified.)
-\alttext(A native diagram shows all nine actual fitted Iris nodes, their thresholds, sample counts, impurities and five class-coloured leaves.)
+\caption(The original nine-node, five-leaf tree is retained. It first separates setosa at Petal.Length ≤ 2.45, then uses petal width and length. The class bars show where the four training errors sit: the versicolor leaf holds one virginica flower, and the two small virginica leaves hold three versicolor flowers.)
+\alttext(A fitted-tree diagram with a class legend. The root asks Petal.Length: ≤ 2.45 leads to a pure setosa leaf of 50; > 2.45 leads to a node asking Petal.Width at 1.75. Its left child asks Petal.Length at 4.95, giving a versicolor leaf of 48 and a virginica leaf of 6; its right child asks Petal.Length at 4.85, giving virginica leaves of 3 and 43.)
 
 The root's Gini impurity is 2/3. Its first split separates 50 pure
 setosa rows from 100 rows equally divided between the other species,
@@ -321,13 +325,12 @@ nodes. The extra fit to training rows supplies no observed test gain.
 
 > Axis-aligned regions and the original new-flower predictions
 
-Fit a separate depth-three tree with only petal length and width for
-this two-dimensional picture. The plot samples its predictions on a
-regular grid of pale points, then overlays observed flower measurements.
-It visualizes axis-aligned threshold regions; it is not an exact vector
-polygon construction or a projection of an arbitrary four-dimensional
-boundary. On this dataset the four-predictor fit never uses sepal
-features, so the two-predictor fit has the same training score.
+The four-predictor tree never asks about sepal features, so its
+partition of the petal plane is exact: `plot_tree_partition` follows
+the fitted nodes and draws each leaf's rectangle, tinted with its
+predicted species, with the observed flowers on top. (For a tree that
+also split on sepal measurements, the function would need fixed sepal
+values and would draw the slice of the partition at those values.)
 
 The prediction table keeps the original four supplied flowers and the
 original four-predictor model. The last flower reaches a three-row leaf
@@ -337,20 +340,22 @@ guarantee of a two-thirds chance of a correct future prediction.
 
 ```{cpp, results="markdown", file="figures/dt_iris_regions.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
 int main() {
   std::filesystem::create_directories("build");
   const auto iris=dm::datasets::iris();
-  const dm::stats::DecisionTreeClassifier boundary(iris,"Species ~ Petal.Length + Petal.Width",{.max_depth=3});
-  auto plot=boundary.plot_decision_regions("Petal.Length","Petal.Width",90);
-  const std::vector<dm::graphics::RGB> colors{{37,99,235},{220,38,38},{22,163,74}};
-  for(std::size_t k=0;k<boundary.classes().size();++k) {
-    const auto subset=iris.filter([&](const auto& row){return row.get_string("Species")==boundary.classes()[k];});
-    plot.points(subset.numeric_column("Petal.Length").values(),subset.numeric_column("Petal.Width").values(),"",colors[k],4);
-  }
-  plot.legend(boundary.classes(),colors).title("Depth-three petal tree: sampled regions and observed flowers")
-   .x_label("petal length (cm)").y_label("petal width (cm)").y_limits(-.3,3.3).save_svg("build/dt_iris_regions.svg");
-  std::print("Two-predictor training accuracy {:.2f}%.\n\n",100*boundary.training_accuracy());
   const dm::stats::DecisionTreeClassifier model(iris,"Species ~ .",{.max_depth=3});
+  const auto& names=model.predictor_names();
+  const auto at=[&](const std::string& n){return std::size_t(std::ranges::find(names,n)-names.begin());};
+  std::vector<double> species;
+  for(const auto& s:iris.get_column<std::string>("Species").values())
+    species.push_back(double(std::ranges::find(model.classes(),s)-model.classes().begin()));
+  auto plot=dm::stats::plot_tree_partition(model.tree_nodes(),names,iris.numeric_column("Petal.Length").values(),
+    iris.numeric_column("Petal.Width").values(),species,
+    {.x_feature=at("Petal.Length"),.y_feature=at("Petal.Width"),.classes=model.classes(),
+     .title="Depth-three tree: its partition of the petal plane"});
+  plot.x_label("petal length (cm)").y_label("petal width (cm)").save_svg("build/dt_iris_regions.svg");
+  std::print("{}.\n\n",plot.subtitle_text());
   dm::dstruct::DataFrame flowers;
   flowers.add_column("Sepal.Length",std::vector<double>{5.1,6,6.5,6.2});
   flowers.add_column("Sepal.Width",std::vector<double>{3.5,2.7,3,2.8});
@@ -363,7 +368,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Two-predictor training accuracy 97.33%.
+5 leaves; 4 of 150 points in a rectangle of another class.
 
 | flower row | predicted species | P(setosa) | P(versicolor) | P(virginica) |
 | ---: | :--- | ---: | ---: | ---: |
@@ -373,15 +378,16 @@ Two-predictor training accuracy 97.33%.
 | 3 | virginica | 0.0000 | 0.3333 | 0.6667 |
 \image(figures/dt_iris_regions.svg)
 // result_end
-\caption(The two-predictor tree samples rectangular decision regions, overlaid with the canonical data. The original four-predictor predictions and leaf class shares are recomputed separately.)
-\alttext(A petal-length versus petal-width plot shows pale sampled class regions with horizontal and vertical boundaries and observed flowers overlaid in species colours.)
+\caption(The five leaves of the depth-three tree as rectangles of the petal plane, tinted with their predicted species, with the 150 flowers in their observed species colours. Four flowers lie in a rectangle of another species: the tree's four training errors.)
+\alttext(A petal-length versus petal-width plot divided into five rectangles. Left of petal length 2.45 is one blue setosa rectangle containing all setosa flowers. To its right, a horizontal line at petal width 1.75 divides the plane. Below it, a vertical line at length 4.95 separates a red versicolor rectangle from a green virginica one; above it, a line at length 4.85 separates two green virginica rectangles. One green flower sits in the red rectangle near length 4.5 and width 1.7; the other three errors are red versicolor flowers in the bottom-right and top-middle green rectangles, near their boundaries with the red one.)
 
 > What the executed study supports
 
 The original depth-three model, four training errors, petal-only
 importance, depth saturation and four new-flower predictions are retained.
 The small example makes local impurity reduction checkable by hand;
-the native tree diagrams expose actual fitted node ids and thresholds.
+the native tree diagrams show the actual fitted questions, thresholds,
+leaf predictions and class mixes.
 Perfect training accuracy at greater depth demonstrates capacity to fit
 these observed labels. The separate held-out experiment adds evidence
 about new rows, with the limits of a small, single exploratory split.
@@ -398,7 +404,9 @@ L. Breiman, J. H. Friedman, R. A. Olshen and C. J. Stone (1984),
 [Classification and Regression Trees](https://www.routledge.com/Classification-and-Regression-Trees/Breiman-Friedman-Stone-Olshen/p/book/9780412048418/),
 introduces the CART framework. The implementation here grows greedy
 binary trees with the stopping rules and tie tolerance stated above;
-cost-complexity pruning is not included.
+cost-complexity pruning is available separately, from the fitted nodes,
+through `cost_complexity_path` and `cross_validate_cost_complexity`
+(see the regression tree report).
 
 The [R datasets Iris documentation](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/iris.html)
 describes the standard 150-row frame, centimetre units and three species,

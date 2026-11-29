@@ -205,6 +205,300 @@ Separate coarse adaptive control: 107 actual trials, 104 accepted, 3 rejected, 7
 \caption(Original six-method error/work table, original step-size sweep and actual rejected adaptive-trial count.)
 \alttext(The upper panel reports global endpoint error, while the lower panel counts actual callbacks including startup, rejection and any final tail.)
 
+>> Adaptive step history
+
+`ODESolver::trace` keeps every trial. `plot_step_history` draws each
+proposed step size against time, accepted and rejected trials marked
+apart, and each trial's scaled error estimate E against the acceptance
+threshold 1. The problem is the Van der Pol oscillator with μ = 5,
+x'' = 5(1 − x²)x' − x, from (2, 0) over t from 0 to 30. Its solutions
+drift slowly and then jump quickly, so a fixed step would be wasteful.
+
+```{cpp, id=ode_step_history, file="figures/ode_step_history.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/ode/ode_plots.hpp>
+
+namespace o = dm::ode;
+
+struct VanDerPol : o::RHS {  // μ = 5: slow drifts and fast jumps
+  std::vector<double> evaluate(double, const std::vector<double>& s) override { return {s[1], 5 * (1 - s[0] * s[0]) * s[1] - s[0]}; }
+};
+
+int main() {
+  VanDerPol f;
+  const auto tr = o::ODESolver({.method = o::StepMethod::RK45, .step_size = 0.1, .abs_tol = 1e-6, .rel_tol = 1e-6}).trace(f, {2, 0}, 0, 30);
+  std::size_t acc = 0, rej = 0;
+  double smin = INFINITY, smax = 0, tmin = 0, tmax = 0;
+  for (const auto& a : tr.attempts) {
+    (a.accepted ? acc : rej) += 1;
+    if (a.accepted && a.step < smin) smin = a.step, tmin = a.time_before;
+    if (a.accepted && a.step > smax) smax = a.step, tmax = a.time_before;
+  }
+  std::println("{} accepted and {} rejected trials; {} callbacks.", acc, rej, tr.solution.function_evaluations);
+  std::println("Smallest accepted step {:.4g} at t = {:.3f}; largest {:.4g} at t = {:.3f}.", smin, tmin, smax, tmax);
+  // Where are the fast jumps? Times where |x'| exceeds 3 at an accepted state.
+  std::size_t fast = 0;
+  for (std::size_t k = 0; k < tr.solution.t.size(); ++k) fast += std::abs(tr.solution.y[k][1]) > 3;
+  std::println("Accepted states with |x'| > 3: {} of {}.", fast, tr.solution.t.size());
+  auto l = o::plot_step_history(tr, "RK45 on Van der Pol, μ = 5, tolerances 1e-6");
+  for (std::size_t p = 0; p < l.panel_count(); ++p) std::println("{}.", l.panel(p).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/ode_step_history.svg");
+}
+```
+// result_begin: markdown
+355 accepted and 58 rejected trials; 2891 callbacks.
+Smallest accepted step 0.01981 at t = 22.965; largest 0.1748 at t = 15.810.
+Accepted states with |x'| > 3: 53 of 356.
+355 accepted, 58 rejected; steps 0.02 to 0.199; 2891 callbacks.
+350 of 413 trials between 0.1 and 1.
+\image(figures/ode_step_history.svg)
+// result_end
+\caption(Every RK45 trial on the Van der Pol oscillator with μ = 5 from (2, 0) over t from 0 to 30, tolerances 10⁻⁶. Left: proposed step size against the time at which the trial starts (log scale), accepted green and rejected red. Right: each trial's scaled error estimate E, accepted when E ≤ 1 (red line).)
+\alttext(Left: a sawtooth repeated about five times: long stretches where accepted steps sit near 0.15, each ended by a run of red rejected points as the step falls to about 0.02, followed by green points climbing back. Right: most points lie in a flat band just below 1 at about 0.5; bursts of points between 0.05 and about 15 appear at the same times as the step-size drops; one point near 600 at t = 0.)
+
+The controller follows the solution's two time scales. During each
+slow drift it accepts steps of about 0.15; the largest accepted step is
+0.1748, at t = 15.81. Each fast jump forces the step down by almost a
+factor of ten, to 0.01981 at its smallest, at t = 22.965. The
+rejections cluster where the step must shrink. In all, 355 trials are
+accepted and 58 rejected, at 2891 callbacks, so about one callback in
+seven is spent on a rejected trial. On the right, 350 of the 413
+trials have error estimates between 0.1 and 1. The controller multiplies the step by 0.9 E^(−1/5), which leaves it
+unchanged at E = 0.9⁵ ≈ 0.59, so in the slow phases the estimate sits
+on a flat band near that value. Only 53 of the 356 accepted states have |x'| > 3.
+
+
+>> Work–precision
+
+Comparing methods at the same step size hides their different costs
+per step. A work–precision diagram plots the error at t = 20 for the
+harmonic oscillator against the number of right-hand-side callbacks.
+The four fixed-step methods use h from 0.2 down to 0.00625; RK45 uses
+tolerances from 10⁻³ to 10⁻¹¹.
+
+```{cpp, id=ode_work_precision, file="figures/ode_work_precision.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/ode/ode_plots.hpp>
+
+namespace o = dm::ode;
+
+struct Harmonic : o::RHS {
+  std::vector<double> evaluate(double, const std::vector<double>& s) override { return {s[1], -s[0]}; }
+};
+
+int main() {  // Fifth series colour: class_color(4), pink.
+  Harmonic f;
+  const auto error = [](const o::ODESolution& s) { return std::hypot(s.y.back()[0] - std::cos(20.0), s.y.back()[1] + std::sin(20.0)); };
+  std::vector<o::WorkPrecisionSeries> series;
+  std::vector<o::ConvergenceSeries> orders;
+  const std::vector<std::pair<std::string, o::StepMethod>> fixed{{"Euler", o::StepMethod::Euler}, {"midpoint", o::StepMethod::Midpoint},
+                                                                 {"RK4", o::StepMethod::RK4}, {"AB4", o::StepMethod::AdamsBashforth}};
+  const double expected[]{1, 2, 4, 4};
+  for (std::size_t m = 0; m < fixed.size(); ++m) {
+    o::WorkPrecisionSeries w{fixed[m].first, {}, {}};
+    o::ConvergenceSeries c{fixed[m].first, {}, {}, expected[m]};
+    for (double h : {0.2, 0.1, 0.05, 0.025, 0.0125, 0.00625}) {
+      const auto s = o::ODESolver({.method = fixed[m].second, .step_size = h}).solve(f, {1, 0}, 0, 20);
+      w.work.push_back(double(s.function_evaluations)), w.error.push_back(error(s));
+      c.step.push_back(h), c.error.push_back(error(s));
+    }
+    series.push_back(w), orders.push_back(c);
+  }
+  o::WorkPrecisionSeries rk45{"RK45 (adaptive)", {}, {}};
+  for (double tol : {1e-3, 1e-5, 1e-7, 1e-9, 1e-11}) {
+    const auto s = o::ODESolver({.method = o::StepMethod::RK45, .step_size = 0.1, .abs_tol = tol, .rel_tol = tol}).solve(f, {1, 0}, 0, 20);
+    rk45.work.push_back(double(s.function_evaluations)), rk45.error.push_back(error(s));
+  }
+  series.push_back(rk45);
+  std::println("| method | callbacks | error at t = 20 |\n| --- | ---: | ---: |");
+  for (const auto& s : series)
+    for (std::size_t i = 0; i < s.work.size(); ++i) std::println("| {} | {} | {:.3e} |", s.name, s.work[i], s.error[i]);
+  auto p = o::plot_work_precision(series, "Work–precision, harmonic oscillator to t = 20");
+  std::println("\n{}.", p.subtitle_text());
+  std::filesystem::create_directories("build");
+  // The convergence block below reads these errors.
+  std::vector<double> flat;
+  for (const auto& c : orders) flat.insert(flat.end(), c.error.begin(), c.error.end());
+  dm::nn::save_npz("build/ode_orders.npz", {{"errors", dm::nn::from_vector(flat)}});
+  p.save_svg("build/ode_work_precision.svg");
+}
+```
+// result_begin: markdown
+| method | callbacks | error at t = 20 |
+| --- | ---: | ---: |
+| Euler | 101 | 6.146e+00 |
+| Euler | 200 | 1.708e+00 |
+| Euler | 400 | 6.480e-01 |
+| Euler | 801 | 2.840e-01 |
+| Euler | 1601 | 1.331e-01 |
+| Euler | 3200 | 6.449e-02 |
+| midpoint | 202 | 1.345e-01 |
+| midpoint | 400 | 3.337e-02 |
+| midpoint | 800 | 8.334e-03 |
+| midpoint | 1602 | 2.083e-03 |
+| midpoint | 3202 | 5.208e-04 |
+| midpoint | 6400 | 1.302e-04 |
+| RK4 | 404 | 2.666e-04 |
+| RK4 | 800 | 1.667e-05 |
+| RK4 | 1600 | 1.042e-06 |
+| RK4 | 3204 | 6.510e-08 |
+| RK4 | 6404 | 4.068e-09 |
+| RK4 | 12800 | 2.546e-10 |
+| AB4 | 118 | 1.074e-02 |
+| AB4 | 217 | 6.827e-04 |
+| AB4 | 417 | 4.314e-05 |
+| AB4 | 818 | 2.713e-06 |
+| AB4 | 1618 | 1.699e-07 |
+| AB4 | 3217 | 1.063e-08 |
+| RK45 (adaptive) | 140 | 1.386e-02 |
+| RK45 (adaptive) | 329 | 9.740e-05 |
+| RK45 (adaptive) | 819 | 8.563e-07 |
+| RK45 (adaptive) | 2065 | 8.280e-09 |
+| RK45 (adaptive) | 5187 | 8.181e-11 |
+
+work to reach 1e-6: Euler never, midpoint never, RK4 3204, AB4 1618, RK45 (adaptive) 819.
+\image(figures/ode_work_precision.svg)
+// result_end
+\caption(Error at t = 20 of the harmonic oscillator x'' = −x from (1, 0) against the number of right-hand-side callbacks (log–log). The fixed-step methods use h = 0.2, 0.1, …, 0.00625; RK45 uses tolerances 10⁻³, 10⁻⁵, …, 10⁻¹¹.)
+\alttext(Five descending lines. Euler (blue) is highest and shallowest, from about 6 to 0.06. Midpoint (red) runs from about 0.13 to 1e-4. RK4 (green), AB4 (orange) and RK45 (pink) are steeper; AB4 lies below RK4 at the same work, and RK45 is lowest at most work levels, ending near 1e-10 at about 5000 callbacks.)
+
+Cost per accuracy separates the methods more than order alone. To get
+the error at t = 20 below 10⁻⁶, RK45 needs 819 callbacks, the fourth-order
+Adams–Bashforth method 1618 and classical RK4 3204. Euler and midpoint
+never reach it in this range: with 3200 callbacks Euler's error is still
+0.0645, and midpoint's is 1.30 × 10⁻⁴ at 6400. AB4 and RK4 have the same
+order, but AB4 needs about one new derivative per step against RK4's
+four, so at equal work it is more accurate. For example, AB4 with 818
+callbacks has error 2.71 × 10⁻⁶, RK4 with 800 has 1.67 × 10⁻⁵.
+
+
+>> Observed convergence order
+
+The same runs, plotted against the step size on log–log axes, show the
+order of each method as the slope. `observed_order` fits that slope by
+least squares, and `plot_convergence_order` draws each method with a
+light reference line of its theoretical slope. The local orders between
+successive halvings, log₂ of the error ratio, are printed as well.
+
+```{cpp, id=ode_convergence_order, file="figures/ode_convergence_order.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/ode/ode_plots.hpp>
+
+namespace o = dm::ode;
+
+int main() {
+  std::vector<double> flat;
+  for (const auto& [k, v] : dm::nn::load_npz("build/ode_orders.npz"))
+    if (k == "errors") flat = v.to_vector<double>();
+  const std::vector<double> h{0.2, 0.1, 0.05, 0.025, 0.0125, 0.00625};
+  const std::vector<std::string> names{"Euler", "midpoint", "RK4", "AB4"};
+  const double expected[]{1, 2, 4, 4};
+  std::vector<o::ConvergenceSeries> series;
+  for (std::size_t m = 0; m < names.size(); ++m) {
+    std::vector<double> e(flat.begin() + 6 * m, flat.begin() + 6 * (m + 1));
+    series.push_back({names[m], h, e, expected[m]});
+    // Local orders between successive halvings.
+    std::print("{} local orders:", names[m]);
+    for (std::size_t i = 1; i < h.size(); ++i) std::print(" {:.2f}", std::log2(e[i - 1] / e[i]));
+    std::println(".");
+  }
+  auto p = o::plot_convergence_order(series, "Error at t = 20 against step size");
+  std::println("{}.", p.subtitle_text());
+  std::filesystem::create_directories("build");
+  p.save_svg("build/ode_convergence_order.svg");
+}
+```
+// result_begin: markdown
+Euler local orders: 1.85 1.40 1.19 1.09 1.05.
+midpoint local orders: 2.01 2.00 2.00 2.00 2.00.
+RK4 local orders: 4.00 4.00 4.00 4.00 4.00.
+AB4 local orders: 3.98 3.98 3.99 4.00 4.00.
+fitted (expected) order: Euler 1.29 (1), midpoint 2 (2), RK4 4 (4), AB4 3.99 (4).
+\image(figures/ode_convergence_order.svg)
+// result_end
+\caption(The same errors at t = 20 as in the work–precision diagram, against the step size h on log–log axes. Each light line has the method's theoretical slope (1, 2, 4 and 4).)
+\alttext(Four rising lines with points at h = 0.00625 to 0.2: Euler at the top, nearly flat and slightly curved; midpoint below it with a slope matching its light reference; AB4 and RK4 at the bottom, steep and parallel to their light references, RK4 lowest.)
+
+Midpoint, RK4 and AB4 show their theoretical orders. Every halving of
+h divides the RK4 error by 16 (local order 4.00 at each halving), the
+midpoint error by 4 (2.00 from the second halving on) and the AB4 error
+by almost 16 (3.98 to 4.00). Euler's fitted slope is 1.29, not 1. Its
+local orders are 1.85, 1.40, 1.19, 1.09 and 1.05: they approach 1 only
+as h shrinks. With h = 0.2 Euler's error at t = 20 is 6.15, larger than
+the solution itself; the error is not yet in its asymptotic regime, so
+a straight-line fit over the whole range overstates the order. A
+convergence study should look at the local orders at the small-h end,
+not only the overall fit.
+
+
+>> Absolute stability regions
+
+Applied to y' = λy with step h, one step of an explicit one-step
+method multiplies y by a polynomial R(hλ). The numerical solution
+decays like the true one only where |R(hλ)| ≤ 1. `stability_function`
+returns R for the one-step methods, and `plot_stability_regions` draws
+the regions. Each R is first checked against one actual solver step
+with h = 1 and λ = −1.3 + 1.1i, written as a real two-dimensional
+system; RK45 is given a loose tolerance so its first trial is
+accepted.
+
+```{cpp, id=ode_stability_regions, file="figures/ode_stability_regions.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/ode/ode_plots.hpp>
+
+namespace o = dm::ode;
+
+struct Linear : o::RHS {  // y' = λy with complex λ written as a real pair
+  double a, b;
+  Linear(double re, double im) : a(re), b(im) {}
+  std::vector<double> evaluate(double, const std::vector<double>& y) override { return {a * y[0] - b * y[1], b * y[0] + a * y[1]}; }
+};
+
+int main() {
+  const std::vector<std::pair<std::string, o::StepMethod>> ms{{"Euler", o::StepMethod::Euler}, {"midpoint", o::StepMethod::Midpoint},
+                                                              {"RK4", o::StepMethod::RK4}, {"RK45", o::StepMethod::RK45}};
+  // Check each stability function against one actual solver step of y' = λy, h = 1, λ = −1.3 + 1.1i.
+  for (const auto& [name, m] : ms) {
+    Linear f(-1.3, 1.1);
+    const auto tr = o::ODESolver({.method = m, .step_size = 1, .abs_tol = 1e3, .rel_tol = 0}).trace(f, {1, 0}, 0, 1);
+    const auto& y = tr.attempts.front().proposed;
+    const auto R = o::stability_function(m)({-1.3, 1.1});
+    std::println("{}: one solver step gives {:.12f} {:+.12f}i; R(z) = {:.12f} {:+.12f}i.", name, y[0], y[1], R.real(), R.imag());
+  }
+  std::vector<o::StabilityFunction> fs;
+  for (const auto& [name, m] : ms) fs.push_back({name, o::stability_function(m)});
+  auto p = o::plot_stability_regions(fs, {-4.5, 1}, {-3.8, 3.8}, 260, "Absolute stability regions |R(hλ)| ≤ 1");
+  std::println("{}.", p.subtitle_text());
+  std::filesystem::create_directories("build");
+  p.save_svg("build/ode_stability_regions.svg");
+}
+```
+// result_begin: markdown
+Euler: one solver step gives -0.300000000000 +1.100000000000i; R(z) = -0.300000000000 +1.100000000000i.
+midpoint: one solver step gives -0.060000000000 -0.330000000000i; R(z) = -0.060000000000 -0.330000000000i.
+RK4: one solver step gives 0.029116666667 +0.263266666667i; R(z) = 0.029116666667 +0.263266666667i.
+RK45: one solver step gives 0.120954280000 +0.255837706667i; R(z) = 0.120954280000 +0.255837706667i.
+stable on [−a, 0] up to a = 2 Euler, 2 midpoint, 2.785 RK4, 3.307 RK45.
+\image(figures/ode_stability_regions.svg)
+// result_end
+\caption(Boundaries |R(hλ)| = 1 of the absolute-stability regions of forward Euler (blue, region shaded), explicit midpoint (red), classical RK4 (green) and the fifth-order Dormand–Prince solution used by RK45 (orange), in the complex hλ plane. Each region is the inside of its curve.)
+\alttext(Nested closed curves around the negative real axis. Euler's is a shaded circle from −2 to 0 with radius 1. Midpoint's is a wider oval from −2 to 0 reaching about ±1.7. RK4's reaches −2.785 on the real axis and bulges slightly into the right half-plane near ±2.5i. RK45's reaches about −3.3 and ±3.1. Two small orange arcs appear at the right edge near ±3.6i.)
+
+Every R is exact: one actual solver step of y' = λy with h = 1 and
+λ = −1.3 + 1.1i reproduces R(−1.3 + 1.1i) to all twelve printed
+digits, for all four methods. On the negative real axis, the case of a
+decaying mode, Euler and midpoint are stable for hλ down to −2, RK4 to
+−2.785 and the fifth-order Dormand–Prince solution to −3.307. A
+decaying component with λ = −1000 therefore limits RK4 to h ≤ 0.0028
+however smooth the solution is; that is what makes such a problem
+stiff for explicit methods. Euler's region does not contain any part of
+the imaginary axis except 0, so it slowly amplifies undamped
+oscillations, as in the work–precision runs. RK4's region bulges past
+the imaginary axis. The two small orange arcs at the right edge are
+further parts of the RK45 boundary |R| = 1.
+
+
 > Original harmonic oscillator and scaled energy drift
 
 For omega1, x'=v,v'=−x with initial[1,0], the exact solution is
@@ -265,6 +559,73 @@ int main() {
 // result_end
 \caption(Actual original harmonic state trajectories and explicitly scaled sampled energy drift.)
 \alttext(The lower panel makes a small nonzero numerical drift readable; it is not an assertion that RK4 exactly conserves energy.)
+
+>> States against time and a phase portrait
+
+`plot_ode_solution` draws each state against time, over the exact
+solution when one is known. For a planar system `plot_phase_portrait`
+draws the vector field as arrows of equal length (darker is faster),
+the two nullclines where x' = 0 and y' = 0, and trajectories. The
+left panel reuses the harmonic study above. The right panel is the
+Van der Pol oscillator x' = y, y' = (1 − x²)y − x, solved by RK45 with
+tolerances 10⁻⁸ from three starts over t from 0 to 20.
+
+```{cpp, id=ode_solution_portrait, file="figures/ode_solution_portrait.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/ode/ode_plots.hpp>
+
+namespace o = dm::ode;
+
+struct VanDerPol : o::RHS {  // x' = y, y' = μ(1 − x²)y − x with μ = 1
+  std::vector<double> evaluate(double, const std::vector<double>& s) override { return {s[1], (1 - s[0] * s[0]) * s[1] - s[0]}; }
+};
+
+int main() {
+  const auto h = o::ode_harmonic_study();
+  auto left = o::plot_ode_solution(h.solution, {.names = {"x", "v"}, .exact = [](double t) { return std::vector<double>{std::cos(t), -std::sin(t)}; },
+                                                .title = "Harmonic oscillator, RK4 h = 0.01"});
+  std::println("Left: {}.", left.subtitle_text());
+  VanDerPol f;
+  const o::ODESolver solver({.method = o::StepMethod::RK45, .step_size = 0.1, .abs_tol = 1e-8, .rel_tol = 1e-8});
+  std::vector<o::ODESolution> paths;
+  for (std::vector<double> y0 : {std::vector<double>{0.1, 0}, std::vector<double>{3, 3}, std::vector<double>{-3, -2.5}}) {
+    paths.push_back(solver.solve(f, y0, 0, 20));
+    // Amplitude over the last third: the limit cycle's extent in x.
+    double amp = 0;
+    for (std::size_t k = 0; k < paths.back().t.size(); ++k)
+      if (paths.back().t[k] >= 13.3) amp = std::max(amp, std::abs(paths.back().y[k][0]));
+    std::println("Start ({}, {}): {} accepted steps; largest |x| for t ≥ 13.3 is {:.4f}.", y0[0], y0[1], paths.back().steps_taken, amp);
+  }
+  auto right = o::plot_phase_portrait(f, {.x_range = {-3.5, 3.5}, .y_range = {-3.5, 3.5}, .trajectories = paths, .title = "Van der Pol, μ = 1"});
+  std::println("Right: {}.", right.subtitle_text());
+  auto l = dm::graphics::RLayout::create(1, 2);
+  l.add(left).add(right).title("States against time, and a phase portrait").size(1400, 600).fit_panels();
+  std::filesystem::create_directories("build");
+  l.save("build/ode_solution_portrait.svg");
+}
+```
+// result_begin: markdown
+Left: 2001 samples; largest error 1.57e-09 (v at t = 18.91).
+Start (0.1, 0): 283 accepted steps; largest |x| for t ≥ 13.3 is 2.0086.
+Start (3, 3): 357 accepted steps; largest |x| for t ≥ 13.3 is 2.0086.
+Start (-3, -2.5): 356 accepted steps; largest |x| for t ≥ 13.3 is 2.0086.
+Right: speed 0 to 43.018; nullclines cross in 1 place.
+\image(figures/ode_solution_portrait.svg)
+// result_end
+\caption(Left: position x (blue) and velocity v (red) of the harmonic oscillator from the RK4 solve with h = 0.01, drawn over the exact cos t and −sin t (wide grey). Right: phase portrait of the Van der Pol oscillator with μ = 1: unit arrows of the vector field (darker is faster), the nullclines x' = 0 (orange, the line y = 0) and y' = 0 (purple, y = x/(1 − x²)), and RK45 trajectories from (0.1, 0), (3, 3) and (−3, −2.5) (blue, start dots).)
+\alttext(Left: two sine-like curves of amplitude 1 over t from 0 to 20, each lying exactly on its grey exact curve. Right: a grid of grey arrows circulating clockwise; an orange horizontal line at y = 0 and three purple curve branches; one trajectory spirals out from near the origin and two come in from the corners, and all three join the same closed loop reaching about x = ±2 and y = ±2.7.)
+
+At plotting scale the RK4 solution and the exact solution coincide:
+over the 2001 samples the largest component error is 1.57 × 10⁻⁹, in v
+at t = 18.91. The phase portrait shows what a time plot of a nonlinear
+system hides. The nullclines cross only at the origin, the single
+equilibrium. The field circulates around it. A trajectory starting at (0.1, 0) spirals outward, and the ones
+starting outside at (3, 3) and (−3, −2.5) fall inward. All three end
+on the same closed orbit, the limit cycle: over the last third of the
+run (t ≥ 13.3) each reaches the same largest |x|, 2.0086. The adaptive solver needs
+283 accepted steps from the inner start and 357 and 356 from the
+outer ones.
+
 
 > Original Lorenz portrait, complete forward contracts
 

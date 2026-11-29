@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/stats/tsne.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -14,14 +15,7 @@ namespace datamunge::stats {
 
 namespace {
 
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235},
-    {220, 38, 38},
-    {22, 163, 74},
-    {217, 119, 6},
-    {124, 58, 237},
-    {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 std::vector<std::string> unique_sorted(const std::vector<std::string>& labels) {
   std::vector<std::string> result(labels.begin(), labels.end());
@@ -219,6 +213,37 @@ void TSNE::fit(const dstruct::DataFrame& data) {
   linalg::DenseMatrix<double> num(n, n, 0.0);
   linalg::DenseMatrix<double> grad(n, k, 0.0);
 
+  // Optional trace: unexaggerated KL(P||Q) of the current Y, and stored snapshots.
+  trace_ = OptimizationTrace{};
+  trace_.loss_name = "KL(P||Q)";
+  trace_.phase_change = options_.early_exaggeration_iterations;
+  trace_.phase_label = "end of early exaggeration";
+  const auto kl_of = [&](const linalg::DenseMatrix<double>& Z) {
+    double total = 0.0;
+    for (std::size_t i = 0; i < n; ++i)
+      for (std::size_t j = i + 1; j < n; ++j) {
+        double d2 = 0.0;
+        for (std::size_t c = 0; c < k; ++c) d2 += (Z(i, c) - Z(j, c)) * (Z(i, c) - Z(j, c));
+        total += 2.0 / (1.0 + d2);
+      }
+    double kl = 0.0;
+    for (std::size_t i = 0; i < n; ++i)
+      for (std::size_t j = 0; j < n; ++j) {
+        if (i == j || P(i, j) <= 0.0) continue;
+        double d2 = 0.0;
+        for (std::size_t c = 0; c < k; ++c) d2 += (Z(i, c) - Z(j, c)) * (Z(i, c) - Z(j, c));
+        kl += P(i, j) * std::log(P(i, j) / ((1.0 / (1.0 + d2)) / total));
+      }
+    return kl;
+  };
+  const auto record = [&](std::size_t steps) {
+    if (options_.trace_every > 0 && (steps % options_.trace_every == 0 || steps == options_.max_iterations))
+      trace_.iteration.push_back(steps), trace_.loss.push_back(kl_of(Y));
+    if (std::ranges::find(options_.snapshot_iterations, steps) != options_.snapshot_iterations.end())
+      trace_.snapshot_iteration.push_back(steps), trace_.snapshots.push_back(Y);
+  };
+  record(0);
+
   for (std::size_t iteration = 0; iteration < options_.max_iterations; ++iteration) {
     // Low-dimensional Student-t affinities.
     double sum_num = 0.0;
@@ -279,6 +304,7 @@ void TSNE::fit(const dstruct::DataFrame& data) {
       for (std::size_t i = 0; i < n; ++i)
         Y(i, c) -= mean;
     }
+    record(iteration + 1);
   }
 
   for (std::size_t i = 0; i < Y.rows(); ++i)
@@ -361,7 +387,7 @@ graphics::RPlot TSNE::plot_embedding(
       ys.push_back(embedding_(i, dimension_y));
     }
     plot.points(
-        xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        xs, ys, groups[g], graphics::class_color(g));
   }
   plot.title("t-SNE Embedding")
       .x_label("Dim" + std::to_string(dimension_x + 1))

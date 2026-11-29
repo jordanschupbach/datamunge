@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/stats/gbm_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -28,14 +32,7 @@ std::string format_stat(double v, int precision = 4) {
 }
 
 /// @brief Recycled colours for sorted categorical classes.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235},
-    {220, 38, 38},
-    {22, 163, 74},
-    {217, 119, 6},
-    {124, 58, 237},
-    {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Copies finite encoded design columns to formula-safe numeric names.
 /// @param X Predictor matrix.
@@ -451,7 +448,7 @@ graphics::RPlot GBMClassifier::plot_classification(
       ys.push_back(*y);
     }
     plot.points(
-        xs, ys, classes_[c], kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        xs, ys, classes_[c], graphics::class_color(c));
   }
 
   std::vector<double> mis_x, mis_y;
@@ -544,7 +541,7 @@ graphics::RPlot GBMClassifier::plot_decision_regions(
 
   auto plot = graphics::RPlot::create();
   for (std::size_t c = 0; c < classes_.size(); ++c) {
-    auto color = kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))];
+    auto color = graphics::class_color(c);
     color.r    = static_cast<std::uint8_t>(std::min(255, color.r + (255 - color.r) * 3 / 4));
     color.g    = static_cast<std::uint8_t>(std::min(255, color.g + (255 - color.g) * 3 / 4));
     color.b    = static_cast<std::uint8_t>(std::min(255, color.b + (255 - color.b) * 3 / 4));
@@ -805,4 +802,19 @@ GBMValidationResult gbm_validation_search(
   return out;
 }
 
+
+graphics::RPlot GBMClassifier::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
+}
+
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout GBMClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion, plot_feature_importance(), plot_training_deviance()});
+}
+
+}  // namespace datamunge::stats

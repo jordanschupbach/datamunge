@@ -105,4 +105,107 @@ multiplication by the penalty strength. The held-out predictions
 apply the same estimated coefficient and quadrature rule to new
 curves.
 
+>> How certain is the coefficient function?
+
+The fit returns a point estimate only. `bootstrap_function_band`
+resamples subjects with replacement, refits with the same basis and
+penalty, and takes pointwise percentiles of the refitted functions. It
+works for any function-valued estimate. `plot_coefficient_function` draws
+the estimate, the band, the generating coefficient and zero, and reports
+where the band excludes zero. The band is pointwise, so it does not cover
+the whole function at once with 95% probability. It shows the sampling
+variability of the penalised estimator. Where the penalty biases the
+estimate, the band is centred on the biased value, not on the truth.
+
+```{cpp, id=scalar_on_function_band, file="figures/scalar_on_function_band.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/fda/coefficient_function_plots.hpp>
+#include <datamunge/fda/scalar_on_function.hpp>
+#include <datamunge/plot/plot.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+int main() {
+    namespace dm = datamunge;
+    using dm::linalg::DenseMatrix;
+    // The data and the penalty-0.15 fit from above.
+    const auto coefficient = [](double t) { return .9 - .32 * (t - 2) * (t - 2); };
+    constexpr std::size_t samples = 25;
+    constexpr double width = 4.0 / (samples - 1);
+    std::vector<double> time(samples);
+    for (std::size_t j = 0; j < samples; ++j) time[j] = j * width;
+    DenseMatrix<double> train(30, samples);
+    std::vector<double> y(30);
+    for (std::size_t row = 0; row < 30; ++row) {
+        const double subject = 1 + row;
+        y[row] = 1.1 + .12 * std::sin(.97 * subject);
+        for (std::size_t j = 0; j < samples; ++j) {
+            const auto t = time[j];
+            const auto value = std::sin(.71 * subject + .48 * t) + .32 * std::cos(.29 * subject * t + .17 * subject)
+                + .33 * std::sin((.3 + .04 * subject) * t + .41 * subject);
+            train(row, j) = value;
+            y[row] += (j == 0 || j + 1 == samples ? width / 2 : width) * value * coefficient(t);
+        }
+    }
+    const auto basis = dm::fda::BSplineBasis::open_uniform(3, 7, 0, 4);
+    const dm::fda::PSplineOptions penalty{.15, 2};
+    const auto fit = dm::fda::fit_scalar_on_function(time, train, y, basis, penalty);
+    std::vector<double> points(81), truth(81);
+    for (std::size_t i = 0; i < points.size(); ++i) points[i] = i * .05, truth[i] = coefficient(points[i]);
+    // Resample subjects and refit with the same basis and penalty.
+    const auto band = dm::fda::bootstrap_function_band(30, [&](const std::vector<std::size_t>& rows) {
+        DenseMatrix<double> x(rows.size(), samples);
+        std::vector<double> yy;
+        for (std::size_t r = 0; r < rows.size(); ++r) {
+            for (std::size_t j = 0; j < samples; ++j) x(r, j) = train(rows[r], j);
+            yy.push_back(y[rows[r]]);
+        }
+        return dm::fda::fit_scalar_on_function(time, x, yy, basis, penalty).coefficient_function(points);
+    }, 400, 0.95, 7);
+    std::size_t inside = 0;
+    std::vector<double> outside;
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        const bool in = truth[i] >= band.lower[i] && truth[i] <= band.upper[i];
+        inside += in;
+        if (!in) outside.push_back(points[i]);
+    }
+    auto plot = dm::fda::plot_coefficient_function(points, fit.coefficient_function(points), band, truth, "Penalty 0.15 with a bootstrap band");
+    std::println("{}.\n\n{} of {} refits used ({} failed). The true coefficient lies inside the band at {} of {} points.", plot.subtitle_text(),
+                 band.replicates, 400, band.failures, inside, points.size());
+    double widest = 0, at = 0;
+    for (std::size_t i = 0; i < points.size(); ++i)
+        if (band.upper[i] - band.lower[i] > widest) widest = band.upper[i] - band.lower[i], at = points[i];
+    std::println("Widest band: {:.3f} at t = {:.2f}; at t = 2 it is {:.3f}.", widest, at, band.upper[40] - band.lower[40]);
+    std::print("Points where the truth is outside the band:");
+    for (double t : outside) std::print(" {:.2f}", t);
+    std::println(".");
+    std::filesystem::create_directories("build");
+    plot.size(800, 460).save_svg("build/scalar_on_function_band.svg");
+}
+```
+// result_begin: markdown
+band excludes zero on 87.5% of the domain: [0, 0.15], [0.4, 3.6], [3.85, 4].
+
+400 of 400 refits used (0 failed). The true coefficient lies inside the band at 76 of 81 points.
+Widest band: 0.483 at t = 0.00; at t = 2 it is 0.117.
+Points where the truth is outside the band: 0.60 0.65 0.70 0.75 0.80.
+\image(figures/scalar_on_function_band.svg)
+// result_end
+\caption(The coefficient function estimated with penalty 0.15 (black), the generating coefficient (orange), a 95% pointwise percentile bootstrap band from 400 resamples of the 30 subjects (blue), and zero (grey).)
+\alttext(An inverted parabola: the estimate and the true coefficient rise from about −0.4 at t = 0 to about 0.9 at t = 2 and fall back to about −0.4 at t = 4, nearly on top of each other. The blue band is narrow in the middle and widens towards both ends, where it straddles zero near t = 0.3 and t = 3.7.)
+
+All 400 refits succeeded. The band is tight in the middle of the
+interval (width 0.117 at t = 2) and widest at the ends (0.483 at t = 0),
+as is usual at the boundary of a spline fit. It excludes zero on 87.5%
+of the domain: the coefficient is reliably negative near both ends and
+positive from t = 0.4 to 3.6. Only the crossings near t = 0.2–0.4 and
+t = 3.6–3.85 remain uncertain. The generating coefficient lies inside the
+band at 76 of the 81 evaluation points. The five misses are adjacent, at
+t = 0.60–0.80, where the band runs just to one side of the truth. That is
+consistent with a small smoothing bias, which a pointwise band of the
+estimator's spread does not account for.
+
+
 [Marx and Eilers (1999)|https://doi.org/10.1080/00401706.1999.10485591]

@@ -98,4 +98,124 @@ The batch counts add to 18 in the left cluster and 15 in the right
 cluster. The global centroids reflect those counts. The fitted tree
 contains the summaries needed for clustering and prediction.
 
+> Draw the cluster-feature tree
+
+`Birch::tree_entries` lists every cluster-feature entry of the tree, and
+`plot_birch_tree` draws them. Leaf subclusters run along the bottom in
+tree order, and inner entries sit above the entries they summarise. Each
+disc's area is proportional to the number of observations it holds, and
+the leaves are coloured by the global cluster from `cluster_leaves`.
+
+```{cpp, id=birch-tree, file="figures/birch-tree.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/datasets/datasets.hpp>
+#include <datamunge/stats/birch.hpp>
+#include <datamunge/stats/birch_plots.hpp>
+
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    using dm::linalg::DenseMatrix;
+    // The streamed batches from the section above.
+    const DenseMatrix<double> centers(6, 2, {-3, 0, -2.9, .7, -1.8, .2, .9, .2, 2.2, 0, 2.9, .6});
+    const std::array<std::size_t, 6> counts{7, 2, 9, 1, 6, 8};
+    dm::stats::Birch small(2, {.threshold = .10, .branching_factor = 3});
+    for (std::size_t i = 0; i < centers.rows(); ++i) {
+        DenseMatrix<double> batch(counts[i], 2);
+        for (std::size_t j = 0; j < counts[i]; ++j) {
+            const auto offset = .018 * (static_cast<double>(j) - (counts[i] - 1) / 2.0);
+            batch(j, 0) = centers(i, 0) + offset;
+            batch(j, 1) = centers(i, 1) - .6 * offset;
+        }
+        small.partial_fit(batch);
+    }
+    auto left = dm::stats::plot_birch_tree(small.tree_entries(), small.cluster_leaves(2).leaf_labels);
+    left.title("Six streamed batches");
+
+    // The four standardised iris measurements, streamed in row order.
+    const auto iris = dm::datasets::iris();
+    const std::array<const char*, 4> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    DenseMatrix<double> x(iris.nrows(), 4);
+    for (std::size_t j = 0; j < 4; ++j) {
+        double m = 0, s = 0;
+        for (std::size_t i = 0; i < iris.nrows(); ++i) m += iris.double_at(features[j], i);
+        m /= iris.nrows();
+        for (std::size_t i = 0; i < iris.nrows(); ++i) s += std::pow(iris.double_at(features[j], i) - m, 2);
+        s = std::sqrt(s / (iris.nrows() - 1));
+        for (std::size_t i = 0; i < iris.nrows(); ++i) x(i, j) = (iris.double_at(features[j], i) - m) / s;
+    }
+    dm::stats::Birch big(4, {.threshold = .5, .branching_factor = 4});
+    big.partial_fit(x);
+    const auto partition = big.cluster_leaves(3);
+    auto right = dm::stats::plot_birch_tree(big.tree_entries(), partition.leaf_labels);
+    right.title("Iris, threshold 0.5");
+    std::println("Batches: {}.\n\nIris: {}.\n", left.subtitle_text(), right.subtitle_text());
+    std::print("Batch leaf counts in tree order:");
+    for (const auto& leaf : small.leaf_summaries()) std::print(" {}", leaf.count);
+    // For each level-1 entry of the iris tree, the global clusters of the leaves below it.
+    const auto entries = big.tree_entries();
+    std::println(".\n\n| Level-1 entry | Flowers | Leaf clusters |\n| ---: | ---: | --- |");
+    std::size_t top = 0;
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        if (entries[i].depth != 0) continue;
+        std::string groups;
+        for (std::size_t j = i + 1; j < entries.size() && entries[j].depth > 0; ++j)
+            if (entries[j].leaf) groups += std::to_string(partition.leaf_labels[entries[j].leaf_index] + 1);
+        std::println("| {} | {} | {} |", ++top, entries[i].feature.count, groups);
+    }
+    std::println("");
+    const auto labels = partition.predict(x);
+    std::println("| Global cluster | setosa | versicolor | virginica |\n| ---: | ---: | ---: | ---: |");
+    for (std::size_t g = 0; g < partition.clusters.size(); ++g) {
+        std::array<int, 3> n{};
+        for (std::size_t i = 0; i < labels.size(); ++i)
+            if (labels[i] == g) ++n[i / 50];  // 50 rows per species
+        std::println("| {} | {} | {} | {} |", g + 1, n[0], n[1], n[2]);
+    }
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(left).add(right).size(1400, 480).fit_panels().save_svg("build/birch-tree.svg");
+}
+```
+// result_begin: markdown
+Batches: height 2; 8 entries; 6 leaf subclusters holding 33 observations (largest 9, median 6.5).
+
+Iris: height 3; 45 entries; 31 leaf subclusters holding 150 observations (largest 19, median 2).
+
+Batch leaf counts in tree order: 7 2 9 1 6 8.
+
+| Level-1 entry | Flowers | Leaf clusters |
+| ---: | ---: | --- |
+| 1 | 27 | 1111 |
+| 2 | 26 | 1112 |
+| 3 | 57 | 2222222222 |
+| 4 | 40 | 3333323323332 |
+
+| Global cluster | setosa | versicolor | virginica |
+| ---: | ---: | ---: | ---: |
+| 1 | 50 | 0 | 0 |
+| 2 | 0 | 50 | 17 |
+| 3 | 0 | 0 | 33 |
+\image(figures/birch-tree.svg)
+// result_end
+\caption(BIRCH cluster-feature trees. Each disc is an entry, with area proportional to its observation count; leaf subclusters are coloured by their global cluster. Left: the six streamed batches above (threshold 0.10, at most three entries per node). Right: the 150 standardised iris flowers streamed in row order (threshold 0.5, at most four entries per node), with three global clusters.)
+\alttext(Left: a root disc above two inner entries, each with three leaf discs below; the three left leaves are blue and the three right leaves red, and their sizes vary. Right: a root above four level-1 entries, eleven level-2 entries and thirty-one small leaf discs along the bottom; the leftmost leaves are blue, a run of red leaves follows, and green and red leaves alternate towards the right.)
+
+The six batches fill one leaf each, holding 7, 2, 9, 1, 6 and 8
+observations, under two inner entries. With branching factor 3, the
+three batches on each side share an inner entry. The iris tree needs
+three levels and 31 leaf subclusters for 150 flowers. Most leaves are
+small, with a median of 2 flowers and a largest of 19. Ward clustering of
+the leaves gives a setosa cluster of all 50 setosa flowers, a cluster of
+the 50 versicolor and 17 virginica flowers, and a cluster of the remaining
+33 virginica. The tree's top-level entries only partly follow that
+partition. The first two hold the setosa leaves and one leaf of the
+versicolor-dominated cluster. The third holds ten leaves of that cluster
+only. The fourth mixes leaves of the last two clusters. The tree is built
+from arrival order and the radius threshold, so its branches need not
+match the global clusters drawn from its leaves.
+
+
 [Zhang, Ramakrishnan, and Livny (1996)|https://doi.org/10.1145/233269.233324]

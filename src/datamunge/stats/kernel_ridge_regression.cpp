@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/linalg/eigen.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
 #include <datamunge/stats/kernel_ridge_regression.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -684,21 +686,10 @@ graphics::RPlot KernelRidgeRegression::plot_fit(
   return plot.title("Kernel ridge fit").x_label(feature).y_label(design_.response_name);
 }
 graphics::RPlot KernelRidgeRegression::plot_predicted_vs_actual() const {
-  return graphics::RPlot::create()
-      .points(training_y_, fitted_, "LOO")
-      .title("Fixed-metric LOO predictions")
-      .x_label("response")
-      .y_label("LOO prediction");
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Fixed-metric LOO predictions", .x_label = "response", .y_label = "LOO prediction", .series_label = "LOO"});
 }
 graphics::RPlot KernelRidgeRegression::plot_residuals_vs_fitted() const {
-  std::vector<double> residual;
-  for (std::size_t i = 0; i < observations_; ++i)
-    residual.push_back(training_y_[i] - fitted_[i]);
-  return graphics::RPlot::create()
-      .points(fitted_, residual, "LOO")
-      .title("Fixed-metric LOO residuals")
-      .x_label("LOO prediction")
-      .y_label("LOO residual");
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Fixed-metric LOO residuals", .x_label = "LOO prediction", .y_label = "LOO residual", .series_label = "LOO"});
 }
 graphics::RPlot KernelRidgeRegression::plot_cv_curve() const {
   if (!lambda_was_selected_)
@@ -840,3 +831,13 @@ dstruct::DataFrame kernel_ridge_wave(std::size_t n, std::uint64_t seed, double n
   return out;
 }
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout KernelRidgeRegression::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual()};
+  graphics::optional_panel(panels, [&] { return plot_cv_curve(); });
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

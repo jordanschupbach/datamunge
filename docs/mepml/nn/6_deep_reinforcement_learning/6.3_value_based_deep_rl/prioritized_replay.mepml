@@ -509,6 +509,93 @@ int main(){auto archive=dm::nn::load_npz("build/prioritized_replay_source.npz");
 \image(figures/prioritized_replay_eval.svg)
 // result_end
 
+>> What the buffer holds and what it samples
+
+Prioritized replay changes which transitions the learner sees. This
+block fills the library's `PrioritizedReplay` with the transitions of a
+tabular Q-learner on the cliff, using the native buffer without a
+network. It then re-prioritises every stored transition by its TD error
+under the final table. `plot_replay_distributions` compares the priority
+distribution with the share of each reward among stored transitions and
+among sampled ones.
+
+```{cpp, id=prioritized_replay_distributions, file="figures/prioritized_replay_distributions.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace f = dm::rl::foundations;
+
+int main() {
+  // Q-learning on the cliff (ε 0.1, α 0.5) for 200 episodes; every transition goes into a
+  // proportional prioritized replay buffer (α_PER 0.6) holding the last 4096.
+  dm::rl::environments::CliffWalking env;
+  f::QTable q(48, 4);
+  dm::rl::replay::PrioritizedReplay buffer(4096, 1, 0.6f);
+  std::mt19937_64 rng(5);
+  for (int ep = 0; ep < 200; ++ep) {
+    int s = int(env.reset(ep)[0]);
+    while (true) {
+      const int a = q.EpsilonGreedy(s, 0.1f, rng);
+      const auto r = env.step(a);
+      const int s2 = int(r.obs[0]);
+      q(s, a) += 0.5f * (r.reward + (r.terminated ? 0.f : q.Max(s2)) - q(s, a));
+      buffer.Add({{float(s)}, a, r.reward, {float(s2)}, r.terminated ? 1.f : 0.f, {}});
+      s = s2;
+      if (r.done()) break;
+    }
+  }
+  // Re-prioritise every stored transition by its TD error under the final table.
+  std::vector<int> idx;
+  std::vector<float> td;
+  for (int i = 0; i < buffer.size(); ++i) {
+    const auto& e = buffer.at(i);
+    const int s = int(e.s[0]), s2 = int(e.s2[0]);
+    idx.push_back(i), td.push_back(std::abs(e.r + (e.done > 0 ? 0.f : q.Max(s2)) - q(s, e.a)));
+  }
+  buffer.UpdatePriorities(idx, td);
+  std::vector<double> priority, reward;
+  double falls = 0, fall_mass = 0;
+  for (int i = 0; i < buffer.size(); ++i) {
+    priority.push_back(buffer.priority(i)), reward.push_back(buffer.at(i).r);
+    if (buffer.at(i).r <= -100) ++falls, fall_mass += buffer.priority(i) / buffer.total();
+  }
+  std::println("{} stored transitions; {:.0f} are falls (reward −100), {:.1f}% of the buffer and {:.1f}% of the sampling mass.", buffer.size(), falls,
+               100 * falls / buffer.size(), 100 * fall_mass);
+  std::println("Median |TD| of ordinary steps {:.3g}; of falls {:.3g}.", [&] {
+    std::vector<float> v; for (int i = 0; i < buffer.size(); ++i) if (buffer.at(i).r > -100) v.push_back(td[i]);
+    std::ranges::nth_element(v, v.begin() + v.size() / 2); return v[v.size() / 2]; }(),
+               [&] { std::vector<float> v; for (int i = 0; i < buffer.size(); ++i) if (buffer.at(i).r <= -100) v.push_back(td[i]);
+    if (v.empty()) return 0.f; std::ranges::nth_element(v, v.begin() + v.size() / 2); return v[v.size() / 2]; }());
+  const auto zero = std::ranges::count(td, 0.f);
+  std::println("{} transitions ({:.1f}%) have a TD error of exactly 0 and the floor priority (1e-6)^0.6 = {:.2e}; together they hold {:.2f}% of the sampling mass.",
+               zero, 100.0 * zero / buffer.size(), std::pow(1e-6, 0.6), 100.0 * zero * std::pow(1e-6f, 0.6f) / buffer.total());
+  std::filesystem::create_directories("build");
+  auto l = dm::rl::plot_replay_distributions(priority, reward, 30, "reward", "Prioritized replay after 200 Q-learning episodes on the cliff");
+  l.save("build/prioritized_replay_distributions.svg");
+}
+```
+// result_begin: markdown
+4096 stored transitions; 69 are falls (reward −100), 1.7% of the buffer and 7.5% of the sampling mass.
+Median |TD| of ordinary steps 0; of falls 0.41.
+2669 transitions (65.2%) have a TD error of exactly 0 and the floor priority (1e-6)^0.6 = 2.51e-04; together they hold 0.10% of the sampling mass.
+\image(figures/prioritized_replay_distributions.svg)
+// result_end
+\caption(Left: distribution of log10 priority over the 4096 transitions in the buffer after re-prioritising by TD error under the final Q-table (priority = (|TD| + 10⁻⁶)^0.6). Right: share of each reward among stored transitions (grey) and among sampled ones, weighting each transition by its priority (orange).)
+\alttext(Left: a single tall bar at log10 priority about −3.6 holding about 65% of transitions, and a low spread of bars from about −2.5 to 0.5 holding the rest. Right: two pairs of bars. At reward −100, stored 1.7% and sampled 7.5%. At reward −1, stored 98.3% and sampled 92.5%.)
+
+Most of the buffer is already learned. 2669 of the 4096 transitions
+(65.2%) have a TD error of exactly 0 under the final table and sit at
+the floor priority of 2.51 × 10⁻⁴. Together they get only 0.10% of the
+samples. The sampling mass is concentrated instead: the top 409
+transitions (10%) hold 59.2% of it. Falls off the cliff are what
+prioritisation favours. They are 69 transitions, 1.7% of the buffer,
+but their median TD error is 0.41 against 0 for ordinary steps, so they
+receive 7.5% of the samples, 4.4 times their share. The sampled mean
+reward, −8.44, is therefore much lower than the stored mean of −2.668.
+This is the bias that prioritized replay's importance weights, the β
+correction of Schaul et al. (2016), exist to undo.
+
+
 > Interpretation and provenance
 
 Bounded execution verifies finite losses, data flow and the displayed checks; it provides no full-training convergence guarantee or framework-equivalence evidence. The original seeds, defaults, source optional full mode and weak results are preserved. Saved online/target parameter arrays are actual final source checkpoints. Replay and pure forward graphs live in datamunge; optimizers and all fitting/collection/evaluation loops remain in this complete editable report.

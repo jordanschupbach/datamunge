@@ -357,6 +357,78 @@ L-BFGS
 \caption(The curved-valley control has a known optimum, without implying a general nonconvex guarantee.)
 \alttext(Gradient descent, Adam and L-BFGS are compared under their declared rates and budgets on Rosenbrock. Returned gradients and coordinates reveal residual finite-budget error.)
 
+>> Where the three methods go
+
+The loss curves above do not show the route. `optimizer_path` extracts
+the points at which each run requested a gradient, and
+`plot_optimizer_paths` draws them over filled contours of log10(f − min),
+with the minimiser (1, 1) marked by a white cross.
+
+```{cpp, id=opt_overview_paths, file="figures/opt_overview_paths.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::SmoothBenchmark f;  // Rosenbrock
+  o::GradientDescentOptions g;
+  g.step_size = .001, g.max_iterations = 20000, g.tolerance = 1e-10;
+  o::AdamOptions a;
+  a.step_size = .01, a.max_iterations = 20000, a.tolerance = 1e-10;
+  o::LBFGSOptions l;
+  l.max_iterations = 1000, l.tolerance = 1e-10;
+  const std::vector<double> start{-1.2, 1};
+  const std::vector<o::OptimizerPath> paths{
+      o::optimizer_path(o::trace_optimize<o::DifferentiableFunction>(f, o::GradientDescent(g), start), "GD .001"),
+      o::optimizer_path(o::trace_optimize<o::DifferentiableFunction>(f, o::Adam(a), start), "Adam .01"),
+      o::optimizer_path(o::trace_optimize<o::DifferentiableFunction>(f, o::LBFGS(l), start), "L-BFGS")};
+  const auto rosen = [](double x, double y) { return (1 - x) * (1 - x) + 100 * (y - x * x) * (y - x * x); };
+  for (const auto& p : paths) {
+    // How far along the path the iterate first enters the valley floor (|y − x²| < 0.01) and how far it is from (1, 1) then.
+    std::size_t floor = 0;
+    for (std::size_t i = 0; i < p.points.size() && !floor; ++i)
+      if (std::abs(p.points[i][1] - p.points[i][0] * p.points[i][0]) < 0.01) floor = i + 1;
+    double xmin = 1e9, xmax = -1e9, ymax = -1e9;
+    for (const auto& q : p.points) xmin = std::min(xmin, q[0]), xmax = std::max(xmax, q[0]), ymax = std::max(ymax, q[1]);
+    std::println("{}: {} gradient points; first within 0.01 of the valley floor at point {} (x = {:.3f}); x range [{:.3f}, {:.3f}], largest y {:.3f}.",
+                 p.name, p.points.size(), floor, floor ? p.points[floor - 1][0] : NAN, xmin, xmax, ymax);
+  }
+  std::filesystem::create_directories("build");
+  // The three routes nearly coincide, so each gets its own panel on a common window.
+  auto layout = dm::graphics::RLayout::create(1, 3);
+  for (const auto& p : paths) {
+    auto plot = o::plot_optimizer_paths(rosen, {p}, {.x_range = {-1.5, 1.5}, .y_range = {-0.5, 2.0}, .optimum = {1, 1}, .title = p.name});
+    std::println("{}.", plot.subtitle_text());
+    layout.add(plot);
+  }
+  layout.title("Rosenbrock from (−1.2, 1): gradient-request points").size(1400, 520).fit_panels().save("build/opt_overview_paths.svg");
+}
+```
+// result_begin: markdown
+GD .001: 17669 gradient points; first within 0.01 of the valley floor at point 3 (x = -1.027); x range [-1.200, 1.000], largest y 1.088.
+Adam .01: 4730 gradient points; first within 0.01 of the valley floor at point 16 (x = -1.068); x range [-1.200, 1.000], largest y 1.163.
+L-BFGS: 45 gradient points; first within 0.01 of the valley floor at point 4 (x = -1.028); x range [-1.200, 1.000], largest y 1.086.
+GD .001: 17669 points, final 1.25e-07.
+Adam .01: 4730 points, final 9.57e-09.
+L-BFGS: 45 points, final 9.46e-17.
+\image(figures/opt_overview_paths.svg)
+// result_end
+\caption(Points at which gradient descent (step 0.001), Adam (step 0.01) and L-BFGS requested a gradient on Rosenbrock from (−1.2, 1), drawn over twelve equal bands of log10(f − min f) on [−1.5, 1.5] × [−0.5, 2] (darker is lower). The hollow marker is the start and the white cross the minimiser (1, 1). Gradient descent's 17669 points are drawn through every ninth point and Adam's 4730 through every third.)
+\alttext(Three panels with the same banana-shaped dark valley curving from upper left, through about (0, 0), up to (1, 1). In each, a red route leaves the start at (−1.2, 1), drops into the valley within a few steps and follows its floor to the cross. The gradient-descent and Adam routes are smooth curves, with a short initial hook upward for Adam. The L-BFGS route is a chain of about 45 visible dots with a few steps cutting slightly across the floor.)
+
+All three methods take the same route. The difference is the number of
+points needed to cover it. Each first reaches the valley floor (within
+0.01 of y = x²) almost immediately: gradient descent at its 3rd point,
+L-BFGS at its 4th and Adam at its 16th, all near x ≈ −1.03 to −1.07.
+Adam's early steps first rise to y = 1.163. From there, every route
+follows the curved floor through the origin to (1, 1), with x never
+leaving [−1.2, 1]. Gradient descent needs 17669 gradient requests to
+travel it, Adam 4730 and L-BFGS 45. Its curvature pairs let it take
+long steps along the valley instead of short steps across it. That is
+why the loss curves above differ by orders of magnitude in length,
+although the paths do not.
+
+
 > Iris: connect sampled updates to an algebraic solution
 
 Predict Petal.Length from Sepal.Length, Sepal.Width and Petal.Width, with an
@@ -537,6 +609,73 @@ Annealing
 // result_end
 \caption(Bounds, best-visited semantics and unequal budgets are explicit for every value-only run.)
 \alttext(Three bounded populations form one panel, while unbounded native simulated annealing forms a separate panel. Both show best-visited full objective values, with local-basin results preserved in the tables.)
+
+>> Inside the differential-evolution population
+
+The best-visited curve summarises a population by one number.
+Differential evolution evaluates its 40 initial members and then one
+trial per member per generation, keeping the trial when it is no worse.
+`population_history` can therefore rebuild the actual population of
+every generation from the recorded value requests. `plot_population`
+draws three snapshots over the shaded objective, the best, median and
+mean fitness, the population's spread, and the sorted fitness of the
+final generation.
+
+```{cpp, id=opt_overview_de_population, file="figures/opt_overview_de_population.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  // The DE run above: Rastrigin on the box [−5.12, 5.12]², start (3, 3), population 40, seed 42.
+  o::SmoothBenchmark f("rastrigin");
+  const std::vector<double> lo(2, -5.12), hi(2, 5.12);
+  o::DEOptions d;
+  d.population_size = 40, d.max_generations = 500, d.tolerance = 1e-12;
+  const auto run = o::trace_optimize<o::ArbitraryFunction>(f, o::DifferentialEvolution(d), {3, 3}, lo, hi);
+  // DE evaluates 40 initial members, then one trial per member per generation, keeping the trial when it is no worse.
+  const auto h = o::population_history(run, 40, o::PopulationReading::GreedyReplacement);
+  std::println("{} value requests = {} generations of 40 (including the initial population).", run.trace.calls(), h.positions.size());
+  for (std::size_t g : {std::size_t{0}, std::size_t{30}, std::size_t{60}, h.positions.size() - 1}) {
+    if (g >= h.positions.size()) continue;
+    const auto& fit = h.fitness[g];
+    const auto in_basin = std::ranges::count_if(h.positions[g], [](const auto& x) { return std::abs(x[0]) < 0.5 && std::abs(x[1]) < 0.5; });
+    std::println("Generation {}: best {:.3g}, diversity {:.3g}, {} of 40 members in the central basin |x|, |y| < 0.5.", g,
+                 *std::ranges::min_element(fit), o::population_diversity(h.positions[g]), in_basin);
+  }
+  const auto rastrigin = [&](double x, double y) { return f.evaluate({x, y}); };
+  std::filesystem::create_directories("build");
+  o::plot_population(h, {.snapshots = {0, 30, 60}, .x_range = {-5.12, 5.12}, .y_range = {-5.12, 5.12}, .objective = rastrigin,
+                         .log_shading = false, .shading_grid = 48, .shading_levels = 6,
+                         .title = "Differential evolution on bounded Rastrigin (population 40, seed 42)"})
+      .save("build/opt_overview_de_population.svg");
+}
+```
+// result_begin: markdown
+5560 value requests = 139 generations of 40 (including the initial population).
+Generation 0: best 8.62, diversity 3.81, 1 of 40 members in the central basin |x|, |y| < 0.5.
+Generation 30: best 0.673, diversity 1.42, 3 of 40 members in the central basin |x|, |y| < 0.5.
+Generation 60: best 0.0274, diversity 0.0361, 40 of 40 members in the central basin |x|, |y| < 0.5.
+Generation 138: best 0, diversity 3.81e-09, 40 of 40 members in the central basin |x|, |y| < 0.5.
+\image(figures/opt_overview_de_population.svg)
+// result_end
+\caption(The differential-evolution run from the table above, rebuilt generation by generation from its 5560 value requests (139 generations of 40). Top: the 40 members in generations 0, 30 and 60 over six bands of Rastrigin (darker is lower), with the best member drawn white. Bottom: best, median and mean fitness on a log scale floored at 10⁻¹⁶, the RMS distance of the members from their centroid, and the final generation's fitness sorted.)
+\alttext(Top row: in generation 0 the red members are scattered over the whole box; in generation 30 they cluster in the basins around the origin and its eight neighbours; in generation 60 all members sit on one white dot at the origin. Bottom row: the best curve falls in steps from about 9 to the floor, with median and mean just above it; diversity falls from 3.8 to near zero by generation 60 and stays there; the final generation's sorted fitness values lie between 1e-16 and 1e-14.)
+
+The best-visited curve hides how the population gets there. In
+generation 0 the members are spread over the box (diversity 3.81) and
+only 1 of 40 is in the central basin |x|, |y| < 0.5. The best member
+has objective 8.62. By generation 30 the population has gathered in
+the basins next to the origin (diversity 1.42), but only 3 members are
+in the central one. Generation 60 is the turning point: all 40 members
+are in the central basin, the diversity has collapsed to 0.036, and the
+best objective is 0.0274. From then on DE refines a single cluster. The
+stagnation rule ends the run at generation 138. There every member is
+within 10⁻¹² of the best, which is exactly 0, and the median is
+1.78 × 10⁻¹⁵. Once the diversity is gone, no other basin can be
+explored. Here that is harmless because the cluster formed around the
+global minimum.
+
 
 > References and interpretation
 

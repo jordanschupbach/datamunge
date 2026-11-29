@@ -116,6 +116,8 @@ TEST(ID3Diagnostics, MalformedVisitedPathsAreRejected) {
 TEST(ID3Diagnostics, PlotTopologyAndNameGuards) {
   const auto d = a::id3_tennis();
   const auto t = a::id3_train(d.features, d.labels);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"  // still tested until removal
   EXPECT_NO_THROW(a::plot_id3_tree(t, d.feature_names));
   EXPECT_THROW(a::plot_id3_tree({}), std::invalid_argument);
   EXPECT_THROW(a::plot_id3_tree(t, {"one"}), std::invalid_argument);
@@ -125,6 +127,7 @@ TEST(ID3Diagnostics, PlotTopologyAndNameGuards) {
   for (int i = 1; i < 33; ++i)
     wide.nodes[0].children[i] = i;
   EXPECT_THROW(a::plot_id3_tree(wide), std::invalid_argument);
+#pragma GCC diagnostic pop
 }
 TEST(ID3Frame, FrozenLevelsNumericCategoriesAndMissingQueries) {
   DF f;
@@ -189,4 +192,15 @@ TEST(ID3Frame, TitanicDeclaredSplit) {
   EXPECT_EQ(e.double_at("fallbacks", 0), 0);
   EXPECT_GT(e.double_at("accuracy", 0), .7);
   EXPECT_LT(e.double_at("accuracy", 0), .95);
+}
+TEST(ID3Frame, LevelNamesAndTreeDiagram) {
+  const auto f = datamunge::datasets::titanic().select({"Sex", "Pclass", "Survived"});
+  const a::ID3FrameClassifier m(f, {"Sex", "Pclass"}, "Survived", 2);
+  const auto names = m.level_names();
+  ASSERT_EQ(names.size(), 2u);
+  EXPECT_EQ(names[0], (std::vector<std::string>{"male", "female"}));
+  EXPECT_EQ(names[1], (std::vector<std::string>{"3", "1", "2"}));
+  const auto svg = m.plot_tree(f, {"died", "survived"}).to_svg();
+  for (const char* s : {"Sex?", "Pclass?", ">female<", ">male<", "n = 891", "survived", "died"})
+    EXPECT_NE(svg.find(s), std::string::npos) << s;
 }

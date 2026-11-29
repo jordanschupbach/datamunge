@@ -176,6 +176,174 @@ A caliper of 0.2 SD of the logit propensity refuses poor matches. Balance become
 
 2:1 matching with replacement keeps every treated unit and achieves similar balance, because well-matched controls can be reused. It has the smallest bias (0.05). The price is that heavily reused controls get large weights. The HC1 standard error treats those weights as fixed and is very conservative here (0.29 against an empirical SD of 0.17, coverage 99.7%). With replacement, a bootstrap that repeats the matching, or the Abadie–Imbens variance, gives more accurate intervals.
 
+>> Balance and overlap for one study
+
+`plot_balance` draws the balance of each covariate in several samples
+side by side, and `plot_propensity_overlap` the distributions of the
+propensity score. One new study of 1,000 units from the same design is
+matched three ways.
+
+```{cpp, id=psm-balance, file="figures/psm-balance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/balance_plots.hpp>
+#include <datamunge/causal/matching.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <cmath>
+#include <algorithm>
+#include <filesystem>
+#include <format>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+using dm::causal::PropensityMatchOptions;
+
+struct Study {
+    Matrix x;
+    std::vector<int> a;
+    std::vector<double> y, tau;
+};
+
+Study simulate(dm::random::SplitMix64& rng, std::size_t n) {
+    Study s{Matrix(n, 4), {}, {}, {}};
+    for (std::size_t i = 0; i < n; ++i) {
+        const double x1 = rng.normal(), x2 = rng.normal();
+        const double x3 = rng.uniform01() < 0.4, x4 = -std::log(rng.uniform01());
+        s.x(i, 0) = x1;
+        s.x(i, 1) = x2;
+        s.x(i, 2) = x3;
+        s.x(i, 3) = x4;
+        const double lp = -1.6 + 1.1 * x1 - 0.4 * x2 + 0.9 * x3 + 0.3 * x4;
+        const int a = rng.uniform01() < 1 / (1 + std::exp(-lp));
+        const double tau = 1 + 0.5 * x1;
+        s.a.push_back(a);
+        s.tau.push_back(tau);
+        s.y.push_back(1 + 2 * x1 + x2 + 1.5 * x3 + x4 + tau * a + rng.normal());
+    }
+    return s;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(77);
+    const auto s = simulate(rng, 1000);
+    const auto ps = dm::causal::propensity_scores(s.a, s.x);
+    const auto nn = dm::causal::match_on_propensity(s.a, ps, s.x, {});
+    const auto cal = dm::causal::match_on_propensity(s.a, ps, s.x, {.caliper = 0.2, .logit_distance = true});
+    const auto rep = dm::causal::match_on_propensity(s.a, ps, s.x, {.ratio = 2, .replace = true});
+    std::size_t treated = 0;
+    for (int a : s.a) treated += a;
+    std::println("{} treated, {} controls; the caliper kept {} treated units.", treated, s.a.size() - treated,
+                 cal.matched_treated);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_balance({nn.before, nn.after, cal.after, rep.after},
+                             {"unmatched", "1:1", "caliper", "2:1 replacement"}, {"x1", "x2", "x3", "x4"})
+        .save_svg("build/psm-balance.svg");
+}
+```
+// result_begin: markdown
+336 treated, 664 controls; the caliper kept 287 treated units.
+\image(figures/psm-balance.svg)
+// result_end
+\caption(Covariate balance in one simulated study (336 treated, 664 controls) before matching and after 1:1 nearest-neighbour, 1:1 caliper and 2:1-with-replacement matching: absolute standardized mean differences with the 0.1 threshold (left), and log10 variance ratios with lines at 1/2 and 2 (right).)
+\alttext(Left: four rows x1 to x4. Unmatched (red) |SMD| are 0.77, 0.33, 0.21 and 0.30; after 1:1 matching (blue) they fall to 0.26, 0.13, 0.05 and 0.12; after caliper (green) and 2:1 with replacement (orange) matching all are at or below 0.08, left of the 0.1 line. Right: variance ratios for x1, x2 and x4 (x3 is binary and has none); all lie between the 1/2 and 2 lines; the largest is the unmatched x4 at about 10^0.26 = 1.8, which falls to about 1.3 after 1:1 matching and to about 1.0 and 0.86 after the other two designs.)
+
+Plain 1:1 matching helps but leaves \(x_1\), the strongest confounder,
+at an \(|\text{SMD}|\) of 0.26, well above 0.1. That is what the
+simulations above found on average (0.32). Both the caliper and matching
+with replacement bring every covariate below 0.1. The variance ratios
+add a check that means alone miss: unmatched, the treated units' \(x_4\)
+is 1.8 times as variable as the controls'. Matching brings this ratio
+close to 1. In this study the caliper keeps 287 of the 336 treated units,
+which the balance plot does not show.
+
+
+>> Overlap and weights
+
+The same study: the overlap of the propensity scores, with the
+controls reweighted by 2:1 matching with replacement, and the distribution
+of those matching weights.
+
+```{cpp, id=psm-overlap, file="figures/psm-overlap.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/balance_plots.hpp>
+#include <datamunge/causal/matching.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <cmath>
+#include <algorithm>
+#include <filesystem>
+#include <format>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+using dm::causal::PropensityMatchOptions;
+
+struct Study {
+    Matrix x;
+    std::vector<int> a;
+    std::vector<double> y, tau;
+};
+
+Study simulate(dm::random::SplitMix64& rng, std::size_t n) {
+    Study s{Matrix(n, 4), {}, {}, {}};
+    for (std::size_t i = 0; i < n; ++i) {
+        const double x1 = rng.normal(), x2 = rng.normal();
+        const double x3 = rng.uniform01() < 0.4, x4 = -std::log(rng.uniform01());
+        s.x(i, 0) = x1;
+        s.x(i, 1) = x2;
+        s.x(i, 2) = x3;
+        s.x(i, 3) = x4;
+        const double lp = -1.6 + 1.1 * x1 - 0.4 * x2 + 0.9 * x3 + 0.3 * x4;
+        const int a = rng.uniform01() < 1 / (1 + std::exp(-lp));
+        const double tau = 1 + 0.5 * x1;
+        s.a.push_back(a);
+        s.tau.push_back(tau);
+        s.y.push_back(1 + 2 * x1 + x2 + 1.5 * x3 + x4 + tau * a + rng.normal());
+    }
+    return s;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(77);
+    const auto s = simulate(rng, 1000);
+    const auto ps = dm::causal::propensity_scores(s.a, s.x);
+    const auto rep = dm::causal::match_on_propensity(s.a, ps, s.x, {.ratio = 2, .replace = true});
+    std::size_t above = 0, below = 0;
+    for (std::size_t i = 0; i < ps.size(); ++i) (s.a[i] ? above : below) += ps[i] > 0.8;
+    std::println("Units with a score above 0.8: {} treated, {} controls.", above, below);
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2)
+        .add(dm::causal::plot_propensity_overlap(ps, s.a, rep.weights))
+        .add(dm::causal::plot_weights(rep.weights, s.a, {3.0}))
+        .size(1200, 440)
+        .fit_panels()
+        .save_svg("build/psm-overlap.svg");
+}
+```
+// result_begin: markdown
+Units with a score above 0.8: 20 treated, 3 controls.
+\image(figures/psm-overlap.svg)
+// result_end
+\caption(Propensity scores of treated units (blue, above the axis) and controls (red, below) with the control distribution reweighted by 2:1 matching with replacement (black outline), and the matching weights of each group on a log scale with a red line at weight 3.)
+\alttext(Left: the control histogram peaks near 0.1 to 0.15 at a density of about 3 and thins out above 0.5; the treated histogram is flatter, between 1 and 2.2 from 0.1 to 0.7, with a tail to 0.95. The black weighted-control outline mirrors the treated shape, with densities of 1 to 2.3 up to about 0.85. Subtitle: outside the other group's range: 11 treated, 9 controls. Right: every treated unit has weight 1; control weights take discrete values from about 0.45 to 8, most at 0.45 and 0.9, with a sparse tail. Subtitle: ESS: treated 336 of 336, controls 173 of 304; 9 above 3.)
+
+Overlap is reasonable but thin at the top. Above a score of 0.8 there
+are 20 treated units and only 3 controls, and 11 treated units lie
+beyond the largest control score. Matching with replacement reaches them
+by reusing the few controls there, which is what the weights show: 304
+controls are used, but because 9 of them carry a weight above 3 (they
+stand in for three or more treated units), the 304 weighted controls
+are worth only 173 equally weighted ones. That loss is the price of the
+small bias of this design, and the reason its fixed-weight standard
+error, discussed above, is unreliable.
+
+
 >> Practical guidance
 
 - Check balance, not the propensity model's fit. Aim for standardized differences below 0.1 and variance ratios near 1 for every covariate, including squares and interactions of important confounders.

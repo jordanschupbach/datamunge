@@ -83,4 +83,112 @@ The two outer groups stay together across draws. Observation E can join
 either group, and its conditional estimates with the two sides use
 different numbers of draws.
 
+> Choose the number of clusters from consensus
+
+Consensus clustering is used to compare cluster counts. For each K, the
+consensus matrix is drawn as a heatmap, with rows ordered by average
+linkage on 1 − consensus. A stable partition shows as clean blocks of 0
+and 1. The *consensus CDF* is the distribution of the off-diagonal
+values. A clean matrix gives a CDF that rises at 0, stays flat and rises
+again at 1. *PAC* is the share of pairs with consensus strictly between
+0.1 and 0.9, where lower is cleaner. Δ(K) is the relative growth in the
+area under the CDF over the best smaller K. Monti et al. suggest stopping
+where Δ becomes small. The data are the four standardised iris
+measurements, with 60 subsamples of 80% of the flowers for each K from 2
+to 6.
+
+```{cpp, id=consensus-iris, file="figures/consensus-iris.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/datasets/datasets.hpp>
+#include <datamunge/stats/consensus_clustering.hpp>
+#include <datamunge/stats/consensus_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    // Standardise each measurement.
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), features.size());
+    for (std::size_t j = 0; j < features.size(); ++j) {
+        double m = 0, s = 0;
+        for (std::size_t i = 0; i < iris.nrows(); ++i) m += iris.double_at(features[j], i);
+        m /= iris.nrows();
+        for (std::size_t i = 0; i < iris.nrows(); ++i) s += std::pow(iris.double_at(features[j], i) - m, 2);
+        s = std::sqrt(s / (iris.nrows() - 1));
+        for (std::size_t i = 0; i < iris.nrows(); ++i) x(i, j) = (iris.double_at(features[j], i) - m) / s;
+    }
+    const std::vector<std::size_t> ks{2, 3, 4, 5, 6};
+    std::vector<dm::linalg::DenseMatrix<double>> consensus;
+    std::println("| K | CDF area | Δ(K) | PAC |\n| ---: | ---: | ---: | ---: |");
+    std::vector<double> areas;
+    for (const auto k : ks) {
+        consensus.push_back(dm::stats::consensus_clustering(x, {.clusters = k, .subsamples = 60, .sample_fraction = .8, .seed = 11},
+                                                            {.n_init = 5, .seed = 3}).probability);
+        areas.push_back(dm::stats::consensus_cdf_area(consensus.back()));
+    }
+    const auto delta = dm::stats::consensus_delta_area(areas);
+    for (std::size_t q = 0; q < ks.size(); ++q)
+        std::println("| {} | {:.3f} | {:.3f} | {:.3f} |", ks[q], areas[q], delta[q], dm::stats::proportion_ambiguous(consensus[q]));
+    // Rows 0–49 are setosa, 50–99 versicolor, 100–149 virginica.
+    double within_setosa = 1, across = 0, within_rest = 1;
+    for (std::size_t i = 0; i < 150; ++i)
+        for (std::size_t j = i + 1; j < 150; ++j) {
+            const double c = consensus[0](i, j);
+            if (i < 50 && j < 50) within_setosa = std::min(within_setosa, c);
+            else if (i < 50) across = std::max(across, c);
+            else within_rest = std::min(within_rest, c);
+        }
+    std::println("\nK = 2: lowest consensus within setosa {}, highest setosa–other {}, lowest within the other 100 {}.",
+                 within_setosa, across, within_rest);
+    auto m2 = dm::stats::plot_consensus_matrix(consensus[0], "K = 2");
+    auto m3 = dm::stats::plot_consensus_matrix(consensus[1], "K = 3");
+    auto cdf = dm::stats::plot_consensus_cdf(ks, consensus);
+    auto da = dm::stats::plot_consensus_delta_area(ks, consensus);
+    std::println("\n{}.\n\n{}.\n\n{}.\n\n{}.", m2.subtitle_text(), m3.subtitle_text(), cdf.subtitle_text(), da.subtitle_text());
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 2).add(m2).add(m3).add(cdf).add(da).size(1200, 1000).fit_panels()
+        .save_svg("build/consensus-iris.svg");
+}
+```
+// result_begin: markdown
+| K | CDF area | Δ(K) | PAC |
+| ---: | ---: | ---: | ---: |
+| 2 | 0.447 | 0.447 | 0.000 |
+| 3 | 0.669 | 0.495 | 0.109 |
+| 4 | 0.728 | 0.087 | 0.278 |
+| 5 | 0.782 | 0.075 | 0.178 |
+| 6 | 0.813 | 0.039 | 0.246 |
+
+K = 2: lowest consensus within setosa 1, highest setosa–other 0, lowest within the other 100 1.
+
+150 observations; 0.0% of pairs ambiguous (0.1–0.9).
+
+150 observations; 10.9% of pairs ambiguous (0.1–0.9).
+
+lowest PAC at K = 2 (0).
+
+Δ falls below 0.1 after K = 3.
+\image(figures/consensus-iris.svg)
+// result_end
+\caption(Consensus clustering of the four standardised iris measurements with k-means. Top: consensus matrices for K = 2 and K = 3, rows and columns ordered by average linkage on 1 − consensus, from white (never clustered together) to dark blue (always). Bottom left: the CDF of the off-diagonal consensus values for K = 2 to 6, with PAC in the legend. Bottom right: Δ(K), the relative growth of the area under the CDF; the grey line marks 0.1.)
+\alttext(Top left: two solid dark blocks of 50 and 100 flowers on a white background. Top right: one solid block of 50 flowers and two smaller dark blocks, with a band of lighter blue cells along their edges. Bottom left: the K = 2 curve jumps to 0.45 at zero and stays flat until it jumps to 1; the curves for larger K start near 0.6 and climb steadily across the middle. Bottom right: Δ is 0.45 at K = 2 and 0.50 at K = 3, then drops below 0.1 for K = 4 to 6.)
+
+K = 2 is perfectly stable: every pair is always or never clustered
+together, so PAC is 0 and the matrix is two solid blocks. These are the 50
+setosa flowers and the other 100. At K = 3, the setosa block is unchanged.
+The other 100 flowers split into two blocks, with a band of flowers whose
+assignment changes between subsamples, and 10.9% of pairs are ambiguous.
+Larger K are less stable still, with PAC 0.278, 0.178 and 0.246 for K = 4,
+5 and 6.
+
+The two criteria disagree. PAC prefers K = 2. Δ(K) is still large at
+K = 3 (0.495) and falls below 0.1 from K = 4, so Monti's rule stops at
+K = 3. The two criteria answer different questions: PAC asks which
+partition is reproducible, and Δ asks when extra clusters stop adding
+consensus structure.
+
+
 [Monti, Tamayo, Mesirov, and Golub (2003)|https://doi.org/10.1023/A:1023949509487]

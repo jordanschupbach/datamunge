@@ -1655,6 +1655,10 @@ generate-dir:
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/docs --target GenerateDocsXml
     {{ NIX_DEVELOP }} .#cpp-tools --command python3 scripts/generate_dir_registry.py
 
+# Regenerate the model gallery report (one report example per figure function); --check fails if stale.
+generate-model-gallery *ARGS:
+    python3 -I scripts/generate_model_gallery.py {{ ARGS }}
+
 docs-audit *ARGS:
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S docs -B build/debug/docs
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/docs --target GenerateDocsXml

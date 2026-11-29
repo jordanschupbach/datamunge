@@ -309,6 +309,83 @@ Original noiseless sine: actual updates 300, actual selected centers 6, final be
 \caption(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
 \alttext(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
 
+> Noisy data: relevance vectors and the predictive band
+
+The fixture above is noiseless, so its predictive variance is tiny and its
+band cannot be seen. Here the same 41 inputs get Gaussian noise with
+standard deviation 0.2 (seeded `SplitMix64(7)`), and the RVM is refitted
+with the same \(\gamma=0.5\). `plot_relevance_fit` draws the data, the
+posterior mean, the band of \(\pm1.96\) predictive standard deviations
+(latent plus noise variance), and the true sine. The training points whose
+basis functions survive pruning are ringed. The lower panel shows the
+weights of those basis functions.
+
+```{cpp, id=rvm-noisy-fit, file="figures/rvm-noisy-fit.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/sparse_kernel_plots.hpp>
+
+int main() {
+    namespace a = dm::algorithms;
+    std::filesystem::create_directories("build");
+    // The fixture's 41 inputs, with Gaussian noise of SD 0.2 added to sin(x).
+    const auto e = a::rvm_sine_example();
+    dm::random::SplitMix64 rng(7);
+    std::vector<double> x, y;
+    for (std::size_t i = 0; i < e.inputs.size(); ++i) {
+        x.push_back(e.inputs[i][0]);
+        y.push_back(e.targets[i] + rng.normal(0, 0.2));
+    }
+    a::RVMOptions opt;
+    opt.gamma = 0.5;
+    opt.max_iterations = 300;
+    const auto run = a::rvm_train_run(e.inputs, y, opt);
+    std::vector<double> grid, mean, sd;
+    double sq = 0;
+    for (std::size_t i = 0; i < e.grid.size(); ++i) {
+        const auto p = a::rvm_predictive(run, e.grid[i]);
+        grid.push_back(e.grid[i][0]), mean.push_back(p.mean), sd.push_back(std::sqrt(p.variance));
+        sq += (p.mean - e.truth[i]) * (p.mean - e.truth[i]);
+    }
+    std::println("{} updates (criterion met: {}); fitted noise SD {:.4f} against the true 0.2; "
+                 "RMSE of the mean against sin on the grid {:.4f}; bias {:.3g}.\n",
+                 run.model.iterations, run.converged, 1 / std::sqrt(run.model.beta), std::sqrt(sq / grid.size()),
+                 run.model.weights[0]);
+    std::println("| relevance vector x | y | weight |");
+    std::println("| ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < x.size(); ++i)
+        if (run.model.relevant[i]) std::println("| {:.4f} | {:.4f} | {:.4f} |", x[i], y[i], run.model.weights[i + 1]);
+    const std::vector<double> weights(run.model.weights.begin() + 1, run.model.weights.end());
+    dm::stats::plot_relevance_fit(x, y, grid, mean, sd, run.model.relevant, {.truth = e.truth, .weights = weights})
+        .save_svg("build/rvm-noisy-fit.svg");
+}
+```
+// result_begin: markdown
+300 updates (criterion met: false); fitted noise SD 0.1906 against the true 0.2; RMSE of the mean against sin on the grid 0.0726; bias -6.32e-19.
+
+| relevance vector x | y | weight |
+| ---: | ---: | ---: |
+| 0.0000 | 0.2730 | -0.0238 |
+| 1.5708 | 1.4125 | 1.0199 |
+| 4.7124 | -0.9544 | -0.1167 |
+| 4.8695 | -0.9715 | -1.0907 |
+| 6.2832 | 0.1644 | 0.5104 |
+\image(figures/rvm-noisy-fit.svg)
+// result_end
+\caption(RVM fit (\(\gamma=0.5\), 300 updates) to 41 noisy observations of \(\sin x\) (noise SD 0.2). Top: data (grey), posterior mean (blue), ±1.96 predictive SD band (shaded), true sine (green), relevance vectors ringed in red. Bottom: the weights of the five retained RBF basis functions, at their centres.)
+\alttext(Top: a sine-shaped scatter of 41 grey points from x = 0 to 6.3. A blue mean curve follows the green sine closely inside a light blue band about 0.8 wide. Five ringed points lie at x = 0, 1.57, 4.71, 4.87 and 6.28. Only one point, near x = 4.1, sits just outside the band. Bottom: stems at the same five x positions, with weights about 0, 1.02, minus 0.12, minus 1.09 and 0.51.)
+
+Five of the 41 basis functions survive, so the curve is a sum of five
+Gaussian bumps. The two large weights, 1.02 at the crest (\(x=\pi/2\))
+and −1.09 near the trough, carry the shape. The weights at the ends and
+the second trough centre adjust it. The retained points include both
+ends of the input range and the crest point, which has the largest
+observed value, 1.41. The mean's RMSE against the true
+sine on the grid is 0.073. The fitted noise SD, 0.191, is close to the true
+0.2, and one of the 41 points lies outside the 95% band. The fit did not
+meet its convergence criterion within 300 updates, so it is the state
+after 300 iterations, not a verified fixed point.
+
+
 > Explicit controls
 
 ```{cpp, results="markdown", file="figures/rvm_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}

@@ -132,6 +132,240 @@ Mean achieved perplexity: 30.0000
 \caption(Actual canonical output; analytic references and external labels are identified in the text and computed table.)
 \alttext(Actual canonical output; analytic references and external labels are identified in the text and computed table.)
 
+>> Annotating the embedding
+
+`plot_embedding_annotated` works with the coordinates of any embedding. It
+can colour points by a grouping, with a convex hull or kernel-density
+contour per group, or by a continuous variable with a colour bar. It can
+also label chosen points. Here the t-SNE coordinates from above are drawn
+three times. The first panel draws species with convex hulls. The second
+zooms in on versicolor and virginica, adds contours at half of each
+species' peak density, and labels the three flowers with the lowest
+silhouette width in the embedding. The third colours the flowers by petal
+length, which was one of the inputs.
+
+```{cpp, id=tsne_iris_annotated, file="figures/tsne_iris_annotated.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+#include <datamunge/stats/silhouette.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::string> species, names;
+    std::vector<std::size_t> code;
+    for (std::size_t i = 0; i < iris.nrows(); ++i) {
+        species.push_back(iris.string_at("Species", i));
+        names.push_back(std::format("{}", i + 1));
+        code.push_back(i / 50);  // 50 rows per species
+    }
+    const s::TSNE m(iris, features);  // the fit above
+    const auto& e = m.embedding();
+    // Label the three flowers that sit worst in their own species in the embedding.
+    dm::linalg::DenseMatrix<double> d(e.rows(), e.rows());
+    for (std::size_t i = 0; i < e.rows(); ++i)
+        for (std::size_t j = 0; j < e.rows(); ++j) d(i, j) = std::hypot(e(i, 0) - e(j, 0), e(i, 1) - e(j, 1));
+    const auto sil = s::silhouette_analysis(d, code);
+    std::vector<std::size_t> order(e.rows());
+    std::iota(order.begin(), order.end(), 0);
+    std::ranges::sort(order, [&](auto a, auto b) { return sil.observations[a].width < sil.observations[b].width; });
+    const std::vector<std::size_t> worst(order.begin(), order.begin() + 3);
+    auto hulls = s::plot_embedding_annotated(e, {.groups = species, .hulls = true, .title = "Species, with convex hulls"});
+    auto by_species = s::plot_embedding_annotated(e, {.groups = species, .point_labels = names, .label_points = worst,
+                                                      .density_contours = true, .title = "Versicolor and virginica, with density contours"});
+    // Zoom on the two overlapping species; the box comes from their embedding coordinates.
+    double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (std::size_t i = 50; i < 150; ++i) x0 = std::min(x0, e(i, 0)), x1 = std::max(x1, e(i, 0)), y0 = std::min(y0, e(i, 1)), y1 = std::max(y1, e(i, 1));
+    by_species.x_limits(x0 - 1, x1 + 1).y_limits(y0 - 1.5, y1 + 3);
+    auto by_length = s::plot_embedding_annotated(e, {.values = iris.get_column<double>("Petal.Length").values(), .value_label = "Petal.Length (cm)",
+                                                     .title = "Petal length"});
+    std::println("{}.\n\n{}.\n", hulls.subtitle_text(), by_length.subtitle_text());
+    std::println("| Flower | Species | Petal (cm) | Silhouette in embedding |\n| ---: | --- | --- | ---: |");
+    for (auto i : worst)
+        std::println("| {} | {} | {} × {} | {:.3f} |", i + 1, species[i], iris.double_at("Petal.Length", i), iris.double_at("Petal.Width", i),
+                     sil.observations[i].width);
+    dm::graphics::RLayout::create(1, 3).add(hulls).add(by_species).add(by_length).size(1650, 520).fit_panels().save_svg("build/tsne_iris_annotated.svg");
+}
+```
+// result_begin: markdown
+3 groups; mean silhouette 0.656 in the embedding.
+
+colour: Petal.Length (cm) from 1 to 6.9.
+
+| Flower | Species | Petal (cm) | Silhouette in embedding |
+| ---: | --- | --- | ---: |
+| 107 | virginica | 4.5 × 1.7 | -0.627 |
+| 139 | virginica | 4.8 × 1.8 | -0.213 |
+| 84 | versicolor | 5.1 × 1.6 | -0.178 |
+\image(figures/tsne_iris_annotated.svg)
+// result_end
+\caption(The t-SNE embedding of the four iris measurements from the previous section. Left: coloured by species, with each species' convex hull. Middle: versicolor and virginica only, with contours at half of each species' peak kernel density; the three flowers with the lowest silhouette width are marked in black and numbered. Right: coloured by petal length (cm).)
+\alttext(Left: setosa forms a tight blue cluster at the upper left, far from a flat band at the bottom where green virginica points sit on the left and red versicolor points on the right. Middle: a zoom on that band; a green contour encloses the left part and a red contour the right part, with points between them near dimension 1 = 10; flowers 84 and 139 are marked at the gap and flower 107 inside the red region. Right: colour runs from dark purple at setosa to yellow at the left end of the bottom band, with green to teal across the band.)
+
+Setosa forms an isolated island, and versicolor and virginica share one
+band. Across all three species, the mean silhouette in the embedding is
+0.656. Inside the band, the density contours separate the species well,
+but a few flowers sit between them or on the wrong side. The lowest
+silhouette belongs to virginica flower 107 (petals 4.5 × 1.7 cm), at
+−0.627. It is placed inside the versicolor region, and its petals are
+indeed short for a virginica. Virginica flower 139 (4.8 × 1.8) and
+versicolor flower 84 (5.1 × 1.6) sit in the gap, with silhouettes of
+−0.213 and −0.178. The petal-length panel shows that the band is ordered
+by petal length, with the longest petals at its virginica end.
+
+
+>> How well each method keeps neighbourhoods
+
+Trustworthiness T(k) penalises flowers that are among a point's k nearest
+neighbours in the embedding but not in the four measurements, so it
+detects false neighbours. Continuity C(k) penalises the reverse, so it
+detects tears. `neighbourhood_quality` computes both for every k, together
+with Q_NX(k), the share of k-neighbourhoods kept exactly, from one
+co-ranking matrix. `plot_neighbourhood_quality` compares three
+two-dimensional embeddings of the same 150 flowers.
+
+```{cpp, id=tsne_iris_quality, file="figures/tsne_iris_quality.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+#include <datamunge/stats/embedding_quality.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), 4);
+    for (std::size_t i = 0; i < iris.nrows(); ++i)
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = iris.double_at(features[j], i);
+    const s::TSNE tsne(iris, features);
+    const s::PCA pca(iris, features, {true, false});
+    const s::MDS mds(iris, features);
+    // Keep the first two coordinates of each method.
+    const auto two = [](const dm::linalg::DenseMatrix<double>& z) {
+        dm::linalg::DenseMatrix<double> out(z.rows(), 2);
+        for (std::size_t i = 0; i < z.rows(); ++i) out(i, 0) = z(i, 0), out(i, 1) = z(i, 1);
+        return out;
+    };
+    // Isomap is left out: with ten neighbours its graph on iris is disconnected (setosa is isolated).
+    const std::vector<s::NamedEmbedding> all{{"t-SNE", two(tsne.embedding())}, {"PCA", two(pca.scores())}, {"MDS", two(mds.embedding())}};
+    auto curves = s::plot_neighbourhood_quality(x, all, 50, 10);
+    std::println("{}\n\n{}\n", curves.panel(0).subtitle_text(), curves.panel(1).subtitle_text());
+    std::println("| Method | T(5) | T(10) | T(30) | C(5) | C(10) | C(30) | Q_NX(10) |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (const auto& e : all) {
+        const auto q = s::neighbourhood_quality(x, e.embedding, 30);
+        std::println("| {} | {:.3f} | {:.3f} | {:.3f} | {:.3f} | {:.3f} | {:.3f} | {:.3f} |", e.name, q.trustworthiness[4], q.trustworthiness[9],
+                     q.trustworthiness[29], q.continuity[4], q.continuity[9], q.continuity[29], q.q_nx[9]);
+    }
+    auto qt = s::plot_co_ranking(s::co_ranking_matrix(x, all[0].embedding), 30, "Co-ranking, t-SNE");
+    auto qp = s::plot_co_ranking(s::co_ranking_matrix(x, all[1].embedding), 30, "Co-ranking, PCA");
+    std::println("\n{}.\n\n{}.", qt.subtitle_text(), qp.subtitle_text());
+    dm::graphics::RLayout::create(2, 2).add(curves.panel(0)).add(curves.panel(1)).add(qt).add(qp).size(1300, 1000).fit_panels()
+        .save_svg("build/tsne_iris_quality.svg");
+}
+```
+// result_begin: markdown
+at k = 10: t-SNE best (0.989)
+
+at k = 10: PCA best (0.991)
+
+| Method | T(5) | T(10) | T(30) | C(5) | C(10) | C(30) | Q_NX(10) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| t-SNE | 0.990 | 0.989 | 0.987 | 0.990 | 0.989 | 0.988 | 0.779 |
+| PCA | 0.979 | 0.983 | 0.994 | 0.990 | 0.991 | 0.996 | 0.735 |
+| MDS | 0.979 | 0.983 | 0.994 | 0.990 | 0.991 | 0.996 | 0.735 |
+
+within rank 30: 11.1% on the diagonal, 35.4% intrusions, 53.5% extrusions.
+
+within rank 30: 11.4% on the diagonal, 31.1% intrusions, 57.5% extrusions.
+\image(figures/tsne_iris_quality.svg)
+// result_end
+\caption(Neighbourhood preservation of three two-dimensional embeddings of the four iris measurements. Top: trustworthiness and continuity for k = 1 to 50; the grey line marks k = 10. Bottom: the first 30 ranks of the co-ranking matrices for t-SNE and PCA, data rank down and embedding rank across, shaded by log(1 + pairs).)
+\alttext(Top left: the blue t-SNE trustworthiness curve stays near 0.99 and then drops sharply at k = 50; the PCA and MDS curves lie on top of each other, rising from about 0.972 at k = 1 and crossing above t-SNE near k = 20. Top right: continuity looks similar, except that PCA and MDS move above t-SNE before k = 10. Bottom: both co-ranking heatmaps are darkest along the diagonal near rank 1 and spread out at larger ranks.)
+
+t-SNE is the most trustworthy method for small neighbourhoods. At k = 10
+its trustworthiness is 0.989, against 0.983 for PCA, and it keeps 77.9% of
+each flower's ten nearest neighbours exactly (Q_NX), against 73.5%. PCA and
+MDS overtake it as k grows. At k = 30, both have trustworthiness 0.994 and
+continuity 0.996, against 0.987 and 0.988 for t-SNE. This is the expected
+trade: t-SNE spends its layout on local structure, while the linear
+projections keep large-scale distances. t-SNE also drops sharply at the
+last step, from 0.9863 at k = 49 to 0.9777 at k = 50. Fifty is the first
+size at which a setosa flower's neighbourhood must include a flower of
+another species. PCA and MDS give the same values to three decimals
+(their curves differ by at most 4.5 × 10⁻⁵), because classical MDS on
+Euclidean distances recovers the principal-component scores. The plot
+draws the earlier series wider, so both colours show. Within the first 30
+data ranks, about 11% of t-SNE's pairs fall on the co-ranking diagonal, and
+35.4% move closer in the embedding (intrusions) against 31.1% for PCA.
+
+
+>> Shepard diagrams across methods
+
+A Shepard diagram plots each pair's distance in the embedding against its
+distance in the data. t-SNE and UMAP coordinates have no meaningful scale,
+so `plot_shepard_diagram` does not use an equality line. It overlays the
+best non-decreasing fit (isotonic regression) and reports Kruskal's
+stress-1 against that fit, together with the Spearman correlation of the
+two sets of distances. Both measure how well the embedding keeps the
+*order* of all 11,175 distances, large ones included.
+
+```{cpp, id=tsne_iris_shepard, file="figures/tsne_iris_shepard.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), 4);
+    for (std::size_t i = 0; i < iris.nrows(); ++i)
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = iris.double_at(features[j], i);
+    const auto two = [](const dm::linalg::DenseMatrix<double>& z) {
+        dm::linalg::DenseMatrix<double> out(z.rows(), 2);
+        for (std::size_t i = 0; i < z.rows(); ++i) out(i, 0) = z(i, 0), out(i, 1) = z(i, 1);
+        return out;
+    };
+    const s::PCA pca(iris, features, {true, false});
+    const s::TSNE tsne(iris, features);
+    const s::UMAP umap(iris, features);
+    const std::vector<s::NamedEmbedding> all{{"PCA", two(pca.scores())}, {"t-SNE", two(tsne.embedding())}, {"UMAP", two(umap.embedding())}};
+    std::println("| Method | stress-1 | Spearman |\n| --- | ---: | ---: |");
+    for (const auto& e : all) {
+        const auto d = s::shepard_diagram(x, e.embedding);
+        std::println("| {} | {:.3f} | {:.3f} |", e.name, d.stress1, d.spearman);
+    }
+    s::plot_shepard_comparison(x, all).size(1500, 480).fit_panels().save_svg("build/tsne_iris_shepard.svg");
+}
+```
+// result_begin: markdown
+| Method | stress-1 | Spearman |
+| --- | ---: | ---: |
+| PCA | 0.030 | 0.996 |
+| t-SNE | 0.292 | 0.824 |
+| UMAP | 0.405 | 0.584 |
+\image(figures/tsne_iris_shepard.svg)
+// result_end
+\caption(Shepard diagrams for PCA, t-SNE and UMAP embeddings of the four iris measurements: each of the 11,175 flower pairs is plotted by its distance in the data (x) and in the two-dimensional embedding (y), with the isotonic fit in orange.)
+\alttext(Left, PCA: points lie in a thin band along a straight rising line that the orange fit follows. Middle, t-SNE: two separate bands, a lower one rising from the origin to about 16 and an upper one near 60 to 73 that is almost flat; the orange fit jumps between them around data distance 2 to 3. Right, UMAP: a broad rising cloud with a separate upper cloud at embedded distances 20 to 30; the orange fit rises in steps to about 19.)
+
+PCA keeps the order of distances almost perfectly, with stress-1 0.030
+and Spearman correlation 0.996. A projection onto the two leading
+components can only shorten distances, and iris has little variance
+beyond them. t-SNE (0.292, 0.824) splits the pairs into two bands. The
+upper band is exactly the 5,000 pairs of a setosa flower with a flower of
+another species. These pairs lie 57.3 to 73.5 apart in the embedding,
+whatever their distance in the data, while every other pair is at most
+16.5 apart. Setosa's separation is kept, but its size is not. UMAP has the
+weakest global order (0.405, 0.584). Its upper cloud is not the setosa
+pairs, which span only 3.94 to 24.75 in this embedding. Together with the
+neighbourhood curves above, this shows the usual division of labour:
+neighbour-based methods keep local neighbourhoods and give up the order
+of large distances.
+
+
 > Checking the theory and controls
 
 ```{cpp, results="markdown", file="figures/tsne_iris_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
@@ -233,6 +467,136 @@ int main() {
 // result_end
 \caption(Actual canonical output; analytic references and external labels are identified in the text and computed table.)
 \alttext(Actual canonical output; analytic references and external labels are identified in the text and computed table.)
+
+>> Perplexity grid
+
+Perplexity sets how many effective neighbours each flower's affinity
+distribution covers. `plot_embedding_grid` draws one t-SNE fit per value,
+with species colours and seed fixed. It rotates, reflects and scales each
+panel onto the first by Procrustes alignment, because t-SNE's orientation
+is arbitrary. Each subtitle gives trustworthiness at k = 10, the species
+silhouette in the embedding, and the Procrustes residual m² against the
+perplexity-5 panel.
+
+```{cpp, id=tsne_iris_perplexity_grid, file="figures/tsne_iris_perplexity_grid.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(iris.nrows(), 4);
+    std::vector<std::string> species;
+    for (std::size_t i = 0; i < iris.nrows(); ++i) {
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = iris.double_at(features[j], i);
+        species.push_back(iris.string_at("Species", i));
+    }
+    std::vector<s::NamedEmbedding> fits;
+    for (double perplexity : {5.0, 15.0, 30.0, 50.0}) {
+        s::TSNEOptions o;
+        o.perplexity = perplexity;
+        fits.push_back({std::format("perplexity {}", perplexity), s::TSNE(iris, features, o).embedding()});
+    }
+    auto grid = s::plot_embedding_grid(fits, {.groups = species, .columns = 2, .data = x, .k = 10});
+    std::println("| Panel | Annotations |\n| --- | --- |");
+    for (std::size_t q = 0; q < fits.size(); ++q) std::println("| {} | {} |", fits[q].name, grid.panel(q).subtitle_text());
+    grid.size(1200, 1000).fit_panels().save_svg("build/tsne_iris_perplexity_grid.svg");
+}
+```
+// result_begin: markdown
+| Panel | Annotations |
+| --- | --- |
+| perplexity 5 | T(10) = 0.983; silhouette 0.573 |
+| perplexity 15 | T(10) = 0.986; silhouette 0.624; m² = 0.166 |
+| perplexity 30 | T(10) = 0.989; silhouette 0.656; m² = 0.477 |
+| perplexity 50 | T(10) = 0.936; silhouette 0.471; m² = 0.333 |
+\image(figures/tsne_iris_perplexity_grid.svg)
+// result_end
+\caption(t-SNE embeddings of the four iris measurements at perplexity 5, 15, 30 and 50, with the same seed, coloured by species. Panels after the first are rotated or reflected onto the perplexity-5 panel and scaled to its size. Subtitles give trustworthiness at k = 10, the species silhouette and the Procrustes residual m² against the first panel.)
+\alttext(Perplexity 5: each species breaks into several small chains and clumps. Perplexity 15: setosa forms one cloud at the left, and versicolor and virginica form a diagonal band at the right. Perplexity 30: setosa is a tight blob at the upper left, far from a compact versicolor-virginica group at the lower right. Perplexity 50: setosa is a round cloud at the left and versicolor and virginica a diagonal band, but four blue setosa points sit in a short line at the far right, beyond the red versicolor points.)
+
+At perplexity 5 every species breaks into small fragments, with
+trustworthiness 0.983 and silhouette 0.573. Both measures rise through
+perplexity 15 (0.986, 0.624) to perplexity 30 (0.989, 0.656). Perplexity
+30 also differs most in shape from the first panel (m² = 0.477), since
+each species collapses into a compact group. At perplexity 50 both
+measures fall, to 0.936 and 0.471. Four setosa flowers (12, 21, 41 and
+46) are placed beyond versicolor, away from the other 46, and have
+negative silhouette widths. Each still has another setosa flower as its
+nearest neighbour in the embedding, so the group is detached rather than
+mixed with another species. With 150 flowers, a perplexity of 50 asks
+each affinity distribution to cover a third of the data. All four fits
+use one seed, so this grid shows sensitivity to perplexity, not to the
+random start.
+
+
+>> Watching the optimisation
+
+Setting `TSNEOptions::trace_every` records the unexaggerated KL(P||Q) of
+the current layout as gradient descent runs. `snapshot_iterations` stores
+the layout itself at chosen steps. `plot_optimization_trace` draws both.
+The grey line marks step 250, where early exaggeration (P multiplied by
+12) ends and the momentum rises from 0.5 to 0.8.
+
+```{cpp, id=tsne_iris_trace, file="figures/tsne_iris_trace.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> features{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::string> species;
+    for (std::size_t i = 0; i < iris.nrows(); ++i) species.push_back(iris.string_at("Species", i));
+    s::TSNEOptions o;  // defaults, as in the main fit
+    o.trace_every = 10;
+    o.snapshot_iterations = {50, 250, 1000};
+    const s::TSNE m(iris, features, o);
+    const auto& t = m.optimization_trace();
+    std::println("| Steps | KL divergence of P from Q |\n| ---: | ---: |");  // no pipes inside a table cell
+    for (std::size_t q = 0; q < t.iteration.size(); ++q)
+        if (t.iteration[q] % 250 == 0 || t.iteration[q] == 10 || t.iteration[q] == 50 || t.iteration[q] == 260 || t.iteration[q] == 500 ||
+            t.iteration[q] == 850)
+            std::println("| {} | {:.4f} |", t.iteration[q], t.loss[q]);
+    auto layout = s::plot_optimization_trace(t, species, 2);
+    std::println("\n{}.", layout.panel(0).subtitle_text());
+    layout.size(1200, 1000).fit_panels().save_svg("build/tsne_iris_trace.svg");
+}
+```
+// result_begin: markdown
+| Steps | KL divergence of P from Q |
+| ---: | ---: |
+| 0 | 1.5286 |
+| 10 | 2.8670 |
+| 50 | 1.8557 |
+| 250 | 1.7515 |
+| 260 | 2.2441 |
+| 500 | 0.9864 |
+| 750 | 0.2549 |
+| 850 | 0.1224 |
+| 1000 | 0.1217 |
+
+KL(P||Q): 1.5286 at step 0, 1.7515 at step 250, 0.1217 at step 1000.
+\image(figures/tsne_iris_trace.svg)
+// result_end
+\caption(Optimisation of the default t-SNE fit (perplexity 30) on the four iris measurements. Top left: the unexaggerated KL divergence of P from Q every 10 steps; the grey line marks step 250, where early exaggeration ends. Other panels: the layout after 50, 250 and 1,000 steps, coloured by species.)
+\alttext(Top left: the KL curve jumps from about 1.5 to nearly 2.9 within the first steps, wanders between 1.6 and 1.9 until step 250, jumps again to about 2.2 just after it, then falls smoothly to about 0.12 by step 850 and stays flat. After 50 steps: a loose cloud with setosa at the upper left and versicolor and virginica mixed. After 250 steps: setosa is a separate cloud and the other two species are still mixed. After 1,000 steps: setosa is a tight island far from a compact band of the other two species.)
+
+During early exaggeration the true KL divergence does *not* fall. It
+rises from 1.529 at the random start to 2.867 after ten steps, and is
+still 1.752 at step 250. Exaggerating P by 12 optimises a different
+objective, which pulls neighbours into loose groups. The layouts show
+that setosa has already separated by step 250 (species silhouette 0.272,
+up from 0.185 at step 50). When exaggeration ends and the momentum rises,
+the KL divergence jumps once more, to 2.244 at step 260, then falls
+steadily: 0.986 at step 500, 0.255 at step 750 and 0.122 at step 850.
+The last 150 steps lower it only from 0.1224 to 0.1217, so 1,000
+iterations are enough here. The final layout has species silhouette
+0.656.
+
 
 > Interpretation and limits
 

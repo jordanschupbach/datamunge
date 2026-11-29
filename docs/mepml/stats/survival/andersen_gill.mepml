@@ -133,4 +133,62 @@ When the event number itself should change the baseline (a second recurrence is 
 
 The robust and model-based covariances and the robust Wald test match `coxph(... + cluster(id))` on `bladder2` (Efron and Breslow ties, and stratified by event number) and on `cgd`.
 
+> Look at the events
+
+`plot_recurrent_events` shows the raw data and its simplest summary. The
+event chart draws each subject's follow-up as a line, with a dot at each
+event. The mean cumulative function \(\hat M(t)\) is the expected number of
+events per subject by time \(t\). The sample has 200 subjects from the
+simulation above with frailty variance 1: event rate 0.5 in the control arm,
+multiplied by \(e^{-0.5}=0.61\) under treatment.
+
+```{cpp, id=ag-events, file="figures/ag-events.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    std::mt19937_64 random(3);
+    std::uniform_real_distribution<double> u(0, 1);
+    std::vector<dm::stats::CountingRecord> records;
+    std::vector<int> id, arm;
+    for (int i = 0; i < 200; ++i) {
+        const int x = i % 2;
+        const double z = std::gamma_distribution<double>(1, 1)(random); // frailty variance 1
+        const double rate = .5 * z * std::exp(-.5 * x), end = 2 + 3 * u(random);
+        for (double t = 0;;) {
+            const double next = t + std::exponential_distribution<double>(rate)(random);
+            const bool event = next < end;
+            records.push_back({t, event ? next : end, event});
+            id.push_back(i), arm.push_back(x);
+            if (!event) break;
+            t = next;
+        }
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_recurrent_events(records, id, arm, {"Control", "Treatment"}).save_svg("build/ag-events.svg");
+}
+```
+// result_begin: markdown
+\image(figures/ag-events.svg)
+// result_end
+\caption(Recurrent events in one sample of 200 subjects with gamma frailty (variance 1): an event chart of the first 60 subjects (left) and the mean cumulative function by arm with Poisson-type 95% bands (right).)
+\alttext(Left: 60 horizontal follow-up lines, 30 control (blue) at the bottom and 30 treatment (red) at the top, each sorted by length from about 2 to 4.9 time units, with dots at events. Some subjects have no events and a few have four or more. Right: two rising step curves; control reaches about 1.5 events per subject at time 3 and 2.6 at 4.8, treatment about 0.95 at time 3 and 1.5 at 4.8, with shaded bands that separate after time 2.)
+
+This sample (seed 3) was chosen as a typical draw. With frailty variance 1
+the arms' event rates vary widely between samples of this size, and in two of
+the nine seeds tried the two curves nearly coincide. Here the control curve
+runs close to the true \(0.5t\) (1.47 against 1.5 at \(t=3\)) and the
+treatment curve close to \(0.30t\) (0.94 against 0.91). The event chart shows
+the heterogeneity that the frailty creates: a few subjects have four or more
+events while many have none. That clustering is why the Poisson-type bands
+on the right, which treat every event as independent, are too narrow, the
+same problem the coverage figure above shows for the model-based standard
+error.
+
+
 [Andersen and Gill (1982)|https://doi.org/10.1214/aos/1176345976] · [Lin and Wei (1989)|https://doi.org/10.1080/01621459.1989.10478874] · [Lin, Wei, Yang and Ying (2000)|https://doi.org/10.1111/1467-9868.00259]

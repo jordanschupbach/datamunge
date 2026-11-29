@@ -103,4 +103,92 @@ group but loses fit because the two features vary together within each
 group. The three-component tied fit returned a finite score before
 meeting the convergence criterion.
 
+> Draw the selected mixture
+
+`plot_information_criterion` draws the same BIC table with one line per
+covariance structure and marks the best model. `plot_mixture_components`
+draws the selected mixture over the data: each point is coloured by its
+most probable component, and each component is drawn with its 50% and 95%
+probability ellipses and its mean; the legend gives each mixing weight.
+
+```{cpp, id=gaussian-mixture-components, file="figures/gaussian-mixture-components.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/nn/gaussian_mixture.hpp>
+#include <datamunge/stats/mixture_plots.hpp>
+
+#include <algorithm>
+#include <array>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+int main() {
+    namespace dm = datamunge;
+    namespace ml = dm::nn::ml;
+    const std::array quantiles{-1.3829941271, -.6744897502, -.2104283942,
+        .2104283942, .6744897502, 1.3829941271};
+    std::vector<double> values, x, y;
+    for (const int sign : {-1, 1})
+        for (const double v : quantiles)
+            for (const double u : quantiles) {
+                values.push_back(4 * sign + .86 * u);
+                values.push_back(sign + .65 * u + .38 * v);
+                x.push_back(values[values.size() - 2]);
+                y.push_back(values.back());
+            }
+    const auto fit = ml::select_gaussian_mixture(dm::nn::from_vector(values, {72, 2}), {1, 2, 3},
+        {.starts = 8, .max_iterations = 500, .relative_tolerance = 1e-10,
+         .covariance_floor = .03, .seed = 79});
+
+    // Candidate scores, one line per covariance structure.
+    const std::array names{"Tied", "Diagonal", "Full"};
+    std::vector<dm::stats::ModelScore> scores;
+    for (const auto& c : fit.candidates)
+        scores.push_back({names[static_cast<std::size_t>(c.covariance)], double(c.components), c.bic});
+    auto bic = dm::stats::plot_information_criterion(scores);
+
+    // Selected model's parameters and responsibilities as plain vectors.
+    const auto w = fit.model.weights.to_vector<double>(), m = fit.model.means.to_vector<double>(),
+               s = fit.model.covariances.to_vector<double>(), r = fit.responsibilities.to_vector<double>();
+    std::vector<dm::stats::GaussianComponent2D> comps;
+    for (std::size_t k = 0; k < w.size(); ++k)
+        comps.push_back({w[k], m[2 * k], m[2 * k + 1], s[4 * k], s[4 * k + 1], s[4 * k + 3]});
+    const dm::linalg::DenseMatrix<double> resp(x.size(), w.size(), r);
+    auto components = dm::stats::plot_mixture_components(x, y, comps, resp, "first feature", "second feature");
+
+    std::println("BIC: {}.\n\nComponents: {}; largest classification uncertainty {:.2g}.\n", bic.subtitle_text(),
+                 components.subtitle_text(), std::ranges::max(dm::stats::classification_uncertainty(resp)));
+    std::println("| Component | Weight | Mean | Variances | Covariance |\n| ---: | ---: | --- | --- | ---: |");
+    for (std::size_t k = 0; k < comps.size(); ++k)
+        std::println("| {} | {:.3f} | ({:.3f}, {:.3f}) | {:.3f}, {:.3f} | {:.3f} |", k + 1, comps[k].weight, comps[k].mean_x,
+                     comps[k].mean_y, comps[k].var_x, comps[k].var_y, comps[k].cov_xy);
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(bic).add(components).size(1200, 460).fit_panels()
+        .save_svg("build/gaussian-mixture-components.svg");
+}
+```
+// result_begin: markdown
+BIC: best: Tied at 2 (BIC 350.2091); next family Full at 2, 12.83 higher.
+
+Components: 2 components; weights 0.5, 0.5; largest classification uncertainty 0.
+
+| Component | Weight | Mean | Variances | Covariance |
+| ---: | ---: | --- | --- | ---: |
+| 1 | 0.500 | (-4.000, -1.000) | 0.595, 0.456 | 0.449 |
+| 2 | 0.500 | (4.000, 1.000) | 0.595, 0.456 | 0.449 |
+\image(figures/gaussian-mixture-components.svg)
+// result_end
+\caption(Left: BIC of every candidate by number of components, one line per covariance structure; the orange point is the selected model. Right: the selected two-component tied mixture, with points coloured by their most probable component, 50% (thick) and 95% (thin) probability ellipses, and component means.)
+\alttext(Left: three lines fall from one to two components; the blue tied line reaches the lowest point at two components, marked in orange, with the green full line just above and the red diagonal line much higher. Right: two separate groups of points at the lower left and upper right, each enclosed by two nested ellipses tilted up to the right with the same shape, and a dark mean point at (−4, −1) and (4, 1).)
+
+The tied model with two components has BIC 350.21. The best model of
+another structure is the full model with two components, 12.83 higher.
+Both components of the selected model have weight 0.5 and share one
+covariance: variances 0.595 and 0.456 and covariance 0.449, a correlation
+of 0.86. That correlation is the tilt of the ellipses, which a diagonal
+covariance cannot represent. The means are (−4, −1) and (4, 1), the centres
+used to generate the groups. The groups do not overlap, so the largest
+classification uncertainty rounds to zero; the uncertainty plot is shown
+on overlapping data in the clustering report.
+
+
 [Scrucca et al. (2016)|https://journal.r-project.org/articles/RJ-2016-021/]

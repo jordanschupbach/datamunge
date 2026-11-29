@@ -320,6 +320,88 @@ Training behaves like any small neural network:
   losing stability. A deep-equilibrium implementation would switch to a root
   finder at such points.
 
+> Decision regions in the petal plane
+
+With all four measurements, the network cannot be drawn as a map. Refitting
+it on the two petal measurements alone, with the same split, options and
+seed, gives a classifier of the plane. Each cell of the map below is shaded
+by the class whose output unit is highest once the network has settled at
+that cell's petal length and width. LDA on the same two predictors is drawn
+beside it. `AlmeidaPinedaClassifier::classify` settles one raw feature
+vector, and `plot_decision_regions` shades the plane and rings the
+misclassified training flowers.
+
+```{cpp, id=almeida_pineda-regions, file="figures/almeida_pineda-regions.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto [train, test] = dm::stats::train_test_split(dm::datasets::iris(), 0.3, 1, "Species");
+    const std::string formula = "Species ~ Petal.Length + Petal.Width";
+    const dm::stats::AlmeidaPinedaClassifier net(train, formula);
+    const dm::stats::LDA lda(train, formula);
+    const auto& classes = net.classes();
+    std::vector<double> x = train.get_column<double>("Petal.Length").values(), y = train.get_column<double>("Petal.Width").values();
+    std::vector<std::size_t> truth;
+    for (const auto& s : train.get_column<std::string>("Species").values())
+        truth.push_back(static_cast<std::size_t>(std::ranges::find(classes, s) - classes.begin()));
+    const dm::stats::DecisionRegionOptions box{.box = std::array<double, 4>{0.5, 7.5, -0.2, 2.8}, .resolution = 140,
+                                               .x_label = "Petal.Length", .y_label = "Petal.Width"};
+    std::size_t sweeps_max = 0, slow = 0, cells = 0;
+    auto a = dm::stats::plot_decision_regions([&](double u, double v) {
+        const auto [c, it] = net.classify({u, v});
+        sweeps_max = std::max(sweeps_max, it), slow += it >= 500, ++cells;
+        return c;
+    }, x, y, truth, classes, box);
+    a.title("Almeida-Pineda network (5 hidden units)");
+    const auto lda_class = [&](double u, double v) {
+        dm::dstruct::DataFrame row;
+        row.add_column("Petal.Length", std::vector<double>{u});
+        row.add_column("Petal.Width", std::vector<double>{v});
+        const auto p = lda.predict(row)[0];
+        return static_cast<std::size_t>(std::ranges::find(classes, p) - classes.begin());
+    };
+    auto b = dm::stats::plot_decision_regions(lda_class, x, y, truth, classes, box);
+    b.title("LDA");
+    std::size_t differ = 0, grid = 0;
+    for (double u = 0.525; u < 7.5; u += 0.05)
+        for (double v = -0.175; v < 2.8; v += 0.05, ++grid) differ += net.classify({u, v}).first != lda_class(u, v);
+    std::println("Network: {}; test error {:.3f}. LDA: {}.\n", a.subtitle_text(), net.error(test), b.subtitle_text());
+    std::println("Over the {} region cells the network needed at most {} forward sweeps to settle; {} cells hit the 500-sweep limit.",
+                 cells, sweeps_max, slow);
+    std::println("The two classifiers disagree on {:.1f}% of a 0.05-spaced grid over the plotted box.", 100.0 * differ / grid);
+    dm::graphics::RLayout::create(1, 2).add(a).add(b).size(1200, 520).fit_panels().save_svg("build/almeida_pineda-regions.svg");
+}
+```
+// result_begin: markdown
+Network: 3 of 105 points misclassified; test error 0.022. LDA: 5 of 105 points misclassified.
+
+Over the 19705 region cells the network needed at most 500 forward sweeps to settle; 53 cells hit the 500-sweep limit.
+The two classifiers disagree on 29.4% of a 0.05-spaced grid over the plotted box.
+\image(figures/almeida_pineda-regions.svg)
+// result_end
+\caption(Decision regions over petal length and width (cm) for the Almeida-Pineda network (left) and LDA (right), both fitted on the same 105 training flowers using only these two predictors. Points are the training flowers coloured by true species; ringed points are misclassified.)
+\alttext(Two maps of the petal plane. Left: setosa (blue) fills a band along the bottom left; versicolor (red) is a region bounded by a curve that bends down near petal length 5.5 and wraps around the right edge of the versicolor cloud; virginica (green) fills the top right. Three training flowers near length 4.5 to 5 and width 1.7 to 1.8 are ringed. Right: three regions with straight boundaries running from top left to bottom right; five flowers near the versicolor-virginica border are ringed.)
+
+The network's boundaries are curved. Between versicolor and virginica, its
+boundary bends around the versicolor cloud, which is how it misclassifies 3
+training flowers where LDA's straight line misclassifies 5. Away from the
+data, the two maps disagree a great deal: on 29.4% of the plotted box. A
+flower with long, narrow petals of 7 cm by 0.2 cm is virginica to the
+network and versicolor to LDA. One with short, wide petals of 1 cm by 2 cm
+is versicolor to the network and setosa to LDA. No training flower supports
+either answer. On the 45 held-out flowers both models
+make 1 error.
+
+Settling is hardest where the regions meet. In 53 of the 19,705 map cells
+the forward relaxation hit the 500-sweep limit before converging. All of
+them lie in a small patch at petal length 5.2 to 5.7 cm and width below
+1.3 cm, below the bend in the versicolor boundary. That is where the three
+regions come together, and it is consistent with the slow, near-bifurcation
+relaxations seen during training.
+
+
 > What the network settles to
 
 The table shows the equilibrium of the three output units for a few test

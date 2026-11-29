@@ -235,6 +235,104 @@ Accuracy 0.951111; NLL 0.179803; maximum mass error 0.000000119.
 \alttext(Training loss on the bundled 8×8 digits; held-out scores are evaluated after the fixed training budget.)
 
 
+>> Training history with a validation fold
+
+The block above uses the held-out fold only after training. To choose an
+epoch, the training rows need their own validation split. This version
+keeps fold 0 as the test set, uses fold 1 for validation and trains on
+folds 2 and 3, with the same model, penalty, optimizer and seeds. After
+each epoch it records the NLL and accuracy on both training and
+validation data, and it saves a checkpoint whenever validation NLL
+improves. `plot_training_history` takes any per-epoch metrics and marks
+the epoch that the first metric's validation series selects.
+
+```{cpp, id=softmax_digits_history, file="figures/softmax_digits_history.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/training_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::set_num_threads(2);
+  std::filesystem::create_directories("build");
+  const auto data = dm::datasets::digits();
+  std::vector<double> values;
+  std::vector<int> ids;
+  const auto labels = data.get_column("digit").values();
+  for (size_t row = 0; row < data.nrows(); ++row) {
+    ids.push_back(int(labels[row]));
+    for (int j = 0; j < 64; ++j) values.push_back(data.get_column("pixel_" + std::to_string(j)).values()[row] / 16.);
+  }
+  const auto x = n::cast(n::from_vector(values, {int64_t(data.nrows()), 64}), n::DType::Float32);
+  const auto y = n::from_vector(std::vector<int64_t>(ids.begin(), ids.end()));
+  // The same four folds: fold 0 stays the test set, fold 1 becomes validation, folds 2 and 3 train.
+  const auto folds = n::ml::StratifiedKFold(ids, 4, 2026);
+  const std::vector<int64_t> te(folds[0].validation.begin(), folds[0].validation.end()),
+      va(folds[1].validation.begin(), folds[1].validation.end());
+  std::vector<int64_t> tr;
+  for (int64_t i = 0; i < int64_t(ids.size()); ++i)
+    if (std::ranges::find(te, i) == te.end() && std::ranges::find(va, i) == va.end()) tr.push_back(i);
+  const auto tx = n::take_rows(x, tr), ty = n::take_rows(y, tr), vx = n::take_rows(x, va), vy = n::take_rows(y, va);
+  const auto sx = n::take_rows(x, te), sy = n::take_rows(y, te);
+  n::ParameterStore parameters(17);
+  auto logits = [&](const n::Tensor &input) { return n::dense(parameters, "output", input, 10); };
+  { n::NoGradGuard guard; logits(n::take_rows(tx, {0})); }
+  n::OptimizerConfig config;
+  config.kind = n::OptimizerKind::Adam;
+  n::Optimizer optimizer(parameters, .003, config);
+  n::BatchOrder batches(tx.size(0), 64, 17);
+  dm::stats::MetricHistory nll{"NLL"}, accuracy{"accuracy", {}, {}, true};
+  double best = 1e300;
+  for (int e = 0; e < 80; ++e) {
+    batches.begin_epoch();
+    for (auto rows = batches.next(); !rows.empty(); rows = batches.next()) {
+      auto objective = n::sparse_softmax_cross_entropy(logits(n::take_rows(tx, rows)), n::take_rows(ty, rows));
+      for (const auto &weight : parameters.parameters())
+        if (weight.dim() == 2) objective = objective + .00005 * n::sum(n::square(weight));
+      optimizer.minimize(objective);
+    }
+    n::NoGradGuard guard;
+    const auto zt = logits(tx), zv = logits(vx);
+    nll.train.push_back(n::sparse_softmax_cross_entropy(zt, ty).item());
+    nll.validation.push_back(n::sparse_softmax_cross_entropy(zv, vy).item());
+    accuracy.train.push_back(n::accuracy(zt, ty));
+    accuracy.validation.push_back(n::accuracy(zv, vy));
+    if (nll.validation.back() < best) best = nll.validation.back(), n::save_training_checkpoint("build/softmax_digits_best.npz", parameters, &optimizer);
+  }
+  n::NoGradGuard guard;
+  const auto final_test = n::accuracy(logits(sx), sy);
+  n::load_training_checkpoint("build/softmax_digits_best.npz", parameters, &optimizer);
+  const auto selected_test = n::accuracy(logits(sx), sy);
+  auto layout = dm::stats::plot_training_history({nll, accuracy});
+  std::println("{} training, {} validation and {} test rows.\n", tr.size(), va.size(), te.size());
+  std::println("NLL: {}.\n\nAccuracy: {}.\n", layout.panel(0).subtitle_text(), layout.panel(1).subtitle_text());
+  std::println("Test accuracy: {:.4f} after epoch 80, {:.4f} at the selected epoch.", final_test, selected_test);
+  layout.size(1300, 480).fit_panels().save_svg("build/softmax_digits_history.svg");
+}
+```
+// result_begin: markdown
+898 training, 449 validation and 450 test rows.
+
+NLL: selected epoch 80: train 0.1939, validation 0.2791; final validation 0.2791.
+
+Accuracy: selected epoch 80: train 0.971, validation 0.9332; best validation 0.9354 at epoch 78.
+
+Test accuracy: 0.9356 after epoch 80, 0.9356 at the selected epoch.
+\image(figures/softmax_digits_history.svg)
+// result_end
+\caption(Training (blue) and validation (red) NLL and accuracy over 80 epochs of softmax regression on 898 digits, validated on 449. The grey line and green points mark the epoch with the lowest validation NLL.)
+\alttext(Left: two NLL curves fall steeply from about 2.2 and flatten, with validation slightly above training, both still sloping down at epoch 80, where the selection line sits. Right: accuracy rises from about 0.2 to above 0.9 within 15 epochs and creeps up afterwards, with training a little above validation.)
+
+Validation NLL is lowest at the last epoch, so the selection rule picks
+epoch 80. It was still falling, and the 80-epoch budget, not overfitting,
+ends this fit. The gap between the curves widens slowly, to 0.085 in NLL
+(0.194 training against 0.279 validation) and 0.038 in accuracy (0.971
+against 0.933). Accuracy peaks at epoch 78 (0.9354), but that differs
+from epoch 80 by one validation image in 449. Since the selected
+checkpoint is the final model, both give test accuracy 0.9356. That is
+below the 0.951 of the block above, which trained on one more fold of
+data.
+
+
 > Original MNIST benchmark
 
 The linear softmax model learns 7,850 parameters. The MLP adds ReLU

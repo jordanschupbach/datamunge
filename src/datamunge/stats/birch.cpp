@@ -276,6 +276,21 @@ std::vector<BirchFeature> Birch::leaf_summaries() const {
     return result;
 }
 
+std::vector<BirchTreeEntry> Birch::tree_entries() const {
+    std::vector<BirchTreeEntry> out;
+    std::size_t leaves = 0;
+    const auto walk = [&](auto&& self, const birch_detail::Node& node, std::size_t depth, std::size_t parent) -> void {
+        for (const auto& entry : node.entries) {
+            const auto index = out.size();
+            out.push_back({birch_detail::report(entry.feature), depth, parent, !entry.child,
+                           entry.child ? static_cast<std::size_t>(-1) : leaves++});
+            if (entry.child) self(self, *entry.child, depth + 1, index);
+        }
+    };
+    if (root_) walk(walk, *root_, 0, static_cast<std::size_t>(-1));
+    return out;
+}
+
 BirchPartition Birch::cluster_leaves(std::size_t clusters) const {
     return birch_detail::ward_partition(birch_detail::collect_leaves(root_),clusters);
 }

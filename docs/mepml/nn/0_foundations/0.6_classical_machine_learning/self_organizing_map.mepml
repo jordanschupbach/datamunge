@@ -139,6 +139,89 @@ Original generating-center actual tensor unit ids `[1, 21, 9]`; final tensor qua
 \caption(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
 \alttext(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
 
+>> U-matrix, hit counts and component planes
+
+The lattice plot shows where codebook vectors sit in input space. With more
+than two inputs that view is unavailable, so maps are usually read on the
+grid itself. `som_u_matrix` gives, for each unit, the mean distance from its
+codebook vector to those of its grid neighbours, so ridges of large values
+separate clusters. `plot_som_hits` counts the inputs mapped to each unit
+and, when labels are supplied, writes each unit's majority class (labels
+are used only for display). `plot_som_component_planes` shows one input
+coordinate of every codebook vector. All three take any fitted
+`SelfOrganizingMap` codebook; here it is the scalar reference fit of the
+experiment above.
+
+```{cpp, id=self_organizing_map_views, file="figures/self_organizing_map_views.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/algorithms/self_organizing_map.hpp>
+#include <datamunge/algorithms/som_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace a = datamunge::algorithms;
+    namespace g = datamunge::graphics;
+    // The same three blobs, map size, schedule and seed as above, fitted by the scalar reference.
+    const auto data = a::som_three_blob_example();
+    a::SOMParameters params;
+    params.rows = params.cols = 5;
+    params.iterations = 4000;
+    params.learning_rate = .5;
+    params.seed = 1;
+    const auto som = a::som_train(data.inputs, params);
+    auto u = a::plot_som_u_matrix(som);
+    auto planes = a::plot_som_component_planes(som, {"x", "y"});
+    auto hits = a::plot_som_hits(som, data.inputs, data.labels);
+    std::println("U-matrix: {}.\n\nHits: {}.\n\nComponent x: {}; component y: {}.\n", u.subtitle_text(), hits.subtitle_text(),
+                 planes.panel(0).subtitle_text(), planes.panel(1).subtitle_text());
+    const auto um = a::som_u_matrix(som);
+    const auto hc = a::som_hit_counts(som, data.inputs);
+    std::println("| map row | U-matrix by column | hits by column |\n| ---: | --- | --- |");
+    for (std::size_t r = 0; r < som.rows; ++r) {
+        std::string us, hs;
+        for (std::size_t c = 0; c < som.cols; ++c) us += std::format("{:.2f} ", um[r][c]), hs += std::format("{} ", hc[r][c]);
+        std::println("| {} | {}| {}|", r, us, hs);
+    }
+    std::filesystem::create_directories("build");
+    g::RLayout::create(2, 2).add(u).add(hits).add(planes.panel(0)).add(planes.panel(1)).size(1200, 980).fit_panels()
+        .save_svg("build/self_organizing_map_views.svg");
+}
+```
+// result_begin: markdown
+U-matrix: mean neighbour distance 0.269 to 4.222; median 1.967.
+
+Hits: 240 inputs on 16 of 25 units (9 empty); most hits 25; purity 100%.
+
+Component x: -0.142 to 10.186; component y: -0.286 to 9.344.
+
+| map row | U-matrix by column | hits by column |
+| ---: | --- | --- |
+| 0 | 0.27 1.37 3.56 2.21 0.39 | 20 25 0 8 16 |
+| 1 | 1.35 2.18 3.28 1.48 0.39 | 10 25 0 10 12 |
+| 2 | 3.24 3.48 4.06 1.90 0.39 | 0 0 0 12 12 |
+| 3 | 2.31 1.97 3.37 4.08 1.68 | 10 13 0 0 10 |
+| 4 | 0.56 0.46 1.06 4.22 3.91 | 15 20 22 0 0 |
+\image(figures/self_organizing_map_views.svg)
+// result_end
+\caption(Grid views of the 5 × 5 map fitted to the three blobs (map row 0 at the top). Top left: U-matrix, the mean distance from each unit's codebook vector to its grid neighbours. Top right: inputs mapped to each unit, with the unit's majority generating blob. Bottom: the x and y coordinates of each codebook vector.)
+\alttext(Top left: a bright ridge of large distances runs down column 2 and across row 2 and into the lower-right corner, separating three dark corners. Top right: the dark empty cells lie on that ridge; blob c0 fills the top-left four cells, blob c1 the lower-left five cells and blob c2 the seven cells on the right. Bottom left: x is near 0 at the top left and near 10 at the bottom left. Bottom right: y is near 9 in the upper three rows of the two right-hand columns and low on the left.)
+
+The three views agree. The U-matrix ridge (values from 3.24 to 4.22
+along column 2, row 2 and the lower-right units) divides the map into three
+regions. The 9 units that receive no inputs are exactly the 9 with the
+largest U values (3.24 or more; no unit that receives inputs exceeds
+2.31), as expected if their codebook vectors lie between the blobs. Units inside each region are close to their neighbours, as low as
+0.27 at the top-left corner and 0.39 in the top three units of the right-hand column. The
+component planes identify the regions: the top-left units have x and y near
+0 (the blob centred at (0, 0)), the lower-left units have x near 10 and y
+near 1 (centre (10, 1)), and the right-hand units have y near 9 (centre
+(4, 9)). The hit map confirms this with the held-back labels: every unit
+that receives inputs gets them from a single blob, so the purity is 100%.
+The 240 inputs occupy 16 units, with at most 25 on one unit.
+
+
 > Explicit controls
 
 ```{cpp, results="markdown", file="figures/self_organizing_map_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}

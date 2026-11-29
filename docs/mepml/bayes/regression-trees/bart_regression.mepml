@@ -129,6 +129,71 @@ Mean posterior residual SD 0.265. Simulated residual SD 0.250. Accepted grow/pru
 \caption(Observed data and posterior predictions for both settings, with pointwise mean and observation limits and a residual SD trace.)
 \alttext(Two panels show observations and fitted curves with uncertainty, and a third shows the retained residual SD draws.)
 
+> Inside the ensemble
+
+`plot_bart` summarises the fitted ensemble: the residual SD, the sizes of
+the trees, how often each predictor is used to split, and the partial
+dependence on each predictor with a 95% band. The model and data are those
+above.
+
+```{cpp, id=bart-diagnostics, file="figures/bart-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/bart_plots.hpp>
+
+using dm::linalg::DenseMatrix;
+namespace st = dm::stats;
+
+int main() {
+    dm::set_seed(17);
+    const auto truth = [](double x, double setting) {
+        return 0.75 * std::sin(2.2 * x)
+             + (x > (setting == 0 ? 0.0 : 0.6) ? (setting == 0 ? 1.1 : -1.3) : 0.0);
+    };
+    const auto simulate = [&](std::size_t n) {
+        const auto x = dm::runif(-2, 2, n);
+        const auto settings = dm::runif(0, 1, n);
+        const auto noise = dm::rnorm(0, 0.25, n);
+        DenseMatrix<double> predictors(n, 2);
+        std::vector<double> response(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            predictors(i, 0) = x[i];
+            predictors(i, 1) = settings[i] < 0.5;
+            response[i] = truth(x[i], predictors(i, 1)) + noise[i];
+        }
+        return std::pair{predictors, response};
+    };
+    const auto [x, y] = simulate(240);
+    const st::BART model(x, y, {.num_trees = 32, .warmup = 250, .draws = 350, .max_cutpoints = 64});
+    const auto splits = model.variable_split_counts();
+    double on_x = 0, all = 0;
+    for (std::size_t d = 0; d < splits.rows(); ++d) on_x += splits(d, 0), all += splits(d, 0) + splits(d, 1);
+    std::println("Share of all splits on the predictor: {:.3f}. Mean residual SD {:.3f}.", on_x / all,
+                 dm::mean(model.noise_sd_draws()));
+    std::filesystem::create_directories("build");
+    st::plot_bart(model, x, {"predictor", "setting"}, {0, 1}).save_svg("build/bart-diagnostics.svg");
+}
+```
+// result_begin: markdown
+Share of all splits on the predictor: 0.916. Mean residual SD 0.265.
+\image(figures/bart-diagnostics.svg)
+// result_end
+\caption(BART diagnostics for the simulated two-setting data: posterior of the residual SD (top left), distribution of tree sizes (top centre), share of splitting rules on each predictor (top right), and partial dependence on the continuous predictor and on the setting with 95% bands (bottom).)
+\alttext(Top left: a histogram of 350 residual-SD draws between 0.237 and 0.297 with a vertical line at the mean 0.265; subtitle: 95% interval [0.242, 0.29]. Top centre: about 5% of trees have 1 leaf, 52% have 2, 29% have 3, 11% have 4 and a few have 5 or 6; mean 2.58 leaves. Top right: the predictor gets about 0.92 of the splits and the setting about 0.08, both with narrow intervals; a red line marks 0.5. Bottom left: the partial dependence on the predictor follows a wave: 0.65 at −2, down to about −0.8 near −0.6, a sharp rise between −0.2 and 0.1 to a peak of 1.1 near 0.5, then a fall to −0.9 at 2, with a band about 0.2 wide. Bottom right: two points, about 0.48 for setting 0 and −0.47 for setting 1, with very short intervals.)
+
+The residual SD is estimated slightly above the simulated 0.25, which
+is expected: the 95% interval runs from 0.242 to 0.29. Most trees have two
+or three leaves, so each tree makes only one or two splits, as the prior
+intends. The inclusion proportions show that 92% of the splits use the
+continuous predictor. That does not mean the setting matters little. A
+binary predictor needs only one split per tree to act, while a wave needs
+many. The partial dependence on the setting, a difference of about 0.95,
+shows that its effect is large. The partial dependence on the predictor
+averages the two settings, so it has a step up near 0 from setting 0
+and a step down near 0.6 from setting 1, each of half the size, in a
+single shape that neither setting has. The panels above, which condition on the setting, show the
+interaction that partial dependence hides.
+
+
 > Interpretation
 
 The conditional mean intervals describe uncertainty about the regression

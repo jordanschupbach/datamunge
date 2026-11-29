@@ -121,4 +121,43 @@ The defining relation has seven words of length four, so this is a resolution IV
 
 The data alone cannot tell which interaction in the chain is active. Because \(A\) and \(C\) are both large, effect heredity points to \(AC\) rather than \(BE\) or \(DG\). A fold-over on \(B\), \(D\) or \(E\) would separate them with 16 more runs. The run matrices, generators and two-factor alias chains match `FrF2` and `design.info()$aliased` in R.
 
+
+> Main effects, interactions and Lenth's margins
+
+`stats::plot_factorial()` estimates one effect per alias set of the 16-run
+design, each labelled by its lowest-order member. It draws the main-effect
+means and the largest two-factor interaction, a half-normal plot, and a Pareto
+chart of the effects. The Pareto chart marks Lenth's margin of error and its
+simultaneous version. Lenth's pseudo standard error comes from the effects
+themselves, so an unreplicated design needs no separate error estimate.
+
+```{cpp, id=factorial-plots, file="figures/factorial_effects.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/factorial_design.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <filesystem>
+#include <print>
+#include <random>
+
+int main() {
+    namespace stats = datamunge::stats;
+    const auto design = stats::fractional_factorial_design(7, {"ABC", "BCD", "ACD"});
+    std::mt19937_64 random(7);
+    std::normal_distribution<double> noise;
+    const auto& x = design.runs;
+    std::vector<double> y(x.rows());
+    for (std::size_t r = 0; r < x.rows(); ++r)
+        y[r] = 50 + 3 * x(r, 0) + 2.5 * x(r, 2) - 2 * x(r, 5) + 2 * x(r, 0) * x(r, 2) + noise(random);
+    const auto e = stats::factorial_effects(x, y);
+    std::println("{} contrasts; Lenth PSE {:.3f}, ME {:.3f}, SME {:.3f}.", e.effects.size(), e.pse, e.margin, e.simultaneous_margin);
+    std::filesystem::create_directories("build");
+    stats::plot_factorial(x, y).size(1150, 860).fit_panels().save_svg("build/factorial_effects.svg");
+}
+```
+// result_begin: markdown
+15 contrasts; Lenth PSE 0.658, ME 1.692, SME 3.436.
+\image(figures/factorial_effects.svg)
+// result_end
+\caption(Top: mean response at the low and high level of each factor, and the largest two-factor interaction. Bottom: half-normal plot of the absolute effects with Lenth's PSE line, and the Pareto chart with the margin of error (black) and simultaneous margin (grey).)
+\alttext(Main effects: steep lines for A, C and F, flat lines for the others. Interaction: two non-parallel lines. Half-normal plot: four labelled points far above the rest. Pareto chart: four long bars beyond the margins and eleven short ones.)
+
 [Box and Hunter (1961)|https://doi.org/10.1080/00401706.1961.10489951] · [Fries and Hunter (1980)|https://doi.org/10.1080/00401706.1980.10486210] · [R FrF2|https://cran.r-project.org/package=FrF2]

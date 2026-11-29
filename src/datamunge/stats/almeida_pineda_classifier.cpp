@@ -148,6 +148,18 @@ std::vector<std::string> AlmeidaPinedaClassifier::predict(const dstruct::DataFra
     return out;
 }
 
+std::pair<std::size_t, std::size_t> AlmeidaPinedaClassifier::classify(const std::vector<double>& features) const {
+    if (features.size() != mean_.size())
+        throw std::invalid_argument("AlmeidaPinedaClassifier::classify: one value per predictor");
+    std::vector<double> x{1.0};
+    for (std::size_t j = 0; j < mean_.size(); ++j) x.push_back((features[j] - mean_[j]) / sd_[j]);
+    const auto s = algorithms::almeida_pineda_settle(net_, x, options_.settle);
+    std::size_t best = 0;
+    for (std::size_t k = 1; k < classes_.size(); ++k)
+        if (s.x[net_.output_units[k]] > s.x[net_.output_units[best]]) best = k;
+    return {best, s.iterations};
+}
+
 double AlmeidaPinedaClassifier::error(const dstruct::DataFrame& data) const {
     std::vector<std::string> labels;
     (void)raw_rows(data, true, &labels);

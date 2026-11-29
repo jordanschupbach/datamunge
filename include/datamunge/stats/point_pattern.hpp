@@ -7,6 +7,7 @@
 #include <datamunge/linalg/dense_matrix.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <vector>
@@ -225,5 +226,156 @@ PoissonProcessFit poisson_process_regression(const linalg::DenseMatrix<double>& 
 /// std::println("{:.3f}", dm::stats::poisson_process_intensity(f, z, 0.0, 0.5)); // 50.000
 /// @endcode
 double poisson_process_intensity(const PoissonProcessFit& fit, const PointCovariates& covariates, double x, double y);
+
+/// @brief Nearest-neighbour distance distribution function G(r), reduced-sample estimator.
+///
+/// \f$\hat G(r)=\#\{i: d_i\le r\le b_i\}/\#\{i: b_i\ge r\}\f$, with \f$d_i\f$ the distance from point
+/// i to its nearest neighbour and \f$b_i\f$ its distance to the window boundary (spatstat `Gest`,
+/// correction "rs"). Under complete spatial randomness (CSR) with intensity \f$\lambda\f$,
+/// \f$G(r)=1-e^{-\lambda\pi r^2}\f$; values above it indicate clustering.
+/// @param points n-by-2 point coordinates inside the window (n at least 2).
+/// @param window Observation window.
+/// @param r Distances (nonnegative).
+/// @return One estimate per distance (NaN where no point is at least r from the boundary).
+/// @throws std::invalid_argument For an invalid window, points or distances.
+/// @par Example
+/// @code
+/// const dm::linalg::DenseMatrix<double> p(3, 2, std::vector<double>{0.4, 0.5, 0.5, 0.5, 0.5, 0.9});
+/// const auto g = dm::stats::nearest_neighbour_g(p, {}, {0.05, 0.2});
+/// std::println("{:.3f} {:.3f}", g[0], g[1]); // 0.000 1.000
+/// @endcode
+/// @par References
+/// - A. Baddeley, E. Rubak and R. Turner (2015). *Spatial Point Patterns: Methodology and
+///   Applications with R*, section 8.11. Chapman and Hall/CRC. doi:10.1201/b19708
+/// @see empty_space_f(), csr_envelope()
+std::vector<double> nearest_neighbour_g(const linalg::DenseMatrix<double>& points, const RectangleWindow& window,
+                                        const std::vector<double>& r);
+
+/// @brief Empty-space function F(r), reduced-sample estimator on a regular grid of test locations.
+///
+/// \f$\hat F(r)\f$ is the share of grid locations u with \f$d(u)\le r\le b(u)\f$ among those with
+/// \f$b(u)\ge r\f$, where \f$d(u)\f$ is the distance from u to the nearest point and \f$b(u)\f$ to
+/// the boundary (spatstat `Fest`, correction "rs"). Under CSR \f$F(r)=1-e^{-\lambda\pi r^2}\f$;
+/// values below it indicate clustering (larger empty spaces).
+/// @param points n-by-2 point coordinates inside the window (n at least 2).
+/// @param window Observation window.
+/// @param r Distances (nonnegative).
+/// @param grid Test locations per side (cell centres of a grid × grid lattice; at least 2).
+/// @return One estimate per distance.
+/// @throws std::invalid_argument For an invalid window, points, distances or grid.
+/// @par Example
+/// @code
+/// const dm::linalg::DenseMatrix<double> p(2, 2, std::vector<double>{0.25, 0.5, 0.75, 0.5});
+/// const auto f = dm::stats::empty_space_f(p, {}, {0.0, 0.3}, 4);
+/// std::println("{:.3f} {:.3f}", f[0], f[1]); // 0.000 1.000
+/// @endcode
+/// @par References
+/// - A. Baddeley, E. Rubak and R. Turner (2015). *Spatial Point Patterns: Methodology and
+///   Applications with R*, section 8.10. Chapman and Hall/CRC. doi:10.1201/b19708
+/// @see nearest_neighbour_g(), csr_envelope()
+std::vector<double> empty_space_f(const linalg::DenseMatrix<double>& points, const RectangleWindow& window,
+                                  const std::vector<double>& r, std::size_t grid = 64);
+
+/// @brief Draws n independent uniform points in a rectangle (a binomial process, CSR given n).
+/// @param n Number of points.
+/// @param window Window.
+/// @param seed Random seed.
+/// @return n-by-2 coordinates.
+/// @throws std::invalid_argument If the window has no positive finite area.
+/// @par Example
+/// @code
+/// const auto p = dm::stats::simulate_csr(5, {.xmax = 2}, 7);
+/// std::println("{} {}", p.rows(), p(0, 0) >= 0 && p(0, 0) <= 2); // 5 true
+/// @endcode
+/// @par References
+/// - P. J. Diggle (2013). *Statistical Analysis of Spatial and Spatio-Temporal Point Patterns*,
+///   3rd ed., chapter 2. Chapman and Hall/CRC. doi:10.1201/b15326
+/// @see csr_envelope()
+linalg::DenseMatrix<double> simulate_csr(std::size_t n, const RectangleWindow& window, std::uint64_t seed = 1);
+
+/// @brief Summary function used by csr_envelope().
+enum class PointPatternSummary {
+    k, ///< Ripley's K; CSR value \f$\pi r^2\f$.
+    l, ///< Besag's L; CSR value r.
+    g, ///< Nearest-neighbour distribution G; CSR value \f$1-e^{-\lambda\pi r^2}\f$.
+    f, ///< Empty-space function F; CSR value \f$1-e^{-\lambda\pi r^2}\f$.
+};
+
+/// @brief An observed summary function with its CSR value and simulation envelope.
+struct PointPatternEnvelope {
+    PointPatternSummary summary{PointPatternSummary::k}; ///< Which function.
+    std::vector<double> r;           ///< Distances.
+    std::vector<double> observed;    ///< Estimate from the data.
+    std::vector<double> theoretical; ///< Value under CSR with the observed intensity.
+    std::vector<double> lower;       ///< Pointwise minimum over the simulations.
+    std::vector<double> upper;       ///< Pointwise maximum over the simulations.
+    std::size_t simulations{};       ///< Number of simulated patterns.
+};
+
+/// @brief Pointwise Monte Carlo envelope of a summary function under CSR.
+///
+/// Simulates `simulations` binomial patterns with the observed number of points in the window and
+/// records, at each r, the smallest and largest value of the summary. With s simulations an
+/// observed value outside the envelope at a single, pre-chosen r has significance 2/(s + 1)
+/// (0.02 for 99); looking at many r inflates that, which is why the global envelope tests exist.
+/// @param points Observed n-by-2 points.
+/// @param window Window.
+/// @param r Distances.
+/// @param summary Which function.
+/// @param simulations Number of simulated patterns (at least 1).
+/// @param seed Random seed.
+/// @param correction Edge correction for K and L.
+/// @return The envelope.
+/// @throws std::invalid_argument For invalid points, window, distances or simulation count.
+/// @par Example
+/// @code
+/// const auto p = dm::stats::simulate_csr(40, {}, 3);
+/// const auto e = dm::stats::csr_envelope(p, {}, {0.1}, dm::stats::PointPatternSummary::l, 19);
+/// std::println("{} {:.1f}", e.lower[0] <= e.upper[0], e.theoretical[0]); // true 0.1
+/// @endcode
+/// @par References
+/// - A. Baddeley, P. J. Diggle, A. Hardegen, T. Lawrence, R. K. Milne and G. Nair (2014). "On tests
+///   of spatial pattern based on simulation envelopes". *Ecological Monographs* 84(3), 477-489.
+///   doi:10.1890/13-2042.1
+/// @see ripley_k(), besag_l(), nearest_neighbour_g(), empty_space_f()
+PointPatternEnvelope csr_envelope(const linalg::DenseMatrix<double>& points, const RectangleWindow& window,
+                                  const std::vector<double>& r, PointPatternSummary summary,
+                                  std::size_t simulations = 99, std::uint64_t seed = 1,
+                                  EdgeCorrection correction = EdgeCorrection::isotropic);
+
+/// @brief Options for kernel_intensity().
+struct KernelIntensityOptions {
+    double bandwidth{std::numeric_limits<double>::quiet_NaN()}; ///< Gaussian kernel SD; NaN uses 1/8 of the shorter side (spatstat's default).
+    bool edge_correction{true}; ///< Divide by the kernel mass inside the window (Diggle's uniform correction).
+};
+
+/// @brief Gaussian kernel estimate of the intensity of a point pattern on a grid.
+///
+/// \f$\hat\lambda(u)=e(u)^{-1}\sum_i k_\sigma(u-x_i)\f$ with an isotropic Gaussian kernel of SD
+/// \f$\sigma\f$ and, with edge correction, \f$e(u)=\int_W k_\sigma(u-v)\,dv\f$, which compensates
+/// for kernel mass lost outside the window (otherwise \f$e=1\f$). The estimate integrates to about
+/// the number of points; \f$\sigma\f$ controls the trade-off between bias and noise.
+/// @param points n-by-2 points inside the window (at least one).
+/// @param window Window.
+/// @param x Grid x coordinates.
+/// @param y Grid y coordinates.
+/// @param options Bandwidth and edge correction.
+/// @return Intensities z[i][j] at (x[i], y[j]), as RPlot::image() expects.
+/// @throws std::invalid_argument For an invalid window, points outside it, an empty grid or a
+///         nonpositive bandwidth.
+/// @par Example
+/// @code
+/// const dm::linalg::DenseMatrix<double> p(1, 2, std::vector<double>{0.5, 0.5});
+/// const auto z = dm::stats::kernel_intensity(p, {}, {0.5}, {0.5}, {.bandwidth = 0.1});
+/// std::println("{:.2f}", z[0][0]); // 15.92
+/// @endcode
+/// @par References
+/// - P. J. Diggle (1985). "A kernel method for smoothing point process data". *Journal of the
+///   Royal Statistical Society C* 34(2), 138-147. doi:10.2307/2347366
+/// @see csr_envelope(), poisson_process_regression()
+std::vector<std::vector<double>> kernel_intensity(const linalg::DenseMatrix<double>& points,
+                                                  const RectangleWindow& window, const std::vector<double>& x,
+                                                  const std::vector<double>& y,
+                                                  const KernelIntensityOptions& options = {});
 
 } // namespace datamunge::stats

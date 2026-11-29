@@ -82,6 +82,13 @@ public:
     /// @brief Rows = actual class, columns = predicted class, both ordered as classes().
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
 
+    /// @brief The standard diagnostic panel: the training confusion matrix and the loss curve.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix(), plot_loss_curve()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
+
     /// @brief Mean cross-entropy loss on the training set after each epoch (length max_epochs).
     [[nodiscard]] const std::vector<double>& loss_curve() const { return loss_curve_; }
     [[nodiscard]] bool                       converged() const { return converged_; }

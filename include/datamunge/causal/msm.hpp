@@ -113,6 +113,7 @@ enum class MsmFamily {
 struct MsmFit {
     std::vector<double> coefficients;    ///< Intercept followed by one coefficient per design column.
     std::vector<double> standard_errors; ///< Cluster-robust standard errors (sandwich vcovCL, HC0 with G/(G-1)).
+    std::vector<double> covariance;      ///< Cluster-robust covariance of the coefficients, row-major (p + 1) × (p + 1).
     std::vector<double> z_values;        ///< Coefficient over standard error.
     std::vector<double> p_values;        ///< Two-sided normal p-values.
     std::vector<double> lower;           ///< Lower normal confidence limits.

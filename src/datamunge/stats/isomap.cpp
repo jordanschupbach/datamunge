@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/linalg/eigen.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/stats/isomap.hpp>
 #include <iomanip>
 #include <iostream>
@@ -15,8 +16,7 @@ namespace datamunge::stats {
 /// @brief Internal numeric distance, correlation and plotting helpers.
 namespace {
 /// @brief Group/component palette, recycled in label order.
-const graphics::RGB kSeriesColors[] =
-    {{37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178}};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Sorted unique categorical labels.
 /// @param labels Input labels.
@@ -252,7 +252,7 @@ graphics::RPlot IsomapGraph::plot(std::size_t feature_x, std::size_t feature_y) 
         x.push_back(feature_values(i, feature_x));
         y.push_back(feature_values(i, feature_y));
       }
-    plot.points(x, y, "component " + std::to_string(c + 1), kSeriesColors[c % 6]);
+    plot.points(x, y, "component " + std::to_string(c + 1), graphics::class_color(c)).marker(graphics::class_marker(c));
   }
   return plot.title("Union-kNN graph")
       .x_label(feature_names[feature_x])
@@ -400,7 +400,7 @@ Isomap::plot_embedding(const std::vector<std::string>& labels, std::size_t x, st
         xs.push_back(embedding_(i, x));
         ys.push_back(embedding_(i, y));
       }
-    plot.points(xs, ys, groups[g], kSeriesColors[g % 6]);
+    plot.points(xs, ys, groups[g], graphics::class_color(g)).marker(graphics::class_marker(g));
   }
   return plot.title("Isomap")
       .x_label("Dim" + std::to_string(x + 1))

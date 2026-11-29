@@ -250,6 +250,20 @@ class ReplayBuffer {
   /// @see Add()
   int size() const { return static_cast<int>(data_.size()); }
 
+  /// @brief Read one stored transition.
+  /// @param i Slot index in [0, size()).
+  /// @return The stored experience (valid until the next Add()).
+  /// @throws std::out_of_range For an index outside the stored transitions.
+  /// @par Example
+  /// @code
+  /// dm::rl::replay::ReplayBuffer buffer(8,1);buffer.Add({{0.f},0,2.f,{1.f},0.f,{}});
+  /// std::println("{}", buffer.at(0).r); // 2
+  /// @endcode
+  const Experience& at(int i) const {
+    if (i < 0 || i >= size()) throw std::out_of_range("replay slot");
+    return data_[size_t(i)];
+  }
+
   /// @brief Sample uniformly with replacement into fresh native tensors.
   ///
   /// @param n Positive batch count at most1million; replay must be nonempty.
@@ -399,6 +413,36 @@ class PrioritizedReplay {
   /// Sutton and Barto (2018), Chapters7 and11, http://incompleteideas.net/book/the-book-2nd.html .
   /// @see UpdatePriorities()
   float max_priority() const { return max_priority_; }
+
+  /// @brief Read the transformed priority of one stored transition (its share of the sampling
+  ///        mass is priority(i) / total()).
+  /// @param i Slot index in [0, size()).
+  /// @return The sum-tree leaf, pow(abs_td + 1e-6, alpha), or max_priority() at insertion.
+  /// @throws std::out_of_range For an index outside the stored transitions.
+  /// @par Example
+  /// @code
+  /// dm::rl::replay::PrioritizedReplay buffer(8,1);buffer.Add({{0.f},0,1.f,{1.f},0.f,{}});
+  /// std::println("{}", buffer.priority(0)); // 1
+  /// @endcode
+  /// @see total(), UpdatePriorities()
+  float priority(int i) const {
+    if (i < 0 || i >= size()) throw std::out_of_range("replay slot");
+    return tree_[size_t(i) + size_t(capacity_)];
+  }
+
+  /// @brief Read one stored transition.
+  /// @param i Slot index in [0, size()).
+  /// @return The stored experience (valid until the next Add()).
+  /// @throws std::out_of_range For an index outside the stored transitions.
+  /// @par Example
+  /// @code
+  /// dm::rl::replay::PrioritizedReplay buffer(8,1);buffer.Add({{0.f},0,2.f,{1.f},0.f,{}});
+  /// std::println("{}", buffer.at(0).r); // 2
+  /// @endcode
+  const Experience& at(int i) const {
+    if (i < 0 || i >= size()) throw std::out_of_range("replay slot");
+    return data_[size_t(i)];
+  }
 
   /// @brief Sample stratified proportional replay with source Float32 importance weights.
   ///

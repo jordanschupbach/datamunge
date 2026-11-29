@@ -1,0 +1,65 @@
+//? Title: Smooth a scatterplot with LOWESS
+//? Exports: both
+//? Lang: en
+
+> Fit a local regression to fuel economy
+
+LOWESS (Cleveland 1979) fits a weighted straight line around each point, using
+the nearest fraction of the data (the *span*) with tricube weights. It then
+reweights the points to reduce the influence of outliers and refits. The span
+is the only choice that matters: a small span follows local detail, and a large
+span gives a smoother, more biased curve.
+
+The figure fits miles per gallon against horsepower for the 32 cars in
+`mtcars` with spans of 0.3 and 0.75. The red bracket shows the width of the
+local window at the median horsepower. The shaded 90% band comes from a
+residual bootstrap: each of 500 replicates adds resampled residuals to the fit
+and refits. The band is centred on the fit and shows how much the curve varies
+from sample to sample. It does not show the smoothing bias.
+
+```{cpp, id=lowess-mtcars, file="figures/lowess_mtcars.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+int main() {
+    const auto cars = dm::datasets::mtcars();
+    const auto hp = cars.numeric_column("hp").values(), mpg = cars.numeric_column("mpg").values();
+    const auto narrow = dm::stats::lowess_band(hp, mpg, .3, 3, 500, .9, 3);
+    const auto wide = dm::stats::lowess_band(hp, mpg, .75, 3, 500, .9, 3);
+    auto a = dm::stats::plot_lowess(hp, mpg, narrow), b = dm::stats::plot_lowess(hp, mpg, wide);
+    a.x_label("Gross horsepower").y_label("Miles per US gallon");
+    b.x_label("Gross horsepower").y_label("Miles per US gallon");
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(a).add(b).size(1200, 470).fit_panels()
+        .save_svg("build/lowess_mtcars.svg");
+    std::println("| Span | Fit at 100 hp | Fit at 250 hp |");
+    std::println("| ---: | ---: | ---: |");
+    for (const auto* band : {&narrow, &wide}) {
+        const auto at = [&](double h) {
+            const auto it = std::ranges::lower_bound(band->fit.x, h);
+            return band->fit.y[static_cast<std::size_t>(it - band->fit.x.begin())];
+        };
+        std::println("| {} | {:.1f} | {:.1f} |", band->span, at(100), at(250));
+    }
+}
+```
+// result_begin: markdown
+| Span | Fit at 100 hp | Fit at 250 hp |
+| ---: | ---: | ---: |
+| 0.3 | 20.8 | 15.2 |
+| 0.75 | 21.6 | 14.6 |
+\image(figures/lowess_mtcars.svg)
+// result_end
+\caption(LOWESS fits of fuel economy on horsepower with spans 0.3 (left) and 0.75 (right), 90% residual-bootstrap bands, and the local window at the median horsepower.)
+\alttext(Two scatterplots of 32 cars with mpg falling from about 33 at low horsepower to about 15 above 200. Left: the span-0.3 curve bends to follow small groups of cars and has a wider band. Right: the span-0.75 curve is a smooth convex decline with a narrower band. The narrow curve dips near 200 hp. The red bracket covers about a fifth of the horsepower range on the left and nearly half of it on the right.)
+
+Both fits show fuel economy falling steeply up to about 150 hp. The narrow span
+then dips to about 11 mpg near 200 hp to follow the two heavy cars there, while
+the wide span levels off at about 15 mpg. The narrow span follows clusters of similar cars and has a wider
+band, because each local fit uses only about ten cars. The wide span averages
+over most of the data, so its band is narrower, but it would miss any feature
+narrower than its window.
+
+> References
+
+- W. S. Cleveland (1979). Robust locally weighted regression and smoothing scatterplots. *JASA* 74(368), 829–836. doi:10.1080/01621459.1979.10481038
+- B. Efron and R. J. Tibshirani (1993). *An Introduction to the Bootstrap*. Chapman and Hall. doi:10.1201/9780429246593

@@ -131,4 +131,118 @@ The naive curve does estimate something: the relapse probability if death could 
 
 State probabilities, standard errors and risk sets match R's `survfit` with a factor status on the `mgus2` competing risks (progression vs death). They also match on a simulated illness–death process with several rows per subject (`id`) and transitions out of the illness state. Transition matrices satisfy the Chapman–Kolmogorov identity \(\hat P(0,t)=\hat P(0,s)\hat P(s,t)\).
 
+> More than one transition: an illness–death model
+
+The same estimator handles any Markov multistate model. In an illness–death
+model, 500 subjects start healthy. They become ill at rate 0.15 or die at rate
+0.05, and ill subjects die at rate 0.30. Censoring is uniform on (0, 10).
+`plot_multistate_diagram` draws the states with the number of observed
+transitions on each arrow.
+
+```{cpp, id=illness-death-diagram, file="figures/illness-death-diagram.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::MultiStateRecord;
+
+// Illness-death model: healthy -> ill 0.15, healthy -> dead 0.05, ill -> dead 0.30; censoring uniform on (0, 10).
+std::vector<MultiStateRecord> simulate(int n, std::mt19937_64& random) {
+    std::uniform_real_distribution<double> u(0, 1);
+    const auto wait = [&](double rate) { return std::exponential_distribution<double>(rate)(random); };
+    std::vector<MultiStateRecord> records;
+    for (int id = 0; id < n; ++id) {
+        const double c = 10 * u(random), leave = wait(.20);
+        if (leave >= c) { records.push_back({0, c, 0, 0, id}); continue; }
+        const bool ill = u(random) < .15 / .20;
+        records.push_back({0, leave, 0, ill ? 1 : 2, id});
+        if (!ill) continue;
+        const double die = leave + wait(.30);
+        records.push_back(die < c ? MultiStateRecord{leave, die, 1, 2, id} : MultiStateRecord{leave, c, 1, 1, id});
+    }
+    return records;
+}
+
+int main() {
+    std::mt19937_64 random(41);
+    const auto records = simulate(500, random);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_multistate_diagram(records, {"Healthy", "Ill", "Dead"}, {{0, 0}, {5, 2.5}, {10, 0}})
+        .save_svg("build/illness-death-diagram.svg");
+}
+```
+// result_begin: markdown
+\image(figures/illness-death-diagram.svg)
+// result_end
+\caption(State diagram of the simulated illness–death model, with the number of observed transitions on each arrow and the number of subjects starting in each state.)
+\alttext(Three boxes: Healthy at the lower left (500 at start), Ill at the top (0 at start) and Dead at the lower right (0 at start). Arrows: Healthy to Ill labelled 202 (the thickest), Ill to Dead labelled 114, and Healthy to Dead labelled 89.)
+
+Of the 291 observed exits from the healthy state, 69% are to illness,
+against 75% expected from the rates 0.15 and 0.05. Censoring removes the
+other 209 subjects while they are still healthy. Of the 202 who became ill,
+114 were then seen to die.
+
+
+> State occupation over time
+
+`plot_state_occupation` stacks the Aalen–Johansen state probabilities
+\(p_k(t)\), so the bands always sum to one. For this model the true healthy
+probability is \(e^{-0.2t}\), and the true ill probability is
+\(\tfrac{0.15}{0.1}\{e^{-0.2t}-e^{-0.3t}\}\), which peaks at
+\(t=10\log(1.5)\approx4.1\).
+
+```{cpp, id=illness-death-occupation, file="figures/illness-death-occupation.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::MultiStateRecord;
+
+// Illness-death model: healthy -> ill 0.15, healthy -> dead 0.05, ill -> dead 0.30; censoring uniform on (0, 10).
+std::vector<MultiStateRecord> simulate(int n, std::mt19937_64& random) {
+    std::uniform_real_distribution<double> u(0, 1);
+    const auto wait = [&](double rate) { return std::exponential_distribution<double>(rate)(random); };
+    std::vector<MultiStateRecord> records;
+    for (int id = 0; id < n; ++id) {
+        const double c = 10 * u(random), leave = wait(.20);
+        if (leave >= c) { records.push_back({0, c, 0, 0, id}); continue; }
+        const bool ill = u(random) < .15 / .20;
+        records.push_back({0, leave, 0, ill ? 1 : 2, id});
+        if (!ill) continue;
+        const double die = leave + wait(.30);
+        records.push_back(die < c ? MultiStateRecord{leave, die, 1, 2, id} : MultiStateRecord{leave, c, 1, 1, id});
+    }
+    return records;
+}
+
+int main() {
+    std::mt19937_64 random(41);
+    const auto records = simulate(500, random);
+    const auto estimate = dm::stats::aalen_johansen(records, 3);
+    std::println("At t = 4: healthy {:.3f} (true {:.3f}), ill {:.3f} (true {:.3f}).",
+                 estimate.state_probabilities(4)[0], std::exp(-.8),
+                 estimate.state_probabilities(4)[1], 1.5 * (std::exp(-.8) - std::exp(-1.2)));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_state_occupation(estimate, {"Healthy", "Ill", "Dead"}).save_svg("build/illness-death-occupation.svg");
+}
+```
+// result_begin: markdown
+At t = 4: healthy 0.426 (true 0.449), ill 0.218 (true 0.222).
+\image(figures/illness-death-occupation.svg)
+// result_end
+\caption(Aalen–Johansen state-occupation probabilities for the illness–death sample, stacked so that each vertical slice sums to one.)
+\alttext(Stacked areas over times 0 to 10. The blue healthy band falls from 1 to about 0.17; the red ill band above it widens to about 0.22 around time 4 and narrows to about 0.1 by time 10; the green dead band fills the rest, growing to about 0.72.)
+
+The ill band is widest near \(t=4\), where the theory puts its peak, and
+the printed estimates at \(t=4\) are within 0.025 of the true probabilities.
+
+
 [Aalen and Johansen (1978)|https://www.jstor.org/stable/4615704] · [Putter, Fiocco and Geskus (2007)|https://doi.org/10.1002/sim.2712]

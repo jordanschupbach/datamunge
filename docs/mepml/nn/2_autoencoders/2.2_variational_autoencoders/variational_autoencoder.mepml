@@ -894,6 +894,150 @@ int main() {
 \caption(Cartesian decoder grid: x=-2…2 left to right, y=2…-2 top to bottom, spacing 0.5 in each coordinate. All 81 saved probabilities are verified by code-only decoding before plotting.)
 \alttext(A nine-by-nine grid of probability images shows smooth decoder changes across a regular two-dimensional code lattice.)
 
+>> The decoder surface with coordinates
+
+`plot_latent_grid` redraws the decoder surface with its coordinates on the
+axes, so it can be read against the scatter of posterior means above. The
+posterior means of this short fit are not centred on the prior's origin.
+The 11 × 11 lattice therefore covers the region they occupy, z1 from −2.5
+to 5 and z2 from 0 to 7.5, with z2 increasing upwards as in the scatter.
+Only the decoder is used.
+
+```{cpp, id=vanilla_vae_latent_grid, file="figures/vanilla_vae_latent_grid.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/latent_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::NoGradGuard guard;
+  std::map<std::string, n::Tensor> arrays, outputs;
+  for (const auto& [k, v] : n::load_npz("build/vanilla_vae/model_arrays.npz")) arrays.emplace(k, v);
+  for (const auto& [k, v] : n::load_npz("build/vanilla_vae/outputs.npz")) outputs.emplace(k, v);
+  n::ParameterStore decoder(1951);
+  n::models::GaussianVaeDecode(decoder, n::zeros({1, 2}), 784, 2, 64);
+  for (const auto& name : decoder.names()) decoder.set(name, arrays.at(name));
+  // An 11 × 11 lattice over the region the encoder actually uses: z1 from −2.5 to 5 and z2 from
+  // 0 to 7.5, steps of 0.75; row 0 is the bottom (z2 = 0).
+  std::vector<double> x_axis, y_axis;
+  for (int i = 0; i <= 10; ++i) x_axis.push_back(-2.5 + .75 * i), y_axis.push_back(.75 * i);
+  std::vector<float> codes;
+  for (double z2 : y_axis)
+    for (double z1 : x_axis) codes.push_back(float(z1)), codes.push_back(float(z2));
+  const auto p = n::sigmoid(n::models::GaussianVaeDecode(decoder, n::from_vector(codes, {121, 2}), 784, 2, 64)).to_vector<double>();
+  std::vector<std::vector<double>> images;
+  for (int i = 0; i < 121; ++i) images.emplace_back(p.begin() + i * 784, p.begin() + (i + 1) * 784);
+  // How much of the encoded test set does the lattice cover?
+  const auto mu = outputs.at("test_mu").to_vector<double>();
+  int inside = 0;
+  for (std::size_t i = 0; i < mu.size() / 2; ++i) inside += mu[2 * i] >= -2.5 && mu[2 * i] <= 5 && mu[2 * i + 1] >= 0 && mu[2 * i + 1] <= 7.5;
+  double lo1 = 1e9, hi1 = -1e9, lo2 = 1e9, hi2 = -1e9;
+  for (std::size_t i = 0; i < mu.size() / 2; ++i)
+    lo1 = std::min(lo1, mu[2 * i]), hi1 = std::max(hi1, mu[2 * i]), lo2 = std::min(lo2, mu[2 * i + 1]), hi2 = std::max(hi2, mu[2 * i + 1]);
+  std::println("{} of {} held-out posterior means lie inside the lattice; z1 ranges {:.2f} to {:.2f}, z2 {:.2f} to {:.2f}.", inside, mu.size() / 2,
+               lo1, hi1, lo2, hi2);
+  std::filesystem::create_directories("build");
+  dm::graphics::plot_latent_grid(images, 28, 28, x_axis, y_axis, "Decoder means on an 11 × 11 latent lattice", {"z1", "z2"}, 16)
+      .save_svg("build/vanilla_vae_latent_grid.svg");
+}
+```
+// result_begin: markdown
+200 of 200 held-out posterior means lie inside the lattice; z1 ranges -2.18 to 4.72, z2 0.31 to 7.09.
+\image(figures/vanilla_vae_latent_grid.svg)
+// result_end
+\caption(Decoder mean images at 121 latent codes: z1 from −2.5 to 5 left to right and z2 from 0 to 7.5 bottom to top, in steps of 0.75. The lattice contains all 200 held-out posterior means (z1 −2.18 to 4.72, z2 0.31 to 7.09).)
+\alttext(An 11 by 11 grid of blurry grey digit images with coordinate labels. Upper left: thin 1-like strokes. Right side: 9-like shapes at the top changing to 0-like loops at the bottom. Bottom middle: faint, wide blobs on grey backgrounds. Neighbouring tiles change gradually.)
+
+Read with the posterior-mean scatter above, the lattice shows what the
+decoder does in each part of the latent region the encoder uses. Thin
+strokes like a 1 are at negative z1. Loops like a 0 are at large z1 and
+small z2, turning into 9-like shapes as z2 grows. In between the decoder
+gives mixed, blurry shapes, and towards the bottom left it gives grey
+backgrounds rather than black. The posterior means are not centred on the
+prior's origin, so decoding standard-normal draws, as in the prior figure
+above, visits only part of this region. Neighbouring tiles always differ
+gradually. The decoder is a smooth surface, but this short fit uses it
+for only a few distinct shapes.
+
+
+>> Interpolation between real digits
+
+Each strip decodes nine evenly spaced codes on the straight line between
+the posterior means of two held-out digits (`interpolate_codes`). The first
+and last tiles are therefore decoder means, not the original images. The
+row note gives the latent distance. The table checks how evenly the
+images change: if one step carries much more than 1/8 of the total pixel
+change, the path crosses an abrupt boundary in the decoder.
+
+```{cpp, id=vanilla_vae_interpolation, file="figures/vanilla_vae_interpolation.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/image_sheet.hpp>
+#include <datamunge/plot/latent_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::NoGradGuard guard;
+  std::map<std::string, n::Tensor> arrays, outputs, data;
+  for (const auto& [k, v] : n::load_npz("build/vanilla_vae/model_arrays.npz")) arrays.emplace(k, v);
+  for (const auto& [k, v] : n::load_npz("build/vanilla_vae/outputs.npz")) outputs.emplace(k, v);
+  for (const auto& [k, v] : n::load_npz("build/vanilla_vae/data.npz")) data.emplace(k, v);
+  n::ParameterStore decoder(1951);
+  n::models::GaussianVaeDecode(decoder, n::zeros({1, 2}), 784, 2, 64);
+  for (const auto& name : decoder.names()) decoder.set(name, arrays.at(name));
+  const auto mu = outputs.at("test_mu").to_vector<double>();
+  const auto labels = data.at("test_labels").to_vector<int>();
+  const auto first = [&](int digit) { return int(std::find(labels.begin(), labels.end(), digit) - labels.begin()); };
+  std::vector<dm::graphics::SheetRow> rows;
+  std::println("| path | latent distance | largest single-step share of the pixel change |\n| :--- | ---: | ---: |");
+  for (const auto [a, b] : std::vector<std::pair<int, int>>{{0, 1}, {3, 8}, {4, 9}, {7, 1}, {2, 5}}) {
+    const int i = first(a), j = first(b);
+    const auto path = dm::graphics::interpolate_codes({mu[2 * i], mu[2 * i + 1]}, {mu[2 * j], mu[2 * j + 1]}, 9);
+    std::vector<float> codes;
+    for (const auto& z : path) codes.push_back(float(z[0])), codes.push_back(float(z[1]));
+    const auto p = n::sigmoid(n::models::GaussianVaeDecode(decoder, n::from_vector(codes, {9, 2}), 784, 2, 64)).to_vector<double>();
+    dm::graphics::SheetRow row{.label = std::format("{} → {}", a, b), .note = "", .images = {}, .low = 0, .high = 1};
+    std::vector<double> step;
+    for (int s = 0; s < 9; ++s) {
+      row.images.push_back({28, 28, 1, std::vector<double>(p.begin() + s * 784, p.begin() + (s + 1) * 784), std::format("t={:g}", s / 8.0)});
+      if (s) {
+        double d = 0;
+        for (int k = 0; k < 784; ++k) d += (p[s * 784 + k] - p[(s - 1) * 784 + k]) * (p[s * 784 + k] - p[(s - 1) * 784 + k]);
+        step.push_back(std::sqrt(d));
+      }
+    }
+    const double total = std::accumulate(step.begin(), step.end(), 0.0), big = *std::max_element(step.begin(), step.end());
+    const double dz = std::hypot(mu[2 * j] - mu[2 * i], mu[2 * j + 1] - mu[2 * i + 1]);
+    row.note = std::format("|Δz| = {:.2f}", dz);
+    std::println("| {} → {} | {:.2f} | {:.1f}% (even: 12.5%) |", a, b, dz, 100 * big / total);
+    rows.push_back(std::move(row));
+  }
+  std::filesystem::create_directories("build");
+  dm::graphics::image_sheet(rows, {.title = "Linear paths between held-out posterior means", .columns = 9, .tile = 0.8, .label_width = 2.0})
+      .save_svg("build/vanilla_vae_interpolation.svg");
+}
+```
+// result_begin: markdown
+| path | latent distance | largest single-step share of the pixel change |
+| :--- | ---: | ---: |
+| 0 → 1 | 5.01 | 14.8% (even: 12.5%) |
+| 3 → 8 | 1.21 | 14.8% (even: 12.5%) |
+| 4 → 9 | 1.76 | 13.3% (even: 12.5%) |
+| 7 → 1 | 1.65 | 13.5% (even: 12.5%) |
+| 2 → 5 | 0.58 | 14.1% (even: 12.5%) |
+\image(figures/vanilla_vae_interpolation.svg)
+// result_end
+\caption(Decoder means at nine evenly spaced codes on the straight line between the posterior means of the first held-out 0 and 1, 3 and 8, 4 and 9, 7 and 1, and 2 and 5. Row notes give the latent distance.)
+\alttext(Five rows of nine blurry digit images. The 0 → 1 row changes from a loop to a thin stroke. The 7 → 1 row changes from a 9-like shape to a stroke. The 3 → 8, 4 → 9 and 2 → 5 rows change little, from one blurry 8- or 9-like shape to another.)
+
+Every path changes smoothly. Of the total pixel change along a path, the
+largest single step carries 13.3% to 14.8%, against 12.5% for a perfectly
+even path, so no path crosses an abrupt boundary. The rows also show how
+little this model distinguishes. The posterior means of the 2 and the 5
+are only 0.58 apart, and the 3 and the 8 are 1.21 apart, so their strips
+barely change. Their end images, the decoder means, already look alike.
+Only pairs that are far apart in latent space, like 0 and 1 (5.01), show
+one digit turning into another.
+
+
 > Evidence and limits
 
 The native Gaussian core supplies reparameterization, analytic KL, stable Bernoulli NLL and

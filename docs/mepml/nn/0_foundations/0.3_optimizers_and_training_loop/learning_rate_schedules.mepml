@@ -200,6 +200,157 @@ Verified 14 schedule boundaries and rejected six invalid schedules.
 \caption(The same integer clock makes endpoint and clamping conventions explicit across seven schedule families.)
 \alttext(Two panels compare decay families and warmup/cycle families. A table gives the next update rate at completed-update counts zero, ten, twenty, forty and sixty.)
 
+>> Step budgets
+
+The note above says that equal peak rates are not an equal optimization
+budget. `plot_lr_schedules` makes the difference measurable: it draws any
+sampled schedules and reports each one's summed rate, which is the total
+step length of plain SGD before gradients are taken into account. The
+block samples the same seven schedules over updates 0 to 40.
+
+```{cpp, id=schedule_budgets, file="figures/schedule_budgets.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/training_plots.hpp>
+
+int main() {
+  namespace sch = dm::nn::schedule;
+  // The seven schedules above, over the first 41 updates (0 to 40).
+  const auto sample = [](auto f) {
+    std::vector<double> r;
+    for (std::int64_t t = 0; t <= 40; ++t) r.push_back(f(t));
+    return r;
+  };
+  auto decay = dm::stats::plot_lr_schedules({
+      {"step", sample([](auto t) { return sch::step_decay(.1, .5, 10, t); })},
+      {"exponential", sample([](auto t) { return sch::exponential(.1, .5, 10, t); })},
+      {"cosine", sample([](auto t) { return sch::cosine(.1, .01, 40, t); })}});
+  auto rise = dm::stats::plot_lr_schedules({
+      {"warmup", sample([](auto t) { return sch::warmup(.1, 10, t); })},
+      {"warmup cosine", sample([](auto t) { return sch::warmup_cosine(.1, .01, 10, 40, t); })},
+      {"one cycle", sample([](auto t) { return sch::one_cycle(.01, .1, .001, 10, 40, t); })},
+      {"cyclical", sample([](auto t) { return sch::cyclical(.01, .1, 10, t, .5); })}});
+  decay.title("Decay families");
+  rise.title("Warm-up and cycles");
+  std::println("{}.\n\n{}.", decay.subtitle_text(), rise.subtitle_text());
+  std::filesystem::create_directories("build");
+  dm::graphics::RLayout::create(2, 1).add(decay).add(rise).size(1000, 860).fit_panels().save_svg("build/schedule_budgets.svg");
+}
+```
+// result_begin: markdown
+summed rate over 41 updates: step 1.8812; exponential 1.4062; cosine 2.255.
+
+summed rate over 41 updates: warmup 3.55; warmup cosine 2.155; one cycle 2.0705; cyclical 1.76.
+\image(figures/schedule_budgets.svg)
+// result_end
+\caption(The seven schedules over updates 0 to 40, with each schedule's summed rate in the subtitle. Top: decay families. Bottom: warm-up and cyclical families.)
+\alttext(Top: three curves start at 0.1. Step halves every ten updates, exponential decays smoothly through the step corners, and cosine stays highest until it meets the others near 0.01 at update 40. Bottom: four curves rise to 0.1 at update 10. Warm-up then stays at 0.1, warm-up cosine and one cycle fall smoothly towards 0.01 and 0.001, and cyclical falls to 0.01 at update 20 and rises again to 0.055 at update 30.)
+
+All seven schedules peak at 0.1, yet their budgets differ by a factor of
+2.5. Constant warm-up gives the most, 3.55, which is 0.45 during the ramp
+plus 31 updates at 0.1. Exponential decay gives the least, 1.41. Cosine
+decay (2.26) gives about 60% more than exponential decay over the same 40
+updates, because it stays near the peak early. Comparing schedules at a
+fixed number of updates therefore also compares different total step
+lengths.
+
+
+>> Choosing a rate with a range test
+
+A schedule still needs a peak rate. Smith's range test trains briefly
+while the rate rises geometrically, and records the minibatch loss at each
+rate. Loss falls once the rate is large enough to make progress, and it
+blows up once the rate is too large. `lr_range_test` smooths the loss with
+a bias-corrected moving average. The usual β = 0.98 suits runs of several
+hundred steps; with 150 the block uses 0.9. The function ignores the
+first 10% of points while the average settles. It finds the steepest
+descent per decade of rate and the minimum smoothed loss, and
+`plot_lr_range_test` draws both on a logarithmic rate axis. The block runs
+150 plain-SGD steps of softmax regression on the 8 × 8 digits, with the
+rate rising from 1e-4 to 100.
+
+```{cpp, id=lr_range_test, file="figures/lr_range_test.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/training_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::set_num_threads(2);
+  const auto data = dm::datasets::digits();
+  std::vector<double> values;
+  std::vector<int64_t> ids;
+  const auto labels = data.get_column("digit").values();
+  for (size_t row = 0; row < data.nrows(); ++row) {
+    ids.push_back(int64_t(labels[row]));
+    for (int j = 0; j < 64; ++j) values.push_back(data.get_column("pixel_" + std::to_string(j)).values()[row] / 16.);
+  }
+  const auto x = n::cast(n::from_vector(values, {int64_t(data.nrows()), 64}), n::DType::Float32);
+  const auto y = n::from_vector(ids);
+  n::ParameterStore parameters(17);
+  auto logits = [&](const n::Tensor &input) { return n::dense(parameters, "output", input, 10); };
+  { n::NoGradGuard guard; logits(n::take_rows(x, {0})); }
+  n::Optimizer optimizer(parameters, 1e-4);  // plain SGD
+  n::BatchOrder batches(x.size(0), 64, 17);
+  // 150 minibatch steps with the rate rising geometrically from 1e-4 to 100.
+  constexpr int steps = 150;
+  std::vector<double> lrs, losses;
+  batches.begin_epoch();
+  for (int s = 0; s < steps; ++s) {
+    auto rows = batches.next();
+    if (rows.empty()) batches.begin_epoch(), rows = batches.next();
+    const double lr = 1e-4 * std::pow(1e6, double(s) / (steps - 1));
+    optimizer.set_learning_rate(lr);
+    const auto loss = n::sparse_softmax_cross_entropy(logits(n::take_rows(x, rows)), n::take_rows(y, rows));
+    lrs.push_back(lr), losses.push_back(loss.item());
+    optimizer.minimize(loss);
+  }
+  // 150 points are few for the usual beta = 0.98, which lags by about 50 steps; 0.9 lags by about 10.
+  const auto r = dm::stats::lr_range_test(lrs, losses, 0.9);
+  auto plot = dm::stats::plot_lr_range_test(lrs, losses, 0.9);
+  std::println("{}.\n", plot.subtitle_text());
+  const auto at = [&](double lr) {  // nearest sampled rate
+    std::size_t i = 0;
+    for (std::size_t k = 0; k < lrs.size(); ++k)
+      if (std::abs(std::log10(lrs[k] / lr)) < std::abs(std::log10(lrs[i] / lr))) i = k;
+    return i;
+  };
+  std::println("| lr | smoothed loss |\n| ---: | ---: |");
+  for (double lr : {1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0})
+    std::println("| {:.3g} | {:.3f} |", lrs[at(lr)], r.smoothed[at(lr)]);
+  std::println("\nSteepest descent at step {} of {}; minimum at step {}; last raw loss {:.3g}.", r.steepest, steps, r.minimum, losses.back());
+  std::filesystem::create_directories("build");
+  plot.size(900, 460).save_svg("build/lr_range_test.svg");
+}
+```
+// result_begin: markdown
+steepest descent at lr 0.884; minimum smoothed loss 1.0188 at lr 4.27; 30 losses above 5.066 drawn at the top.
+
+| lr | smoothed loss |
+| ---: | ---: |
+| 0.0001 | 2.638 |
+| 0.00102 | 2.549 |
+| 0.0103 | 2.532 |
+| 0.0955 | 2.374 |
+| 0.97 | 1.632 |
+| 9.85 | 4.275 |
+
+Steepest descent at step 98 of 150; minimum at step 115; last raw loss 82.9.
+\image(figures/lr_range_test.svg)
+// result_end
+\caption(Range test for softmax regression on the 8 × 8 digits: minibatch loss (grey) and its smoothed value (blue, β = 0.9) against the learning rate on a log scale, over 150 SGD steps from 1e-4 to 100. Green marks the steepest descent and red the minimum smoothed loss. Losses above 5.07 are drawn at that level.)
+\alttext(A loss curve that is flat at about 2.5 from learning rate 1e-4 to 0.01, slopes down from about 0.05, and reaches a minimum near 1.0 at learning rate about 4. It then shoots up and runs flat along the clipping level of about 5 from learning rate 10 to 100. A green dot sits on the descent at about 0.9 and a red dot at the minimum.)
+
+The curve has the three regions the test looks for. Below 0.01 the
+steps are too small to change the loss (2.638 at the start, 2.532 at
+0.0103). Between 0.1 and 4 the loss falls fast, and the smoothed loss is
+steepest at 0.884. Above about 5 training diverges: 30 of the 150 losses
+exceed the clipping level, and the last raw loss is 82.9 at rate 100.
+Common rules read a rate off this curve: the steepest point (0.884), or
+one tenth of the rate at the minimum (4.27 / 10 = 0.427). The test is
+cheap, but the loss at each rate reflects the progress made at all the
+smaller rates before it. It is a guide to a schedule's peak, not the
+result of a fixed-rate run.
+
+
 > Checking the theory
 
 >> Scheduled SGD matches a product formula

@@ -11,6 +11,7 @@ The example draws Gaussian knockoffs for 30 predictors with AR(1) correlation 0.
 A second loop repeats the analysis on 100 fresh samples with fresh knockoffs. It estimates the false discovery rate as the mean false discovery proportion and also reports power.
 
 ```{cpp, id=model-x-knockoffs, file="figures/knockoff_statistics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
 #include <datamunge/linalg/cholesky.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/elastic_net.hpp>
@@ -111,24 +112,11 @@ int main() {
     std::println("| ---: | ---: | ---: | ---: |");
     std::println("| {} | {:.3f} | {:.3f} | {} |", replicates, fdp / replicates, power / replicates, empty);
 
-    auto plot = dm::graphics::RPlot::create();
-    std::vector<double> sx, sw, nx, nw;
-    for (std::size_t j = 0; j < p; ++j) {
-        auto& xs = is_signal(j) ? sx : nx;
-        auto& ws = is_signal(j) ? sw : nw;
-        xs.push_back(j + 1.0);
-        ws.push_back(fit.statistics[j]);
-    }
-    plot.line({0, p + 1.0}, {0, 0}, "", {160, 164, 170}, 1);
-    if (std::isfinite(fit.threshold))
-        plot.line({0, p + 1.0}, {fit.threshold, fit.threshold}, "Threshold", {120, 124, 132}, 1.4);
-    plot.points(sx, sw, "Signal", {26, 90, 147}, 5)
-        .points(nx, nw, "Null", {176, 72, 43}, 5)
-        .title("Lasso coefficient difference by predictor")
-        .x_label("Predictor").y_label("W")
-        .size(740, 420);
+    std::vector<std::string> names;
+    for (std::size_t j = 0; j < p; ++j)
+        names.push_back(std::to_string(j + 1));
     std::filesystem::create_directories("build");
-    plot.save_svg("build/knockoff_statistics.svg");
+    dm::stats::plot_knockoff_statistics(fit, names, .2).save_svg("build/knockoff_statistics.svg");
 }
 ```
 // result_begin: markdown
@@ -141,8 +129,8 @@ Threshold 0.1346; selected X3 X6 X10 X14 X18 X22 X26.
 | 100 | 0.183 | 0.904 | 1 |
 \image(figures/knockoff_statistics.svg)
 // result_end
-\caption(Knockoff statistics for one sample; predictors on or above the horizontal threshold are selected.)
-\alttext(Seven of the eight signal predictors have statistics above the knockoff+ threshold. Null predictors cluster near zero with both signs.)
+\caption(Knockoff statistics for one sample. Predictors on or above the threshold T are selected (red). The true signals are predictors 3, 6, 10, 14, 18, 22, 26 and 29. The count of statistics at or below −T estimates the false selections.)
+\alttext(Seven of the eight signal predictors have statistics above the knockoff+ threshold. Null predictors cluster near zero with both signs, and none reaches −T. The legend sits above the points.)
 
 In this sample knockoff+ selects seven of the eight signals and no nulls. The negative statistics of the nulls estimate how many nulls exceed a positive threshold, which is how the threshold is set. Across the replicates the mean false discovery proportion is close to, and below, the 0.2 target.
 

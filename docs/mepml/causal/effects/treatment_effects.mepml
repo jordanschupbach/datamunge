@@ -29,8 +29,6 @@ int main() {
 ```{cpp, results="markdown", file="figures/treatment_effects.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
 
-namespace dm = datamunge;
-
 int main() {
     const dm::causal::DAG graph(3, {{0, 1}, {0, 2}, {1, 2}});
     const auto adjustment = graph.backdoor_adjustment(1, 2).value();
@@ -74,3 +72,97 @@ balances the groups by their fitted treatment probabilities and AIPW combines
 a propensity model with the outcome predictions. These are point estimates
 under consistency, positivity and no unmeasured confounding. Extreme fitted
 propensities are a warning that some comparisons have little support.
+
+> Open and blocked paths
+
+
+A DAG with more structure shows how an adjustment set works path by
+path. `dag_paths` lists every path between treatment and outcome and
+whether it is open given a conditioning set, and
+`dag_adjustment_diagram` draws the result. Here \(L\) confounds
+treatment and outcome, \(M\) mediates part of the effect, and \(C\) is
+a pre-treatment covariate that shares unmeasured causes \(U_1\) with the
+treatment and \(U_2\) with the outcome, the "M-structure". The first
+diagram adjusts for \(L\) alone.
+
+```{cpp, id=dag-adjust-valid, file="figures/dag-adjust-valid.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/dag.hpp>
+#include <datamunge/causal/dag_plots.hpp>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dc = datamunge::causal;
+
+int main() {
+    // 0 L confounder, 1 A treatment, 2 Y outcome, 3 M mediator, 4 C collider, 5 U1, 6 U2.
+    const dc::DAG g(7, {{0, 1}, {0, 2}, {1, 3}, {3, 2}, {1, 2}, {5, 1}, {5, 4}, {6, 4}, {6, 2}});
+    const std::vector<std::string> labels{"L", "A (treatment)", "Y (outcome)", "M", "C", "U1", "U2"};
+    const std::vector<datamunge::graphics::DiagramPoint> at{{6, 3.4}, {0, 0}, {12, 0}, {6, -3},
+                                                             {6, 7.5}, {0, 7.5}, {12, 7.5}};
+    const auto minimal = g.backdoor_adjustment(1, 2).value();
+    std::print("Smallest backdoor adjustment set found:");
+    for (const auto v : minimal)
+        std::print(" {}", labels[v]);
+    std::println(".");
+    std::filesystem::create_directories("build");
+    dc::dag_adjustment_diagram(g, 1, 2, {0}, at, labels).save_svg("build/dag-adjust-valid.svg");
+}
+```
+// result_begin: markdown
+Smallest backdoor adjustment set found: L.
+\image(figures/dag-adjust-valid.svg)
+// result_end
+\caption(DAG with a confounder L, a mediator M and an M-structure through the pre-treatment covariate C, adjusted for L: open causal paths in blue, blocked paths dashed grey, the treatment, outcome and adjusted node filled, and every treatment–outcome path listed beneath.)
+\alttext(Seven boxes: U1, C and U2 along the top; L in the middle; A (treatment, blue) at left and Y (outcome, green) at right; M below. L is filled grey. Blue arrows run A → Y and A → M → Y. Dashed grey arrows run L → A, L → Y, U1 → A, U1 → C, U2 → C and U2 → Y. Text beneath: Adjusting for {L}: valid backdoor adjustment; A ← L → Y backdoor, blocked; A ← U1 → C ← U2 → Y backdoor, blocked; A → Y causal, open; A → M → Y causal, open.)
+
+The smallest valid set found by `backdoor_adjustment` is \(\{L\}\).
+Adjusting for \(L\) blocks the confounding path through it. The path
+through \(U_1\), \(C\) and \(U_2\) is already blocked without any
+adjustment, because \(C\) is a collider on it: two arrows point into
+\(C\). Both causal paths stay open, the direct one and the one through
+\(M\), so the adjusted contrast estimates the total effect.
+
+
+
+The second adds \(C\), a natural choice if every measured pre-treatment
+covariate is adjusted for.
+
+```{cpp, id=dag-adjust-collider, file="figures/dag-adjust-collider.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/dag.hpp>
+#include <datamunge/causal/dag_plots.hpp>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dc = datamunge::causal;
+
+int main() {
+    // 0 L confounder, 1 A treatment, 2 Y outcome, 3 M mediator, 4 C collider, 5 U1, 6 U2.
+    const dc::DAG g(7, {{0, 1}, {0, 2}, {1, 3}, {3, 2}, {1, 2}, {5, 1}, {5, 4}, {6, 4}, {6, 2}});
+    const std::vector<std::string> labels{"L", "A (treatment)", "Y (outcome)", "M", "C", "U1", "U2"};
+    const std::vector<datamunge::graphics::DiagramPoint> at{{6, 3.4}, {0, 0}, {12, 0}, {6, -3},
+                                                             {6, 7.5}, {0, 7.5}, {12, 7.5}};
+    std::filesystem::create_directories("build");
+    dc::dag_adjustment_diagram(g, 1, 2, {0, 4}, at, labels).save_svg("build/dag-adjust-collider.svg");
+}
+```
+// result_begin: markdown
+\image(figures/dag-adjust-collider.svg)
+// result_end
+\caption(The same DAG adjusted for L and C: conditioning on the collider C opens the path from A through U1, C and U2 to Y, drawn in red.)
+\alttext(The same layout with L and C both filled grey. The arrows U1 → A, U1 → C, U2 → C and U2 → Y are now solid red; L → A and L → Y remain dashed grey; A → Y and A → M → Y remain blue. Text beneath: Adjusting for {L, C}: not a valid backdoor adjustment; A ← L → Y backdoor, blocked; A ← U1 → C ← U2 → Y backdoor, open; A → Y causal, open; A → M → Y causal, open.)
+
+Adding \(C\) to the adjustment set makes things worse. Conditioning on
+a collider makes its causes dependent: within levels of \(C\), \(U_1\)
+and \(U_2\) are associated, so the treatment (driven partly by \(U_1\))
+becomes associated with the outcome (driven partly by \(U_2\)) through
+a path that was closed before. This is M-bias. \(C\) is measured before
+treatment and is associated with both treatment and outcome, so the
+common rule "adjust for every pre-treatment covariate associated with
+treatment and outcome" would include it. Only the graph shows that it
+should be left out. Adjusting for \(M\) would cause a different error:
+it would block the causal path through \(M\) and leave only the direct
+effect.
+
+

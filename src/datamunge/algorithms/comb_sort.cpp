@@ -69,6 +69,7 @@ std::size_t comb_sort_next_gap(std::size_t gap) noexcept {
   return std::max(std::size_t{1},(gap/13)*10+((gap%13)*10)/13);
 }
 
+/// @brief Sorts with the legacy comb-sort kernel and returns only the sorted values.
 std::vector<int> comb_sort(std::vector<int> a) {
   return comb_sort_detail::sort<false,false>(std::move(a),0).work.output;
 }

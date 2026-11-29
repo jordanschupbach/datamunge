@@ -11,6 +11,7 @@ covariance with a diagonal matrix whose entries equal the average
 channel variance. They estimate different weights for that mixture.
 
 ```{cpp, id=shrinkage-eigenvalues, file="figures/shrunk_covariance_eigenvalues.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
 #include <datamunge/linalg/eigen.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/covariance_shrinkage.hpp>
@@ -49,22 +50,8 @@ int main() {
     summarize("OAS",oas.shrinkage,oas_values);
 
     std::filesystem::create_directories("build");
-    auto plot = graphics::RPlot::create();
-    const auto show_tail = [&](const std::vector<double>& values,const char* label,graphics::RGBA color) {
-        std::vector<double> rank, tail;
-        for (std::size_t j = 0; j < 8; ++j) {
-            rank.push_back(j+1);
-            tail.push_back(std::max(0.0,values[values.size()-1-j]));
-        }
-        plot.line(rank,tail,label,color,2.5);
-    };
-    show_tail(raw_values,"Empirical",graphics::RGBA{80,93,111});
-    show_tail(lw_values,"Ledoit–Wolf",graphics::RGBA{25,88,148});
-    show_tail(oas_values,"OAS",graphics::RGBA{164,73,38});
-    plot.title("Smallest eight covariance eigenvalues")
-        .x_label("Rank from smallest").y_label("Eigenvalue")
-        .x_ticks({1,2,3,4,5,6,7,8},{"1","2","3","4","5","6","7","8"})
-        .y_limits(-.035,1.22).size(740,420).save_svg("build/shrunk_covariance_eigenvalues.svg");
+    stats::plot_covariance_shrinkage({{"Empirical", sample}, {"Ledoit–Wolf", lw.covariance}, {"OAS", oas.covariance}})
+        .save_svg("build/shrunk_covariance_eigenvalues.svg");
 }
 ```
 // result_begin: markdown
@@ -75,8 +62,8 @@ int main() {
 | OAS | 0.298 | 0.814 | 23.459 |
 \image(figures/shrunk_covariance_eigenvalues.svg)
 // result_end
-\caption(Both methods lift the seven zero eigenvalues of the empirical covariance.)
-\alttext(The seven lowest eigenvalues are zero in the empirical covariance, about 0.197 with Ledoit–Wolf, and about 0.814 with OAS. Each curve rises slightly at the eighth eigenvalue.)
+\caption(Left: the sorted eigenvalues of the three estimates; the leading eigenvalue is off scale and given in the subtitle. Both methods lift the seven zero eigenvalues of the empirical covariance. Right: the OAS estimate as correlations.)
+\alttext(Left: eigenvalue curves from rank 2 to 12. The empirical curve is near 0.12 for ranks 2 to 5 and zero from rank 6. Ledoit–Wolf lies at about 0.31 and then 0.2, and OAS at about 0.9 and then 0.81. The subtitle gives leading eigenvalues 32.27, 30.14 and 23.46. Right: a 12 by 12 heatmap in which every correlation is positive and moderate.)
 
 Both methods preserve the total variance. They raise the smallest
 eigenvalues and reduce the largest one, with a larger adjustment from

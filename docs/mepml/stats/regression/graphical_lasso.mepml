@@ -75,4 +75,69 @@ marginal covariances with B and D, and the fitted precision gives E
 no edges at this penalty. The B–C edge has a negative partial
 correlation.
 
+> Read the precision and follow the penalty
+
+The network and the partial correlations are two views of the same precision matrix. A zero partial correlation means that the variables are independent given the others, so the pair has no edge. As the penalty grows, edges drop out one by one. The weakest partial correlations go first.
+
+```{cpp, id=graphical-lasso-matrix, file="figures/graphical_lasso_matrix.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
+#include <filesystem>
+
+int main() {
+    using namespace datamunge;
+    const linalg::DenseMatrix<double> covariance(5,5,{
+        .7564, .2937, .0117,-.0743, 0,
+        .2937, .6365,-.2400, .0631, .09,
+        .0117,-.2400, .8422, .2591, 0,
+       -.0743, .0631, .2591, .6865,-.11,
+        0,     .09,   0,    -.11,  2.50});
+    std::filesystem::create_directories("build");
+    stats::plot_graphical_lasso(stats::graphical_lasso(covariance, .13), {"A","B","C","D","E"})
+        .save_svg("build/graphical_lasso_matrix.svg");
+}
+```
+// result_begin: markdown
+\image(figures/graphical_lasso_matrix.svg)
+// result_end
+\caption(The penalty-0.13 fit as a network (edge width shows the absolute partial correlation; blue is positive, red negative) and as a heatmap of partial correlations.)
+\alttext(Left: five nodes on a circle with edges A–B and C–D in blue and B–C in red; E is isolated. Right: a five by five heatmap whose only nonzero off-diagonal cells are A–B 0.23, B–C −0.14 and C–D 0.17.)
+
+```{cpp, id=graphical-lasso-path, file="figures/graphical_lasso_path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const linalg::DenseMatrix<double> covariance(5,5,{
+        .7564, .2937, .0117,-.0743, 0,
+        .2937, .6365,-.2400, .0631, .09,
+        .0117,-.2400, .8422, .2591, 0,
+       -.0743, .0631, .2591, .6865,-.11,
+        0,     .09,   0,    -.11,  2.50});
+    std::vector<double> penalties;
+    for (int k = 0; k <= 12; ++k) penalties.push_back(.01 + .025 * k);
+    const auto fits = stats::graphical_lasso_path(covariance, penalties);
+    std::println("| Penalty | Edges |");
+    std::println("| ---: | ---: |");
+    for (std::size_t k = 0; k < fits.size(); k += 3)
+        std::println("| {:.3f} | {} |", penalties[k], fits[k].edges.size());
+    std::filesystem::create_directories("build");
+    stats::plot_graphical_lasso_path(penalties, fits, {"A","B","C","D","E"})
+        .save_svg("build/graphical_lasso_path.svg");
+}
+```
+// result_begin: markdown
+| Penalty | Edges |
+| ---: | ---: |
+| 0.010 | 10 |
+| 0.085 | 6 |
+| 0.160 | 3 |
+| 0.235 | 3 |
+| 0.310 | 0 |
+\image(figures/graphical_lasso_path.svg)
+// result_end
+\caption(Networks at four penalties on a common circular layout, and the number of edges against the penalty.)
+\alttext(Four small network panels with fewer edges from left to right, ending with no edges, and a line plot in which the edge count falls stepwise as the penalty rises.)
+
 [Friedman, Hastie, and Tibshirani (2008)|https://doi.org/10.1093/biostatistics/kxm045] · [Mazumder and Hastie (2012)|https://www.jmlr.org/papers/v13/mazumder12a.html]

@@ -17,6 +17,7 @@ the supplied grid is at least 0.8.
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/elastic_net.hpp>
 #include <datamunge/stats/stability_selection.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
 
 #include <array>
 #include <cmath>
@@ -66,20 +67,8 @@ int main() {
         std::print(" {}", names[j]);
     std::println(".");
 
-    auto plot = dm::graphics::RPlot::create();
-    const std::array<dm::graphics::RGBA, 4> colors{
-        dm::graphics::RGBA{26, 90, 147}, {176, 72, 43}, {60, 116, 76}, {116, 89, 140}};
-    plot.line({.06, 1.47}, {.8, .8}, "", {120, 124, 132}, 1.2);
-    for (std::size_t j = 0; j < names.size(); ++j) {
-        std::vector<double> path(fit.levels.size());
-        for (std::size_t k = 0; k < path.size(); ++k)
-            path[k] = fit.frequencies(k, j);
-        plot.line(fit.levels, path, names[j], colors[j], 2.4)
-            .points(fit.levels, path, "", colors[j], 3);
-    }
-    plot.title("Lasso selection frequency by penalty")
-        .x_label("Penalty").y_label("Selection frequency")
-        .y_limits(-.04, 1.24).size(740, 420);
+    auto plot = dm::stats::plot_stability_path(fit, {names.begin(), names.end()}, .8);
+    plot.title("Lasso selection frequency by penalty").x_label("Penalty").size(740, 420);
     std::filesystem::create_directories("build");
     plot.save_svg("build/stability_selection_path.svg");
 }
@@ -95,7 +84,7 @@ int main() {
 Stable set X1 X2.
 \image(figures/stability_selection_path.svg)
 // result_end
-\caption(The horizontal line marks the 0.8 threshold applied to each predictor's maximum frequency.)
+\caption(Drawn by `dm::stats::plot_stability_path()`: stable predictors in colour, the others in grey, and the horizontal line at the 0.8 threshold applied to each predictor's maximum frequency.)
 \alttext(The first two predictors reach the threshold. The remaining predictors have lower selection frequencies across the penalty grid.)
 
 The stable set contains both predictors used to generate the response.

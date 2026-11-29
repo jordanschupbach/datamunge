@@ -124,6 +124,31 @@ class SVM {
     /// @return Owned counts aligned with classes().
     [[nodiscard]] std::vector<std::size_t>    support_vectors_per_class() const; // aligned with classes()
 
+    /// @brief Observed labels of the retained training rows, in training order.
+    /// @return Borrowed labels, aligned with fitted_classes() and kernel_matrix().
+    /// @par Example
+    /// @code
+    /// const dm::stats::SVM model(dm::datasets::iris(), "Species ~ .");
+    /// std::println("{}", model.training_labels().front()); // setosa
+    /// @endcode
+    [[nodiscard]] const std::vector<std::string>& training_labels() const { return training_labels_; }
+
+    /// @brief The fitted kernel evaluated between retained training rows (the Gram matrix).
+    ///
+    /// Uses the model's own predictor scaling and kernel settings, including the effective γ, so
+    /// entry (i, j) is the K(x_i, x_j) the solver used. Rows follow training_labels().
+    /// O(n² p) time and O(n²) storage.
+    /// @return Symmetric n × n matrix.
+    /// @par Example
+    /// @code
+    /// const dm::stats::SVM model(dm::datasets::iris(), "Species ~ .");
+    /// std::println("{}", model.kernel_matrix()(0, 0)); // 1
+    /// @endcode
+    /// @par References
+    /// Schölkopf, B. and Smola, A. J. (2002). Learning with Kernels. MIT Press, ch. 2.
+    /// @see stats::plot_kernel_matrix(), training_labels()
+    [[nodiscard]] linalg::DenseMatrix<double> kernel_matrix() const;
+
     // Training-set fit diagnostics.
     /// @brief Fitted training labels, excluding dropped rows.
     /// @return Borrowed predictions, valid for the model lifetime.
@@ -135,6 +160,13 @@ class SVM {
     /// @brief Training confusion counts: actual rows, predicted columns, classes() order.
     /// @return Owned k by k count matrix.
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
+
+    /// @brief The standard diagnostic panel: the training confusion matrix.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
 
     /// @brief Text summary of settings and training diagnostics.
     /// @return Owned summary, as print_summary() writes.

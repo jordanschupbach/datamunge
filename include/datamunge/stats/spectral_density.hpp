@@ -209,4 +209,55 @@ struct MultitaperOptions {
 /// @see dpss_tapers(), welch_spectrum()
 [[nodiscard]] SpectralEstimate multitaper_spectrum(const std::vector<double>& x, const MultitaperOptions& options = {});
 
+/// @brief Squared coherence and phase of two series, from Welch-averaged cross-spectra.
+/// @par Example
+/// @code
+/// const dm::stats::Coherence c;
+/// std::println("{}", c.coherence.size()); // 0
+/// @endcode
+struct Coherence {
+    std::vector<double> frequencies; ///< Grid \f$kf_s/n_{\text{fft}}\f$ from 0 to the Nyquist frequency.
+    std::vector<double> coherence;   ///< \f$|\hat S_{xy}|^2/(\hat S_{xx}\hat S_{yy})\f$, in [0, 1].
+    /** Phase \f$\arg\hat S_{xy}\f$ in radians, with \f$S_{xy}=E[\bar XY]\f$ (as scipy's `csd`); if
+     *  \f$y_t=x_{t-d}\f$ the phase is \f$-2\pi fd\f$, so a negative slope means y lags x. */
+    std::vector<double> phase;
+    double threshold{};       ///< Level a zero-coherence estimate exceeds with probability 1 − confidence.
+    std::size_t segments{};   ///< Number of segments averaged.
+};
+
+/// @brief Estimates the squared coherence and cross-spectral phase of two series by Welch's
+/// method, as `scipy.signal.coherence` (and `csd` for the phase).
+///
+/// Both series are split into the same windowed, detrended segments, and the auto- and
+/// cross-periodograms are averaged before forming
+/// \f$\hat C_{xy}(f)=|\hat S_{xy}(f)|^2/(\hat S_{xx}(f)\hat S_{yy}(f))\f$, the fraction of y's power
+/// at f that a linear filter of x explains. Averaging is essential: the coherence of a single
+/// segment is identically 1. Under zero coherence with L independent segments,
+/// \f$P(\hat C>c)=(1-c)^{L-1}\f$, which gives `threshold`; overlapping segments are not
+/// independent, so the threshold is approximate.
+/// @param x First series.
+/// @param y Second series, of the same length.
+/// @param options Segmentation, window and detrending (scaling and averaging rule are ignored);
+///        `confidence` sets the threshold.
+/// @return Frequencies, squared coherence, phase and the zero-coherence threshold.
+/// @throws std::invalid_argument If the lengths differ, a value is not finite, an option is
+///         invalid, or fewer than two segments fit.
+/// @par Example
+/// @code
+/// std::vector<double> x, y;
+/// std::mt19937 g(5);
+/// for (int t = 0; t < 2048; ++t) x.push_back(g() / 4294967296.0 - 0.5);
+/// for (int t = 0; t < 2048; ++t) y.push_back((t > 0 ? x[t - 1] : 0) + 0.3 * (g() / 4294967296.0 - 0.5));
+/// const auto c = dm::stats::welch_coherence(x, y, {.segment_length = 128});
+/// std::println("{} {}", c.segments, c.coherence[20] > 0.8); // 31 true
+/// @endcode
+/// @par References
+/// - D. B. Percival and A. T. Walden (1993). *Spectral Analysis for Physical Applications*,
+///   section 5.11. Cambridge University Press. doi:10.1017/CBO9780511622762
+/// - J. S. Bendat and A. G. Piersol (2010). *Random Data: Analysis and Measurement Procedures*,
+///   4th ed., section 9.2.3. Wiley. doi:10.1002/9781118032428
+/// @see welch_spectrum()
+[[nodiscard]] Coherence welch_coherence(const std::vector<double>& x, const std::vector<double>& y,
+                                        const WelchOptions& options = {});
+
 } // namespace datamunge::stats

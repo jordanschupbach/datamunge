@@ -258,6 +258,31 @@ class GaussianProcessRegression {
     /// @see predict_detail(), predict_observation_detail()
     [[nodiscard]] linalg::DenseMatrix<double> predict_covariance(const dstruct::DataFrame& newdata,bool observation_noise=false) const;
 
+    /// @brief Prior covariance of the latent function at new rows, in squared response units.
+    ///
+    /// Uses the fitted signal variance and length scale, \f$\sigma^2 s_y^2\exp(-\lVert(x-x')/s\rVert^2/2\ell^2)\f$
+    /// on the standardized coordinates, without conditioning on the data. With response_mean() as
+    /// the mean it gives the prior from which posterior paths are updated.
+    /// @param newdata Rows containing the formula predictors.
+    /// @return Rows × rows matrix; rows with missing predictors are NaN.
+    /// @throws std::invalid_argument As predict_covariance().
+    /// @par Example
+    /// @code
+    /// dm::dstruct::DataFrame d;
+    /// d.add_column("x", std::vector<double>{0, 1, 2, 3, 4});
+    /// d.add_column("y", std::vector<double>{0, 1, 0, -1, 0});
+    /// const dm::stats::GaussianProcessRegression gp(d, "y ~ x", {.length_scale = 1, .noise_ratio = .1});
+    /// const auto k = gp.prior_covariance(d);
+    /// std::println("{:.4f}", k(0, 0) - gp.signal_variance() * gp.response_scale() * gp.response_scale()); // 0.0000
+    /// @endcode
+    /// @see predict_covariance(), feature_scales()
+    [[nodiscard]] linalg::DenseMatrix<double> prior_covariance(const dstruct::DataFrame& newdata) const;
+
+    /// @brief Scales dividing each centered predictor before distances are taken.
+    /// @return Population standard deviations of the expanded predictors (ones when not standardized).
+    /// The length scale in original units of predictor j is length_scale() × feature_scales()[j].
+    [[nodiscard]] const std::vector<double>& feature_scales() const {return feature_scale_;}
+
     /// @brief Tabulates latent-function and new-observation uncertainty together.
     /// @param newdata Query predictors; no response is needed, null rows remain as NaNs.
     /// @param level Central pointwise interval probability in (0,1), default .95.
@@ -346,13 +371,29 @@ class GaussianProcessRegression {
     /// @par Example
     /// See plot_fit(); replace its plot call with gp.plot_predicted_vs_actual().
     /// @see training_details()
+    /// @see stats::plot_predicted_vs_actual() (the shared implementation)
     [[nodiscard]] graphics::RPlot plot_predicted_vs_actual() const;
     /// @brief Plots conditional deletion residuals against conditional deletion means.
     /// @return Editable RPlot with a zero reference, in original response units.
     /// @par Example
     /// See plot_fit(); replace its plot call with gp.plot_residuals_vs_fitted().
     /// @see training_details()
+    /// @see stats::plot_residuals_vs_fitted() (the shared implementation)
     [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+    /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+    /// @return Residuals against fitted values.
+    /// @par Example
+    /// See plot_residuals_vs_fitted().
+    /// @see plot_residuals_vs_fitted()
+    [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+    /// @brief The standard diagnostic panel: residuals against fitted values, predicted against actual and, when the length scale was searched, its profile likelihood.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+    /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_length_scale_profile()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
     /// @brief Plots the standardized-response profile likelihood on the searched length grid.
     /// @return Editable RPlot; each ordinate is maximized over the noise-ratio grid, including a singleton grid.
     /// @throws std::invalid_argument If length scale was fixed rather than requested automatically.

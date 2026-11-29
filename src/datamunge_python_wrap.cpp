@@ -1372,20 +1372,29 @@ template<> struct Bound<datamunge::optim::InequalityConstrainedFunction> : std::
 template<> struct Copyable<datamunge::optim::InequalityConstrainedFunction> : std::false_type {};
 template<> struct Bound<datamunge::optim::ResidualFunction> : std::true_type {};
 template<> struct Copyable<datamunge::optim::ResidualFunction> : std::false_type {};
+template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
+template<> struct Bound<datamunge::Callback> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
+template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
+template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
+template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
+template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsSampler> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMC> : std::true_type {};
+template<> struct Bound<datamunge::bayes::HMCProposal> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSampling> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAPOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAP> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RandomWalkMetropolis> : std::true_type {};
@@ -1441,29 +1450,39 @@ template<> struct Bound<datamunge::geometry::ConvexHullWork> : std::true_type {}
 template<> struct Bound<datamunge::geometry::HullEvent> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullAnalysis> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullTrace> : std::true_type {};
-template<> struct Bound<datamunge::Callback> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
-template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
-template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
-template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
-template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWResult> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWWork> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWComputation> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestProbe> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDSearchWork> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::KDTree2D> : std::true_type {};
 template<> struct Copyable<datamunge::geometry::KDTree2D> : std::false_type {};
 template<> struct Bound<datamunge::geometry::Circle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleCheck> : std::true_type {};
+template<> struct Bound<datamunge::geometry::SegmentIntersectionRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarCandidate> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarClip> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DiameterResult> : std::true_type {};
-template<> struct Bound<datamunge::geometry::MinimumBoundingRectangle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::CaliperEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterRun> : std::true_type {};
 template<> struct Bound<datamunge::geometry::VoronoiDiagram> : std::true_type {};
 template<> struct Bound<datamunge::LinalgMatrix> : std::true_type {};
 template<> struct Bound<datamunge::ode::RHS> : std::true_type {};
 template<> struct Copyable<datamunge::ode::RHS> : std::false_type {};
 template<> struct Bound<datamunge::ode::ODEOptions> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEExecutionLimits> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolution> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEEvaluation> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEAttempt> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODETrace> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolver> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOROptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOR> : std::true_type {};
@@ -1514,6 +1533,10 @@ template<> struct Bound<datamunge::optim::HarmonySearchOptions> : std::true_type
 template<> struct Bound<datamunge::optim::HarmonySearch> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPointOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPoint> : std::true_type {};
+template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianJointPosterior> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGSOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGS> : std::true_type {};
 template<> struct Bound<datamunge::optim::LevenbergMarquardtOptions> : std::true_type {};
@@ -1527,6 +1550,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1536,12 +1561,10 @@ template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescentOption
 template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescent> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSPropOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
-template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
-template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
-template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1553,13 +1576,19 @@ template<> struct Bound<datamunge::optim::TrustRegionNewtonOptions> : std::true_
 template<> struct Bound<datamunge::optim::TrustRegionNewton> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimizationOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimization> : std::true_type {};
-template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
 template<> struct Bound<datamunge::stats::HypothesisTestResult> : std::true_type {};
+template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
+template<> struct Bound<datamunge::stats::GamesHowellComparison> : std::true_type {};
+template<> struct Bound<datamunge::stats::DunnComparison> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
+template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::PoissonRateInterval> : std::true_type {};
 template<> struct Bound<datamunge::Bspline> : std::true_type {};
 template<> struct Bound<datamunge::BSplineRegression> : std::true_type {};
 template<> struct Bound<datamunge::PSplineRegression> : std::true_type {};
@@ -1824,35 +1853,8 @@ struct rosetta_class_20_director final : datamunge::optim::ResidualFunction, ros
         rosetta_py::pure_virtual("datamunge::optim::ResidualFunction::jacobian");
     }
 };
-struct rosetta_class_51_director final : datamunge::fem::ScalarField1D, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_51_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0) override {
-        rosetta_py::Gil gil;
-        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField1D>::value.type, "evaluate");
-        if (method) return rosetta_py::invoke_python<double, double>(method.get(), std::move(a0));
-        rosetta_py::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
-    }
-};
-struct rosetta_class_52_director final : datamunge::fem::ScalarField2D, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_52_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0, double a1) override {
-        rosetta_py::Gil gil;
-        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField2D>::value.type, "evaluate");
-        if (method) return rosetta_py::invoke_python<double, double, double>(method.get(), std::move(a0), std::move(a1));
-        rosetta_py::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
-    }
-};
-struct rosetta_class_73_director final : datamunge::filter::VectorFunction, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_73_director(PyObject*, A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
-    std::vector<double> evaluate(const std::vector<double> & a0) override {
-        rosetta_py::Gil gil;
-        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::filter::VectorFunction>::value.type, "evaluate");
-        if (method) return rosetta_py::invoke_python<std::vector<double>, const std::vector<double> &>(method.get(), a0);
-        rosetta_py::pure_virtual("datamunge::filter::VectorFunction::evaluate");
-    }
-};
-struct rosetta_class_87_director final : datamunge::Callback, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_87_director(PyObject*, A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
+struct rosetta_class_24_director final : datamunge::Callback, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_24_director(PyObject*, A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
     double call(double a0) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::Callback>::value.type, "call");
@@ -1860,8 +1862,35 @@ struct rosetta_class_87_director final : datamunge::Callback, rosetta_py::Direct
         return datamunge::Callback::call(std::move(a0));
     }
 };
-struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_105_director(PyObject*, A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
+struct rosetta_class_60_director final : datamunge::fem::ScalarField1D, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_60_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0) override {
+        rosetta_py::Gil gil;
+        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField1D>::value.type, "evaluate");
+        if (method) return rosetta_py::invoke_python<double, double>(method.get(), std::move(a0));
+        rosetta_py::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
+    }
+};
+struct rosetta_class_61_director final : datamunge::fem::ScalarField2D, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_61_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0, double a1) override {
+        rosetta_py::Gil gil;
+        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField2D>::value.type, "evaluate");
+        if (method) return rosetta_py::invoke_python<double, double, double>(method.get(), std::move(a0), std::move(a1));
+        rosetta_py::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
+    }
+};
+struct rosetta_class_82_director final : datamunge::filter::VectorFunction, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_82_director(PyObject*, A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
+    std::vector<double> evaluate(const std::vector<double> & a0) override {
+        rosetta_py::Gil gil;
+        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::filter::VectorFunction>::value.type, "evaluate");
+        if (method) return rosetta_py::invoke_python<std::vector<double>, const std::vector<double> &>(method.get(), a0);
+        rosetta_py::pure_virtual("datamunge::filter::VectorFunction::evaluate");
+    }
+};
+struct rosetta_class_120_director final : datamunge::ode::RHS, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_120_director(PyObject*, A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
     std::vector<double> evaluate(double a0, const std::vector<double> & a1) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::ode::RHS>::value.type, "evaluate");
@@ -1869,8 +1898,8 @@ struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_py::Direc
         rosetta_py::pure_virtual("datamunge::ode::RHS::evaluate");
     }
 };
-struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_123_director(PyObject*, A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_142_director final : datamunge::optim::BayesianSurrogate, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_142_director(PyObject*, A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::optim::BayesianSurrogate>::value.type, "fit");
@@ -1884,8 +1913,8 @@ struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, r
         rosetta_py::pure_virtual("datamunge::optim::BayesianSurrogate::acquisition");
     }
 };
-struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_181_director(PyObject*, A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_179_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_179_director(PyObject*, A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::optim::RBFGaussianProcessSurrogate>::value.type, "fit");
@@ -1901,35 +1930,6 @@ struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSu
 };
 }
 namespace ROSETTA_PY_MODULE {
-PyObject* rosetta_function_269(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_270(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_271(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_272(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_273(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_274(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_275(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_276(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_277(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_278(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_279(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_280(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_281(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_282(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_283(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_284(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_285(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_286(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_287(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_288(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_289(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_290(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_291(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_292(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_293(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_294(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_295(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_296(PyObject*, PyObject*, PyObject*);
-PyObject* rosetta_function_297(PyObject*, PyObject*, PyObject*);
 PyObject* rosetta_function_298(PyObject*, PyObject*, PyObject*);
 PyObject* rosetta_function_299(PyObject*, PyObject*, PyObject*);
 PyObject* rosetta_function_300(PyObject*, PyObject*, PyObject*);
@@ -2146,6 +2146,56 @@ PyObject* rosetta_function_510(PyObject*, PyObject*, PyObject*);
 PyObject* rosetta_function_511(PyObject*, PyObject*, PyObject*);
 PyObject* rosetta_function_512(PyObject*, PyObject*, PyObject*);
 PyObject* rosetta_function_513(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_514(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_515(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_516(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_517(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_518(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_519(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_520(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_521(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_522(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_523(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_524(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_525(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_526(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_527(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_528(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_529(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_530(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_531(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_532(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_533(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_534(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_535(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_536(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_537(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_538(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_539(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_540(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_541(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_542(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_543(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_544(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_545(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_546(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_547(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_548(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_549(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_550(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_551(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_552(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_553(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_554(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_555(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_556(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_557(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_558(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_559(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_560(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_561(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_562(PyObject*, PyObject*, PyObject*);
+PyObject* rosetta_function_563(PyObject*, PyObject*, PyObject*);
 extern PyType_Spec rosetta_class_0_spec;
 extern PyType_Spec rosetta_class_1_spec;
 extern PyType_Spec rosetta_class_2_spec;
@@ -2415,256 +2465,306 @@ extern PyType_Spec rosetta_class_265_spec;
 extern PyType_Spec rosetta_class_266_spec;
 extern PyType_Spec rosetta_class_267_spec;
 extern PyType_Spec rosetta_class_268_spec;
+extern PyType_Spec rosetta_class_269_spec;
+extern PyType_Spec rosetta_class_270_spec;
+extern PyType_Spec rosetta_class_271_spec;
+extern PyType_Spec rosetta_class_272_spec;
+extern PyType_Spec rosetta_class_273_spec;
+extern PyType_Spec rosetta_class_274_spec;
+extern PyType_Spec rosetta_class_275_spec;
+extern PyType_Spec rosetta_class_276_spec;
+extern PyType_Spec rosetta_class_277_spec;
+extern PyType_Spec rosetta_class_278_spec;
+extern PyType_Spec rosetta_class_279_spec;
+extern PyType_Spec rosetta_class_280_spec;
+extern PyType_Spec rosetta_class_281_spec;
+extern PyType_Spec rosetta_class_282_spec;
+extern PyType_Spec rosetta_class_283_spec;
+extern PyType_Spec rosetta_class_284_spec;
+extern PyType_Spec rosetta_class_285_spec;
+extern PyType_Spec rosetta_class_286_spec;
+extern PyType_Spec rosetta_class_287_spec;
+extern PyType_Spec rosetta_class_288_spec;
+extern PyType_Spec rosetta_class_289_spec;
+extern PyType_Spec rosetta_class_290_spec;
+extern PyType_Spec rosetta_class_291_spec;
+extern PyType_Spec rosetta_class_292_spec;
+extern PyType_Spec rosetta_class_293_spec;
+extern PyType_Spec rosetta_class_294_spec;
+extern PyType_Spec rosetta_class_295_spec;
+extern PyType_Spec rosetta_class_296_spec;
+extern PyType_Spec rosetta_class_297_spec;
 static PyType_Spec rosetta_root_spec = {"pydatamunge._datamunge._NativeObject", static_cast<int>(sizeof(rosetta_py::Instance)), 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_py::root_slots};
 static PyType_Spec rosetta_callable_spec = {"pydatamunge._datamunge._NativeCallable", static_cast<int>(sizeof(rosetta_py::Callable)), 0, Py_TPFLAGS_DEFAULT, rosetta_py::callable_slots};
 static PyMethodDef rosetta_submodule_functions_0[] = {
-    {"iris", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_484)), METH_VARARGS | METH_KEYWORDS, "iris()\n--\n\nEdgar Anderson's iris measurements, 150 x 5, as R's `datasets::iris`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::iris().\n\nReturns\n-------\nDataFrame | None\n    A new 150 x 5 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::iris()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::iris());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 150 x 5"},
-    {"penguins", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_485)), METH_VARARGS | METH_KEYWORDS, "penguins()\n--\n\nThe Palmer penguins, 344 x 8 with missing values, as `palmerpenguins::penguins`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::penguins().\n\nReturns\n-------\nDataFrame | None\n    A new 344 x 8 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::penguins()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::penguins());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 344 x 8"},
-    {"tooth_growth", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_486)), METH_VARARGS | METH_KEYWORDS, "tooth_growth()\n--\n\nCrampton's guinea pig tooth growth data, 60 x 3, as R's `datasets::ToothGrowth`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::tooth_growth().\n\nReturns\n-------\nDataFrame | None\n    A new 60 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::tooth_growth()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::tooth_growth());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 60 x 3"},
-    {"wine", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_487)), METH_VARARGS | METH_KEYWORDS, "wine()\n--\n\nThe UCI wine recognition data, 178 x 14, as scikit-learn's `load_wine()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::wine().\n\nReturns\n-------\nDataFrame | None\n    A new 178 x 14 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::wine()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::wine());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 178 x 14"},
-    {"titanic", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_488)), METH_VARARGS | METH_KEYWORDS, "titanic()\n--\n\nThe Kaggle Titanic training set, 891 x 12 with missing values.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::titanic().\n\nReturns\n-------\nDataFrame | None\n    A new 891 x 12 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::titanic()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::titanic());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 891 x 12"},
-    {"eight_schools", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_489)), METH_VARARGS | METH_KEYWORDS, "eight_schools()\n--\n\nRubin's eight schools coaching experiment, 8 x 3.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::eight_schools().\n\nReturns\n-------\nDataFrame | None\n    A new 8 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::eight_schools()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::eight_schools());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 8 x 3"},
-    {"air_passengers", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_490)), METH_VARARGS | METH_KEYWORDS, "air_passengers()\n--\n\nMonthly airline passengers 1949-1960, 144 x 3, as R's `datasets::AirPassengers`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::air_passengers().\n\nReturns\n-------\nDataFrame | None\n    A new 144 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::air_passengers()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::air_passengers());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 144 x 3"},
-    {"volcano", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_491)), METH_VARARGS | METH_KEYWORDS, "volcano()\n--\n\nMaunga Whau (Mt Eden) elevations on a 10 m grid, 5307 x 3, as R's `datasets::volcano` in long form.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::volcano().\n\nReturns\n-------\nDataFrame | None\n    A new 5307 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::volcano()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::volcano());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 5307 x 3"},
-    {"faithful", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_492)), METH_VARARGS | METH_KEYWORDS, "faithful()\n--\n\nOld Faithful geyser eruptions, 272 x 2, as R's `datasets::faithful`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::faithful().\n\nReturns\n-------\nDataFrame | None\n    A new 272 x 2 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::faithful()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::faithful());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 272 x 2"},
-    {"mtcars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_493)), METH_VARARGS | METH_KEYWORDS, "mtcars()\n--\n\nMotor Trend cars, 32 x 12 with the row names as column `model`, as R's `datasets::mtcars`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::mtcars().\n\nReturns\n-------\nDataFrame | None\n    A new 32 x 12 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::mtcars()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::mtcars());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 32 x 12"},
-    {"airquality", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_494)), METH_VARARGS | METH_KEYWORDS, "airquality()\n--\n\nNew York air quality measurements in 1973, 153 x 6 with missing values, as R's `datasets::airquality`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::airquality().\n\nReturns\n-------\nDataFrame | None\n    A new 153 x 6 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::airquality()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::airquality());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 153 x 6"},
-    {"breast_cancer", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_495)), METH_VARARGS | METH_KEYWORDS, "breast_cancer()\n--\n\nWisconsin diagnostic breast cancer data, 569 x 31, as scikit-learn's `load_breast_cancer()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::breast_cancer().\n\nReturns\n-------\nDataFrame | None\n    A new 569 x 31 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::breast_cancer()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::breast_cancer());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 569 x 31"},
-    {"diabetes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_496)), METH_VARARGS | METH_KEYWORDS, "diabetes()\n--\n\nEfron et al.'s diabetes progression data, 442 x 11, as scikit-learn's `load_diabetes()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::diabetes().\n\nReturns\n-------\nDataFrame | None\n    A new 442 x 11 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::diabetes()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::diabetes());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 442 x 11"},
-    {"digits", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_497)), METH_VARARGS | METH_KEYWORDS, "digits()\n--\n\n8x8 handwritten digits, 1797 x 65, as scikit-learn's `load_digits()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::digits().\n\nReturns\n-------\nDataFrame | None\n    A new 1797 x 65 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::digits()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::digits());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 1797 x 65"},
-    {"diamonds", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_498)), METH_VARARGS | METH_KEYWORDS, "diamonds()\n--\n\nggplot2's diamonds, 53940 x 10, downloaded on first use and cached.\n\nThe first call downloads the file into the dataset cache (see datasets::fetch()); later\ncalls read the cached copy. Columns are documented at datasets::diamonds().\n\nReturns\n-------\nDataFrame | None\n    A new 53940 x 10 DataFrame owned by the caller.\n\nRaises\n------\nRuntimeError\n    `std::runtime_error`: if the file is not cached and cannot be downloaded or read.\n\nSee Also\n--------\ndatasets::diamonds()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::diamonds());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 53940 x 10"},
-    {"california_housing", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_499)), METH_VARARGS | METH_KEYWORDS, "california_housing()\n--\n\nCalifornia housing, 20640 x 10, downloaded on first use and cached, as scikit-learn's `fetch_california_housing()`.\n\nThe first call downloads the file into the dataset cache (see datasets::fetch()); later\ncalls read the cached copy. Columns are documented at datasets::california_housing().\n\nReturns\n-------\nDataFrame | None\n    A new 20640 x 10 DataFrame owned by the caller.\n\nRaises\n------\nRuntimeError\n    `std::runtime_error`: if the file is not cached and cannot be downloaded or read.\n\nSee Also\n--------\ndatasets::california_housing()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::california_housing());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 20640 x 10"},
-    {"load", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_500)), METH_VARARGS | METH_KEYWORDS, "load(name)\n--\n\nAny table-shaped dataset by name, e.g. \"wine\", like scikit-learn's `fetch_openml()`\nlookup by name.\n\nAccepts every name listed by catalog() whose storage is a table, bundled or downloaded\n(a downloaded dataset is cached as described at datasets::load()).\n\nParameters\n----------\nname : str\n    A dataset name from catalog(), e.g. \"iris\" or \"diamonds\".\n\nReturns\n-------\nDataFrame | None\n    A new DataFrame owned by the caller.\n\nRaises\n------\nValueError\n    for an unknown name, an image dataset's name or karate_club.\nRuntimeError\n    `std::runtime_error`: if a downloaded dataset is not cached and cannot be fetched.\n\nSee Also\n--------\ncatalog()\ndatasets::load()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> wine(dm::data::load(\"wine\"));\n    std::print(\"{} x {}\\n\", wine->nrows(), wine->ncols());   // 178 x 14"},
-    {"catalog", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_501)), METH_VARARGS | METH_KEYWORDS, "catalog()\n--\n\nOne row per available dataset: `name`, `rows`, `columns`, `storage`, `size_mb` and\n`description`, like R's `data()` listing.\n\nReturns\n-------\nDataFrame | None\n    A new DataFrame owned by the caller.\n\nSee Also\n--------\nload()\ndatasets::catalog()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> all(dm::data::catalog());\n    std::print(\"{}\\n\", all->columns());   // [\"name\", \"rows\", \"columns\", \"storage\", \"size_mb\", \"description\"]"},
+    {"iris", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_534)), METH_VARARGS | METH_KEYWORDS, "iris()\n--\n\nEdgar Anderson's iris measurements, 150 x 5, as R's `datasets::iris`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::iris().\n\nReturns\n-------\nDataFrame | None\n    A new 150 x 5 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::iris()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::iris());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 150 x 5"},
+    {"penguins", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_535)), METH_VARARGS | METH_KEYWORDS, "penguins()\n--\n\nThe Palmer penguins, 344 x 8 with missing values, as `palmerpenguins::penguins`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::penguins().\n\nReturns\n-------\nDataFrame | None\n    A new 344 x 8 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::penguins()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::penguins());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 344 x 8"},
+    {"tooth_growth", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_536)), METH_VARARGS | METH_KEYWORDS, "tooth_growth()\n--\n\nCrampton's guinea pig tooth growth data, 60 x 3, as R's `datasets::ToothGrowth`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::tooth_growth().\n\nReturns\n-------\nDataFrame | None\n    A new 60 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::tooth_growth()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::tooth_growth());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 60 x 3"},
+    {"wine", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_537)), METH_VARARGS | METH_KEYWORDS, "wine()\n--\n\nThe UCI wine recognition data, 178 x 14, as scikit-learn's `load_wine()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::wine().\n\nReturns\n-------\nDataFrame | None\n    A new 178 x 14 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::wine()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::wine());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 178 x 14"},
+    {"titanic", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_538)), METH_VARARGS | METH_KEYWORDS, "titanic()\n--\n\nThe Kaggle Titanic training set, 891 x 12 with missing values.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::titanic().\n\nReturns\n-------\nDataFrame | None\n    A new 891 x 12 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::titanic()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::titanic());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 891 x 12"},
+    {"eight_schools", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_539)), METH_VARARGS | METH_KEYWORDS, "eight_schools()\n--\n\nRubin's eight schools coaching experiment, 8 x 3.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::eight_schools().\n\nReturns\n-------\nDataFrame | None\n    A new 8 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::eight_schools()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::eight_schools());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 8 x 3"},
+    {"air_passengers", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_540)), METH_VARARGS | METH_KEYWORDS, "air_passengers()\n--\n\nMonthly airline passengers 1949-1960, 144 x 3, as R's `datasets::AirPassengers`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::air_passengers().\n\nReturns\n-------\nDataFrame | None\n    A new 144 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::air_passengers()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::air_passengers());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 144 x 3"},
+    {"volcano", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_541)), METH_VARARGS | METH_KEYWORDS, "volcano()\n--\n\nMaunga Whau (Mt Eden) elevations on a 10 m grid, 5307 x 3, as R's `datasets::volcano` in long form.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::volcano().\n\nReturns\n-------\nDataFrame | None\n    A new 5307 x 3 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::volcano()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::volcano());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 5307 x 3"},
+    {"faithful", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_542)), METH_VARARGS | METH_KEYWORDS, "faithful()\n--\n\nOld Faithful geyser eruptions, 272 x 2, as R's `datasets::faithful`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::faithful().\n\nReturns\n-------\nDataFrame | None\n    A new 272 x 2 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::faithful()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::faithful());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 272 x 2"},
+    {"mtcars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_543)), METH_VARARGS | METH_KEYWORDS, "mtcars()\n--\n\nMotor Trend cars, 32 x 12 with the row names as column `model`, as R's `datasets::mtcars`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::mtcars().\n\nReturns\n-------\nDataFrame | None\n    A new 32 x 12 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::mtcars()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::mtcars());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 32 x 12"},
+    {"airquality", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_544)), METH_VARARGS | METH_KEYWORDS, "airquality()\n--\n\nNew York air quality measurements in 1973, 153 x 6 with missing values, as R's `datasets::airquality`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::airquality().\n\nReturns\n-------\nDataFrame | None\n    A new 153 x 6 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::airquality()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::airquality());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 153 x 6"},
+    {"breast_cancer", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_545)), METH_VARARGS | METH_KEYWORDS, "breast_cancer()\n--\n\nWisconsin diagnostic breast cancer data, 569 x 31, as scikit-learn's `load_breast_cancer()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::breast_cancer().\n\nReturns\n-------\nDataFrame | None\n    A new 569 x 31 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::breast_cancer()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::breast_cancer());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 569 x 31"},
+    {"diabetes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_546)), METH_VARARGS | METH_KEYWORDS, "diabetes()\n--\n\nEfron et al.'s diabetes progression data, 442 x 11, as scikit-learn's `load_diabetes()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::diabetes().\n\nReturns\n-------\nDataFrame | None\n    A new 442 x 11 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::diabetes()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::diabetes());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 442 x 11"},
+    {"digits", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_547)), METH_VARARGS | METH_KEYWORDS, "digits()\n--\n\n8x8 handwritten digits, 1797 x 65, as scikit-learn's `load_digits()`.\n\nBundled with the library, so it needs no file or network access. Columns are documented at\ndatasets::digits().\n\nReturns\n-------\nDataFrame | None\n    A new 1797 x 65 DataFrame owned by the caller.\n\nSee Also\n--------\ndatasets::digits()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::digits());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 1797 x 65"},
+    {"diamonds", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_548)), METH_VARARGS | METH_KEYWORDS, "diamonds()\n--\n\nggplot2's diamonds, 53940 x 10, downloaded on first use and cached.\n\nThe first call downloads the file into the dataset cache (see datasets::fetch()); later\ncalls read the cached copy. Columns are documented at datasets::diamonds().\n\nReturns\n-------\nDataFrame | None\n    A new 53940 x 10 DataFrame owned by the caller.\n\nRaises\n------\nRuntimeError\n    `std::runtime_error`: if the file is not cached and cannot be downloaded or read.\n\nSee Also\n--------\ndatasets::diamonds()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::diamonds());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 53940 x 10"},
+    {"california_housing", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_549)), METH_VARARGS | METH_KEYWORDS, "california_housing()\n--\n\nCalifornia housing, 20640 x 10, downloaded on first use and cached, as scikit-learn's `fetch_california_housing()`.\n\nThe first call downloads the file into the dataset cache (see datasets::fetch()); later\ncalls read the cached copy. Columns are documented at datasets::california_housing().\n\nReturns\n-------\nDataFrame | None\n    A new 20640 x 10 DataFrame owned by the caller.\n\nRaises\n------\nRuntimeError\n    `std::runtime_error`: if the file is not cached and cannot be downloaded or read.\n\nSee Also\n--------\ndatasets::california_housing()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> frame(dm::data::california_housing());\n    std::print(\"{} x {}\\n\", frame->nrows(), frame->ncols());   // 20640 x 10"},
+    {"load", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_550)), METH_VARARGS | METH_KEYWORDS, "load(name)\n--\n\nAny table-shaped dataset by name, e.g. \"wine\", like scikit-learn's `fetch_openml()`\nlookup by name.\n\nAccepts every name listed by catalog() whose storage is a table, bundled or downloaded\n(a downloaded dataset is cached as described at datasets::load()).\n\nParameters\n----------\nname : str\n    A dataset name from catalog(), e.g. \"iris\" or \"diamonds\".\n\nReturns\n-------\nDataFrame | None\n    A new DataFrame owned by the caller.\n\nRaises\n------\nValueError\n    for an unknown name, an image dataset's name or karate_club.\nRuntimeError\n    `std::runtime_error`: if a downloaded dataset is not cached and cannot be fetched.\n\nSee Also\n--------\ncatalog()\ndatasets::load()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> wine(dm::data::load(\"wine\"));\n    std::print(\"{} x {}\\n\", wine->nrows(), wine->ncols());   // 178 x 14"},
+    {"catalog", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_551)), METH_VARARGS | METH_KEYWORDS, "catalog()\n--\n\nOne row per available dataset: `name`, `rows`, `columns`, `storage`, `size_mb` and\n`description`, like R's `data()` listing.\n\nReturns\n-------\nDataFrame | None\n    A new DataFrame owned by the caller.\n\nSee Also\n--------\nload()\ndatasets::catalog()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::unique_ptr<dm::DataFrame> all(dm::data::catalog());\n    std::print(\"{}\\n\", all->columns());   // [\"name\", \"rows\", \"columns\", \"storage\", \"size_mb\", \"description\"]"},
     {nullptr, nullptr, 0, nullptr}};
 static PyMethodDef rosetta_functions[] = {
-    {"poly_quotient", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_269)), METH_VARARGS | METH_KEYWORDS, "poly_quotient(a, b)\n--\n\nThe quotient from a.divmod(b) -- a binding-friendly alternative to divmod() itself,\nwhich returns a std::pair<Polynomial, Polynomial> that this codebase avoids exposing\ndirectly to SWIG bindings (matching the vector-returning-alternative pattern used\nelsewhere for similarly pair/map-shaped C++ APIs).\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
-    {"poly_remainder", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_270)), METH_VARARGS | METH_KEYWORDS, "poly_remainder(a, b)\n--\n\nThe remainder from a.divmod(b); see poly_quotient() for why this exists alongside\nthe pair-returning divmod() method.\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
-    {"simpson_estimate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_271)), METH_VARARGS | METH_KEYWORDS, "simpson_estimate(f, var, a, b)\n--\n\nParameters\n----------\nf : Expr\nvar : str\na : float\nb : float\n\nReturns\n-------\nfloat"},
-    {"adaptive_simpson_recurse", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_272)), METH_VARARGS | METH_KEYWORDS, "adaptive_simpson_recurse(f, var, a, b, whole, tol, depth)\n--\n\nParameters\n----------\nf : Expr\nvar : str\na : float\nb : float\nwhole : float\ntol : float\ndepth : int\n\nReturns\n-------\nfloat"},
-    {"definite_integral", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_273)), METH_VARARGS | METH_KEYWORDS, "definite_integral(f, var, a, b, tolerance=1.0000000000000001E-9, max_depth=50)\n--\n\nThe definite integral of f (with every other name in f bound as usual by evaluate())\nfrom a to b with respect to var, via adaptive Simpson's rule -- a numeric fallback/\ncomplement to Expr::integrate() for cases outside that method's supported symbolic\nforms (e.g. sin(x)*cos(x), or any other integrand it throws on), or simply to check\na symbolic result. Handles a > b by returning the negated integral over [b, a].\n\nParameters\n----------\nf : Expr\nvar : str\na : float\nb : float\ntolerance : float, default 1.0000000000000001E-9\n    Target absolute error per the adaptive refinement's own error estimate; not\n    a hard guarantee for a pathological (e.g. discontinuous or highly oscillatory)\n    integrand.\nmax_depth : int, default 50\n    Hard cap on recursive bisection depth, bounding worst-case cost.\n\nReturns\n-------\nfloat"},
-    {"taylor_series", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_274)), METH_VARARGS | METH_KEYWORDS, "taylor_series(f, var, center, order)\n--\n\nThe degree-`order` Taylor polynomial of f around var = center, built from `order`\nrepeated symbolic differentiations of f (each evaluated at center and divided by the\nmatching factorial) -- the returned polynomial q approximates f near center as\nq.evaluate(x - center), NOT q.evaluate(x) directly (q's coefficients are for powers\nof (x - center), matching the standard Taylor series form\nf(x) ~= sum_k f^(k)(center)/k! * (x-center)^k).\n\nParameters\n----------\nf : Expr\nvar : str\ncenter : float\norder : int\n\nReturns\n-------\nPolynomial\n\nRaises\n------\nValueError\n    if order is negative, or std::invalid_argument propagated from\n    Expr::differentiate() if f contains a non-constant exponent."},
-    {"descartes_sign_changes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_275)), METH_VARARGS | METH_KEYWORDS, "descartes_sign_changes(p)\n--\n\nDescartes' rule of signs: the number of sign changes in p's coefficient sequence\n(highest to lowest degree, skipping zero coefficients) -- an upper bound on the\nnumber of positive real roots of p (counted with multiplicity); the true count\ndiffers from this bound by a nonnegative even number.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nint"},
-    {"descartes_negative_root_bound", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_276)), METH_VARARGS | METH_KEYWORDS, "descartes_negative_root_bound(p)\n--\n\nUpper bound on the number of NEGATIVE real roots of p, via Descartes' rule applied\nto p(-x) (same even-gap caveat as descartes_sign_changes()).\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nint"},
-    {"monic", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_277)), METH_VARARGS | METH_KEYWORDS, "monic(p)\n--\n\nMonic-normalizes p by dividing through by its leading coefficient (no-op on the zero\npolynomial).\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nPolynomial"},
-    {"is_negligible_remainder", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_278)), METH_VARARGS | METH_KEYWORDS, "is_negligible_remainder(r, scale_reference, relative_tolerance=1.0000000000000001E-9)\n--\n\nTrue when every coefficient of `r` is negligible relative to `scale_reference`'s\nlargest-magnitude coefficient. The classical Euclidean algorithm's termination test\n(`remainder.is_zero()`) assumes a remainder that is mathematically zero comes back\nas *exactly* zero -- true over an exact field, but not over doubles: a genuine\n(e.g. repeated) common factor can leave a remainder like 1.78e-15 instead of 0.0,\nwhich Polynomial::is_zero()'s exact-equality check treats as a nonzero polynomial,\nmaking the Euclidean algorithm take one more spurious step and converge on a\nmeaningless near-zero-constant \"GCD\" instead of the true, higher-degree one. Treating\nsuch a remainder as zero (this function) fixes that without weakening\nPolynomial::is_zero() itself, which is used elsewhere for genuine exact-zero checks\n(e.g. rejecting division by the zero polynomial).\n\nParameters\n----------\nr : Polynomial\nscale_reference : Polynomial\nrelative_tolerance : float, default 1.0000000000000001E-9\n\nReturns\n-------\nbool"},
-    {"poly_gcd", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_279)), METH_VARARGS | METH_KEYWORDS, "poly_gcd(a, b)\n--\n\nGCD of two polynomials via the classical Euclidean algorithm (repeated\ndivmod-and-swap), returned monic.\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
-    {"poly_extended_gcd", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_280)), METH_VARARGS | METH_KEYWORDS, "poly_extended_gcd(a, b)\n--\n\nExtended Euclidean algorithm: computes gcd(a, b) along with Bezout coefficients s, t\nsatisfying `s*a + t*b == gcd`. `gcd` is returned monic (s and t are scaled to match).\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolyExtendedGcdResult"},
-    {"poly_gcd_pseudo_remainder_sequence", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_281)), METH_VARARGS | METH_KEYWORDS, "poly_gcd_pseudo_remainder_sequence(a, b)\n--\n\nGCD via a pseudo-remainder sequence: like poly_gcd(), but each step scales the\ndividend by lc(divisor)^(degree gap + 1) before dividing (pseudo-division), the\nclassical technique subresultant-PRS algorithms are built on. This is the basic\n(unscaled) variant -- it avoids the fraction-heavy divisions plain Euclidean division\nwould need over an exact (e.g. integer) coefficient field, but does not add the\nfurther subresultant coefficient-growth control a full implementation would. Over\ndoubles it is numerically a different (and typically larger-magnitude-intermediate)\npath to the same monic result as poly_gcd().\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
-    {"sturm_sequence", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_282)), METH_VARARGS | METH_KEYWORDS, "sturm_sequence(p)\n--\n\nBuilds the Sturm sequence of p: p0 = p, p1 = p', and p_(i+1) = -rem(p_(i-1), p_i)\nuntil reaching a constant (or zero) polynomial. Used to count/isolate the real roots\nof p in an interval via sign changes (Sturm's theorem). p should be square-free for\nthe sign-change count to equal the number of DISTINCT real roots exactly; callers\nwith a polynomial that may have repeated roots should first run\nsquare_free_factorization() and apply Sturm's theorem to each factor.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nlist[Polynomial]"},
-    {"sturm_sign_changes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_283)), METH_VARARGS | METH_KEYWORDS, "sturm_sign_changes(seq, x)\n--\n\nParameters\n----------\nseq : list[Polynomial]\nx : float\n\nReturns\n-------\nint"},
-    {"cauchy_root_bound", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_284)), METH_VARARGS | METH_KEYWORDS, "cauchy_root_bound(p)\n--\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nfloat"},
-    {"sturm_root_count", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_285)), METH_VARARGS | METH_KEYWORDS, "sturm_root_count(p, a, b)\n--\n\nThe number of DISTINCT real roots of p in the interval (a, b], via Sturm's theorem\n(the difference in sign-change count between the sequence evaluated at a and at b).\n\nParameters\n----------\np : Polynomial\na : float\nb : float\n\nReturns\n-------\nint"},
-    {"isolate_real_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_286)), METH_VARARGS | METH_KEYWORDS, "isolate_real_roots(p)\n--\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nRealRootIntervals"},
-    {"refine_root", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_287)), METH_VARARGS | METH_KEYWORDS, "refine_root(p, lo, hi, tolerance=1.0E-10)\n--\n\nRefines a single isolating interval [lo, hi] (known to contain exactly one root) to\nwithin `tolerance` via sign-based bisection (cheaper than re-running Sturm's theorem\nonce a root is already isolated to one per interval).\n\nParameters\n----------\np : Polynomial\nlo : float\nhi : float\ntolerance : float, default 1.0E-10\n\nReturns\n-------\nfloat"},
-    {"real_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_288)), METH_VARARGS | METH_KEYWORDS, "real_roots(p, tolerance=1.0E-10)\n--\n\nAll distinct real roots of p, isolated via Sturm's theorem then refined by\nbisection to within `tolerance`.\n\nParameters\n----------\np : Polynomial\ntolerance : float, default 1.0E-10\n\nReturns\n-------\nlist[float]"},
-    {"c_add", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_289)), METH_VARARGS | METH_KEYWORDS, "c_add(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
-    {"c_sub", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_290)), METH_VARARGS | METH_KEYWORDS, "c_sub(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
-    {"c_mul", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_291)), METH_VARARGS | METH_KEYWORDS, "c_mul(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
-    {"c_div", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_292)), METH_VARARGS | METH_KEYWORDS, "c_div(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
-    {"c_abs", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_293)), METH_VARARGS | METH_KEYWORDS, "c_abs(a)\n--\n\nParameters\n----------\na : Cplx\n\nReturns\n-------\nfloat"},
-    {"c_eval", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_294)), METH_VARARGS | METH_KEYWORDS, "c_eval(p, x)\n--\n\nParameters\n----------\np : Polynomial\nx : Cplx\n\nReturns\n-------\nCplx"},
-    {"complex_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_295)), METH_VARARGS | METH_KEYWORDS, "complex_roots(p, max_iterations=200, tolerance=9.9999999999999998E-13)\n--\n\nAll n = p.degree() complex roots of p (real roots included, with a negligible\nimaginary part), via the Durand-Kerner (Weierstrass) method: simultaneous\nfixed-point iteration z_k <- z_k - p(z_k) / prod_{j != k}(z_k - z_j), starting from n\npoints evenly spaced (with a fixed angular offset to avoid real-axis symmetry, which\nwould otherwise stall convergence to any non-real root of a real-coefficient\npolynomial) around a circle whose radius is a Cauchy bound on root magnitude.\nConverges quadratically once guesses are close, but -- unlike Sturm's theorem-based\nreal_roots(), which isolates each real root to a provably correct interval before\nrefining it -- this is a general iterative method with no convergence guarantee.\nFor best results p should be square-free (see square_free_factorization()); repeated\nroots make two of the simultaneous iterates chase the same point, which both slows\nconvergence and risks a near-zero denominator late in the iteration.\n\nParameters\n----------\np : Polynomial\nmax_iterations : int, default 200\ntolerance : float, default 9.9999999999999998E-13\n\nReturns\n-------\nlist[Complex]\n\nRaises\n------\nValueError\n    if p has degree 0 (a nonzero constant has no roots; the zero\n    polynomial is degenerate)."},
-    {"rational_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_296)), METH_VARARGS | METH_KEYWORDS, "rational_roots(p, tolerance=1.0000000000000001E-9)\n--\n\nAll rational roots of p, via the Rational Root Theorem: every rational root a/b in\nlowest terms has a dividing the constant term and b dividing the leading coefficient,\nso trying every such ratio (after first dividing out any factors of x, i.e. any\nroots at exactly 0) finds every rational root exactly -- a finite, exact search, in\ncontrast to real_roots()'s numeric bisection or complex_roots()'s general iteration.\n\nParameters\n----------\np : Polynomial\ntolerance : float, default 1.0000000000000001E-9\n    Used both to verify p's coefficients are within `tolerance` of integers\n    (required for the theorem to apply) and to test each candidate ratio's residual.\n\nReturns\n-------\nlist[float]\n\nRaises\n------\nValueError\n    if p's coefficients are not within `tolerance` of integers."},
-    {"square_free_factorization", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_297)), METH_VARARGS | METH_KEYWORDS, "square_free_factorization(p)\n--\n\nYun's algorithm: factors p (char-0 coefficients, doubles here) into square-free\npieces, each paired with its multiplicity, such that p equals the product of\n`factor_i ^ multiplicity_i` up to an overall constant. Each returned `factor` is\nitself square-free (no repeated roots) and the `multiplicity`-i factors are pairwise\ncoprime.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nlist[SquareFreeFactor]"},
-    {"factor_over_reals", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_298)), METH_VARARGS | METH_KEYWORDS, "factor_over_reals(p, conjugate_tolerance=9.9999999999999995E-7)\n--\n\nFactors p over the reals: splits it into square-free pieces via\nsquare_free_factorization() (each with its own multiplicity), then finds every root\nof each piece via complex_roots() -- safe here since a square-free piece has, by\nconstruction, only distinct roots, exactly the case complex_roots() converges best\non -- and pairs up complex-conjugate roots into real quadratic factors, leaving real\nroots as linear factors. This is the numeric analog of \"factor()\" in an exact CAS:\nfor a floating-point polynomial with no assumed rational structure, linear and\nquadratic real factors are as far as factoring over R can go (see rational_roots()\nfor an exact search restricted to genuinely rational roots instead).\n\nParameters\n----------\np : Polynomial\nconjugate_tolerance : float, default 9.9999999999999995E-7\n    Two roots are treated as a real root (imaginary part ~ 0) or a\n    conjugate pair (matching real parts, opposite imaginary parts) when within this\n    tolerance of the corresponding exact relationship.\n\nReturns\n-------\nRealFactorization"},
-    {"total_degree", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_299)), METH_VARARGS | METH_KEYWORDS, "total_degree(exponents)\n--\n\nParameters\n----------\nexponents : list[int]\n\nReturns\n-------\nint"},
-    {"compare_monomials", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_300)), METH_VARARGS | METH_KEYWORDS, "compare_monomials(a, b, order)\n--\n\nReturns -1, 0, or 1 as monomial `a` is smaller, equal to, or larger than `b` under\n`order`. `a` and `b` must have the same length.\n\nParameters\n----------\na : list[int]\nb : list[int]\norder : MonomialOrder\n\nReturns\n-------\nint"},
-    {"lcm_exponent", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_301)), METH_VARARGS | METH_KEYWORDS, "lcm_exponent(a, b)\n--\n\nParameters\n----------\na : list[int]\nb : list[int]\n\nReturns\n-------\nlist[int]"},
-    {"monomial_divides", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_302)), METH_VARARGS | METH_KEYWORDS, "monomial_divides(divisor, dividend)\n--\n\nParameters\n----------\ndivisor : list[int]\ndividend : list[int]\n\nReturns\n-------\nbool"},
-    {"s_polynomial", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_303)), METH_VARARGS | METH_KEYWORDS, "s_polynomial(f, g, order)\n--\n\nS-polynomial of f and g: the combination that cancels their leading terms via the\nLCM of their leading monomials -- Buchberger's algorithm's basic building block.\n\nParameters\n----------\nf : MultivariatePolynomial\ng : MultivariatePolynomial\norder : MonomialOrder\n\nReturns\n-------\nMultivariatePolynomial"},
-    {"reduce", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_304)), METH_VARARGS | METH_KEYWORDS, "reduce(p, basis, order)\n--\n\nReduces p modulo `basis` (repeated division: subtract a multiple of whichever basis\nelement's leading term divides p's current leading term, moving undivided leading\nterms into the remainder) until nothing is left, returning the remainder.\n\nParameters\n----------\np : MultivariatePolynomial\nbasis : list[MultivariatePolynomial]\norder : MonomialOrder\n\nReturns\n-------\nMultivariatePolynomial"},
-    {"multivariate_reduce", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_305)), METH_VARARGS | METH_KEYWORDS, "multivariate_reduce(p, basis, order)\n--\n\nReduces p modulo `basis` under `order`, returning the remainder (the \"normal form\"\nof p with respect to basis). Zero if and only if p lies in the ideal generated by a\nGroebner basis `basis`.\n\nParameters\n----------\np : MultivariatePolynomial\nbasis : list[MultivariatePolynomial]\norder : MonomialOrder\n\nReturns\n-------\nMultivariatePolynomial"},
-    {"groebner_basis", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_306)), METH_VARARGS | METH_KEYWORDS, "groebner_basis(generators, order)\n--\n\nBuchberger's algorithm: computes a Groebner basis of the ideal generated by\n`generators` under `order`. Basic textbook form (no Buchberger-criterion\npair-skipping optimizations, matching this module's \"simple, correct\" scoping\nelsewhere) -- reduces every S-polynomial against the CURRENT basis and appends any\nnonzero remainder until no pair produces one.\n\nParameters\n----------\ngenerators : list[MultivariatePolynomial]\norder : MonomialOrder\n\nReturns\n-------\nlist[MultivariatePolynomial]"},
-    {"lagrange_interpolate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_307)), METH_VARARGS | METH_KEYWORDS, "lagrange_interpolate(xs, ys)\n--\n\nThe unique polynomial of degree < n through the n points (xs[i], ys[i]), built via\nLagrange's basis-polynomial formula (O(n^2)).\n\nParameters\n----------\nxs : list[float]\nys : list[float]\n\nReturns\n-------\nPolynomial\n\nRaises\n------\nValueError\n    if xs/ys sizes disagree, are empty, or xs has a duplicate."},
-    {"newton_interpolate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_308)), METH_VARARGS | METH_KEYWORDS, "newton_interpolate(xs, ys)\n--\n\nThe same unique interpolating polynomial as lagrange_interpolate(), built instead via\nNewton's divided differences (an O(n^2) triangular table, then expanded into\nstandard-basis coefficients). Included as the classical alternative construction:\nuseful when points are added incrementally, since the divided-difference table\nextends by one row per new point rather than being rebuilt from scratch.\n\nParameters\n----------\nxs : list[float]\nys : list[float]\n\nReturns\n-------\nPolynomial\n\nRaises\n------\nValueError\n    if xs/ys sizes disagree, are empty, or xs has a duplicate."},
-    {"to_integer", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_309)), METH_VARARGS | METH_KEYWORDS, "to_integer(v)\n--\n\nParameters\n----------\nv : float\n\nReturns\n-------\nint"},
-    {"mod_pow", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_310)), METH_VARARGS | METH_KEYWORDS, "mod_pow(base, exponent, modulus)\n--\n\n(base^exponent) mod modulus via binary exponentiation. All three arguments and the\nresult are doubles holding exact integer values -- this module avoids std::size_t\nand other unsigned fixed-width types in binding-facing signatures, so plain `double`\n(exact up to 2^53) is used for modular-integer arithmetic throughout.\n\nParameters\n----------\nbase : float\nexponent : float\nmodulus : float\n\nReturns\n-------\nfloat\n\nRaises\n------\nValueError\n    if modulus <= 0 or exponent < 0."},
-    {"mod_inverse", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_311)), METH_VARARGS | METH_KEYWORDS, "mod_inverse(a, m)\n--\n\nModular multiplicative inverse of a mod m, via the extended Euclidean algorithm.\n\nParameters\n----------\na : float\nm : float\n\nReturns\n-------\nfloat\n\nRaises\n------\nValueError\n    if gcd(a, m) != 1 (no inverse exists) or m <= 0."},
-    {"crt", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_312)), METH_VARARGS | METH_KEYWORDS, "crt(remainders, moduli)\n--\n\nChinese Remainder Theorem: the unique x in [0, product(moduli)) such that\n`x == remainders[i] (mod moduli[i])` for every i, given pairwise-coprime positive\nmoduli.\n\nParameters\n----------\nremainders : list[float]\nmoduli : list[float]\n\nReturns\n-------\nfloat\n\nRaises\n------\nValueError\n    if sizes disagree, are empty, a modulus is non-positive, the\n    moduli aren't pairwise coprime, or the combined modulus would exceed 2^53 (past the\n    point a double can represent every integer exactly)."},
-    {"gf_mul", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_313)), METH_VARARGS | METH_KEYWORDS, "gf_mul(a, b, p)\n--\n\nProduct of two polynomials over GF(p).\n\nParameters\n----------\na : list[int]\nb : list[int]\np : int\n\nReturns\n-------\nlist[int]"},
-    {"gf_derivative", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_314)), METH_VARARGS | METH_KEYWORDS, "gf_derivative(a, p)\n--\n\nFormal derivative over GF(p); it vanishes for p-th powers\n\n`g(x^p)`.\n\nParameters\n----------\na : list[int]\np : int\n\nReturns\n-------\nlist[int]"},
-    {"gf_square_free", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_315)), METH_VARARGS | METH_KEYWORDS, "gf_square_free(f, p)\n--\n\nSquare-free decomposition of a monic polynomial over GF(p) (Yun's algorithm, with the\np-th-root step needed in characteristic p): pairs (g, m) with f = prod g^m, every g\nmonic and square-free and the g pairwise coprime.\n\nParameters\n----------\nf : list[int]\np : int\n\nReturns\n-------\nlist[tuple[list[int], int]]"},
-    {"berlekamp_null_space", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_316)), METH_VARARGS | METH_KEYWORDS, "berlekamp_null_space(f, p)\n--\n\nBasis of the Berlekamp subalgebra of a monic polynomial `f` of degree n >= 1: the\npolynomials v of degree < n with\n\n`v^p\\equiv v \\pmod f`, as the null space of\n`Q-I`, where row i of Q holds the coefficients of `x^{ip}\\bmod f`. For square-free\nf its dimension is the number of irreducible factors. The first vector is the constant 1.\n\nParameters\n----------\nf : list[int]\np : int\n\nReturns\n-------\nlist[list[int]]"},
-    {"berlekamp_factor_mod", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_317)), METH_VARARGS | METH_KEYWORDS, "berlekamp_factor_mod(poly, prime)\n--\n\nBinding-friendly wrapper around berlekamp_factor() using doubles (exact up to 2^53)\nfor both the input polynomial and the prime, matching this module's\nstd::size_t/fixed-width-integer-avoidance convention for SWIG-facing signatures\n(`std::vector<long long>` has no proven binding template in this codebase, while\n`std::vector<double>` already does). See berlekamp_factor() for the algorithm and\npreconditions.\n\nParameters\n----------\npoly : list[float]\nprime : float\n\nReturns\n-------\nlist[list[float]]"},
-    {"berlekamp_factor_count", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_318)), METH_VARARGS | METH_KEYWORDS, "berlekamp_factor_count(poly, p)\n--\n\nNumber of irreducible factors of a monic square-free polynomial over GF(p), by\nBerlekamp's theorem: the dimension of the null space of\n\n`(Q-I)^{\\mathsf T}`, that is\n`n-\\operatorname{rank}(Q-I)`. A square-free polynomial is irreducible exactly when it is 1.\n\nParameters\n----------\npoly : list[int]\n    ascending coefficients (made monic and reduced mod p first).\np : int\n    a prime.\n\nReturns\n-------\nint\n    the number of distinct irreducible factors (for square-free input).\n\nRaises\n------\nValueError\n    if poly is constant."},
-    {"factor_gf_p", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_319)), METH_VARARGS | METH_KEYWORDS, "factor_gf_p(poly, p)\n--\n\nComplete factorization of a polynomial over GF(p): leading coefficient times monic\nirreducible factors with multiplicities. The square-free decomposition separates\nrepeated factors (taking p-th roots where the derivative vanishes), and Berlekamp's\nalgorithm splits each square-free part.\n\nParameters\n----------\npoly : list[int]\n    ascending coefficients; reduced mod p first.\np : int\n    a prime.\n\nReturns\n-------\nGfFactorization\n    the leading coefficient, the factors and their multiplicities.\n\nRaises\n------\nValueError\n    for the zero polynomial."},
-    {"count_monic_irreducibles", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_320)), METH_VARARGS | METH_KEYWORDS, "count_monic_irreducibles(p, d)\n--\n\nNumber of monic irreducible polynomials of degree `d` over GF(p), by Gauss's formula\n\n`I_d=\\frac1d\\sum_{e\\mid d}\\mu(d/e)\\,p^{e}`, as a double (exact while below 2^53).\n\n`I_d`.\n\nParameters\n----------\np : int\n    a prime.\nd : int\n    degree, at least 1.\n\nReturns\n-------\nfloat"},
-    {"expected_distinct_irreducible_factors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_321)), METH_VARARGS | METH_KEYWORDS, "expected_distinct_irreducible_factors(p, n)\n--\n\nExpected number of distinct monic irreducible factors of a uniformly random monic\npolynomial of degree `n` over GF(p): each irreducible g of degree d <= n divides it with\nprobability\n\n`p^{-d}`, so the expectation is `\\sum_{d=1}^{n}I_d\\,p^{-d}\\approx H_n`.\n\nParameters\n----------\np : int\n    a prime.\nn : int\n    degree, at least 1.\n\nReturns\n-------\nfloat\n    the expected count."},
-    {"sylvester_matrix", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_322)), METH_VARARGS | METH_KEYWORDS, "sylvester_matrix(a, b)\n--\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nlist[list[float]]"},
-    {"determinant", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_323)), METH_VARARGS | METH_KEYWORDS, "determinant(mat)\n--\n\nParameters\n----------\nmat : list[list[float]]\n\nReturns\n-------\nfloat"},
-    {"resultant", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_324)), METH_VARARGS | METH_KEYWORDS, "resultant(a, b)\n--\n\nThe resultant of a and b: the determinant of their Sylvester matrix. Zero if and\nonly if a and b share a common root (equivalently, a nonconstant common factor).\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nfloat"},
-    {"discriminant", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_325)), METH_VARARGS | METH_KEYWORDS, "discriminant(p)\n--\n\nThe discriminant of p: `(-1)^(n(n-1)/2) * resultant(p, p') / lc(p)`, where n =\ndegree(p). Zero if and only if p has a repeated root.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nfloat"},
-    {"leapfrog_gaussian_acceptance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_326)), METH_VARARGS | METH_KEYWORDS, "leapfrog_gaussian_acceptance(step_size, num_steps, sd, angles=4096)\n--\n\nExact expected Metropolis acceptance of one HMC proposal (fixed step size and\nnumber of leapfrog steps, unit mass) on a one-dimensional\n\n`N(m,s^2)` target, started\nin equilibrium.\n\nIn scaled coordinates `x=((q-m)/s,\\,p)` each leapfrog step is the linear map\n`M=\\begin{pmatrix}1&0\\\\-h/2&1\\end{pmatrix}\\begin{pmatrix}1&h\\\\0&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\-h/2&1\\end{pmatrix}`\nwith `h=\\varepsilon/s`, `\\det M=1` and `\\operatorname{tr}M=2-h^2`, so it is stable\nexactly when `\\varepsilon<2s`. Writing `x_0=r(\\cos\\phi,\\sin\\phi)` the energy error is\n`\\Delta H=r^2f(\\phi)` with `f=\\tfrac12(|M^L(\\cos\\phi,\\sin\\phi)|^2-1)`, and because\n`r^2/2\\sim\\text{Exp}(1)` the radial average of `\\min(1,e^{-\\Delta H})` is\n`1/(1+2f)` for `f>0` and 1 otherwise. The angle is integrated numerically.\n\n`\\varepsilon>0`.\n\n`L\\geq1`.\n\n`s>0`.\n\nParameters\n----------\nstep_size : float\n    Leapfrog step size\nnum_steps : int\n    Number of leapfrog steps\nsd : float\n    Target standard deviation\nangles : int, default 4096\n    Number of quadrature angles (at least 8).\n\nReturns\n-------\nfloat\n    The expected acceptance probability.\n\nRaises\n------\nValueError\n    for non-positive arguments."},
-    {"gaussian_importance_efficiency", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_327)), METH_VARARGS | METH_KEYWORDS, "gaussian_importance_efficiency(scale, dimension)\n--\n\nAsymptotic effective-sample-size fraction\n\n`N_{\\text{eff}}/N` of importance sampling\na `d`-dimensional Gaussian target with a Gaussian proposal of the same mean and\ncovariance scaled by `k^2`.\n\n`N_{\\text{eff}}/N\\to1/E_q[w^2]` for weights `w=p/q` normalised to mean 1. In one\ndimension `E_q[w^2]=\\int p^2/q=k^2/\\sqrt{2k^2-1}`, finite only for `k^2>1/2`, and the\ndimensions multiply, giving `\\bigl(\\sqrt{2k^2-1}/k^2\\bigr)^d`. It is 1 at `k=1` and\n0 (infinite weight variance) for `k\\le1/\\sqrt2`.\n\n`k>0`.\n\n`d\\ge1`.\n\nParameters\n----------\nscale : float\n    Proposal scale factor\ndimension : int\n    Dimension\n\nReturns\n-------\nfloat\n    The efficiency in [0, 1].\n\nRaises\n------\nValueError\n    for non-positive `scale` or `dimension`."},
-    {"rgb_to_gray", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_328)), METH_VARARGS | METH_KEYWORDS, "rgb_to_gray(r, g, b)\n--\n\nThe standard luma-weighted RGB -> grayscale conversion (ITU-R BT.601 coefficients,\nthe same weights Pillow's \"L\" conversion and most other libraries use).\n\nParameters\n----------\nr : int\ng : int\nb : int\n\nReturns\n-------\nint"},
-    {"rgb_to_hsv", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_329)), METH_VARARGS | METH_KEYWORDS, "rgb_to_hsv(r8, g8, b8)\n--\n\nParameters\n----------\nr8 : int\ng8 : int\nb8 : int\n\nReturns\n-------\nHSV"},
-    {"hsv_to_rgb", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_330)), METH_VARARGS | METH_KEYWORDS, "hsv_to_rgb(hsv)\n--\n\nParameters\n----------\nhsv : HSV\n\nReturns\n-------\nPixel"},
-    {"to_grayscale", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_331)), METH_VARARGS | METH_KEYWORDS, "to_grayscale(src)\n--\n\nA new image converted to Grayscale mode. Any existing alpha channel is dropped.\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
-    {"to_rgb", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_332)), METH_VARARGS | METH_KEYWORDS, "to_rgb(src)\n--\n\nA new image converted to RGB mode. Grayscale sources are expanded (r=g=b); any\nexisting alpha channel is dropped.\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
-    {"to_rgba", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_333)), METH_VARARGS | METH_KEYWORDS, "to_rgba(src)\n--\n\nA new RGBA image with the same colors as `src` and every pixel's alpha set to\n`src's` existing alpha (255 for modes with no alpha channel).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
-    {"split_channels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_334)), METH_VARARGS | METH_KEYWORDS, "split_channels(src)\n--\n\nSplits `src` into one Grayscale-mode Image per channel, in the source's own\nchannel order (so RGB -> {R, G, B}, RGBA -> {R, G, B, A}, etc.).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nlist[Image]"},
-    {"merge_channels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_335)), METH_VARARGS | METH_KEYWORDS, "merge_channels(planes)\n--\n\nThe inverse of split_channels(): combines Grayscale-mode `planes` (same width and\nheight, one plane per output channel, in channel order) into a single image of the\nmatching mode. Throws std::invalid_argument if the plane count isn't 1-4 or the\nplanes' dimensions disagree.\n\nParameters\n----------\nplanes : list[Image]\n\nReturns\n-------\nImage"},
-    {"dog_blobs", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_336)), METH_VARARGS | METH_KEYWORDS, "dog_blobs(img, num_scales=4, sigma0=1.6000000000000001, threshold=3.0)\n--\n\nDifference-of-Gaussians blob detection (the detector SIFT keypoints are built on,\nwithout the orientation/descriptor stages): builds `num_scales` + 1 Gaussian-\nblurred copies of `img` at geometrically-spaced sigma_i = `sigma0` * 2^(i /\nnum_scales), subtracts consecutive pairs to get `num_scales` DoG images, then keeps\nevery point that is a strict extremum (min or max) among its 26 neighbors in the\nresulting (x, y, scale) volume -- 8 in its own DoG layer plus 9 in each adjacent\nlayer -- and whose |response| exceeds `threshold`. A single octave only (no\nimage-halving between octaves like full SIFT) -- simpler, and sufficient for\ndetecting blobs across a single order-of-magnitude size range.\n\nParameters\n----------\nimg : Image\nnum_scales : int, default 4\nsigma0 : float, default 1.6000000000000001\nthreshold : float, default 3.0\n\nReturns\n-------\nlist[KeyPoint]"},
-    {"structure_tensor", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_337)), METH_VARARGS | METH_KEYWORDS, "structure_tensor(img, sigma)\n--\n\nThe Gaussian-smoothed second-moment (structure) tensor at every pixel: Sobel\ngradients Ix/Iy, their per-pixel outer product Ix^2/Iy^2/IxIy, then smoothed with a\nGaussian window of the given `sigma` -- the shared computation behind both Harris\nand Shi-Tomasi corner response, which differ only in how they combine these three\nfields into a single scalar score.\n\nParameters\n----------\nimg : Image\nsigma : float\n\nReturns\n-------\nStructureTensorField"},
-    {"extract_local_maxima", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_338)), METH_VARARGS | METH_KEYWORDS, "extract_local_maxima(response, width, height, threshold, nms_radius)\n--\n\nKeeps only the response-field entries that are a strict local maximum within a\n(2*radius+1)^2 window AND exceed `threshold`, as a sorted-by-descending-response\nCorner list -- the standard non-max-suppression + thresholding pass shared by every\nresponse-map-based corner detector.\n\nParameters\n----------\nresponse : list[float]\nwidth : int\nheight : int\nthreshold : float\nnms_radius : int\n\nReturns\n-------\nlist[Corner]"},
-    {"harris_corners", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_339)), METH_VARARGS | METH_KEYWORDS, "harris_corners(img, k=0.040000000000000001, sigma=1.0, threshold_ratio=0.01, nms_radius=3)\n--\n\nHarris corner detection: response = det(M) - k*trace(M)^2 of the structure tensor M\nat every pixel, thresholded at `threshold_ratio` * (the response map's own max, so\ncallers don't have to guess an absolute scale) and non-max-suppressed within a\n(2*nms_radius+1)^2 window. `k` is the classical Harris free parameter (0.04-0.06).\n\nParameters\n----------\nimg : Image\nk : float, default 0.040000000000000001\nsigma : float, default 1.0\nthreshold_ratio : float, default 0.01\nnms_radius : int, default 3\n\nReturns\n-------\nlist[Corner]"},
-    {"shi_tomasi_corners", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_340)), METH_VARARGS | METH_KEYWORDS, "shi_tomasi_corners(img, sigma=1.0, threshold_ratio=0.01, nms_radius=3)\n--\n\nShi-Tomasi (\"good features to track\") corner detection: response = the structure\ntensor's SMALLER eigenvalue at every pixel (a corner needs strong gradient variation\nin BOTH directions, so the weaker direction is the limiting factor) -- otherwise\nidentical thresholding/NMS pipeline to harris_corners().\n\nParameters\n----------\nimg : Image\nsigma : float, default 1.0\nthreshold_ratio : float, default 0.01\nnms_radius : int, default 3\n\nReturns\n-------\nlist[Corner]"},
-    {"fast_corners", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_341)), METH_VARARGS | METH_KEYWORDS, "fast_corners(img, threshold=20, min_contiguous=9)\n--\n\nFAST corner detection: a pixel is a corner if `min_contiguous` (out of 16) pixels on\nthe Bresenham circle of radius 3 around it are ALL brighter than center+ `threshold`\nor ALL darker than center- `threshold`. This is the direct O(16) full-circle test\n(no accelerated high-speed pre-rejection on pixels 1/5/9/13) -- simpler to verify\ncorrect, at the cost of the constant-factor speed FAST is normally chosen for.\nResponse is the found arc's mean absolute deviation from the center intensity.\n\nParameters\n----------\nimg : Image\nthreshold : int, default 20\nmin_contiguous : int, default 9\n\nReturns\n-------\nlist[Corner]"},
-    {"line_endpoints", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_342)), METH_VARARGS | METH_KEYWORDS, "line_endpoints(line, image_width, image_height, p1, p2)\n--\n\nThe two points where the infinite line `line` crosses the border of a `image_width`\nx `image_height` image, for drawing/visualization. Returns false (and\nleaves the output points unchanged) if the line doesn't intersect the image\nrectangle at all (only possible for a line entirely outside it).\n\nParameters\n----------\nline : HoughLine\nimage_width : int\nimage_height : int\np1 : tuple[int, int]\np2 : tuple[int, int]\n\nReturns\n-------\nbool"},
-    {"hough_lines", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_343)), METH_VARARGS | METH_KEYWORDS, "hough_lines(img, edge_threshold=128, min_votes=50, nms_radius=5)\n--\n\nStandard Hough line transform: every pixel of `img` whose grayscale luma is >= `edge_threshold`\nvotes, in a rho-theta accumulator (theta stepped every degree over\n[0, pi), rho stepped every pixel over the image's diagonal range), for every line\nthat could pass through it. Returns every accumulator cell with at least `min_votes`,\nnon-max-suppressed within a (2*nms_radius+1) rho-theta cell window so a\nsingle real line doesn't produce a cluster of near-duplicate near-identical results.\nIntended input is an edge map (e.g. image::sobel_edges()'s output), not a raw photo.\n\nParameters\n----------\nimg : Image\nedge_threshold : int, default 128\nmin_votes : int, default 50\nnms_radius : int, default 5\n\nReturns\n-------\nlist[HoughLine]"},
-    {"hough_circles", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_344)), METH_VARARGS | METH_KEYWORDS, "hough_circles(img, min_radius, max_radius, gradient_threshold=50.0, min_votes=20, nms_radius=10)\n--\n\nGradient-direction-guided Hough circle transform: for every edge pixel (Sobel\ngradient magnitude >= `gradient_threshold` on `img's` grayscale conversion), and\nfor every candidate radius in [`min_radius`, `max_radius`], votes for the two\ncandidate centers at that distance along the pixel's gradient line (handles both\nbright-disk-on-dark and dark-disk-on-bright edge polarity). Each radius gets an\nindependent 2D (cx, cy) accumulator and non-max suppression pass -- simpler to\nreason about than a combined 3D (cx, cy, r) accumulator, at the cost of not\nsuppressing near-duplicate detections across adjacent radii.\n\nParameters\n----------\nimg : Image\nmin_radius : int\nmax_radius : int\ngradient_threshold : float, default 50.0\nmin_votes : int, default 20\nnms_radius : int, default 10\n\nReturns\n-------\nlist[HoughCircle]"},
-    {"in_structuring_element", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_345)), METH_VARARGS | METH_KEYWORDS, "in_structuring_element(se, dx, dy, radius)\n--\n\nParameters\n----------\nse : StructuringElement\ndx : int\ndy : int\nradius : int\n\nReturns\n-------\nbool"},
-    {"is_foreground", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_346)), METH_VARARGS | METH_KEYWORDS, "is_foreground(img, x, y)\n--\n\nParameters\n----------\nimg : Image\nx : int\ny : int\n\nReturns\n-------\nbool"},
-    {"erode", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_347)), METH_VARARGS | METH_KEYWORDS, "erode(img, se=0, radius=1)\n--\n\nBinary erosion: a pixel stays foreground (luma >= 128, matching image::threshold()'s\nconvention) only if EVERY pixel within the structuring element centered on it is\nalso foreground -- shrinks foreground regions and removes thin protrusions. Returns\na Grayscale image with 0/255 values. Pixels outside the image count as background.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
-    {"dilate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_348)), METH_VARARGS | METH_KEYWORDS, "dilate(img, se=0, radius=1)\n--\n\nBinary dilation: a pixel becomes foreground if ANY pixel within the structuring\nelement centered on it is foreground -- grows foreground regions and fills small\ngaps. Returns a Grayscale image with 0/255 values.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
-    {"morphological_open", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_349)), METH_VARARGS | METH_KEYWORDS, "morphological_open(img, se=0, radius=1)\n--\n\nMorphological opening (erode then dilate): removes small foreground specks and thin\nprotrusions while leaving the size of larger regions roughly unchanged.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
-    {"morphological_close", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_350)), METH_VARARGS | METH_KEYWORDS, "morphological_close(img, se=0, radius=1)\n--\n\nMorphological closing (dilate then erode): fills small holes and gaps in foreground\nregions while leaving their overall size roughly unchanged.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
-    {"lucas_kanade_optical_flow", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_351)), METH_VARARGS | METH_KEYWORDS, "lucas_kanade_optical_flow(prev, next, points, window_radius=7)\n--\n\nSparse Lucas-Kanade optical flow: for each of `points`, solves the classical 2x2\nwindowed least-squares system (built from Sobel spatial gradients Ix/Iy on `prev`\nand the temporal gradient It = next - prev, both accumulated over a\n(2*window_radius+1)^2 window) for the local translation (dx, dy) that best explains\nthe window's brightness change under the standard optical-flow brightness-constancy\nassumption. Single-level (not the pyramidal coarse-to-fine extension real\nimplementations use for large motions) -- correctly handles motions up to roughly\n`window_radius` pixels, which is this module's documented scope tradeoff; use\ngaussian_pyramid() externally and call this once per level if larger motions matter.\n\nParameters\n----------\nprev : Image\nnext : Image\npoints : list[tuple[int, int]]\nwindow_radius : int, default 7\n\nReturns\n-------\nlist[FlowVector]"},
-    {"box_kernel", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_352)), METH_VARARGS | METH_KEYWORDS, "box_kernel(size)\n--\n\nA normalized (sums to 1) box blur kernel of the given odd size.\n\nParameters\n----------\nsize : int\n\nReturns\n-------\nlist[float]"},
-    {"gaussian_kernel", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_353)), METH_VARARGS | METH_KEYWORDS, "gaussian_kernel(sigma)\n--\n\nA normalized 2D Gaussian kernel with standard deviation `sigma`; the kernel radius\nis chosen as ceil(3*sigma) (covers >99.7% of the distribution's mass), size = 2*radius+1.\n\nParameters\n----------\nsigma : float\n\nReturns\n-------\nlist[float]"},
-    {"convolve", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_354)), METH_VARARGS | METH_KEYWORDS, "convolve(src, kernel)\n--\n\nApplies a square convolution `kernel` to every channel of `src` (alpha included),\nclamping accesses at the border (edge-replicate padding, avoiding any darkening\nartifact a zero-padded border would introduce). `kernel's` side length must be odd.\n\nParameters\n----------\nsrc : Image\nkernel : list[float]\n\nReturns\n-------\nImage"},
-    {"box_blur", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_355)), METH_VARARGS | METH_KEYWORDS, "box_blur(src, radius)\n--\n\nParameters\n----------\nsrc : Image\nradius : int\n\nReturns\n-------\nImage"},
-    {"gaussian_blur", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_356)), METH_VARARGS | METH_KEYWORDS, "gaussian_blur(src, sigma)\n--\n\nParameters\n----------\nsrc : Image\nsigma : float\n\nReturns\n-------\nImage"},
-    {"sharpen", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_357)), METH_VARARGS | METH_KEYWORDS, "sharpen(src, amount=1.0)\n--\n\nSharpens `src` via an unsharp-mask kernel: the center weight grows (and the\nneighbor weights, already negative, grow more negative) as `amount` increases past\nits neutral value of 0 (0 = no change).\n\nParameters\n----------\nsrc : Image\namount : float, default 1.0\n\nReturns\n-------\nImage"},
-    {"sobel_edges", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_358)), METH_VARARGS | METH_KEYWORDS, "sobel_edges(src)\n--\n\nSobel gradient-magnitude edge detection: converts to grayscale first, then computes\nthe horizontal and vertical Sobel gradients at every pixel and returns their\nEuclidean magnitude (clamped to [0, 255]) as a new Grayscale image.\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
-    {"adjust_brightness", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_359)), METH_VARARGS | METH_KEYWORDS, "adjust_brightness(src, delta)\n--\n\nAdds `delta` to every color channel (alpha untouched), clamped to [0, 255].\nNegative `delta` darkens, positive brightens.\n\nParameters\n----------\nsrc : Image\ndelta : int\n\nReturns\n-------\nImage"},
-    {"adjust_contrast", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_360)), METH_VARARGS | METH_KEYWORDS, "adjust_contrast(src, factor)\n--\n\nScales every color channel's distance from mid-gray (128) by `factor` (alpha\nuntouched), clamped to [0, 255]. factor=1 is a no-op; factor=0 collapses to solid\ngray; factor>1 increases contrast.\n\nParameters\n----------\nsrc : Image\nfactor : float\n\nReturns\n-------\nImage"},
-    {"threshold", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_361)), METH_VARARGS | METH_KEYWORDS, "threshold(src, level)\n--\n\nA binary (black/white) Grayscale image: pixels whose luma (rgb_to_gray) is >=\n`level` become 255 (white), everything else becomes 0 (black).\n\nParameters\n----------\nsrc : Image\nlevel : int\n\nReturns\n-------\nImage"},
-    {"lerp_byte", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_362)), METH_VARARGS | METH_KEYWORDS, "lerp_byte(a, b, t)\n--\n\nParameters\n----------\na : int\nb : int\nt : float\n\nReturns\n-------\nint"},
-    {"bilinear_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_363)), METH_VARARGS | METH_KEYWORDS, "bilinear_sample(src, x, y)\n--\n\nParameters\n----------\nsrc : Image\nx : float\ny : float\n\nReturns\n-------\nPixel"},
-    {"resize", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_364)), METH_VARARGS | METH_KEYWORDS, "resize(src, new_width, new_height, filter=1)\n--\n\nA new image of size `new_width` x `new_height`, resampled from `src`. Nearest\nmaps each destination pixel to its closest source pixel (blocky, but exact for\ninteger scale factors); Bilinear interpolates the four surrounding source pixels\n(smoother, the usual default for photographic content).\n\nParameters\n----------\nsrc : Image\nnew_width : int\nnew_height : int\nfilter : ResampleFilter, default ResampleFilter.Bilinear\n\nReturns\n-------\nImage"},
-    {"crop", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_365)), METH_VARARGS | METH_KEYWORDS, "crop(src, x, y, width, height)\n--\n\nThe sub-image [x, x+width) x [y, y+height) of `src`. Throws std::out_of_range if\nthe requested rectangle isn't fully contained in `src`.\n\nParameters\n----------\nsrc : Image\nx : int\ny : int\nwidth : int\nheight : int\n\nReturns\n-------\nImage"},
-    {"flip_horizontal", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_366)), METH_VARARGS | METH_KEYWORDS, "flip_horizontal(src)\n--\n\nA new image with every row reversed left-to-right (mirror image).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
-    {"flip_vertical", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_367)), METH_VARARGS | METH_KEYWORDS, "flip_vertical(src)\n--\n\nA new image with every column reversed top-to-bottom (upside down).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
-    {"rotate90", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_368)), METH_VARARGS | METH_KEYWORDS, "rotate90(src, degrees)\n--\n\nA new image rotated clockwise by exactly 90, 180, or 270 degrees (any other value\nthrows std::invalid_argument -- use rotate() for arbitrary angles). 90/270 swap\nwidth and height; 180 keeps them.\n\nParameters\n----------\nsrc : Image\ndegrees : int\n\nReturns\n-------\nImage"},
-    {"rotate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_369)), METH_VARARGS | METH_KEYWORDS, "rotate(src, degrees, fill_color=...)\n--\n\nA new image rotated clockwise by an arbitrary angle (in degrees) about its center,\nvia inverse-mapping + bilinear resampling. The output canvas is exactly large enough\nto contain the fully-rotated source (like Pillow's expand=True), and pixels sourced\nfrom outside the original image are filled with `fill_color`.\n\nParameters\n----------\nsrc : Image\ndegrees : float\nfill_color : Pixel, optional\n\nReturns\n-------\nImage"},
-    {"gaussian_pyramid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_370)), METH_VARARGS | METH_KEYWORDS, "gaussian_pyramid(img, levels, sigma=1.0)\n--\n\nThe classical Gaussian pyramid: level 0 is `img` itself; each subsequent level is\nthe previous level Gaussian-blurred (sigma = `sigma`) then downsampled by 2x\n(bilinear resize) -- a coarse-to-fine multi-resolution representation used\nthroughout this module (e.g. as the natural foundation for a pyramidal optical-flow\nextension, though lucas_kanade_optical_flow() itself stays single-level). Stops\nearly (producing fewer than `levels` images) if a level's dimensions would shrink\nbelow 1x1. Throws std::invalid_argument for levels < 1.\n\nParameters\n----------\nimg : Image\nlevels : int\nsigma : float, default 1.0\n\nReturns\n-------\nlist[Image]"},
-    {"signed_difference_image", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_371)), METH_VARARGS | METH_KEYWORDS, "signed_difference_image(cur, upsampled)\n--\n\nPer-channel signed difference (cur - upsampled), re-centered at 128 and clamped to\n[0, 255] so it stores in an ordinary Image -- the standard way to make a Laplacian\npyramid level (which is naturally signed) visualizable/storable without introducing\na separate signed-pixel image type just for this.\n\nParameters\n----------\ncur : Image\nupsampled : Image\n\nReturns\n-------\nImage"},
-    {"laplacian_pyramid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_372)), METH_VARARGS | METH_KEYWORDS, "laplacian_pyramid(img, levels, sigma=1.0)\n--\n\nThe Laplacian pyramid: for every level except the last, level_i = (Gaussian level i)\nminus (Gaussian level i+1 upsampled back to level i's size) -- the detail lost by\nblurring+downsampling at that scale, re-centered at 128 (see\ndetail::signed_difference_image()) so it stores as an ordinary image; the final\nlevel is the smallest Gaussian level kept as-is (the residual low-frequency image\nthe whole pyramid was built from). Reconstructing the original from a Laplacian\npyramid is the classical use (progressively add each un-recentered level back onto\nthe upsampled reconstruction-so-far) but isn't implemented here -- this module only\nneeded the decomposition direction.\n\nParameters\n----------\nimg : Image\nlevels : int\nsigma : float, default 1.0\n\nReturns\n-------\nlist[Image]"},
-    {"connected_components", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_373)), METH_VARARGS | METH_KEYWORDS, "connected_components(img, eight_connected=True)\n--\n\nLabels every foreground (luma >= 128) connected region of `img` with a distinct\npositive integer via flood fill (simple breadth-first flood fill per unvisited\nforeground pixel, rather than the classical two-pass union-find labeling algorithm\n-- same asymptotic complexity, much easier to verify correct, matching this module's\nestablished simplicity-over-cleverness bias). `eight_connected` selects 8-\nneighborhood (diagonals count) vs. 4-neighborhood (orthogonal only) connectivity.\n\nParameters\n----------\nimg : Image\neight_connected : bool, default True\n\nReturns\n-------\nLabelMap"},
-    {"otsu_threshold", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_374)), METH_VARARGS | METH_KEYWORDS, "otsu_threshold(img)\n--\n\nOtsu's method: the grayscale threshold (0-255) that maximizes the between-class\nvariance of the pixels it would split into \"below\" and \"at-or-above\" groups --\nthe standard automatic threshold selection when a fixed threshold isn't known in\nadvance. Pairs directly with image::threshold(img, otsu_threshold(img)).\n\nParameters\n----------\nimg : Image\n\nReturns\n-------\nint"},
-    {"kmeans_segment", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_375)), METH_VARARGS | METH_KEYWORDS, "kmeans_segment(img, k, max_iterations=20, seed=42)\n--\n\nK-means color segmentation: clusters every pixel of `img` by its RGB value into `k`\nclusters (Lloyd's algorithm, deterministic fixed-seed initialization by sampling k\ndistinct pixels) and returns a new RGB image where every pixel is replaced by its\nassigned cluster's mean color. Throws std::invalid_argument if `k` exceeds the\nnumber of distinct pixels available to seed from.\n\nParameters\n----------\nimg : Image\nk : int\nmax_iterations : int, default 20\nseed : int, default 42\n\nReturns\n-------\nImage"},
-    {"data_home", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_376)), METH_VARARGS | METH_KEYWORDS, "data_home()\n--\n\nThe cache root where downloaded datasets are stored.\n\nThe first of: `$DATAMUNGE_DATA_DIR`; `$XDG_CACHE_HOME/datamunge/datasets`;\n`$HOME/.cache/datamunge/datasets`; on Windows `%LOCALAPPDATA%/datamunge/datasets`;\notherwise `build/datasets` relative to the working directory. Nothing is created.\n\nReturns\n-------\nstr\n    The directory path (it may not exist yet).\n\nSee Also\n--------\nfetch()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\", dm::datasets::data_home());   // e.g. /home/me/.cache/datamunge/datasets"},
-    {"downloadable", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_377)), METH_VARARGS | METH_KEYWORDS, "downloadable()\n--\n\nThe names fetch() accepts, sorted: \"california_housing\", \"cifar10\", \"cifar100\",\n\"diamonds\", \"fashion_mnist\", \"karate_club\", \"mnist\", \"rebot_devarm\", \"sudoku\".\n\nReturns\n-------\nlist[str]\n\nExamples\n--------\n.. code-block:: cpp\n\n    for (const auto& name : dm::datasets::downloadable()) std::print(\"{}\\n\", name);"},
-    {"fetch", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_378)), METH_VARARGS | METH_KEYWORDS, "fetch(name, directory=\"\")\n--\n\nMakes sure a downloadable dataset is on disk and returns where it is.\n\nFor the tabular datasets (\"diamonds\", \"california_housing\") this is the CSV file. For the\nimage datasets it is a directory: \"mnist\" and \"fashion_mnist\" hold the four uncompressed\nIDX files (`train-images-idx3-ubyte`, ...); \"cifar10\" holds `data_batch_1..5.bin` and\n`test_batch.bin`; \"cifar100\" holds `train.bin` and `test.bin` (the binary versions);\n\"sudoku\" holds Norvig's `easy50.txt`, `top95.txt` and `hardest.txt`.\n\"karate_club\" holds the970-byte original ZIP, GML topology and source README;\nevery cached archive/member is checksum-verified. karate_club() reads34nodes/78edges.\n\"rebot_devarm\" holds 38 pinned Seeed DevArm CAD/URDF/STL files and the\nCERN-OHL-W-2.0 source license in their upstream relative directory layout.\nDevArm verifies the size and SHA-256 of every cached file on every call;\nchanged files throw without replacement. Missing files are staged and verified\nbefore publication. It uses the same offline/mirror/cache controls, and works\nwithout the optional native data-preparation dependencies. Hashing uses memory\nproportional to the largest source file (about 35 MB).\nApproximate download sizes: diamonds 2.7 MB, california_housing 1.4 MB, MNIST 11 MB,\nFashion-MNIST 30 MB, CIFAR-10 163 MB, CIFAR-100 161 MB, sudoku 14 KB, DevArm 56 MB.\n\nParameters\n----------\nname : str\n    One of downloadable().\ndirectory : str, default \"\"\n    Where the files live; empty means `data_home() + \"/\" + name`. Files\n    already present there are used as they are, except DevArm and karate_club's verified files.\n\nReturns\n-------\nstr\n    The local path of the CSV file or the dataset directory.\n\nRaises\n------\nValueError\n    for an unknown name.\nRuntimeError\n    `std::runtime_error`: if files are missing and downloading is disabled or fails, or\n    a download does not match its checksum.\n\nSee Also\n--------\ndata_home()\ndownloadable()\ndownload_file()\nkarate_club()\n\nReferences\n----------\n- Seeed reBot-DevArm source: https://github.com/Seeed-Projects/reBot-DevArm\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto housing = dm::datasets::read_csv(dm::datasets::fetch(\"california_housing\"));\n\nFor a complete CAD asset tree, use `dm::datasets::fetch(\"rebot_devarm\")`."},
-    {"download_file", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_379)), METH_VARARGS | METH_KEYWORDS, "download_file(url, destination, md5=\"\")\n--\n\nDownloads `url` to `destination` with curl, unless the destination already exists.\n\nThe file is downloaded into a temporary directory next to `destination`, checked, and only\nthen renamed into place. Parent directories are created as needed. `DATAMUNGE_DATA_OFFLINE`\nis honored; `DATAMUNGE_DATA_MIRROR` is not (fetch() applies it).\n\nParameters\n----------\nurl : str\n    An `https://`, `http://` or `file://` URL.\ndestination : str\n    The final file path.\nmd5 : str, default \"\"\n    Expected lowercase hex MD5 of the downloaded bytes; empty skips the check.\n\nRaises\n------\nRuntimeError\n    `std::runtime_error`: if downloading is disabled or fails, or the checksum differs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::datasets::download_file(\"https://example.org/data.csv\", \"/tmp/data.csv\");"},
-    {"make_uniform_mesh1d", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_380)), METH_VARARGS | METH_KEYWORDS, "make_uniform_mesh1d(a, b, num_elements)\n--\n\nBuilds a uniform mesh of `num_elements` equal-length elements on [a, b].\nThrows std::invalid_argument if num_elements is 0 or b <= a.\n\nParameters\n----------\na : float\nb : float\nnum_elements : int\n\nReturns\n-------\nMesh1D"},
-    {"squared_distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_381)), METH_VARARGS | METH_KEYWORDS, "squared_distance(a, b)\n--\n\nEvaluate squared Euclidean distance using the original double arithmetic.\nNo finite/range validation. Differences, products and sum can overflow,\nunderflow or lose low bits; NaNs propagate according to floating arithmetic.\n\nParameters\n----------\na : Point2D\n    First point.\nb : Point2D\n    Second point.\n\nReturns\n-------\nfloat\n    Rounded squared distance, possibly infinity/NaN or underflowed zero.\n\nSee Also\n--------\ndistance()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::squared_distance({0,0},{3,4}); // 25"},
-    {"distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_382)), METH_VARARGS | METH_KEYWORDS, "distance(a, b)\n--\n\nReturn sqrt(squared_distance(a,b)) with its original range limitations.\nA finite mathematical distance may overflow through the squared intermediate;\nthis convenience primitive performs no checked hypot or input validation.\n\nParameters\n----------\na : Point2D\n    First point.\nb : Point2D\n    Second point.\n\nReturns\n-------\nfloat\n    Rounded square root of the double-valued squared distance.\n\nSee Also\n--------\nsquared_distance()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::distance({0,0},{3,4}); // 5"},
-    {"cross", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_383)), METH_VARARGS | METH_KEYWORDS, "cross(a, b, c)\n--\n\nEvaluate the original double determinant (b-a) cross (c-a).\nA positive exact determinant means counterclockwise, but this approximation\ncan cancel, overflow or underflow and its returned sign is not certified.\nNo tolerance or finite validation is applied. orientation_sign() supplies an\nexact sign for finite stored binary64 points; this primitive remains unchanged.\n\nParameters\n----------\na : Point2D\n    First point.\nb : Point2D\n    Second point.\nc : Point2D\n    Third point.\n\nReturns\n-------\nfloat\n    Rounded double determinant, possibly infinity/NaN or a misleading zero.\n\nSee Also\n--------\norientation_sign()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::cross({0,0},{1,0},{0,1}); // 1"},
-    {"delaunay_triangulation", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_384)), METH_VARARGS | METH_KEYWORDS, "delaunay_triangulation(points)\n--\n\nConstruct a complete unconstrained Delaunay triangulation with exact signs.\nRetains the original one-vector signature and Triangle layout. Finite coordinate\nvalidation precedes even trivial results. Duplicates coalesce to earliest ids;\ncollinear/fewer-than-three distinct sites return no faces. Uses Bowyer-Watson\ncavity replacement with symbolic hull ghosts, avoiding any finite super-triangle\nwhose proximity could remove valid narrow faces. All orientation/incircle signs\nare exact for finite stored binary64, including subnormals/extreme scales.\nCocircular ties retain existing faces under the ordering in DelaunayTrace.\nFaces are strictly CCW, contain no ghosts and reference original ids. Finite\noutput order is canonical as documented on DelaunayTrace. No boundary constraints,\nholes, Steiner refinement or minimum-angle guarantee is supplied. Input unchanged;\nO(n log(n+1)+u^2 log(u+1)) worst-case work for n records/u distinct sites with\nordered cavity maps and full live scans; O(n+u) working/output storage, no shared\nstate or optional resource caps. Exact-predicate cost is bounded per binary64 query.\n\nParameters\n----------\npoints : list[Point2D]\n    Borrowed finite planar sites, possibly empty/duplicate/collinear.\n\nReturns\n-------\nlist[Triangle]\n    Owned complete finite mesh of the distinct sites' convex hull, or no faces for collinearity.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate, even on short input.\nValueError\n    Counter arithmetic or container capacity exceeded.\nRuntimeError\n    `std::logic_error`: Internal cavity topology invariant fails; no partial mesh returned.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\ndelaunay_trace()\nincircle_sign()\n\nReferences\n----------\n- A. Bowyer (1981), Computing Dirichlet tessellations, Computer Journal 24(2),162–166, doi:10.1093/comjnl/24.2.162.\n- D. F. Watson (1981), Computing the n-dimensional Delaunay tessellation with application to Voronoi polytopes, Computer Journal 24(2),167–172, doi:10.1093/comjnl/24.2.167. This variant uses symbolic boundary faces, exact decoded-dyadic signs, earliest duplicate identities and ordered cavity edges.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::delaunay_triangulation({{0,0},{1,0},{.5,.000001}}).size()); // 1"},
-    {"delaunay_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_385)), METH_VARARGS | METH_KEYWORDS, "delaunay_trace(points, max_points=1000000, max_tests=10000000, max_entries=1000000)\n--\n\nCapture actual symbolic-boundary cavity transitions from the same solver.\nNo replay. Full finite validation precedes the original-record cap and all\nallocation. max_tests bounds cumulative incircle plus hull-side calls, checked\nbefore each complete live-face scan. Trace entries charge one per insertion\nplus removed faces, boundary edges and added faces, including ghosts, checked\nbefore retaining the event. Points/maps/final output and temporary cavities are\nexcluded from that entry count; caps do not bound bytes or wall time. Zero\ndisables only an optional cap. O(sum cavity/event sizes) additional history,\nat worst O(u^2), beyond the ordinary solver. Failure returns no partial result.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original coordinates, unchanged.\nmax_points : int, default 1000000\n    Complete original-record cap, default 1000000; zero disables.\nmax_tests : int, default 10000000\n    Cumulative complete-scan conflict cap, default 10000000; zero disables.\nmax_entries : int, default 1000000\n    Cumulative event-entry cap, default 1000000; zero disables.\n\nReturns\n-------\nDelaunayTrace\n    Owned points, original-id maps, finite mesh, actual events and work.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate.\nValueError\n    Optional cap, count arithmetic or container capacity exceeded.\nRuntimeError\n    `std::logic_error`: Internal cavity invariant fails.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\nDelaunayTrace\ndelaunay_triangulation()\n\nReferences\n----------\n- Bowyer (1981), doi:10.1093/comjnl/24.2.162; Watson (1981), doi:10.1093/comjnl/24.2.167; records the symbolic-boundary variant rather than a geometric replay.\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::geometry::delaunay_trace({{0,0},{4,0},{4,4},{0,4},{2,2}},5,10);\n    std::print(\"{} {}\\n\",t.triangles.size(),t.work.incircle_tests+t.work.hull_side_tests); // 4 10"},
-    {"delaunay_analyze", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_386)), METH_VARARGS | METH_KEYWORDS, "delaunay_analyze(points, triangles, max_tests=1000000)\n--\n\nMeasure a supplied mesh and test every nonvertex site against every circle.\nPerforms the structural checks on DelaunayAnalysis first. The complete prospective\ncircle count faces*(unique_sites-3) is checked before circle queries; zero cap\ndisables only that limit. O(n log(n+1)+f log(f+1)+fu) work and O(n+f) storage;\nminimum angles are floating diagnostics and are not certified bounds. This is a\nlocal property analysis, not a global embedding/coverage certificate.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original sites, unchanged.\ntriangles : list[Triangle]\n    Finite CCW faces with valid original indices, unchanged.\nmax_tests : int, default 1000000\n    Complete exact-circle query cap, default 1000000; zero disables.\n\nReturns\n-------\nDelaunayAnalysis\n    Owned scalar topology, actual query/violation counts and approximate angle.\n\nRaises\n------\nValueError\n    Nonfinite coordinates, bad/degenerate/non-CCW/duplicate faces or nonmanifold edges.\nValueError\n    Circle-count arithmetic or optional cap exceeded.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\nDelaunayAnalysis\ndelaunay_triangulation()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::vector<dm::geometry::Point2D> p{{0,0},{1,0},{1,1},{0,1}};\n    const auto a=dm::geometry::delaunay_analyze(p,dm::geometry::delaunay_triangulation(p));\n    std::print(\"{} {} {}\\n\",a.edges,a.boundary_edges,a.circle_tests); // 5 4 2"},
-    {"delaunay_uniform_cloud", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_387)), METH_VARARGS | METH_KEYWORDS, "delaunay_uniform_cloud(count, seed=20250728, extent=10.0, max_points=1000000)\n--\n\nGenerate the report's seeded uniform square-cloud control in the core.\nUses mt19937(seed) and uniform_real_distribution<double>(0,extent), x then y\nfor each point. Same-library runs reproduce the original report's seed20250728\nand 30-site square when defaults are used. Standard distribution algorithms\nneed not match across C++ libraries, so the seed is not a universal byte fixture.\nCoincident draws are allowed and later triangulation deduplicates them.\nO(count) work/storage, owned output, no global RNG or shared mutation.\n\nParameters\n----------\ncount : int\n    Number of original generated records, zero allowed.\nseed : int, default 20250728\n    mt19937 seed, default 20250728.\nextent : float, default 10.0\n    Positive finite square extent, default 10; checked even for count zero.\nmax_points : int, default 1000000\n    Optional complete output-record cap, default 1000000; zero disables.\n\nReturns\n-------\nlist[Point2D]\n    Owned generated points in [0,extent) on each axis.\n\nRaises\n------\nValueError\n    Nonpositive or nonfinite extent.\nValueError\n    Optional count cap or container capacity exceeded before allocation.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\ndelaunay_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::delaunay_uniform_cloud(30).size()); // 30"},
-    {"make_rectangular_mesh2d", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_388)), METH_VARARGS | METH_KEYWORDS, "make_rectangular_mesh2d(x0, y0, x1, y1, nx, ny)\n--\n\nBuilds a structured rectangular mesh on [x0, x1] x [y0, y1]: nx * ny grid cells,\neach split into two counterclockwise triangles, for a total of nx*ny*2 triangles and\n(nx+1)*(ny+1) nodes, ordered row-major (x fastest, then y).\nThrows std::invalid_argument if nx or ny is 0, or if x1 <= x0 or y1 <= y0.\n\nParameters\n----------\nx0 : float\ny0 : float\nx1 : float\ny1 : float\nnx : int\nny : int\n\nReturns\n-------\nMesh2D"},
-    {"make_mesh2d_from_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_389)), METH_VARARGS | METH_KEYWORDS, "make_mesh2d_from_points(points)\n--\n\nBuilds a mesh over the convex hull of an arbitrary point cloud via Delaunay\ntriangulation (datamunge::geometry::delaunay_triangulation) -- useful for\nunstructured domains a structured grid does not fit.\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nMesh2D"},
-    {"boundary_nodes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_390)), METH_VARARGS | METH_KEYWORDS, "boundary_nodes(mesh)\n--\n\nNode indices lying on the mesh's outer boundary: every node incident to a boundary\nedge (an edge belonging to exactly one triangle). Works generically for both a\nstructured rectangular mesh (the domain's four sides) and an unstructured Delaunay\nmesh (the convex hull), returned in ascending order with no duplicates.\n\nParameters\n----------\nmesh : Mesh2D\n\nReturns\n-------\nlist[int]"},
-    {"bounding_box", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_391)), METH_VARARGS | METH_KEYWORDS, "bounding_box(points)\n--\n\nThe axis-aligned bounding box of `points`. Throws std::invalid_argument for an\nempty point set.\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nBoundingBox"},
-    {"closest_pair", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_392)), METH_VARARGS | METH_KEYWORDS, "closest_pair(points)\n--\n\nReturn the closest point copies and finite-double distance using the checked all-pairs kernel.\nValidates at least two finite points, visits every original i<j pair and compares\nwidened hypot distances. Equal rounded distances keep the lexicographically\nfirst index pair. Duplicates are valid distinct records and can yield zero.\nNo early stop, sorting or spatial pruning; O(n^2) work and O(1) auxiliary storage.\nNo input mutation/shared state. Widened comparison can change former false\nzero/infinite results and last-bit ties; it is not an exact-real predicate.\nThe old call/result layout remains; indexed/traced variants retain input ids.\n\nParameters\n----------\npoints : list[Point2D]\n    Borrowed original finite planar coordinates, length at least two.\n\nReturns\n-------\nClosestPairResult\n    Owned selected point copies and checked finite-double measured distance.\n\nRaises\n------\nValueError\n    If point count is too small or any coordinate is nonfinite.\nValueError\n    If complete pair count cannot fit size_t.\nOverflowError\n    If arithmetic/counters or the selected legacy distance cannot fit.\n\nSee Also\n--------\nclosest_pair_indexed()\nclosest_pair_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::geometry::closest_pair({{0,0},{3,4},{0,1}});\n    std::print(\"{}\\n\",r.distance); // 1"},
-    {"convex_hull", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_393)), METH_VARARGS | METH_KEYWORDS, "convex_hull(points)\n--\n\nCompute Andrew's strict monotone-chain hull using exact binary64 orientation signs.\nValidates all coordinates before internal indexed copies or sorting; the\noriginal by-value argument copy occurs at the call boundary. Exact coordinate\nequality removes duplicates (including signed zero); the earliest matching\noriginal record supplies its representation. Returns lexicographic-minimum\nfirst, counterclockwise, no repeated endpoint and no collinear edge interiors.\nEmpty/singleton/two-point/collinear outputs follow ConvexHullAnalysis. O(n log n)\ncomparisons plus O(n) bounded exact-sign tests, O(n) scratch/output, no global\nstate. The legacy by-value signature is retained and has no optional caps.\nOther geometry routines that use cross() retain their own floating contracts.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite planar records, copied by value as in the original API.\n\nReturns\n-------\nlist[Point2D]\n    Owned strict hull of the represented coordinates.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate.\nValueError\n    Work/container size exhaustion.\n\nSee Also\n--------\nconvex_hull_analyze()\nconvex_hull_trace()\norientation_sign()\n\nReferences\n----------\n- A. M. Andrew (1979), Another efficient algorithm for convex hulls in two\n  dimensions, https://doi.org/10.1016/0020-0190(79)90072-3 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto h=dm::geometry::convex_hull({{0,0},{2,0},{2,2},{0,2},{1,1}});\n    std::cout << h.size(); // 4"},
-    {"convex_hull_analyze", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_394)), METH_VARARGS | METH_KEYWORDS, "convex_hull_analyze(points, options=...)\n--\n\nExecute the same exact-sign hull kernel with identities and actual work.\nSame ordering, degeneracy and complexity contract as convex_hull(). Full finite\nvalidation precedes the complete max_points cap and scratch allocation. No\nevents or completed-chain snapshots are retained; event cap is ignored.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original records; not mutated.\noptions : ConvexHullOptions, optional\n    Complete original-record cap, zero unlimited; defaults one million.\n\nReturns\n-------\nConvexHullAnalysis\n    Owned hull, earliest original indices and actual counters.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nValueError\n    Complete point cap or work/container exhaustion.\n\nSee Also\n--------\nconvex_hull()\nConvexHullOptions\n\nReferences\n----------\n- Andrew (1979), https://doi.org/10.1016/0020-0190(79)90072-3 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto a=dm::geometry::convex_hull_analyze({{0,0},{1,0},{2,0}});\n    std::cout << a.hull.size() << ' ' << a.work.distinct_points; // 2 3"},
-    {"convex_hull_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_395)), METH_VARARGS | METH_KEYWORDS, "convex_hull_trace(points, options=...)\n--\n\nCapture the hull kernel's actual stack events without replay or quadratic snapshots.\nSame computation/work as analyze, plus O(n) owned sorted records, compact\ntest/pop/push edits and completed lower/upper chains. Positive max_events is\nchecked online on actual records, including pushes; zero disables the cap.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original records; not mutated.\noptions : ConvexHullOptions, optional\n    Complete point and actual event caps.\n\nReturns\n-------\nConvexHullTrace\n    Owned actual sorted coordinates, identities, work and scan edits.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nValueError\n    Point/event cap or work/container exhaustion.\n\nSee Also\n--------\nconvex_hull_analyze()\nHullEvent\n\nReferences\n----------\n- Andrew (1979), https://doi.org/10.1016/0020-0190(79)90072-3 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::geometry::convex_hull_trace({{0,0},{1,0}});\n    std::cout << t.events.size(); // 4"},
-    {"sample_gaussian_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_396)), METH_VARARGS | METH_KEYWORDS, "sample_gaussian_points(count=40, seed=20240728, max_points=1000000)\n--\n\nDraw unsnapped independent standard-normal x,y pairs with a local 32-bit MT stream.\nReproduces the original hull report's mt19937/normal_distribution call order,\nincluding its cached normal variate. Distribution mappings can differ between\nstandard libraries; a seed alone does not promise portable coordinate bits.\nComplete count cap precedes allocation. Empty count is valid. O(count) expected\nwork/storage; no global RNG or mutation. Finite draws are checked before return.\n\nParameters\n----------\ncount : int, default 40\n    Number of points, default forty.\nseed : int, default 20240728\n    Local mt19937 seed, default 20240728.\nmax_points : int, default 1000000\n    Complete draw cap, default one million; zero unlimited.\n\nReturns\n-------\nlist[Point2D]\n    Owned unsnapped normal point cloud.\n\nRaises\n------\nValueError\n    Complete draw cap/container exhaustion.\nOverflowError\n    A generated coordinate is nonfinite.\n\nSee Also\n--------\nconvex_hull()\nrandom_point_cloud()\n\nReferences\n----------\n- C++ normal_distribution specification: https://eel.is/c++draft/rand.dist.norm.normal .\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::sample_gaussian_points(40,20240728).size(); // 40"},
-    {"terrain_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_397)), METH_VARARGS | METH_KEYWORDS, "terrain_colors(n)\n--\n\n`n` colours from green through yellow and brown to near-white, as R's `terrain.colors(n)`.\n\nParameters\n----------\nn : int\n    Number of colours (at least 1).\n\nReturns\n-------\nlist[RGB]\n    The palette, low to high.\n\nRaises\n------\nValueError\n    If `n` is 0."},
-    {"diverging_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_398)), METH_VARARGS | METH_KEYWORDS, "diverging_colors(n)\n--\n\n`n` colours from dark blue through white to dark red, a diverging palette for signed\nvalues such as correlations (ColorBrewer's RdBu, reversed so that low is blue).\n\nInterpolates linearly between the seven RdBu anchor colours; an odd `n` puts pure\nnear-white (247, 247, 247) in the middle, so with `z_min = -z_max` in RPlot::image() zero\nmaps to white.\n\nParameters\n----------\nn : int\n    Number of colours (at least 1; 1 gives the white midpoint).\n\nReturns\n-------\nlist[RGB]\n    The palette, low (blue) to high (red).\n\nRaises\n------\nValueError\n    If `n` is 0.\n\nSee Also\n--------\nterrain_colors()\nRPlot::image()\n\nReferences\n----------\n- C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto pal = dm::graphics::diverging_colors(3);\n    std::print(\"{} {} {}\\n\", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178"},
-    {"viridis_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_399)), METH_VARARGS | METH_KEYWORDS, "viridis_colors(n)\n--\n\n`n` colours of the viridis scale, from dark purple through blue and green to yellow,\nmatching R's `viridisLite::viridis(n)` at n = 10.\n\nViridis is perceptually uniform, so equal steps in value look like equal steps in colour,\nand it stays readable in greyscale and for the common forms of colour blindness. Colours are\ninterpolated linearly between viridis(10)'s ten anchors.\n\nParameters\n----------\nn : int\n    Number of colours (at least 1).\n\nReturns\n-------\nlist[RGB]\n    The palette, low (purple) to high (yellow).\n\nRaises\n------\nValueError\n    If `n` is 0.\n\nSee Also\n--------\nvalue_colors()\nterrain_colors()\n\nReferences\n----------\n- S. van der Walt and N. Smith (2015). \"mpl colourmaps\" (viridis): https://bids.github.io/colormap/\n- viridisLite: https://sjmgarnier.github.io/viridisLite/\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto pal = dm::graphics::viridis_colors(10);\n    std::print(\"{} {} {}\\n\", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37"},
-    {"value_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_400)), METH_VARARGS | METH_KEYWORDS, "value_colors(values, palette=..., z_min=..., z_max=...)\n--\n\nOne colour per value on a continuous scale, for colouring scatter points by a\nnumeric variable (ggplot2's `scale_colour_viridis_c()`).\n\nEach value is mapped linearly from [`z_min`, `z_max`] to the palette and rounded to the\nnearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero\nrange maps everything to the middle colour. Pass the result to RPlot::points_colored().\n\nParameters\n----------\nvalues : list[float]\n    Values to colour.\npalette : list[RGB], optional\n    Colours from low to high (default viridis_colors(256)).\nz_min : float, optional\n    Value of the first colour; NaN (the default) uses the smallest value.\nz_max : float, optional\n    Value of the last colour; NaN (the default) uses the largest value.\n\nReturns\n-------\nlist[RGB]\n    One colour per value.\n\nSee Also\n--------\nviridis_colors()\nRPlot::points_colored()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));\n    std::print(\"{} {} {}\\n\", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253"},
-    {"dtw_trace_entries", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_401)), METH_VARARGS | METH_KEYWORDS, "dtw_trace_entries(n, m)\n--\n\nCompute the complete logical capture size without allocating a DTW matrix.\nChecks positive lengths, int path-index representability and size_t geometry.\nA representable count does not promise that the corresponding buffers fit memory.\n\nParameters\n----------\nn : int\n    Positive first length, at most INT_MAX.\nm : int\n    Positive second length, at most INT_MAX.\n\nReturns\n-------\nint\n    n+m+2*n*m logical entries, excluding result paths and scratch rows.\n\nRaises\n------\nValueError\n    For either zero length.\nValueError\n    For index, product or capture-count overflow.\n\nSee Also\n--------\ndynamic_time_warping_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::dtw_trace_entries(3,4)); // 31"},
-    {"dynamic_time_warping_work", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_402)), METH_VARARGS | METH_KEYWORDS, "dynamic_time_warping_work(a, b)\n--\n\nCompute unrestricted absolute-loss DTW and actual logical work without cost history.\nOwns the result; borrows finite inputs without mutation. No band, slope bound,\nstep weighting, length normalization or fitted parameters. Finite ties choose\ndiagonal, then advance_a, then advance_b. O(n*m) recurrence time, O(n*m+n+m)\nscratch/output, with only two double cost rows and n*m predecessor bytes.\nComplete input/geometry validation precedes allocation. Positive overflowing\noff-path costs remain infinity; only a nonfinite final optimum is rejected.\nUnder ordinary double arithmetic the returned witness sums to the returned\ndistance in forward order. Concurrent independent calls share no mutable state.\n\nParameters\n----------\na : list[float]\n    Nonempty finite scalar sequence, length at most INT_MAX.\nb : list[float]\n    Nonempty finite scalar sequence, length at most INT_MAX.\n\nReturns\n-------\nDTWComputation\n    Independent optimal result and counts, with no retained input/cost history.\n\nRaises\n------\nValueError\n    For empty or nonfinite input.\nValueError\n    For geometry/index/container bounds.\nOverflowError\n    If the final minimum is not finite double.\nRuntimeError\n    `std::bad_alloc`: If scratch or result storage cannot be allocated.\n\nSee Also\n--------\ndynamic_time_warping()\ndynamic_time_warping_trace()\n\nReferences\n----------\n- H. Sakoe and S. Chiba (1978), Dynamic programming algorithm optimization for\n  spoken word recognition, IEEE TASSP26(1):43-49. doi:10.1109/TASSP.1978.1163055.\n  This is the unrestricted scalar absolute-loss variant, without the paper's window/slope rules.\n\nExamples\n--------\nSee DTWWork and DTWComputation for executed work examples."},
-    {"dynamic_time_warping", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_403)), METH_VARARGS | METH_KEYWORDS, "dynamic_time_warping(a, b)\n--\n\nPreserve the original two-argument unrestricted absolute-loss DTW entry point.\nSame validation, ownership, deterministic ties, numerical limits and complexity\nas dynamic_time_warping_work(); discards only its work counters. This distance\nis not a metric: unequal stretched sequences can have zero cost and the triangle\ninequality can fail. Equal-length diagonal alignment bounds it by rigid L1 loss.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first sequence, length at most INT_MAX.\nb : list[float]\n    Nonempty finite second sequence, length at most INT_MAX.\n\nReturns\n-------\nDTWResult\n    Owned optimal distance and inclusive zero-based parallel int paths.\n\nRaises\n------\nValueError\n    For empty or nonfinite input.\nValueError\n    For geometry/index/container bounds.\nOverflowError\n    If the final optimum is not finite double.\nRuntimeError\n    `std::bad_alloc`: If scratch or result storage cannot be allocated.\n\nSee Also\n--------\ndynamic_time_warping_work()\ndtw_path_cost()\n\nReferences\n----------\n- H. Sakoe and S. Chiba (1978), IEEE TASSP26(1):43-49, doi:10.1109/TASSP.1978.1163055.\n\nExamples\n--------\nSee DTWResult for the executed original stretched-sequence example."},
-    {"dynamic_time_warping_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_404)), METH_VARARGS | METH_KEYWORDS, "dynamic_time_warping_trace(a, b, max_entries=1000000)\n--\n\nCapture actual positive-cell costs and predecessor choices from the shared DTW kernel.\nValidates complete finite inputs/geometry before checking the optional complete\ncapture budget, then copies inputs and runs once. Owns every snapshot. No partial\ntrace/result escapes on failure. Same variant/ties/numerical rules as ordinary DTW.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first input, length at most INT_MAX.\nb : list[float]\n    Nonempty finite second input, length at most INT_MAX.\nmax_entries : int, default 1000000\n    Complete logical entry cap, default 1000000; zero disables only cap.\n\nReturns\n-------\nDTWTrace\n    Independent input, costs, directions, optimal result, counts and capture cost.\n\nRaises\n------\nValueError\n    For empty or nonfinite input, before budget checks.\nValueError\n    For geometry/index/container/capture limits.\nOverflowError\n    If the final optimum is not finite double.\nRuntimeError\n    `std::bad_alloc`: If owned or working storage cannot be allocated.\n\nSee Also\n--------\ndtw_trace_entries()\ndynamic_time_warping_work()\n\nReferences\n----------\n- H. Sakoe and S. Chiba (1978), IEEE TASSP26(1):43-49, doi:10.1109/TASSP.1978.1163055.\n\nExamples\n--------\nSee DTWTrace and DTWPredecessor for executed capture examples."},
-    {"dtw_path_cost", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_405)), METH_VARARGS | METH_KEYWORDS, "dtw_path_cost(a, b, path_a, path_b)\n--\n\nValidate a complete monotone witness and sum its unshifted absolute losses.\nChecks all finite input and path geometry before numerical accumulation: equal\nnonempty path lengths, in-bounds indices, exact endpoints and unit advances\n(1,0), (0,1), (1,1). This certifies feasibility/cost, not optimality. O(n+m+L)\nvalidation/sum, no allocations, input unchanged; no shared mutable state.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first sequence.\nb : list[float]\n    Nonempty finite second sequence.\npath_a : list[int]\n    Borrowed signed first indices, zero through a.size()-1.\npath_b : list[int]\n    Borrowed parallel signed second indices, zero through b.size()-1.\n\nReturns\n-------\nfloat\n    Finite forward-order sum of absolute differences on the supplied witness.\n\nRaises\n------\nValueError\n    For invalid finite inputs or path shape/indices/steps/endpoints.\nValueError\n    For input index/geometry bounds.\nOverflowError\n    If the supplied path's accumulated cost is not finite double.\n\nSee Also\n--------\nDTWResult\nplot_dtw_alignment()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::geometry::dynamic_time_warping({1,2},{1,2});\n    std::print(\"{}\\n\",dm::geometry::dtw_path_cost({1,2},{1,2},r.path_a,r.path_b)); // 0"},
-    {"plot_dtw_alignment", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_406)), METH_VARARGS | METH_KEYWORDS, "plot_dtw_alignment(a, b, result, offset=1.6000000000000001, max_pairs=4096)\n--\n\nDraw two scalar series and their validated DTW correspondence segments natively.\nCosts use unshifted inputs; only drawing adds offset to a and subtracts it from b.\nRequires result.distance to equal the validated forward witness sum exactly;\nit does not independently prove optimality. Validates complete inputs/witness,\nfinite plotted coordinates and optional path-pair cap before drawing allocation.\nOwns all series; no file I/O or model mutation. Concurrent calls share no state.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first sequence.\nb : list[float]\n    Nonempty finite second sequence.\nresult : DTWResult\n    Borrowed complete feasible result with exact finite witness cost.\noffset : float, default 1.6000000000000001\n    Finite nonnegative vertical display separation per series, default 1.6.\nmax_pairs : int, default 4096\n    Optional complete correspondence cap, default 4096; zero disables only cap.\n\nReturns\n-------\nRPlot\n    Editable owned RPlot with two lines and gray correspondence segments.\n\nRaises\n------\nValueError\n    For invalid inputs/witness/distance/offset.\nValueError\n    For input geometry/index limits or exceeded nonzero pair cap.\nOverflowError\n    For witness cost or shifted drawing-coordinate overflow.\nRuntimeError\n    `std::bad_alloc`: If owned plot storage cannot be allocated.\n\nSee Also\n--------\ndtw_path_cost()\ngraphics::RPlot\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::geometry::dynamic_time_warping({1,2},{1,2});\n    const auto p=dm::geometry::plot_dtw_alignment({1,2},{1,2},r);\n    std::print(\"{}\\n\",p.series().size()); // 3"},
-    {"discrete_frechet_distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_407)), METH_VARARGS | METH_KEYWORDS, "discrete_frechet_distance(p, q)\n--\n\nThe discrete Fréchet distance between two point sequences (\"curves\") p and q\n(Eiter & Mannila, 1994): the minimum, over every monotone coupling between the two\ncurves, of the MAXIMUM pairwise distance along that coupling -- informally, the\nshortest leash length needed for a person walking along p and a dog walking along q\n(both only moving forward, never backward) to stay connected the whole way.\nComputed via the standard O(n*m) dynamic program (bottom-up, not the naive\nexponential recursion). Differs from DTW in exactly one respect: DTW sums\n(cumulative cost) where Fréchet takes a max (bottleneck cost) -- Fréchet cares about\nthe worst single moment of divergence, DTW about total accumulated divergence.\n\nParameters\n----------\np : list[Point2D]\nq : list[Point2D]\n\nReturns\n-------\nfloat"},
-    {"circle_from_one_point", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_408)), METH_VARARGS | METH_KEYWORDS, "circle_from_one_point(p)\n--\n\nParameters\n----------\np : Point2D\n\nReturns\n-------\nCircle"},
-    {"circle_from_two_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_409)), METH_VARARGS | METH_KEYWORDS, "circle_from_two_points(a, b)\n--\n\nParameters\n----------\na : Point2D\nb : Point2D\n\nReturns\n-------\nCircle"},
-    {"circle_from_three_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_410)), METH_VARARGS | METH_KEYWORDS, "circle_from_three_points(a, b, c)\n--\n\nParameters\n----------\na : Point2D\nb : Point2D\nc : Point2D\n\nReturns\n-------\nCircle"},
-    {"circle_contains", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_411)), METH_VARARGS | METH_KEYWORDS, "circle_contains(circle, p)\n--\n\nParameters\n----------\ncircle : Circle\np : Point2D\n\nReturns\n-------\nbool"},
-    {"min_enclosing_circle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_412)), METH_VARARGS | METH_KEYWORDS, "min_enclosing_circle(points)\n--\n\nThe smallest circle enclosing every point in `points` (Welzl's algorithm, the\nclassical \"incremental with boundary point sets\" formulation: a point violating the\ncurrent circle must lie on the boundary of the true minimal circle, so it's fixed\nin place and the problem re-solved for the remaining points). Points are shuffled\nfirst (fixed seed, for determinism) since the algorithm's expected running time\ndepends on processing order; this implementation skips the further \"move-to-front\"\noptimization real Welzl uses for guaranteed expected-linear time; O(n^3) worst case\nhere is still polynomial and far simpler to get right, matching this module's usual\ncomplexity/simplicity tradeoff. Throws std::invalid_argument for an empty input.\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nCircle"},
-    {"point_in_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_413)), METH_VARARGS | METH_KEYWORDS, "point_in_polygon(point, vertices)\n--\n\nTrue if `point` lies strictly inside the simple polygon `vertices` (given in\neither winding order), via the standard even-odd ray-casting rule (Franklin's\nPNPOLY). Behavior for a point exactly on an edge is unspecified (as it is for every\nray-casting implementation) -- it may be reported as inside or outside depending on\nwhich edge and floating-point rounding.\n\nParameters\n----------\npoint : Point2D\nvertices : list[Point2D]\n\nReturns\n-------\nbool"},
-    {"signed_polygon_area", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_414)), METH_VARARGS | METH_KEYWORDS, "signed_polygon_area(vertices)\n--\n\nThe polygon's signed area via the shoelace formula: positive for\ncounterclockwise-ordered vertices, negative for clockwise.\n\nParameters\n----------\nvertices : list[Point2D]\n\nReturns\n-------\nfloat"},
-    {"polygon_area", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_415)), METH_VARARGS | METH_KEYWORDS, "polygon_area(vertices)\n--\n\nThe polygon's (unsigned) area, regardless of vertex winding order.\n\nParameters\n----------\nvertices : list[Point2D]\n\nReturns\n-------\nfloat"},
-    {"polygon_centroid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_416)), METH_VARARGS | METH_KEYWORDS, "polygon_centroid(vertices)\n--\n\nThe centroid (center of mass, assuming uniform density) of the polygon's ENCLOSED\nAREA -- not the average of its vertex coordinates, which is a different point for\nany non-regular polygon. Throws std::invalid_argument for a degenerate\n(zero-area, e.g. collinear or fewer-than-3-vertex) polygon, since the formula\ndivides by the signed area.\n\nParameters\n----------\nvertices : list[Point2D]\n\nReturns\n-------\nPoint2D"},
-    {"is_convex_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_417)), METH_VARARGS | METH_KEYWORDS, "is_convex_polygon(vertices)\n--\n\nTrue if `vertices` form a convex polygon: every triple of consecutive vertices\nturns the same way (all left turns or all right turns), with no reflex vertices.\nFewer than 3 vertices is never convex.\n\nParameters\n----------\nvertices : list[Point2D]\n\nReturns\n-------\nbool"},
-    {"orientation", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_418)), METH_VARARGS | METH_KEYWORDS, "orientation(a, b, c)\n--\n\nParameters\n----------\na : Point2D\nb : Point2D\nc : Point2D\n\nReturns\n-------\nOrientation"},
-    {"on_segment", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_419)), METH_VARARGS | METH_KEYWORDS, "on_segment(p, q, r)\n--\n\nParameters\n----------\np : Point2D\nq : Point2D\nr : Point2D\n\nReturns\n-------\nbool"},
-    {"segments_intersect", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_420)), METH_VARARGS | METH_KEYWORDS, "segments_intersect(p1, q1, p2, q2)\n--\n\nTrue if segments p1-q1 and p2-q2 intersect (including touching at an endpoint, or\noverlapping collinear segments) -- the standard CLRS-style orientation-based test.\n\nParameters\n----------\np1 : Point2D\nq1 : Point2D\np2 : Point2D\nq2 : Point2D\n\nReturns\n-------\nbool"},
-    {"line_intersection_point", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_421)), METH_VARARGS | METH_KEYWORDS, "line_intersection_point(p1, p2, p3, p4, out)\n--\n\nThe intersection point of INFINITE lines through (p1, p2) and through (p3, p4), if\none exists (writes it to `out` and returns true) -- false for parallel or\n(exactly) coincident lines. Unlike segments_intersect(), this treats both inputs as\nunbounded lines, not segments.\n\nParameters\n----------\np1 : Point2D\np2 : Point2D\np3 : Point2D\np4 : Point2D\nout : Point2D\n\nReturns\n-------\nbool"},
-    {"segment_intersection_point", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_422)), METH_VARARGS | METH_KEYWORDS, "segment_intersection_point(p1, q1, p2, q2, out)\n--\n\nThe (single) intersection point of segments p1-q1 and p2-q2, if one exists (writes\nit to `out` and returns true). Returns false whenever segments_intersect() would\n(non-intersecting segments) AND for the collinear-overlapping case that\nsegments_intersect() reports as true -- there, infinitely many points satisfy the\nintersection, so no single Point2D can represent it.\n\nParameters\n----------\np1 : Point2D\nq1 : Point2D\np2 : Point2D\nq2 : Point2D\nout : Point2D\n\nReturns\n-------\nbool"},
-    {"inside_clip_edge", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_423)), METH_VARARGS | METH_KEYWORDS, "inside_clip_edge(p, edge_a, edge_b)\n--\n\nParameters\n----------\np : Point2D\nedge_a : Point2D\nedge_b : Point2D\n\nReturns\n-------\nbool"},
-    {"clip_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_424)), METH_VARARGS | METH_KEYWORDS, "clip_polygon(subject, clip)\n--\n\nClips `subject` (any simple polygon, convex or not) against `clip` (Sutherland-\nHodgman) and returns their intersection as a new polygon. `clip` MUST be convex\nAND counterclockwise-ordered (exactly what convex_hull() produces) -- the algorithm\nprocesses it one directed edge at a time, keeping only the subject-polygon portion\nto the left of every edge, so a clockwise or non-convex clip polygon silently\nproduces a wrong (or empty) result rather than an error. Returns an empty polygon\nif the two don't overlap at all.\n\nParameters\n----------\nsubject : list[Point2D]\nclip : list[Point2D]\n\nReturns\n-------\nlist[Point2D]"},
-    {"point_in_triangle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_425)), METH_VARARGS | METH_KEYWORDS, "point_in_triangle(p, a, b, c)\n--\n\nParameters\n----------\np : Point2D\na : Point2D\nb : Point2D\nc : Point2D\n\nReturns\n-------\nbool"},
-    {"triangulate_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_426)), METH_VARARGS | METH_KEYWORDS, "triangulate_polygon(polygon)\n--\n\nTriangulates a SIMPLE polygon (convex or not, but not self-intersecting) by ear\nclipping: repeatedly finds a \"ear\" -- a convex vertex whose neighbor-triangle\ncontains no other polygon vertex -- clips it off as one output triangle, and\nrepeats on the remaining (n-1)-vertex polygon. O(n^3) worst case (each of the O(n)\nclipped ears requires an O(n) scan to verify, each vertex check O(1)) -- unlike\ndelaunay_triangulation() (which only sees an unordered point SET), this respects\nthe polygon's actual boundary, so it correctly handles concave (non-convex) shapes.\nEvery triangle's vertices are indices into `polygon`. Works for any winding order\n(detects and internally corrects clockwise input). Returns empty for fewer than 3\nvertices; a triangle input returns itself unchanged.\n\nParameters\n----------\npolygon : list[Point2D]\n\nReturns\n-------\nlist[Triangle]"},
-    {"polygon_diameter", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_427)), METH_VARARGS | METH_KEYWORDS, "polygon_diameter(points)\n--\n\nThe diameter of a point set: the farthest pair of points, by Euclidean distance.\nThe farthest pair is always a pair of convex hull vertices, so this computes the\nhull first (convex_hull()) and then searches only among its (typically far fewer)\nvertices -- brute-force O(h^2) over the hull rather than the classical O(h)\ntwo-pointer rotating-calipers walk, the same \"correct and simple over asymptotically\noptimal\" tradeoff this module already makes for closest_pair(). Throws\nstd::invalid_argument for fewer than 2 distinct points.\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nDiameterResult"},
-    {"minimum_bounding_rectangle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_428)), METH_VARARGS | METH_KEYWORDS, "minimum_bounding_rectangle(points)\n--\n\nThe minimum-AREA bounding rectangle of a point set (not necessarily axis-aligned).\nBy a classical theorem, the optimal rectangle always has one side collinear with a\nconvex hull edge -- so this computes the hull, then for each hull edge, measures the\nbounding rectangle aligned with that edge's direction (projecting every hull point\nonto the edge direction and its perpendicular), keeping the smallest-area result.\nO(h^2) (h = hull size): the classical rotating-calipers formulation does this in\nO(h) via incrementally-advanced support points, but re-projecting from scratch for\nevery edge is far simpler to get right and, again, this module's established\ncomplexity/simplicity tradeoff. Throws std::invalid_argument if the hull has fewer\nthan 3 vertices (no well-defined minimum-area rectangle for a degenerate point set).\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nMinimumBoundingRectangle"},
-    {"point_to_line_distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_429)), METH_VARARGS | METH_KEYWORDS, "point_to_line_distance(p, a, b)\n--\n\nParameters\n----------\np : Point2D\na : Point2D\nb : Point2D\n\nReturns\n-------\nfloat"},
-    {"simplify_polyline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_430)), METH_VARARGS | METH_KEYWORDS, "simplify_polyline(points, epsilon)\n--\n\nSimplifies a polyline (Douglas-Peucker): recursively keeps only the point(s)\nfarthest from the current baseline segment whenever that distance exceeds\n`epsilon`, discarding everything closer. Fewer than 3 points are returned\nunchanged (nothing to simplify).\n\nParameters\n----------\npoints : list[Point2D]\nepsilon : float\n\nReturns\n-------\nlist[Point2D]"},
-    {"circumcenter", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_431)), METH_VARARGS | METH_KEYWORDS, "circumcenter(a, b, c)\n--\n\nParameters\n----------\na : Point2D\nb : Point2D\nc : Point2D\n\nReturns\n-------\nPoint2D"},
-    {"voronoi_diagram", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_432)), METH_VARARGS | METH_KEYWORDS, "voronoi_diagram(points)\n--\n\nThe Voronoi diagram of `points`, computed as the dual of their Delaunay\ntriangulation (delaunay_triangulation()) -- see VoronoiDiagram's cells field for\nthe important caveat about unbounded cells at the convex hull boundary. Fewer than\n3 points produce an empty diagram (matching delaunay_triangulation()).\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nVoronoiDiagram"},
-    {"read_bmp", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_433)), METH_VARARGS | METH_KEYWORDS, "read_bmp(path)\n--\n\nReads an uncompressed (BI_RGB) Windows BMP file as an RGB image. Accepts 24-bit\n(BGR), 32-bit (BGRx -- the 4th byte is ignored, never treated as alpha, since plain\nBITMAPINFOHEADER 32-bit files don't reliably agree on what that byte means), and\n8-bit palette (indexed-color) files; any other bit depth or a compressed\n(non-BI_RGB) file throws std::runtime_error.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
-    {"write_bmp", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_434)), METH_VARARGS | METH_KEYWORDS, "write_bmp(img, path)\n--\n\nWrites `img` as an uncompressed 24-bit BGR Windows BMP (BITMAPINFOHEADER, BI_RGB),\nconverting to RGB first if it isn't already (see to_rgb()) -- any alpha channel is\ndropped, matching write_ppm()'s same RGB-only-on-disk tradeoff.\n\nParameters\n----------\nimg : Image\npath : str"},
-    {"set_pixel_clipped", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_435)), METH_VARARGS | METH_KEYWORDS, "set_pixel_clipped(img, x, y, color)\n--\n\nParameters\n----------\nimg : Image\nx : int\ny : int\ncolor : Pixel"},
-    {"stamp", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_436)), METH_VARARGS | METH_KEYWORDS, "stamp(img, cx, cy, color, thickness)\n--\n\nParameters\n----------\nimg : Image\ncx : int\ncy : int\ncolor : Pixel\nthickness : int"},
-    {"draw_line", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_437)), METH_VARARGS | METH_KEYWORDS, "draw_line(img, x0, y0, x1, y1, color, thickness=1)\n--\n\nDraws a straight line from (x0,y0) to (x1,y1) directly onto `img` (Bresenham's\ninteger algorithm). `thickness` > 1 stamps a (thickness x thickness) square at\nevery line pixel -- simple, not a true round/mitered stroke, but sufficient for this\nmodule's scope. Points (and any square stamps) outside `img's` bounds are silently\nclipped rather than throwing, matching typical drawing-library behavior for\npartially-offscreen shapes.\n\nParameters\n----------\nimg : Image\nx0 : int\ny0 : int\nx1 : int\ny1 : int\ncolor : Pixel\nthickness : int, default 1"},
-    {"draw_rectangle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_438)), METH_VARARGS | METH_KEYWORDS, "draw_rectangle(img, x0, y0, x1, y1, color, filled=False)\n--\n\nDraws the rectangle with corners (x0,y0) and (x1,y1) (either diagonal order works)\nonto `img`, either as a one-pixel-wide outline or filled solid.\n\nParameters\n----------\nimg : Image\nx0 : int\ny0 : int\nx1 : int\ny1 : int\ncolor : Pixel\nfilled : bool, default False"},
-    {"draw_circle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_439)), METH_VARARGS | METH_KEYWORDS, "draw_circle(img, cx, cy, radius, color, filled=False)\n--\n\nDraws a circle of the given `radius` centered at (cx,cy) onto `img`, either as a\none-pixel-wide outline (the midpoint circle algorithm) or filled solid (bounding-box\nscan with a squared-distance test).\n\nParameters\n----------\nimg : Image\ncx : int\ncy : int\nradius : int\ncolor : Pixel\nfilled : bool, default False"},
-    {"draw_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_440)), METH_VARARGS | METH_KEYWORDS, "draw_polygon(img, points, color, filled=False)\n--\n\nDraws the polygon defined by `points` (in order, implicitly closed back to the\nfirst point) onto `img`. Outline mode connects consecutive vertices with\ndraw_line(); filled mode uses a standard even-odd scanline fill. Fewer than 3 points\ndraws nothing.\n\nParameters\n----------\nimg : Image\npoints : list[tuple[int, int]]\ncolor : Pixel\nfilled : bool, default False"},
-    {"read_ppm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_441)), METH_VARARGS | METH_KEYWORDS, "read_ppm(path)\n--\n\nReads a binary (P6) Netpbm color image. Only 8-bit-per-channel (maxval <= 255)\nfiles are supported. Throws std::runtime_error on a malformed file or I/O failure.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
-    {"write_ppm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_442)), METH_VARARGS | METH_KEYWORDS, "write_ppm(img, path)\n--\n\nWrites `img` as a binary (P6) Netpbm color image, converting to RGB first if it\nisn't already (see to_rgb()).\n\nParameters\n----------\nimg : Image\npath : str"},
-    {"read_pgm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_443)), METH_VARARGS | METH_KEYWORDS, "read_pgm(path)\n--\n\nReads a binary (P5) Netpbm grayscale image. Only 8-bit (maxval <= 255) files are\nsupported. Throws std::runtime_error on a malformed file or I/O failure.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
-    {"write_pgm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_444)), METH_VARARGS | METH_KEYWORDS, "write_pgm(img, path)\n--\n\nWrites `img` as a binary (P5) Netpbm grayscale image, converting to Grayscale first\nif it isn't already (see to_grayscale()).\n\nParameters\n----------\nimg : Image\npath : str"},
-    {"read_pbm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_445)), METH_VARARGS | METH_KEYWORDS, "read_pbm(path)\n--\n\nReads a binary (P4) Netpbm bitmap image (1 bit per pixel: set bits are black) as a\nGrayscale image (0 = black, 255 = white). Throws std::runtime_error on a malformed\nfile or I/O failure.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
-    {"write_pbm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_446)), METH_VARARGS | METH_KEYWORDS, "write_pbm(img, path, threshold=128)\n--\n\nWrites `img` as a binary (P4) Netpbm bitmap, converting to grayscale first and then\nthresholding: pixels with luma strictly below `threshold` become set (black) bits.\n\nParameters\n----------\nimg : Image\npath : str\nthreshold : int, default 128"},
-    {"read_png", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_447)), METH_VARARGS | METH_KEYWORDS, "read_png(path)\n--\n\nReads a PNG file as an Image (mode matches the file's color type: Grayscale,\nGrayscaleAlpha, RGB, or RGBA). Only 8-bit-depth, non-interlaced, non-palette PNGs\nare supported (the overwhelming majority of real-world PNGs); indexed-color\n(palette), 16-bit-depth, and Adam7-interlaced files throw std::runtime_error, as\ndoes a corrupt file (bad signature, chunk CRC mismatch, or truncated/invalid zlib\nstream).\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
-    {"write_png", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_448)), METH_VARARGS | METH_KEYWORDS, "write_png(img, path)\n--\n\nWrites `img` as an 8-bit-depth, non-interlaced PNG, using its ImageMode directly as\nthe PNG color type (Grayscale/GrayscaleAlpha/RGB/RGBA all have a direct PNG\nequivalent, so no conversion is ever needed). Every scanline is written with filter\ntype 0 (None) -- simpler and always correct, at the cost of a somewhat larger file\nthan a filter-optimizing encoder would produce; any standard PNG decoder still reads\nthe result correctly.\n\nParameters\n----------\nimg : Image\npath : str"},
-    {"expected_improvement", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_449)), METH_VARARGS | METH_KEYWORDS, "expected_improvement(mean, sd, incumbent, exploration=0.0)\n--\n\nExpected improvement of a Gaussian prediction below an incumbent (minimisation).\n\nFor `Y\\sim N(\\mu,\\sigma^2)` and target `t=\\text{incumbent}-\\xi`,\n`\\operatorname{E}\\max(t-Y,0)=(t-\\mu)\\Phi(u)+\\sigma\\varphi(u)` with `u=(t-\\mu)/\\sigma`.\n\n`\\mu`.\n\n`\\sigma\\ge0`; 0 gives `\\max(t-\\mu,0)`.\n\n`\\xi\\ge0` an improvement must exceed.\n\nParameters\n----------\nmean : float\n    Predicted mean\nsd : float\n    Predicted standard deviation\nincumbent : float\n    Smallest value observed so far.\nexploration : float, default 0.0\n    Margin\n\nReturns\n-------\nfloat\n    The expected improvement (never negative).\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{:.4f}\\n\", dm::optim::expected_improvement(0.0, 1.0, 0.0));  // 0.3989 = phi(0)"},
-    {"probability_of_improvement", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_450)), METH_VARARGS | METH_KEYWORDS, "probability_of_improvement(mean, sd, incumbent, exploration=0.0)\n--\n\nProbability that a Gaussian prediction falls below incumbent − exploration.\n\n`\\mu`.\n\n`\\xi\\ge0`.\n\n`\\Phi\\big((\\text{incumbent}-\\xi-\\mu)/\\sigma\\big)`.\n\nParameters\n----------\nmean : float\n    Predicted mean\nsd : float\n    Predicted standard deviation; 0 gives 0 or 1.\nincumbent : float\n    Smallest value observed so far.\nexploration : float, default 0.0\n    Margin\n\nReturns\n-------\nfloat\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{:.4f}\\n\", dm::optim::probability_of_improvement(1.0, 1.0, 0.0));  // 0.1587"},
-    {"one_way_anova", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_451)), METH_VARARGS | METH_KEYWORDS, "one_way_anova(values, group_sizes)\n--\n\nClassical equal-variance one-way ANOVA, like R oneway.test(var.equal=TRUE).\n\nTests equality of group means with between/within mean-square ratio. Independent normal\nobservations and a common within-group population variance give the exact F reference. This is\nnot Welch ANOVA. O(N) work, O(1) auxiliary storage; input unchanged, no omission or shared\nmutable state.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated group by group.\ngroup_sizes : list[int]\n    At least two positive sizes summing exactly to values.size(); N must exceed\n    the group count.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=F, parameter1=k-1, parameter2=N-k and upper-tail p_value; no CI or group\n    estimates.\n\nRaises\n------\nValueError\n    Invalid grouping/nonfinite input, no residual df, zero within-\n    group variation or arithmetic overflow.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/oneway.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto a=dm::stats::one_way_anova({1,2,3,4,5,6,7,8,9},{3,3,3});\n    std::print(\"{:.0f}\\n\",a.statistic); // 27"},
-    {"kruskal_wallis_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_452)), METH_VARARGS | METH_KEYWORDS, "kruskal_wallis_test(values, group_sizes)\n--\n\nTie-corrected Kruskal-Wallis rank test, like R kruskal.test().\n\nRanks the pooled observations with average ties and uses the chi-square(k-1) approximation.\nThe usual exchangeability null is identical independent group distributions; a common-shape\nshift model permits a location interpretation. It is not an omnibus test for every possible\ndistributional difference. Small groups can invalidate the approximation. O(N log N) work/O(N)\nspace, no mutation, omission or shared state.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two positive group sizes summing to values.size().\n\nReturns\n-------\nHypothesisTestResult\n    statistic=H, parameter1=k-1 and upper-tail approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid groups, nonfinite input or all observations tied.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kruskal.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto h=dm::stats::kruskal_wallis_test({1,2,3,4,5,6,7,8,9},{3,3,3});\n    std::print(\"{:.1f}\\n\",h.statistic); // 7.2"},
-    {"chi_squared_goodness_of_fit", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_453)), METH_VARARGS | METH_KEYWORDS, "chi_squared_goodness_of_fit(observed, expected_probabilities=...)\n--\n\nPearson chi-square test of specified category probabilities, like R chisq.test().\n\nUses sum((observed-expected)^2/expected) and chi-square(k-1); the probabilities are fixed, not\nestimated here. Expected counts must be sufficiently large for the approximation. Nonnegative\nfractional counts are accepted algebraically but do not automatically define a sampling model.\nO(k) work/storage, inputs unchanged, no shared state or omission.\n\nParameters\n----------\nobserved : list[float]\n    At least two finite nonnegative counts with positive finite total.\nexpected_probabilities : list[float], optional\n    Empty (default) means uniform; otherwise positive finite\n    probabilities matching counts and summing to one within 1e-10.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=X-squared, parameter1=k-1 and approximate upper-tail p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid counts/probabilities, sizes or zero/nonfinite total.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto q=dm::stats::chi_squared_goodness_of_fit({10,10});\n    std::print(\"{:.0f}\\n\",q.statistic); // 0"},
-    {"chi_squared_test_independence", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_454)), METH_VARARGS | METH_KEYWORDS, "chi_squared_test_independence(table, nrows, ncols, correct=True)\n--\n\nPearson chi-square test for a contingency table, like R chisq.test().\n\nExpected counts are row_sum*column_sum/total; df=(rows-1)(columns-1). The asymptotic reference\nassumes independent multinomial/product-multinomial observations and adequately populated\nexpected cells. O(rows*columns) work and O(rows+columns) space; inputs unchanged, no shared\nstate.\n\nParameters\n----------\ntable : list[float]\n    Finite nonnegative row-major counts with strictly positive margins; integer counts\n    are the usual sampling model.\nnrows : int\n    At least two rows.\nncols : int\n    At least two columns; table length must equal nrows*ncols.\ncorrect : bool, default True\n    True (default) subtracts min(.5,abs(O-E)) from each absolute residual only for\n    2x2 tables.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=X-squared, parameter1=df, approximate upper-tail p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid shape, counts/margins or nonfinite total.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto q=dm::stats::chi_squared_test_independence({10,10,10,10},2,2);\n    std::print(\"{:.0f}\\n\",q.statistic); // 0"},
-    {"pearson_correlation_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_455)), METH_VARARGS | METH_KEYWORDS, "pearson_correlation_test(x, y, alternative=0, conf_level=0.94999999999999996)\n--\n\nPearson product-moment correlation test with Fisher-z confidence bounds.\n\nUses t=r*sqrt((n-2)/(1-r^2)). The exact zero-correlation null reference requires independent\nbivariate-normal pairs; Fisher-z intervals are approximate. At n=3 no confidence interval is\nreported; n>=4 gets one. Perfect correlations use infinite-statistic limits. O(n) work, no\ninput mutation/omission or shared state.\n\nParameters\n----------\nx : list[float]\n    At least three finite nonconstant first measurements.\ny : list[float]\n    Same-length finite nonconstant second measurements, paired by index.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for population correlation.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=t, parameter1=n-2, estimate1=r and p_value; has_conf_int only for n>=4.\n\nRaises\n------\nValueError\n    Invalid lengths, nonfinite/constant samples or invalid controls.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::stats::pearson_correlation_test({1,2,3,4},{2,4,6,8});\n    std::print(\"{:.1f}\\n\",r.estimate1); // 1.0"},
-    {"spearman_correlation_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_456)), METH_VARARGS | METH_KEYWORDS, "spearman_correlation_test(x, y, alternative=0)\n--\n\nSpearman correlation with average ranks and a t-approximation p-value.\n\nComputes Pearson correlation on ranks. The reference is always t(n-2), not a small-sample\nexact permutation distribution; ties receive average ranks. Tests zero rank correlation under\nthe approximation, not arbitrary independence. O(n log n) work/O(n) storage, no\nmutation/omission or shared state.\n\nParameters\n----------\nx : list[float]\n    At least three finite nonconstant first measurements.\ny : list[float]\n    Same-length finite nonconstant paired second measurements.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for population rank correlation.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=rank-correlation t, parameter1=n-2, estimate1=rho, approximate p_value; no\n    CI.\n\nRaises\n------\nValueError\n    Invalid lengths, nonfinite/constant samples or alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::stats::spearman_correlation_test({1,2,3,4},{10,20,30,40});\n    std::print(\"{:.1f}\\n\",r.estimate1); // 1.0"},
-    {"kendall_tau", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_457)), METH_VARARGS | METH_KEYWORDS, "kendall_tau(x, y)\n--\n\nKendall rank coefficients by Knight inversion counting.\n\nSorts paired values and counts concordant, discordant and tied pairs in O(n log n) work/O(n)\nstorage. Inputs are unchanged and calls share no mutable state. This is a coefficient\ncalculation, not a hypothesis test; tau_b is zero when its denominator vanishes.\n\nParameters\n----------\nx : list[float]\n    At least two finite first coordinates.\ny : list[float]\n    Equal-length finite second coordinates, paired by index.\n\nReturns\n-------\nKendallTau\n    Owned pair counts, tau_a and tie-adjusted tau_b.\n\nRaises\n------\nValueError\n    Lengths differ, fewer than two values, or nonfinite\n    observations.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::kendall_tau({1,2,3,4},{1,2,3,4});\n    std::print(\"{}\\n\",k.concordant); // 6"},
-    {"fisher_exact_test_2x2", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_458)), METH_VARARGS | METH_KEYWORDS, "fisher_exact_test_2x2(a, b, c, d, alternative=0)\n--\n\nConditional Fisher exact test of a 2x2 table with fixed margins.\n\nConditions on row/column totals and tests odds ratio one. Two-sided p-values sum probabilities\nno larger than the observed table (relative ordering tolerance 1e-7); they are not generally\ntwice the smaller tail. Direct tail summation avoids 1-CDF cancellation. Empty margins give\np=1. O(s) work/O(1) auxiliary storage for feasible support s; inputs unchanged, no shared\nstate.\n\nParameters\n----------\na : int\n    Top-left nonnegative integer count.\nb : int\n    Top-right count.\nc : int\n    Bottom-left count.\nd : int\n    Bottom-right count; total must fit size_t.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for the odds ratio relative to one.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=a, p_value and estimate1=sample odds ratio a*d/(b*c), not R conditional MLE;\n    denominator zero gives infinity for positive numerator or NaN for 0/0. No confidence interval.\n\nRaises\n------\nValueError\n    Count-total overflow or invalid alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fisher.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto f=dm::stats::fisher_exact_test_2x2(0,3,3,0);\n    std::print(\"{:.1f}\\n\",f.p_value); // 0.1"},
-    {"ks_test_one_sample_normal", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_459)), METH_VARARGS | METH_KEYWORDS, "ks_test_one_sample_normal(x, mean=0.0, sd=1.0, alternative=0)\n--\n\nOne-sample KS test against a fully specified continuous normal CDF.\n\nTwo-sided p-values use the Stephens corrected asymptotic Kolmogorov reference; one-sided\nvalues use exp(-2*n*D^2). Mean and sd must be fixed independently of this sample: fitting them\nhere invalidates the stated calibration. This is not a Lilliefors test. Ties are accepted, but\ncontinuous-null calibration is affected by rounding. O(n log n) work/O(n) storage, input\nunchanged, no omission/shared state.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations.\nmean : float, default 0.0\n    Finite prespecified normal mean, default zero.\nsd : float, default 1.0\n    Positive finite prespecified normal SD, default one.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default); Greater tests empirical CDF above reference, Less below\n    (opposite to a location alternative).\n\nReturns\n-------\nHypothesisTestResult\n    statistic=D or D+/D-, parameter1=n and approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Too few/nonfinite values, invalid mean/sd or alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::ks_test_one_sample_normal({-1,0,1});\n    std::print(\"{:.0f}\\n\",k.parameter1); // 3"},
-    {"ks_test_one_sample_uniform", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_460)), METH_VARARGS | METH_KEYWORDS, "ks_test_one_sample_uniform(x, lower=0.0, upper=1.0, alternative=0)\n--\n\nOne-sample KS test against a specified continuous uniform CDF.\n\nSame asymptotic p-value and tie caveats as ks_test_one_sample_normal(); limits must be\nprespecified rather than estimated from x. O(n log n) work/O(n) storage; no mutation, omission\nor shared state.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations.\nlower : float, default 0.0\n    Finite prespecified lower bound, default zero.\nupper : float, default 1.0\n    Finite upper bound greater than lower, default one.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Greater for empirical CDF above reference or Less below.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=D or D+/D-, parameter1=n, approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid sample, limits or alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::ks_test_one_sample_uniform({.2,.4,.6,.8});\n    std::print(\"{:.1f}\\n\",k.statistic); // 0.2"},
-    {"ks_test_two_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_461)), METH_VARARGS | METH_KEYWORDS, "ks_test_two_sample(x, y, alternative=0)\n--\n\nTwo-sample KS comparison of empirical CDFs with asymptotic p-values.\n\nUses effective n=n_x*n_y/(n_x+n_y) in the asymptotic reference. This is not an exact finite-\nsample calculation; ties/rounding and very small groups affect calibration. O(N log N)\nwork/O(N) storage; inputs unchanged, no omission/shared state.\n\nParameters\n----------\nx : list[float]\n    Nonempty finite first sample.\ny : list[float]\n    Nonempty finite independent second sample.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default); Greater tests F_x above F_y, Less below, so Greater\n    corresponds to stochastically smaller x.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=D or D+/D-, parameter1=n_x, parameter2=n_y and approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Empty/nonfinite samples or invalid alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::ks_test_two_sample({1,2,3},{1,2,3});\n    std::print(\"{:.0f}\\n\",k.statistic); // 0"},
-    {"shapiro_francia_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_462)), METH_VARARGS | METH_KEYWORDS, "shapiro_francia_test(x)\n--\n\nShapiro-Francia composite normality test, like R nortest::sf.test().\n\nSquared correlation of sorted observations with Blom normal scores, using Royston (1993) log-\nnormal p-value approximation. Tests some normal distribution; a large p-value does not prove\nnormality. Rounding/ties affect calibration. O(n log n) work/O(n) storage; input unchanged, no\nomission/shared state.\n\nParameters\n----------\nx : list[float]\n    Between 5 and 5000 finite, nonconstant observations.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=estimate1=W-prime and approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid sample size, nonfinite input or constant sample.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://search.r-project.org/CRAN/refmans/nortest/html/sf.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto s=dm::stats::shapiro_francia_test({1,2,3,4,5});\n    std::print(\"{}\\n\",s.has_conf_int); // false"},
-    {"p_adjust", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_463)), METH_VARARGS | METH_KEYWORDS, "p_adjust(p, method=4)\n--\n\nAdjust a vector of p-values for multiple comparisons, matching R's p.adjust().\n\n- Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.\n- Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than\n  plain Bonferroni while still controlling FWER, no extra assumptions.\n- Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test\n  statistics are independent (or positively dependent).\n- Hommel: step-up FWER control, uniformly more powerful than Hochberg under the\n  same independence assumption; the most expensive to compute (O(n^2)). For n == 2\n  this degenerates to (and is computed as) Hochberg, matching R.\n- BH (Benjamini-Hochberg, aka \"fdr\" in R): controls the false discovery rate under\n  independence or positive regression dependence -- the standard choice for large-\n  scale testing (e.g. genomics, many simultaneous hypothesis tests).\n- BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more\n  conservative than BH.\n- None: returns the input p-values unchanged.\n\nAs in R, a single p-value (n <= 1) is always returned unchanged regardless of\n`method`.\n\nParameters\n----------\np : list[float]\nmethod : PAdjustMethod, default PAdjustMethod.BH\n\nReturns\n-------\nlist[float]"},
-    {"westfall_young_adjust", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_464)), METH_VARARGS | METH_KEYWORDS, "westfall_young_adjust(resampled_p, sorted_p)\n--\n\nWestfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling-\nbased FWER correction that accounts for the actual dependence structure between\ntests (unlike the analytic methods above, which either assume independence or make\nno assumption at all).\n\n`resampled_p` is a B x m matrix: row b holds the m p-values recomputed on the\nb-th permutation or bootstrap resample (generated by the caller -- this function is\npurely the combinatorial engine, not the resampling scheme itself). `sorted_p` is\nthe m original p-values sorted ascending, and column k of every row in `resampled_p`\nmust correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and\nreorders both consistently before calling).\n\nSingle-step: every hypothesis is compared against the same reference distribution --\nthe per-resample minimum p-value taken over *all* m hypotheses -- so adjusted p[k] =\n(fraction of resamples whose overall minimum p-value <= sorted_p[k]). This is\nautomatically monotonic in sorted_p and valid under subset pivotality, but less\npowerful than the step-down refinement below since it never narrows the comparison\nset as hypotheses are resolved.\n\nReturned in the same (ascending sorted_p) order as the input; the caller is\nresponsible for mapping back to original hypothesis order if needed.\n\nParameters\n----------\nresampled_p : list[list[float]]\nsorted_p : list[float]\n\nReturns\n-------\nlist[float]"},
-    {"romano_wolf_adjust", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_465)), METH_VARARGS | METH_KEYWORDS, "romano_wolf_adjust(resampled_p, sorted_p)\n--\n\nRomano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like\nwestfall_young_adjust, but more powerful: at each step k (in ascending sorted_p\norder), the reference distribution is the per-resample minimum p-value taken only\nover the *remaining* hypotheses k..m-1, narrowing by one hypothesis at each step\nrather than always using all m. This is the step-down generalization that controls\nFWER without requiring subset pivotality. Monotonicity (adjusted p[k] >= adjusted\np[k-1]) is enforced explicitly, since narrowing the comparison set at each step means\nit isn't automatic the way it is for the single-step procedure above.\n\nSame input/output conventions as westfall_young_adjust: `resampled_p` is a B x m\nmatrix with column k aligned to sorted_p[k], and the result is returned in the same\nsorted order.\n\nParameters\n----------\nresampled_p : list[list[float]]\nsorted_p : list[float]\n\nReturns\n-------\nlist[float]"},
-    {"proportion_test_one_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_466)), METH_VARARGS | METH_KEYWORDS, "proportion_test_one_sample(successes, n, p=0.5, alternative=0, correct=True, conf_level=0.94999999999999996)\n--\n\nOne-proportion score test with an uncorrected Wilson confidence interval.\n\nTests a fixed Bernoulli success probability using the signed null-standard-error z statistic;\nstatistic stores z^2 but the chosen tail uses its sign. The optional continuity correction\naffects the test only: its Wilson interval is uncorrected and need not invert that test.\nApproximation requires sufficiently populated success/failure counts. O(1) work/storage, no\nshared state.\n\nParameters\n----------\nsuccesses : int\n    Integer successes in [0,n].\nn : int\n    Positive independent-trial count.\np : float, default 0.5\n    Finite null probability strictly in (0,1), default .5.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for true probability relative to p.\ncorrect : bool, default True\n    True (default) applies the capped half-count correction to z.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=z^2, parameter1=1, estimate1=successes/n, p_value and uncorrected Wilson\n    confidence bounds.\n\nRaises\n------\nValueError\n    Invalid counts, null probability, alternative or confidence\n    level.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto p=dm::stats::proportion_test_one_sample(45,100);\n    std::print(\"{:.2f}\\n\",p.estimate1); // 0.45"},
-    {"proportion_test_two_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_467)), METH_VARARGS | METH_KEYWORDS, "proportion_test_two_sample(successes1, n1, successes2, n2, alternative=0, correct=True, conf_level=0.94999999999999996)\n--\n\nPooled score test for two proportions, with an unpooled difference interval.\n\nTests equality using the pooled null SE and optionally a capped continuity correction. The\ndifference CI uses an unpooled Wald SE and an uncapped half-count width correction when\nrequested; it is approximate and is not a Wilson/Newcombe interval. All-zero/all-one pooled\nsamples return z=0,p=1. O(1) work/storage, no shared state.\n\nParameters\n----------\nsuccesses1 : int\n    First success count in [0,n1].\nn1 : int\n    Positive first independent-trial count.\nsuccesses2 : int\n    Second success count in [0,n2].\nn2 : int\n    Positive independent second-trial count.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for p1-p2.\ncorrect : bool, default True\n    True (default) corrects the score test and adds a half-count CI width.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=z^2, parameter1=1, estimates=sample proportions, p_value and confidence\n    bounds for p1-p2, clamped to [-1,1].\n\nRaises\n------\nValueError\n    Invalid counts, alternative or confidence level.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto p=dm::stats::proportion_test_two_sample(2,10,3,10);\n    std::print(\"{:.1f}\\n\",p.estimate1); // 0.2"},
-    {"binomial_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_468)), METH_VARARGS | METH_KEYWORDS, "binomial_test(successes, n, p=0.5, alternative=0, conf_level=0.94999999999999996)\n--\n\nExact binomial test with Clopper-Pearson confidence bounds, like R binom.test().\n\nOne-sided p-values are inclusive tails. Two-sided p-values sum PMFs no larger than the\nobserved PMF, using relative comparison tolerance 1e-7. The equal-tailed Clopper-Pearson\ninterval has at-least-nominal coverage but need not invert the probability-ordered two-sided\ntest. Null endpoints zero/one are supported. Two-sided enumeration costs O(n), intervals use\nbounded beta-CDF bisection; O(1) auxiliary storage, no shared state.\n\nParameters\n----------\nsuccesses : int\n    Integer observed successes in [0,n].\nn : int\n    Positive independent Bernoulli trial count.\np : float, default 0.5\n    Finite null probability in [0,1], default .5.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for true success probability.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=successes, parameter1=n, estimate1=successes/n, p_value and Clopper-Pearson\n    interval; one-sided intervals end at zero/one.\n\nRaises\n------\nValueError\n    Invalid counts, probability, alternative or confidence level.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/binom.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto b=dm::stats::binomial_test(9,10);\n    std::print(\"{:.6f}\\n\",b.p_value); // 0.021484"},
-    {"t_test_one_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_469)), METH_VARARGS | METH_KEYWORDS, "t_test_one_sample(x, mu=0.0, alternative=0, conf_level=0.94999999999999996)\n--\n\nOne-sample Student t-test of a population mean, like R t.test().\n\nIndependent normal observations give t=(mean-mu)/SE with n-1 df. The CI estimates the\npopulation mean, not mean-mu. Inputs are copied only for paired differences; all routines\nleave inputs unchanged and use no shared mutable state. O(n) work; no null/nonfinite omission.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations with positive representable sample variance.\nmu : float, default 0.0\n    Finite null mean, default zero, in observation units.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater, relative to mu.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level strictly in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=t, parameter1=df, estimate1=sample mean, p_value and mean confidence bounds;\n    remaining scalars retain defaults. One-sided intervals have one infinite endpoint.\n\nRaises\n------\nValueError\n    Too few/nonfinite values, invalid mu/alternative/confidence or\n    zero/nonfinite standard error.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::stats::t_test_one_sample({1,2,3,4});\n    std::print(\"{:.0f}\\n\",t.parameter1); // 3"},
-    {"t_test_two_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_470)), METH_VARARGS | METH_KEYWORDS, "t_test_two_sample(x, y, equal_variance=False, alternative=0, conf_level=0.94999999999999996)\n--\n\nIndependent two-sample Welch or pooled Student mean test, like R t.test().\n\nWelch uses unequal sample variances and Satterthwaite approximate df; normality alone does not\nmake its reference exact. Pooled Student requires equal population variances and independent\nnormal observations for its exact reference. CI estimates mean(x)-mean(y). O(n_x+n_y) work,\ninputs unchanged, no shared mutable state or omission.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations in the first group.\ny : list[float]\n    At least two finite independent observations in the second group.\nequal_variance : bool, default False\n    False (default) uses Welch; true uses pooled variance.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for mean(x)-mean(y).\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=t, parameter1=df, estimate1/2=group means, p_value and confidence bounds for\n    their difference. One-sided bounds can be infinite.\n\nRaises\n------\nValueError\n    Invalid sample sizes/values, alternative/confidence,\n    unrepresentable mean difference or zero/nonfinite combined standard error.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::stats::t_test_two_sample({1,2,3},{4,5,6});\n    std::print(\"{:.0f}\\n\",t.estimate1); // 2"},
-    {"t_test_paired", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_471)), METH_VARARGS | METH_KEYWORDS, "t_test_paired(x, y, alternative=0, conf_level=0.94999999999999996)\n--\n\nPaired Student t-test on aligned differences, like R t.test(paired=TRUE).\n\nRuns the one-sample test on x[i]-y[i]. Differences, rather than the two marginal samples, need\nindependent normal sampling for the exact t reference. Row order defines pairing; no values\nare omitted. O(n) work/storage; inputs unchanged, no shared mutable state.\n\nParameters\n----------\nx : list[float]\n    At least two finite first measurements.\ny : list[float]\n    Equal-length finite second measurements paired by index.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for the population mean difference.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    One-sample difference result with method Paired t-test; estimate1 is mean difference,\n    CI targets the same difference.\n\nRaises\n------\nValueError\n    Length mismatch, nonfinite data/differences, invalid controls or\n    zero/nonfinite difference standard error.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::stats::t_test_paired({2,4,7},{1,2,4});\n    std::print(\"{:.0f}\\n\",t.parameter1); // 2"},
-    {"f_test_variance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_472)), METH_VARARGS | METH_KEYWORDS, "f_test_variance(x, y, alternative=0, conf_level=0.94999999999999996)\n--\n\nF-test and interval for a ratio of variances, like R var.test().\n\nUses sample variance(x)/sample variance(y). Independent normal populations give the\nF(df_x,df_y) reference; it is sensitive to nonnormality and is not a gatekeeper for choosing\nWelch versus pooled t tests. O(n_x+n_y) work/O(1) auxiliary storage; inputs unchanged, no\nomission/shared state.\n\nParameters\n----------\nx : list[float]\n    At least two finite first-sample values with positive finite sample variance.\ny : list[float]\n    At least two finite independent second-sample values with positive finite sample\n    variance.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for population variance ratio relative to\n    one.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=estimate1=variance ratio, parameter1/2=sample sizes minus one, p_value and\n    ratio confidence bounds; one-sided interval ends at zero or infinity.\n\nRaises\n------\nValueError\n    Too few/nonfinite observations, nonpositive/nonfinite variances\n    or invalid controls.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/var.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto f=dm::stats::f_test_variance({1,2,3},{2,4,6});\n    std::print(\"{:.2f}\\n\",f.estimate1); // 0.25"},
-    {"wilcoxon_signed_rank_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_473)), METH_VARARGS | METH_KEYWORDS, "wilcoxon_signed_rank_test(x, mu=0.0, alternative=0)\n--\n\nNormal-approximation Wilcoxon signed-rank test with tie/continuity corrections.\n\nTests symmetry of x-mu about zero under independent observations, not an arbitrary-population\nmean or median null. For paired data pass aligned differences. Exact-zero differences are\nremoved; absolute differences receive average ranks. Always uses a normal approximation, even\nfor small tie-free samples; no exact option or CI. O(n log n) work/O(n) storage; input\nunchanged, no shared state.\n\nParameters\n----------\nx : list[float]\n    Finite values; at least one nonzero difference from mu must remain.\nmu : float, default 0.0\n    Finite symmetry centre, default zero.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for the signed location shift.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=positive rank sum V, estimate1=mu (not an estimated pseudomedian),\n    approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Nonfinite input/mu, invalid alternative, no nonzero differences\n    or zero rank variance.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto w=dm::stats::wilcoxon_signed_rank_test({1,2,3,4});\n    std::print(\"{:.0f}\\n\",w.statistic); // 10"},
-    {"wilcoxon_rank_sum_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_474)), METH_VARARGS | METH_KEYWORDS, "wilcoxon_rank_sum_test(x, y, alternative=0)\n--\n\nTie/continuity-corrected Mann-Whitney U test using a normal approximation.\n\nPools ranks, giving average ranks to ties, and reports U for the first sample. Its identical-\ndistribution null requires independent exchangeable samples. A common-shape shift model\nsupports a location interpretation; equal medians alone is insufficient. U/(n_x*n_y) estimates\nP(X>Y)+P(X=Y)/2, not a mean difference. Approximation is used at every size. O(N log N)\nwork/O(N) storage, inputs unchanged, no shared state.\n\nParameters\n----------\nx : list[float]\n    Nonempty finite first sample.\ny : list[float]\n    Nonempty finite independent second sample.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for first-versus-second stochastic\n    location.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=U=rank_sum(x)-n_x(n_x+1)/2 and approximate p_value; no CI or location\n    estimate.\n\nRaises\n------\nValueError\n    Empty/nonfinite samples, invalid alternative or zero rank\n    variance (all pooled observations tied).\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto w=dm::stats::wilcoxon_rank_sum_test({1,2,3},{4,5,6});\n    std::print(\"{:.0f}\\n\",w.statistic); // 0"},
-    {"bs", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_475)), METH_VARARGS | METH_KEYWORDS, "bs(lower, upper, knots, degree=3, intercept=False)\n--\n\nConstruct an owned B-spline basis for repeated evaluation with eval().\nFree-function spelling of Bspline: construction fixes the knots and boundaries\nwithout evaluating a design matrix or fitting a model. The returned value owns\nits basis; the input knot vector may be modified or destroyed after this call.\n\nParameters\n----------\nlower : float\n    Finite left boundary, strictly below upper.\nupper : float\n    Finite right boundary.\nknots : list[float]\n    Finite, strictly increasing breakpoints in [lower, upper]. Boundary\n    entries are optional; an empty vector creates a basis without interior knots.\ndegree : int, default 3\n    Polynomial degree, default 3 (cubic).\nintercept : bool, default False\n    Keep the first basis column, default false. Leave false with\n    an intercept formula such as `y ~ .`; use a no-intercept formula when true.\n\nReturns\n-------\nBspline\n    Owned Bspline with the same degree, intercept policy and validation\n    as its constructor. Call eval() on training and prediction coordinates.\n\nRaises\n------\nValueError\n    For invalid boundaries, knots or overflowing degree.\n\nSee Also\n--------\nBspline\nBspline::eval()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto basis = dm::bs(0, 1, dm::seql(0, 1, 3));\n    const auto design = basis.eval(dm::c(0, 0.5, 1));\n    std::print(\"{} {}\\n\", design.rows(), design.cols()); // 3 4"},
-    {"mkdir", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_476)), METH_VARARGS | METH_KEYWORDS, "mkdir(path)\n--\n\nCreate a directory and any missing parent directories.\nAccepts native filesystem paths, strings and string literals. An existing\ndirectory is a successful no-op; an existing file at the target or along its\nparents is an error. Relative paths use the current working directory, which\nthis function does not change. Permissions follow the native filesystem and\nprocess defaults. A failed recursive operation may leave created parents.\nThis C++ convenience forwards to std::filesystem::create_directories().\n\nParameters\n----------\npath : str | os.PathLike\n    Directory to create, including any missing parents; must not be empty.\n\nReturns\n-------\nbool\n    True if the target directory was created, false if it already existed.\n\nRaises\n------\nRuntimeError\n    `std::filesystem::filesystem_error`: For an empty path, a conflicting file,\n    insufficient permissions or other operating-system filesystem errors.\n\nSee Also\n--------\nstd::filesystem::create_directories()\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::mkdir(\"build/figs\");\n    std::print(\"{}\\n\", std::filesystem::is_directory(\"build/figs\")); // true"},
-    {"hello", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_477)), METH_VARARGS | METH_KEYWORDS, "hello()\n--\n\nPrints a hello message to standard output."},
-    {"call_with_callback", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_478)), METH_VARARGS | METH_KEYWORDS, "call_with_callback(x, cb)\n--\n\nInvokes a callback with the given value.\n\nParameters\n----------\nx : float\n    Input value passed to the callback.\ncb : Callback | None\n    Pointer to a `Callback` instance; must not be null.\n\nReturns\n-------\nfloat\n    Result of `cb->call(x)`."},
-    {"map_dvector_with_callback", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_479)), METH_VARARGS | METH_KEYWORDS, "map_dvector_with_callback(values, cb)\n--\n\nApplies a callback to every element of a vector.\n\nParameters\n----------\nvalues : list[float]\n    Source vector of doubles.\ncb : Callback | None\n    Pointer to a `Callback` instance; must not be null.\n\nReturns\n-------\nlist[float]\n    New vector where each element is the result of `cb->call(v)`\n    for the corresponding element `v` in `values`."},
-    {"make_dvector", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_480)), METH_VARARGS | METH_KEYWORDS, "make_dvector(a, b, c)\n--\n\nConstructs a three-element vector from individual values.\n\nParameters\n----------\na : float\n    First element.\nb : float\n    Second element.\nc : float\n    Third element.\n\nReturns\n-------\nlist[float]\n    `std::vector<double>{a`, b, c}."},
-    {"sum_dvector", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_481)), METH_VARARGS | METH_KEYWORDS, "sum_dvector(values)\n--\n\nComputes the sum of all elements in a vector.\n\nParameters\n----------\nvalues : list[float]\n    Vector of doubles to sum.\n\nReturns\n-------\nfloat\n    Sum of all elements, or 0.0 if the vector is empty."},
-    {"make_dpair", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_482)), METH_VARARGS | METH_KEYWORDS, "make_dpair(a, b)\n--\n\nConstructs a pair of doubles.\n\nParameters\n----------\na : float\n    First element.\nb : float\n    Second element.\n\nReturns\n-------\ntuple[float, float]\n    `std::pair<double`, double>{a, b}."},
-    {"sum_dpair", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_483)), METH_VARARGS | METH_KEYWORDS, "sum_dpair(values)\n--\n\nComputes the sum of both elements in a pair.\n\nParameters\n----------\nvalues : tuple[float, float]\n    Pair of doubles.\n\nReturns\n-------\nfloat\n    `values.first` + values.second."},
-    {"refine_basis", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_502)), METH_VARARGS | METH_KEYWORDS, "refine_basis(basis, inserted_knots)\n--\n\nInserts knots into a clamped B-spline basis (Oslo algorithm).\n\nBuilds the refined knot vector (old knots merged with `inserted_knots`) and the sparse\ndiscrete-B-spline operator that re-expresses every coarse spline on it exactly. Each\nrow has at most degree + 1 nonzeros and the work is O(m p^2) for m refined functions.\n\nParameters\n----------\nbasis : BSplineBasis\n    Basis to refine; its knot vector must be clamped (first and last knots\n    repeated degree + 1 times, as produced by BSplineBasis::open_uniform()).\ninserted_knots : list[float]\n    Knots to add, strictly inside the domain, in any order. Repeats\n    are allowed while every knot multiplicity stays <= degree + 1.\n\nReturns\n-------\nBSplineRefinement\n    The refined basis and its refinement operator.\n\nRaises\n------\nValueError\n    If the basis is not clamped, a knot is outside the open\n    domain or non-finite, or a multiplicity would exceed degree + 1.\n\nSee Also\n--------\ndyadic_refine()\n\nReferences\n----------\n- E. Cohen, T. Lyche and R. Riesenfeld (1980). Discrete B-splines and subdivision\n  techniques in computer-aided geometric design and computer graphics. Computer Graphics\n  and Image Processing 14(2), 87-111. https://doi.org/10.1016/0146-664X(80)90040-4\n- W. Boehm (1980). Inserting new knots into B-spline curves. Computer-Aided Design\n  12(4), 199-201. https://doi.org/10.1016/0010-4485(80)90154-2\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto coarse = dm::fda::BSplineBasis::open_uniform(1, 2);   // knots 0 0 1 1\n    auto r = dm::fda::refine_basis(coarse, {0.25});\n    std::print(\"{}\\n\", r.apply({0.0, 4.0}));                   // [0, 1, 4]"},
-    {"dyadic_refine", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_503)), METH_VARARGS | METH_KEYWORDS, "dyadic_refine(basis)\n--\n\nHalves every knot span of a clamped basis (inserts each positive span's midpoint).\n\nThis is the nested-space step between consecutive levels of HB/THB splines: the refined\nspace contains the coarse one, and the operator maps coefficients exactly.\n\nParameters\n----------\nbasis : BSplineBasis\n    Clamped basis to refine.\n\nReturns\n-------\nBSplineRefinement\n    The refined basis and its refinement operator.\n\nRaises\n------\nValueError\n    If the basis is not clamped.\n\nSee Also\n--------\nrefine_basis()\nTensorBSpline::dyadic_refine()\n\nReferences\n----------\n- E. Cohen, T. Lyche and R. Riesenfeld (1980). Discrete B-splines and subdivision\n  techniques in computer-aided geometric design and computer graphics.\n  https://doi.org/10.1016/0146-664X(80)90040-4\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto r = dm::fda::dyadic_refine(dm::fda::BSplineBasis::open_uniform(3, 5));\n    std::print(\"{} -> {}\\n\", 5, r.basis.basis_size()); // 5 -> 7"},
-    {"fit_tensor_bspline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_504)), METH_VARARGS | METH_KEYWORDS, "fit_tensor_bspline(bases, points, values, options=...)\n--\n\nFits a tensor-product B-spline to scattered data by ordinary least squares.\n\nBuilds the sparse design B (each row has at most prod(degree_k + 1) nonzeros), then\nsolves (B^T B) c = B^T y. Coordinates outside a basis domain are clamped to it.\n\nParameters\n----------\nbases : list[BSplineBasis]\n    One basis per dimension.\npoints : list[list[float]]\n    Sample locations, each of length bases.size().\nvalues : list[float]\n    One response per point.\noptions : SplineSolveOptions, optional\n    Solver settings (default: automatic).\n\nReturns\n-------\nTensorBSpline\n    The fitted spline.\n\nRaises\n------\nValueError\n    On empty or mismatched inputs, or non-finite data.\nRuntimeError\n    `std::runtime_error`: If the normal equations are singular (some basis function has\n    too little data; use a penalized fit or fewer functions).\n\nSee Also\n--------\nfit_tensor_pspline()\n\nReferences\n----------\n- C. de Boor (2001). A Practical Guide to Splines, revised edition. Springer.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto b = dm::fda::BSplineBasis::open_uniform(1, 2);\n    auto f = dm::fda::fit_tensor_bspline({b}, {{0.0}, {0.5}, {1.0}}, {1.0, 2.0, 3.0});\n    std::print(\"{:.3f}\\n\", f.evaluate(0.25)); // 1.500"},
-    {"fit_tensor_pspline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_505)), METH_VARARGS | METH_KEYWORDS, "fit_tensor_pspline(bases, points, values, lambdas, order=2, options=...)\n--\n\nFits a tensor-product P-spline: least squares plus an anisotropic difference\npenalty, solving (B^T B + P) c = B^T y with P from tensor_difference_penalty().\n\nAll-zero lambdas reproduce fit_tensor_bspline(). Positive lambdas keep the system\nwell-posed even with fewer points than coefficients (for order 0, or once the data\ndetermine the order-q polynomial null space).\n\nParameters\n----------\nbases : list[BSplineBasis]\n    One basis per dimension.\npoints : list[list[float]]\n    Sample locations, each of length bases.size().\nvalues : list[float]\n    One response per point.\nlambdas : list[float]\n    Nonnegative per-axis smoothing weights, one per basis.\norder : int, default 2\n    Difference order (default 2, the conventional curvature penalty).\noptions : SplineSolveOptions, optional\n    Solver settings (default: automatic).\n\nReturns\n-------\nTensorBSpline\n    The fitted spline.\n\nRaises\n------\nValueError\n    On empty/mismatched inputs, invalid lambdas, or an axis\n    with no more functions than `order`.\nRuntimeError\n    `std::runtime_error`: If the penalized normal equations are singular.\n\nSee Also\n--------\nfit_tensor_bspline()\nfit_pspline()\n\nReferences\n----------\n- P. H. C. Eilers and B. D. Marx (1996). Flexible smoothing with B-splines and penalties.\n  https://doi.org/10.1214/ss/1038425655\n- P. H. C. Eilers, I. D. Currie and M. Durban (2006). Fast and compact smoothing on large\n  multidimensional grids. https://doi.org/10.1016/j.csda.2004.07.008\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto b = dm::fda::BSplineBasis::open_uniform(3, 8);\n    auto f = dm::fda::fit_tensor_pspline({b}, {{0.0}, {1.0}}, {0.0, 1.0}, {1e3});\n    std::print(\"{:.3f}\\n\", f.evaluate(0.5)); // 0.500"},
-    {"nn_gemm_backend", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_506)), METH_VARARGS | METH_KEYWORDS, "nn_gemm_backend()\n--\n\nThe GEMM backend nn uses: \"inhouse-<isa>\" (e.g. \"inhouse-avx512\"), or \"accelerate\", \"openblas\" or \"cblas\" in DATAMUNGE_USE_BLAS builds.\n\nReturns\n-------\nstr"},
-    {"nn_get_num_threads", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_507)), METH_VARARGS | METH_KEYWORDS, "nn_get_num_threads()\n--\n\nThreads used by nn kernels.\n\nReturns\n-------\nint"},
-    {"nn_set_num_threads", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_508)), METH_VARARGS | METH_KEYWORDS, "nn_set_num_threads(threads)\n--\n\nParameters\n----------\nthreads : int"},
-    {"set_seed", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_509)), METH_VARARGS | METH_KEYWORDS, "set_seed(seed)\n--\n\nReseeds the generator shared by unif() and rnorm(), like R's set.seed().\n\nParameters\n----------\nseed : int"},
-    {"unif", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_510)), METH_VARARGS | METH_KEYWORDS, "unif(lower, upper, n)\n--\n\nn draws from Uniform[lower, upper).\n\nParameters\n----------\nlower : float\nupper : float\nn : int\n\nReturns\n-------\nlist[float]"},
-    {"runif", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_511)), METH_VARARGS | METH_KEYWORDS, "runif(lower, upper, n)\n--\n\nAlias for unif(lower, upper, n), sharing its generator and validation.\n\nParameters\n----------\nlower : float\nupper : float\nn : int\n\nReturns\n-------\nlist[float]"},
-    {"rnorm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_512)), METH_VARARGS | METH_KEYWORDS, "rnorm(mean, sd, n)\n--\n\nn draws from Normal(mean, sd).\n\nParameters\n----------\nmean : float\nsd : float\nn : int\n\nReturns\n-------\nlist[float]"},
-    {"seql", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_513)), METH_VARARGS | METH_KEYWORDS, "seql(_from, /, to, n)\n--\n\nn evenly spaced values from `from` to `to` inclusive.\n\nParameters\n----------\n_from : float\nto : float\nn : int\n\nReturns\n-------\nlist[float]"},
+    {"poly_quotient", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_298)), METH_VARARGS | METH_KEYWORDS, "poly_quotient(a, b)\n--\n\nThe quotient from a.divmod(b) -- a binding-friendly alternative to divmod() itself,\nwhich returns a std::pair<Polynomial, Polynomial> that this codebase avoids exposing\ndirectly to SWIG bindings (matching the vector-returning-alternative pattern used\nelsewhere for similarly pair/map-shaped C++ APIs).\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
+    {"poly_remainder", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_299)), METH_VARARGS | METH_KEYWORDS, "poly_remainder(a, b)\n--\n\nThe remainder from a.divmod(b); see poly_quotient() for why this exists alongside\nthe pair-returning divmod() method.\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
+    {"simpson_estimate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_300)), METH_VARARGS | METH_KEYWORDS, "simpson_estimate(f, var, a, b)\n--\n\nParameters\n----------\nf : Expr\nvar : str\na : float\nb : float\n\nReturns\n-------\nfloat"},
+    {"adaptive_simpson_recurse", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_301)), METH_VARARGS | METH_KEYWORDS, "adaptive_simpson_recurse(f, var, a, b, whole, tol, depth)\n--\n\nParameters\n----------\nf : Expr\nvar : str\na : float\nb : float\nwhole : float\ntol : float\ndepth : int\n\nReturns\n-------\nfloat"},
+    {"definite_integral", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_302)), METH_VARARGS | METH_KEYWORDS, "definite_integral(f, var, a, b, tolerance=1.0000000000000001E-9, max_depth=50)\n--\n\nThe definite integral of f (with every other name in f bound as usual by evaluate())\nfrom a to b with respect to var, via adaptive Simpson's rule -- a numeric fallback/\ncomplement to Expr::integrate() for cases outside that method's supported symbolic\nforms (e.g. sin(x)*cos(x), or any other integrand it throws on), or simply to check\na symbolic result. Handles a > b by returning the negated integral over [b, a].\n\nParameters\n----------\nf : Expr\nvar : str\na : float\nb : float\ntolerance : float, default 1.0000000000000001E-9\n    Target absolute error per the adaptive refinement's own error estimate; not\n    a hard guarantee for a pathological (e.g. discontinuous or highly oscillatory)\n    integrand.\nmax_depth : int, default 50\n    Hard cap on recursive bisection depth, bounding worst-case cost.\n\nReturns\n-------\nfloat"},
+    {"taylor_series", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_303)), METH_VARARGS | METH_KEYWORDS, "taylor_series(f, var, center, order)\n--\n\nThe degree-`order` Taylor polynomial of f around var = center, built from `order`\nrepeated symbolic differentiations of f (each evaluated at center and divided by the\nmatching factorial) -- the returned polynomial q approximates f near center as\nq.evaluate(x - center), NOT q.evaluate(x) directly (q's coefficients are for powers\nof (x - center), matching the standard Taylor series form\nf(x) ~= sum_k f^(k)(center)/k! * (x-center)^k).\n\nParameters\n----------\nf : Expr\nvar : str\ncenter : float\norder : int\n\nReturns\n-------\nPolynomial\n\nRaises\n------\nValueError\n    if order is negative, or std::invalid_argument propagated from\n    Expr::differentiate() if f contains a non-constant exponent."},
+    {"descartes_sign_changes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_304)), METH_VARARGS | METH_KEYWORDS, "descartes_sign_changes(p)\n--\n\nDescartes' rule of signs: the number of sign changes in p's coefficient sequence\n(highest to lowest degree, skipping zero coefficients) -- an upper bound on the\nnumber of positive real roots of p (counted with multiplicity); the true count\ndiffers from this bound by a nonnegative even number.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nint"},
+    {"descartes_negative_root_bound", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_305)), METH_VARARGS | METH_KEYWORDS, "descartes_negative_root_bound(p)\n--\n\nUpper bound on the number of NEGATIVE real roots of p, via Descartes' rule applied\nto p(-x) (same even-gap caveat as descartes_sign_changes()).\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nint"},
+    {"monic", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_306)), METH_VARARGS | METH_KEYWORDS, "monic(p)\n--\n\nMonic-normalizes p by dividing through by its leading coefficient (no-op on the zero\npolynomial).\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nPolynomial"},
+    {"is_negligible_remainder", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_307)), METH_VARARGS | METH_KEYWORDS, "is_negligible_remainder(r, scale_reference, relative_tolerance=1.0000000000000001E-9)\n--\n\nTrue when every coefficient of `r` is negligible relative to `scale_reference`'s\nlargest-magnitude coefficient. The classical Euclidean algorithm's termination test\n(`remainder.is_zero()`) assumes a remainder that is mathematically zero comes back\nas *exactly* zero -- true over an exact field, but not over doubles: a genuine\n(e.g. repeated) common factor can leave a remainder like 1.78e-15 instead of 0.0,\nwhich Polynomial::is_zero()'s exact-equality check treats as a nonzero polynomial,\nmaking the Euclidean algorithm take one more spurious step and converge on a\nmeaningless near-zero-constant \"GCD\" instead of the true, higher-degree one. Treating\nsuch a remainder as zero (this function) fixes that without weakening\nPolynomial::is_zero() itself, which is used elsewhere for genuine exact-zero checks\n(e.g. rejecting division by the zero polynomial).\n\nParameters\n----------\nr : Polynomial\nscale_reference : Polynomial\nrelative_tolerance : float, default 1.0000000000000001E-9\n\nReturns\n-------\nbool"},
+    {"poly_gcd", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_308)), METH_VARARGS | METH_KEYWORDS, "poly_gcd(a, b)\n--\n\nGCD of two polynomials via the classical Euclidean algorithm (repeated\ndivmod-and-swap), returned monic.\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
+    {"poly_extended_gcd", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_309)), METH_VARARGS | METH_KEYWORDS, "poly_extended_gcd(a, b)\n--\n\nExtended Euclidean algorithm: computes gcd(a, b) along with Bezout coefficients s, t\nsatisfying `s*a + t*b == gcd`. `gcd` is returned monic (s and t are scaled to match).\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolyExtendedGcdResult"},
+    {"poly_gcd_pseudo_remainder_sequence", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_310)), METH_VARARGS | METH_KEYWORDS, "poly_gcd_pseudo_remainder_sequence(a, b)\n--\n\nGCD via a pseudo-remainder sequence: like poly_gcd(), but each step scales the\ndividend by lc(divisor)^(degree gap + 1) before dividing (pseudo-division), the\nclassical technique subresultant-PRS algorithms are built on. This is the basic\n(unscaled) variant -- it avoids the fraction-heavy divisions plain Euclidean division\nwould need over an exact (e.g. integer) coefficient field, but does not add the\nfurther subresultant coefficient-growth control a full implementation would. Over\ndoubles it is numerically a different (and typically larger-magnitude-intermediate)\npath to the same monic result as poly_gcd().\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nPolynomial"},
+    {"sturm_sequence", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_311)), METH_VARARGS | METH_KEYWORDS, "sturm_sequence(p)\n--\n\nBuilds the Sturm sequence of p: p0 = p, p1 = p', and p_(i+1) = -rem(p_(i-1), p_i)\nuntil reaching a constant (or zero) polynomial. Used to count/isolate the real roots\nof p in an interval via sign changes (Sturm's theorem). p should be square-free for\nthe sign-change count to equal the number of DISTINCT real roots exactly; callers\nwith a polynomial that may have repeated roots should first run\nsquare_free_factorization() and apply Sturm's theorem to each factor.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nlist[Polynomial]"},
+    {"sturm_sign_changes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_312)), METH_VARARGS | METH_KEYWORDS, "sturm_sign_changes(seq, x)\n--\n\nParameters\n----------\nseq : list[Polynomial]\nx : float\n\nReturns\n-------\nint"},
+    {"cauchy_root_bound", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_313)), METH_VARARGS | METH_KEYWORDS, "cauchy_root_bound(p)\n--\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nfloat"},
+    {"sturm_root_count", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_314)), METH_VARARGS | METH_KEYWORDS, "sturm_root_count(p, a, b)\n--\n\nThe number of DISTINCT real roots of p in the interval (a, b], via Sturm's theorem\n(the difference in sign-change count between the sequence evaluated at a and at b).\n\nParameters\n----------\np : Polynomial\na : float\nb : float\n\nReturns\n-------\nint"},
+    {"isolate_real_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_315)), METH_VARARGS | METH_KEYWORDS, "isolate_real_roots(p)\n--\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nRealRootIntervals"},
+    {"refine_root", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_316)), METH_VARARGS | METH_KEYWORDS, "refine_root(p, lo, hi, tolerance=1.0E-10)\n--\n\nRefines a single isolating interval [lo, hi] (known to contain exactly one root) to\nwithin `tolerance` via sign-based bisection (cheaper than re-running Sturm's theorem\nonce a root is already isolated to one per interval).\n\nParameters\n----------\np : Polynomial\nlo : float\nhi : float\ntolerance : float, default 1.0E-10\n\nReturns\n-------\nfloat"},
+    {"real_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_317)), METH_VARARGS | METH_KEYWORDS, "real_roots(p, tolerance=1.0E-10)\n--\n\nAll distinct real roots of p, isolated via Sturm's theorem then refined by\nbisection to within `tolerance`.\n\nParameters\n----------\np : Polynomial\ntolerance : float, default 1.0E-10\n\nReturns\n-------\nlist[float]"},
+    {"c_add", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_318)), METH_VARARGS | METH_KEYWORDS, "c_add(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
+    {"c_sub", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_319)), METH_VARARGS | METH_KEYWORDS, "c_sub(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
+    {"c_mul", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_320)), METH_VARARGS | METH_KEYWORDS, "c_mul(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
+    {"c_div", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_321)), METH_VARARGS | METH_KEYWORDS, "c_div(a, b)\n--\n\nParameters\n----------\na : Cplx\nb : Cplx\n\nReturns\n-------\nCplx"},
+    {"c_abs", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_322)), METH_VARARGS | METH_KEYWORDS, "c_abs(a)\n--\n\nParameters\n----------\na : Cplx\n\nReturns\n-------\nfloat"},
+    {"c_eval", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_323)), METH_VARARGS | METH_KEYWORDS, "c_eval(p, x)\n--\n\nParameters\n----------\np : Polynomial\nx : Cplx\n\nReturns\n-------\nCplx"},
+    {"complex_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_324)), METH_VARARGS | METH_KEYWORDS, "complex_roots(p, max_iterations=200, tolerance=9.9999999999999998E-13)\n--\n\nAll n = p.degree() complex roots of p (real roots included, with a negligible\nimaginary part), via the Durand-Kerner (Weierstrass) method: simultaneous\nfixed-point iteration z_k <- z_k - p(z_k) / prod_{j != k}(z_k - z_j), starting from n\npoints evenly spaced (with a fixed angular offset to avoid real-axis symmetry, which\nwould otherwise stall convergence to any non-real root of a real-coefficient\npolynomial) around a circle whose radius is a Cauchy bound on root magnitude.\nConverges quadratically once guesses are close, but -- unlike Sturm's theorem-based\nreal_roots(), which isolates each real root to a provably correct interval before\nrefining it -- this is a general iterative method with no convergence guarantee.\nFor best results p should be square-free (see square_free_factorization()); repeated\nroots make two of the simultaneous iterates chase the same point, which both slows\nconvergence and risks a near-zero denominator late in the iteration.\n\nParameters\n----------\np : Polynomial\nmax_iterations : int, default 200\ntolerance : float, default 9.9999999999999998E-13\n\nReturns\n-------\nlist[Complex]\n\nRaises\n------\nValueError\n    if p has degree 0 (a nonzero constant has no roots; the zero\n    polynomial is degenerate)."},
+    {"rational_roots", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_325)), METH_VARARGS | METH_KEYWORDS, "rational_roots(p, tolerance=1.0000000000000001E-9)\n--\n\nAll rational roots of p, via the Rational Root Theorem: every rational root a/b in\nlowest terms has a dividing the constant term and b dividing the leading coefficient,\nso trying every such ratio (after first dividing out any factors of x, i.e. any\nroots at exactly 0) finds every rational root exactly -- a finite, exact search, in\ncontrast to real_roots()'s numeric bisection or complex_roots()'s general iteration.\n\nParameters\n----------\np : Polynomial\ntolerance : float, default 1.0000000000000001E-9\n    Used both to verify p's coefficients are within `tolerance` of integers\n    (required for the theorem to apply) and to test each candidate ratio's residual.\n\nReturns\n-------\nlist[float]\n\nRaises\n------\nValueError\n    if p's coefficients are not within `tolerance` of integers."},
+    {"square_free_factorization", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_326)), METH_VARARGS | METH_KEYWORDS, "square_free_factorization(p)\n--\n\nYun's algorithm: factors p (char-0 coefficients, doubles here) into square-free\npieces, each paired with its multiplicity, such that p equals the product of\n`factor_i ^ multiplicity_i` up to an overall constant. Each returned `factor` is\nitself square-free (no repeated roots) and the `multiplicity`-i factors are pairwise\ncoprime.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nlist[SquareFreeFactor]"},
+    {"factor_over_reals", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_327)), METH_VARARGS | METH_KEYWORDS, "factor_over_reals(p, conjugate_tolerance=9.9999999999999995E-7)\n--\n\nFactors p over the reals: splits it into square-free pieces via\nsquare_free_factorization() (each with its own multiplicity), then finds every root\nof each piece via complex_roots() -- safe here since a square-free piece has, by\nconstruction, only distinct roots, exactly the case complex_roots() converges best\non -- and pairs up complex-conjugate roots into real quadratic factors, leaving real\nroots as linear factors. This is the numeric analog of \"factor()\" in an exact CAS:\nfor a floating-point polynomial with no assumed rational structure, linear and\nquadratic real factors are as far as factoring over R can go (see rational_roots()\nfor an exact search restricted to genuinely rational roots instead).\n\nParameters\n----------\np : Polynomial\nconjugate_tolerance : float, default 9.9999999999999995E-7\n    Two roots are treated as a real root (imaginary part ~ 0) or a\n    conjugate pair (matching real parts, opposite imaginary parts) when within this\n    tolerance of the corresponding exact relationship.\n\nReturns\n-------\nRealFactorization"},
+    {"total_degree", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_328)), METH_VARARGS | METH_KEYWORDS, "total_degree(exponents)\n--\n\nParameters\n----------\nexponents : list[int]\n\nReturns\n-------\nint"},
+    {"compare_monomials", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_329)), METH_VARARGS | METH_KEYWORDS, "compare_monomials(a, b, order)\n--\n\nReturns -1, 0, or 1 as monomial `a` is smaller, equal to, or larger than `b` under\n`order`. `a` and `b` must have the same length.\n\nParameters\n----------\na : list[int]\nb : list[int]\norder : MonomialOrder\n\nReturns\n-------\nint"},
+    {"lcm_exponent", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_330)), METH_VARARGS | METH_KEYWORDS, "lcm_exponent(a, b)\n--\n\nParameters\n----------\na : list[int]\nb : list[int]\n\nReturns\n-------\nlist[int]"},
+    {"monomial_divides", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_331)), METH_VARARGS | METH_KEYWORDS, "monomial_divides(divisor, dividend)\n--\n\nParameters\n----------\ndivisor : list[int]\ndividend : list[int]\n\nReturns\n-------\nbool"},
+    {"s_polynomial", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_332)), METH_VARARGS | METH_KEYWORDS, "s_polynomial(f, g, order)\n--\n\nS-polynomial of f and g: the combination that cancels their leading terms via the\nLCM of their leading monomials -- Buchberger's algorithm's basic building block.\n\nParameters\n----------\nf : MultivariatePolynomial\ng : MultivariatePolynomial\norder : MonomialOrder\n\nReturns\n-------\nMultivariatePolynomial"},
+    {"reduce", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_333)), METH_VARARGS | METH_KEYWORDS, "reduce(p, basis, order)\n--\n\nReduces p modulo `basis` (repeated division: subtract a multiple of whichever basis\nelement's leading term divides p's current leading term, moving undivided leading\nterms into the remainder) until nothing is left, returning the remainder.\n\nParameters\n----------\np : MultivariatePolynomial\nbasis : list[MultivariatePolynomial]\norder : MonomialOrder\n\nReturns\n-------\nMultivariatePolynomial"},
+    {"multivariate_reduce", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_334)), METH_VARARGS | METH_KEYWORDS, "multivariate_reduce(p, basis, order)\n--\n\nReduces p modulo `basis` under `order`, returning the remainder (the \"normal form\"\nof p with respect to basis). Zero if and only if p lies in the ideal generated by a\nGroebner basis `basis`.\n\nParameters\n----------\np : MultivariatePolynomial\nbasis : list[MultivariatePolynomial]\norder : MonomialOrder\n\nReturns\n-------\nMultivariatePolynomial"},
+    {"groebner_basis", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_335)), METH_VARARGS | METH_KEYWORDS, "groebner_basis(generators, order)\n--\n\nBuchberger's algorithm: computes a Groebner basis of the ideal generated by\n`generators` under `order`. Basic textbook form (no Buchberger-criterion\npair-skipping optimizations, matching this module's \"simple, correct\" scoping\nelsewhere) -- reduces every S-polynomial against the CURRENT basis and appends any\nnonzero remainder until no pair produces one.\n\nParameters\n----------\ngenerators : list[MultivariatePolynomial]\norder : MonomialOrder\n\nReturns\n-------\nlist[MultivariatePolynomial]"},
+    {"lagrange_interpolate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_336)), METH_VARARGS | METH_KEYWORDS, "lagrange_interpolate(xs, ys)\n--\n\nThe unique polynomial of degree < n through the n points (xs[i], ys[i]), built via\nLagrange's basis-polynomial formula (O(n^2)).\n\nParameters\n----------\nxs : list[float]\nys : list[float]\n\nReturns\n-------\nPolynomial\n\nRaises\n------\nValueError\n    if xs/ys sizes disagree, are empty, or xs has a duplicate."},
+    {"newton_interpolate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_337)), METH_VARARGS | METH_KEYWORDS, "newton_interpolate(xs, ys)\n--\n\nThe same unique interpolating polynomial as lagrange_interpolate(), built instead via\nNewton's divided differences (an O(n^2) triangular table, then expanded into\nstandard-basis coefficients). Included as the classical alternative construction:\nuseful when points are added incrementally, since the divided-difference table\nextends by one row per new point rather than being rebuilt from scratch.\n\nParameters\n----------\nxs : list[float]\nys : list[float]\n\nReturns\n-------\nPolynomial\n\nRaises\n------\nValueError\n    if xs/ys sizes disagree, are empty, or xs has a duplicate."},
+    {"to_integer", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_338)), METH_VARARGS | METH_KEYWORDS, "to_integer(v)\n--\n\nParameters\n----------\nv : float\n\nReturns\n-------\nint"},
+    {"mod_pow", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_339)), METH_VARARGS | METH_KEYWORDS, "mod_pow(base, exponent, modulus)\n--\n\n(base^exponent) mod modulus via binary exponentiation. All three arguments and the\nresult are doubles holding exact integer values -- this module avoids std::size_t\nand other unsigned fixed-width types in binding-facing signatures, so plain `double`\n(exact up to 2^53) is used for modular-integer arithmetic throughout.\n\nParameters\n----------\nbase : float\nexponent : float\nmodulus : float\n\nReturns\n-------\nfloat\n\nRaises\n------\nValueError\n    if modulus <= 0 or exponent < 0."},
+    {"mod_inverse", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_340)), METH_VARARGS | METH_KEYWORDS, "mod_inverse(a, m)\n--\n\nModular multiplicative inverse of a mod m, via the extended Euclidean algorithm.\n\nParameters\n----------\na : float\nm : float\n\nReturns\n-------\nfloat\n\nRaises\n------\nValueError\n    if gcd(a, m) != 1 (no inverse exists) or m <= 0."},
+    {"crt", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_341)), METH_VARARGS | METH_KEYWORDS, "crt(remainders, moduli)\n--\n\nChinese Remainder Theorem: the unique x in [0, product(moduli)) such that\n`x == remainders[i] (mod moduli[i])` for every i, given pairwise-coprime positive\nmoduli.\n\nParameters\n----------\nremainders : list[float]\nmoduli : list[float]\n\nReturns\n-------\nfloat\n\nRaises\n------\nValueError\n    if sizes disagree, are empty, a modulus is non-positive, the\n    moduli aren't pairwise coprime, or the combined modulus would exceed 2^53 (past the\n    point a double can represent every integer exactly)."},
+    {"gf_mul", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_342)), METH_VARARGS | METH_KEYWORDS, "gf_mul(a, b, p)\n--\n\nProduct of two polynomials over GF(p).\n\nParameters\n----------\na : list[int]\nb : list[int]\np : int\n\nReturns\n-------\nlist[int]"},
+    {"gf_derivative", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_343)), METH_VARARGS | METH_KEYWORDS, "gf_derivative(a, p)\n--\n\nFormal derivative over GF(p); it vanishes for p-th powers\n\n`g(x^p)`.\n\nParameters\n----------\na : list[int]\np : int\n\nReturns\n-------\nlist[int]"},
+    {"gf_square_free", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_344)), METH_VARARGS | METH_KEYWORDS, "gf_square_free(f, p)\n--\n\nSquare-free decomposition of a monic polynomial over GF(p) (Yun's algorithm, with the\np-th-root step needed in characteristic p): pairs (g, m) with f = prod g^m, every g\nmonic and square-free and the g pairwise coprime.\n\nParameters\n----------\nf : list[int]\np : int\n\nReturns\n-------\nlist[tuple[list[int], int]]"},
+    {"berlekamp_null_space", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_345)), METH_VARARGS | METH_KEYWORDS, "berlekamp_null_space(f, p)\n--\n\nBasis of the Berlekamp subalgebra of a monic polynomial `f` of degree n >= 1: the\npolynomials v of degree < n with\n\n`v^p\\equiv v \\pmod f`, as the null space of\n`Q-I`, where row i of Q holds the coefficients of `x^{ip}\\bmod f`. For square-free\nf its dimension is the number of irreducible factors. The first vector is the constant 1.\n\nParameters\n----------\nf : list[int]\np : int\n\nReturns\n-------\nlist[list[int]]"},
+    {"berlekamp_factor_mod", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_346)), METH_VARARGS | METH_KEYWORDS, "berlekamp_factor_mod(poly, prime)\n--\n\nBinding-friendly wrapper around berlekamp_factor() using doubles (exact up to 2^53)\nfor both the input polynomial and the prime, matching this module's\nstd::size_t/fixed-width-integer-avoidance convention for SWIG-facing signatures\n(`std::vector<long long>` has no proven binding template in this codebase, while\n`std::vector<double>` already does). See berlekamp_factor() for the algorithm and\npreconditions.\n\nParameters\n----------\npoly : list[float]\nprime : float\n\nReturns\n-------\nlist[list[float]]"},
+    {"berlekamp_factor_count", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_347)), METH_VARARGS | METH_KEYWORDS, "berlekamp_factor_count(poly, p)\n--\n\nNumber of irreducible factors of a monic square-free polynomial over GF(p), by\nBerlekamp's theorem: the dimension of the null space of\n\n`(Q-I)^{\\mathsf T}`, that is\n`n-\\operatorname{rank}(Q-I)`. A square-free polynomial is irreducible exactly when it is 1.\n\nParameters\n----------\npoly : list[int]\n    ascending coefficients (made monic and reduced mod p first).\np : int\n    a prime.\n\nReturns\n-------\nint\n    the number of distinct irreducible factors (for square-free input).\n\nRaises\n------\nValueError\n    if poly is constant."},
+    {"factor_gf_p", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_348)), METH_VARARGS | METH_KEYWORDS, "factor_gf_p(poly, p)\n--\n\nComplete factorization of a polynomial over GF(p): leading coefficient times monic\nirreducible factors with multiplicities. The square-free decomposition separates\nrepeated factors (taking p-th roots where the derivative vanishes), and Berlekamp's\nalgorithm splits each square-free part.\n\nParameters\n----------\npoly : list[int]\n    ascending coefficients; reduced mod p first.\np : int\n    a prime.\n\nReturns\n-------\nGfFactorization\n    the leading coefficient, the factors and their multiplicities.\n\nRaises\n------\nValueError\n    for the zero polynomial."},
+    {"count_monic_irreducibles", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_349)), METH_VARARGS | METH_KEYWORDS, "count_monic_irreducibles(p, d)\n--\n\nNumber of monic irreducible polynomials of degree `d` over GF(p), by Gauss's formula\n\n`I_d=\\frac1d\\sum_{e\\mid d}\\mu(d/e)\\,p^{e}`, as a double (exact while below 2^53).\n\n`I_d`.\n\nParameters\n----------\np : int\n    a prime.\nd : int\n    degree, at least 1.\n\nReturns\n-------\nfloat"},
+    {"expected_distinct_irreducible_factors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_350)), METH_VARARGS | METH_KEYWORDS, "expected_distinct_irreducible_factors(p, n)\n--\n\nExpected number of distinct monic irreducible factors of a uniformly random monic\npolynomial of degree `n` over GF(p): each irreducible g of degree d <= n divides it with\nprobability\n\n`p^{-d}`, so the expectation is `\\sum_{d=1}^{n}I_d\\,p^{-d}\\approx H_n`.\n\nParameters\n----------\np : int\n    a prime.\nn : int\n    degree, at least 1.\n\nReturns\n-------\nfloat\n    the expected count."},
+    {"sylvester_matrix", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_351)), METH_VARARGS | METH_KEYWORDS, "sylvester_matrix(a, b)\n--\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nlist[list[float]]"},
+    {"determinant", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_352)), METH_VARARGS | METH_KEYWORDS, "determinant(mat)\n--\n\nParameters\n----------\nmat : list[list[float]]\n\nReturns\n-------\nfloat"},
+    {"resultant", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_353)), METH_VARARGS | METH_KEYWORDS, "resultant(a, b)\n--\n\nThe resultant of a and b: the determinant of their Sylvester matrix. Zero if and\nonly if a and b share a common root (equivalently, a nonconstant common factor).\n\nParameters\n----------\na : Polynomial\nb : Polynomial\n\nReturns\n-------\nfloat"},
+    {"discriminant", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_354)), METH_VARARGS | METH_KEYWORDS, "discriminant(p)\n--\n\nThe discriminant of p: `(-1)^(n(n-1)/2) * resultant(p, p') / lc(p)`, where n =\ndegree(p). Zero if and only if p has a repeated root.\n\nParameters\n----------\np : Polynomial\n\nReturns\n-------\nfloat"},
+    {"terrain_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_355)), METH_VARARGS | METH_KEYWORDS, "terrain_colors(n)\n--\n\n`n` colours from green through yellow and brown to near-white, as R's `terrain.colors(n)`.\n\nParameters\n----------\nn : int\n    Number of colours (at least 1).\n\nReturns\n-------\nlist[RGB]\n    The palette, low to high.\n\nRaises\n------\nValueError\n    If `n` is 0."},
+    {"diverging_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_356)), METH_VARARGS | METH_KEYWORDS, "diverging_colors(n)\n--\n\n`n` colours from dark blue through white to dark red, a diverging palette for signed\nvalues such as correlations (ColorBrewer's RdBu, reversed so that low is blue).\n\nInterpolates linearly between the seven RdBu anchor colours; an odd `n` puts pure\nnear-white (247, 247, 247) in the middle, so with `z_min = -z_max` in RPlot::image() zero\nmaps to white.\n\nParameters\n----------\nn : int\n    Number of colours (at least 1; 1 gives the white midpoint).\n\nReturns\n-------\nlist[RGB]\n    The palette, low (blue) to high (red).\n\nRaises\n------\nValueError\n    If `n` is 0.\n\nSee Also\n--------\nterrain_colors()\nRPlot::image()\n\nReferences\n----------\n- C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto pal = dm::graphics::diverging_colors(3);\n    std::print(\"{} {} {}\\n\", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178"},
+    {"viridis_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_357)), METH_VARARGS | METH_KEYWORDS, "viridis_colors(n)\n--\n\n`n` colours of the viridis scale, from dark purple through blue and green to yellow,\nmatching R's `viridisLite::viridis(n)` at n = 10.\n\nViridis is perceptually uniform, so equal steps in value look like equal steps in colour,\nand it stays readable in greyscale and for the common forms of colour blindness. Colours are\ninterpolated linearly between viridis(10)'s ten anchors.\n\nParameters\n----------\nn : int\n    Number of colours (at least 1).\n\nReturns\n-------\nlist[RGB]\n    The palette, low (purple) to high (yellow).\n\nRaises\n------\nValueError\n    If `n` is 0.\n\nSee Also\n--------\nvalue_colors()\nterrain_colors()\n\nReferences\n----------\n- S. van der Walt and N. Smith (2015). \"mpl colourmaps\" (viridis): https://bids.github.io/colormap/\n- viridisLite: https://sjmgarnier.github.io/viridisLite/\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto pal = dm::graphics::viridis_colors(10);\n    std::print(\"{} {} {}\\n\", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37"},
+    {"value_colors", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_358)), METH_VARARGS | METH_KEYWORDS, "value_colors(values, palette=..., z_min=..., z_max=...)\n--\n\nOne colour per value on a continuous scale, for colouring scatter points by a\nnumeric variable (ggplot2's `scale_colour_viridis_c()`).\n\nEach value is mapped linearly from [`z_min`, `z_max`] to the palette and rounded to the\nnearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero\nrange maps everything to the middle colour. Pass the result to RPlot::points_colored().\n\nParameters\n----------\nvalues : list[float]\n    Values to colour.\npalette : list[RGB], optional\n    Colours from low to high (default viridis_colors(256)).\nz_min : float, optional\n    Value of the first colour; NaN (the default) uses the smallest value.\nz_max : float, optional\n    Value of the last colour; NaN (the default) uses the largest value.\n\nReturns\n-------\nlist[RGB]\n    One colour per value.\n\nSee Also\n--------\nviridis_colors()\nRPlot::points_colored()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));\n    std::print(\"{} {} {}\\n\", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253"},
+    {"hmc_proposal", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_359)), METH_VARARGS | METH_KEYWORDS, "hmc_proposal(log_posterior, position, momentum, step_size, num_steps)\n--\n\nIntegrate one HMC proposal with fixed step size and caller-provided momentum.\nThe mass matrix is the identity. The caller can apply the Metropolis\ncorrection by accepting when log(uniform) is less than -energy_change.\n\n.. code-block:: cpp\n\n    dm::bayes::AutodiffModel density([](auto&, const auto& q) { return -.5 * q[0] * q[0]; });\n    auto proposal = dm::bayes::hmc_proposal(density, {1.0}, {0.0}, .1, 10);\n\nParameters\n----------\nlog_posterior : DifferentiableFunction\n    Differentiable log density, up to an additive constant.\nposition : list[float]\n    Finite initial position on the unconstrained scale.\nmomentum : list[float]\n    Finite initial momentum with the same dimension.\nstep_size : float\n    Positive finite leapfrog step size.\nnum_steps : int\n    Positive number of leapfrog steps.\n\nReturns\n-------\nHMCProposal\n    Proposed position and momentum and their signed energy change.\n    Nonfinite proposed energy is reported as computed for divergence diagnostics.\n\nRaises\n------\nValueError\n    Invalid dimensions, inputs or step size.\n\nSee Also\n--------\nHMC\nleapfrog_gaussian_acceptance()"},
+    {"leapfrog_gaussian_acceptance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_360)), METH_VARARGS | METH_KEYWORDS, "leapfrog_gaussian_acceptance(step_size, num_steps, sd, angles=4096)\n--\n\nExact expected Metropolis acceptance of one HMC proposal (fixed step size and\nnumber of leapfrog steps, unit mass) on a one-dimensional\n\n`N(m,s^2)` target, started\nin equilibrium.\n\nIn scaled coordinates `x=((q-m)/s,\\,p)` each leapfrog step is the linear map\n`M=\\begin{pmatrix}1&0\\\\-h/2&1\\end{pmatrix}\\begin{pmatrix}1&h\\\\0&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\-h/2&1\\end{pmatrix}`\nwith `h=\\varepsilon/s`, `\\det M=1` and `\\operatorname{tr}M=2-h^2`, so it is stable\nexactly when `\\varepsilon<2s`. Writing `x_0=r(\\cos\\phi,\\sin\\phi)` the energy error is\n`\\Delta H=r^2f(\\phi)` with `f=\\tfrac12(|M^L(\\cos\\phi,\\sin\\phi)|^2-1)`, and because\n`r^2/2\\sim\\text{Exp}(1)` the radial average of `\\min(1,e^{-\\Delta H})` is\n`1/(1+2f)` for `f>0` and 1 otherwise. The angle is integrated numerically.\n\n`\\varepsilon>0`.\n\n`L\\geq1`.\n\n`s>0`.\n\nParameters\n----------\nstep_size : float\n    Leapfrog step size\nnum_steps : int\n    Number of leapfrog steps\nsd : float\n    Target standard deviation\nangles : int, default 4096\n    Number of quadrature angles (at least 8).\n\nReturns\n-------\nfloat\n    The expected acceptance probability.\n\nRaises\n------\nValueError\n    for non-positive arguments."},
+    {"gaussian_importance_efficiency", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_361)), METH_VARARGS | METH_KEYWORDS, "gaussian_importance_efficiency(scale, dimension)\n--\n\nAsymptotic effective-sample-size fraction\n\n`N_{\\text{eff}}/N` of importance sampling\na `d`-dimensional Gaussian target with a Gaussian proposal of the same mean and\ncovariance scaled by `k^2`.\n\n`N_{\\text{eff}}/N\\to1/E_q[w^2]` for weights `w=p/q` normalised to mean 1. In one\ndimension `E_q[w^2]=\\int p^2/q=k^2/\\sqrt{2k^2-1}`, finite only for `k^2>1/2`, and the\ndimensions multiply, giving `\\bigl(\\sqrt{2k^2-1}/k^2\\bigr)^d`. It is 1 at `k=1` and\n0 (infinite weight variance) for `k\\le1/\\sqrt2`.\n\n`k>0`.\n\n`d\\ge1`.\n\nParameters\n----------\nscale : float\n    Proposal scale factor\ndimension : int\n    Dimension\n\nReturns\n-------\nfloat\n    The efficiency in [0, 1].\n\nRaises\n------\nValueError\n    for non-positive `scale` or `dimension`."},
+    {"rgb_to_gray", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_362)), METH_VARARGS | METH_KEYWORDS, "rgb_to_gray(r, g, b)\n--\n\nThe standard luma-weighted RGB -> grayscale conversion (ITU-R BT.601 coefficients,\nthe same weights Pillow's \"L\" conversion and most other libraries use).\n\nParameters\n----------\nr : int\ng : int\nb : int\n\nReturns\n-------\nint"},
+    {"rgb_to_hsv", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_363)), METH_VARARGS | METH_KEYWORDS, "rgb_to_hsv(r8, g8, b8)\n--\n\nParameters\n----------\nr8 : int\ng8 : int\nb8 : int\n\nReturns\n-------\nHSV"},
+    {"hsv_to_rgb", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_364)), METH_VARARGS | METH_KEYWORDS, "hsv_to_rgb(hsv)\n--\n\nParameters\n----------\nhsv : HSV\n\nReturns\n-------\nPixel"},
+    {"to_grayscale", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_365)), METH_VARARGS | METH_KEYWORDS, "to_grayscale(src)\n--\n\nA new image converted to Grayscale mode. Any existing alpha channel is dropped.\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
+    {"to_rgb", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_366)), METH_VARARGS | METH_KEYWORDS, "to_rgb(src)\n--\n\nA new image converted to RGB mode. Grayscale sources are expanded (r=g=b); any\nexisting alpha channel is dropped.\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
+    {"to_rgba", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_367)), METH_VARARGS | METH_KEYWORDS, "to_rgba(src)\n--\n\nA new RGBA image with the same colors as `src` and every pixel's alpha set to\n`src's` existing alpha (255 for modes with no alpha channel).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
+    {"split_channels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_368)), METH_VARARGS | METH_KEYWORDS, "split_channels(src)\n--\n\nSplits `src` into one Grayscale-mode Image per channel, in the source's own\nchannel order (so RGB -> {R, G, B}, RGBA -> {R, G, B, A}, etc.).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nlist[Image]"},
+    {"merge_channels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_369)), METH_VARARGS | METH_KEYWORDS, "merge_channels(planes)\n--\n\nThe inverse of split_channels(): combines Grayscale-mode `planes` (same width and\nheight, one plane per output channel, in channel order) into a single image of the\nmatching mode. Throws std::invalid_argument if the plane count isn't 1-4 or the\nplanes' dimensions disagree.\n\nParameters\n----------\nplanes : list[Image]\n\nReturns\n-------\nImage"},
+    {"dog_blobs", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_370)), METH_VARARGS | METH_KEYWORDS, "dog_blobs(img, num_scales=4, sigma0=1.6000000000000001, threshold=3.0)\n--\n\nDifference-of-Gaussians blob detection (the detector SIFT keypoints are built on,\nwithout the orientation/descriptor stages): builds `num_scales` + 1 Gaussian-\nblurred copies of `img` at geometrically-spaced sigma_i = `sigma0` * 2^(i /\nnum_scales), subtracts consecutive pairs to get `num_scales` DoG images, then keeps\nevery point that is a strict extremum (min or max) among its 26 neighbors in the\nresulting (x, y, scale) volume -- 8 in its own DoG layer plus 9 in each adjacent\nlayer -- and whose |response| exceeds `threshold`. A single octave only (no\nimage-halving between octaves like full SIFT) -- simpler, and sufficient for\ndetecting blobs across a single order-of-magnitude size range.\n\nParameters\n----------\nimg : Image\nnum_scales : int, default 4\nsigma0 : float, default 1.6000000000000001\nthreshold : float, default 3.0\n\nReturns\n-------\nlist[KeyPoint]"},
+    {"structure_tensor", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_371)), METH_VARARGS | METH_KEYWORDS, "structure_tensor(img, sigma)\n--\n\nThe Gaussian-smoothed second-moment (structure) tensor at every pixel: Sobel\ngradients Ix/Iy, their per-pixel outer product Ix^2/Iy^2/IxIy, then smoothed with a\nGaussian window of the given `sigma` -- the shared computation behind both Harris\nand Shi-Tomasi corner response, which differ only in how they combine these three\nfields into a single scalar score.\n\nParameters\n----------\nimg : Image\nsigma : float\n\nReturns\n-------\nStructureTensorField"},
+    {"extract_local_maxima", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_372)), METH_VARARGS | METH_KEYWORDS, "extract_local_maxima(response, width, height, threshold, nms_radius)\n--\n\nKeeps only the response-field entries that are a strict local maximum within a\n(2*radius+1)^2 window AND exceed `threshold`, as a sorted-by-descending-response\nCorner list -- the standard non-max-suppression + thresholding pass shared by every\nresponse-map-based corner detector.\n\nParameters\n----------\nresponse : list[float]\nwidth : int\nheight : int\nthreshold : float\nnms_radius : int\n\nReturns\n-------\nlist[Corner]"},
+    {"harris_corners", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_373)), METH_VARARGS | METH_KEYWORDS, "harris_corners(img, k=0.040000000000000001, sigma=1.0, threshold_ratio=0.01, nms_radius=3)\n--\n\nHarris corner detection: response = det(M) - k*trace(M)^2 of the structure tensor M\nat every pixel, thresholded at `threshold_ratio` * (the response map's own max, so\ncallers don't have to guess an absolute scale) and non-max-suppressed within a\n(2*nms_radius+1)^2 window. `k` is the classical Harris free parameter (0.04-0.06).\n\nParameters\n----------\nimg : Image\nk : float, default 0.040000000000000001\nsigma : float, default 1.0\nthreshold_ratio : float, default 0.01\nnms_radius : int, default 3\n\nReturns\n-------\nlist[Corner]"},
+    {"shi_tomasi_corners", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_374)), METH_VARARGS | METH_KEYWORDS, "shi_tomasi_corners(img, sigma=1.0, threshold_ratio=0.01, nms_radius=3)\n--\n\nShi-Tomasi (\"good features to track\") corner detection: response = the structure\ntensor's SMALLER eigenvalue at every pixel (a corner needs strong gradient variation\nin BOTH directions, so the weaker direction is the limiting factor) -- otherwise\nidentical thresholding/NMS pipeline to harris_corners().\n\nParameters\n----------\nimg : Image\nsigma : float, default 1.0\nthreshold_ratio : float, default 0.01\nnms_radius : int, default 3\n\nReturns\n-------\nlist[Corner]"},
+    {"fast_corners", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_375)), METH_VARARGS | METH_KEYWORDS, "fast_corners(img, threshold=20, min_contiguous=9)\n--\n\nFAST corner detection: a pixel is a corner if `min_contiguous` (out of 16) pixels on\nthe Bresenham circle of radius 3 around it are ALL brighter than center+ `threshold`\nor ALL darker than center- `threshold`. This is the direct O(16) full-circle test\n(no accelerated high-speed pre-rejection on pixels 1/5/9/13) -- simpler to verify\ncorrect, at the cost of the constant-factor speed FAST is normally chosen for.\nResponse is the found arc's mean absolute deviation from the center intensity.\n\nParameters\n----------\nimg : Image\nthreshold : int, default 20\nmin_contiguous : int, default 9\n\nReturns\n-------\nlist[Corner]"},
+    {"line_endpoints", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_376)), METH_VARARGS | METH_KEYWORDS, "line_endpoints(line, image_width, image_height, p1, p2)\n--\n\nThe two points where the infinite line `line` crosses the border of a `image_width`\nx `image_height` image, for drawing/visualization. Returns false (and\nleaves the output points unchanged) if the line doesn't intersect the image\nrectangle at all (only possible for a line entirely outside it).\n\nParameters\n----------\nline : HoughLine\nimage_width : int\nimage_height : int\np1 : tuple[int, int]\np2 : tuple[int, int]\n\nReturns\n-------\nbool"},
+    {"hough_lines", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_377)), METH_VARARGS | METH_KEYWORDS, "hough_lines(img, edge_threshold=128, min_votes=50, nms_radius=5)\n--\n\nStandard Hough line transform: every pixel of `img` whose grayscale luma is >= `edge_threshold`\nvotes, in a rho-theta accumulator (theta stepped every degree over\n[0, pi), rho stepped every pixel over the image's diagonal range), for every line\nthat could pass through it. Returns every accumulator cell with at least `min_votes`,\nnon-max-suppressed within a (2*nms_radius+1) rho-theta cell window so a\nsingle real line doesn't produce a cluster of near-duplicate near-identical results.\nIntended input is an edge map (e.g. image::sobel_edges()'s output), not a raw photo.\n\nParameters\n----------\nimg : Image\nedge_threshold : int, default 128\nmin_votes : int, default 50\nnms_radius : int, default 5\n\nReturns\n-------\nlist[HoughLine]"},
+    {"hough_circles", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_378)), METH_VARARGS | METH_KEYWORDS, "hough_circles(img, min_radius, max_radius, gradient_threshold=50.0, min_votes=20, nms_radius=10)\n--\n\nGradient-direction-guided Hough circle transform: for every edge pixel (Sobel\ngradient magnitude >= `gradient_threshold` on `img's` grayscale conversion), and\nfor every candidate radius in [`min_radius`, `max_radius`], votes for the two\ncandidate centers at that distance along the pixel's gradient line (handles both\nbright-disk-on-dark and dark-disk-on-bright edge polarity). Each radius gets an\nindependent 2D (cx, cy) accumulator and non-max suppression pass -- simpler to\nreason about than a combined 3D (cx, cy, r) accumulator, at the cost of not\nsuppressing near-duplicate detections across adjacent radii.\n\nParameters\n----------\nimg : Image\nmin_radius : int\nmax_radius : int\ngradient_threshold : float, default 50.0\nmin_votes : int, default 20\nnms_radius : int, default 10\n\nReturns\n-------\nlist[HoughCircle]"},
+    {"in_structuring_element", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_379)), METH_VARARGS | METH_KEYWORDS, "in_structuring_element(se, dx, dy, radius)\n--\n\nParameters\n----------\nse : StructuringElement\ndx : int\ndy : int\nradius : int\n\nReturns\n-------\nbool"},
+    {"is_foreground", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_380)), METH_VARARGS | METH_KEYWORDS, "is_foreground(img, x, y)\n--\n\nParameters\n----------\nimg : Image\nx : int\ny : int\n\nReturns\n-------\nbool"},
+    {"erode", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_381)), METH_VARARGS | METH_KEYWORDS, "erode(img, se=0, radius=1)\n--\n\nBinary erosion: a pixel stays foreground (luma >= 128, matching image::threshold()'s\nconvention) only if EVERY pixel within the structuring element centered on it is\nalso foreground -- shrinks foreground regions and removes thin protrusions. Returns\na Grayscale image with 0/255 values. Pixels outside the image count as background.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
+    {"dilate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_382)), METH_VARARGS | METH_KEYWORDS, "dilate(img, se=0, radius=1)\n--\n\nBinary dilation: a pixel becomes foreground if ANY pixel within the structuring\nelement centered on it is foreground -- grows foreground regions and fills small\ngaps. Returns a Grayscale image with 0/255 values.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
+    {"morphological_open", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_383)), METH_VARARGS | METH_KEYWORDS, "morphological_open(img, se=0, radius=1)\n--\n\nMorphological opening (erode then dilate): removes small foreground specks and thin\nprotrusions while leaving the size of larger regions roughly unchanged.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
+    {"morphological_close", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_384)), METH_VARARGS | METH_KEYWORDS, "morphological_close(img, se=0, radius=1)\n--\n\nMorphological closing (dilate then erode): fills small holes and gaps in foreground\nregions while leaving their overall size roughly unchanged.\n\nParameters\n----------\nimg : Image\nse : StructuringElement, default StructuringElement.Square\nradius : int, default 1\n\nReturns\n-------\nImage"},
+    {"lucas_kanade_optical_flow", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_385)), METH_VARARGS | METH_KEYWORDS, "lucas_kanade_optical_flow(prev, next, points, window_radius=7)\n--\n\nSparse Lucas-Kanade optical flow: for each of `points`, solves the classical 2x2\nwindowed least-squares system (built from Sobel spatial gradients Ix/Iy on `prev`\nand the temporal gradient It = next - prev, both accumulated over a\n(2*window_radius+1)^2 window) for the local translation (dx, dy) that best explains\nthe window's brightness change under the standard optical-flow brightness-constancy\nassumption. Single-level (not the pyramidal coarse-to-fine extension real\nimplementations use for large motions) -- correctly handles motions up to roughly\n`window_radius` pixels, which is this module's documented scope tradeoff; use\ngaussian_pyramid() externally and call this once per level if larger motions matter.\n\nParameters\n----------\nprev : Image\nnext : Image\npoints : list[tuple[int, int]]\nwindow_radius : int, default 7\n\nReturns\n-------\nlist[FlowVector]"},
+    {"box_kernel", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_386)), METH_VARARGS | METH_KEYWORDS, "box_kernel(size)\n--\n\nA normalized (sums to 1) box blur kernel of the given odd size.\n\nParameters\n----------\nsize : int\n\nReturns\n-------\nlist[float]"},
+    {"gaussian_kernel", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_387)), METH_VARARGS | METH_KEYWORDS, "gaussian_kernel(sigma)\n--\n\nA normalized 2D Gaussian kernel with standard deviation `sigma`; the kernel radius\nis chosen as ceil(3*sigma) (covers >99.7% of the distribution's mass), size = 2*radius+1.\n\nParameters\n----------\nsigma : float\n\nReturns\n-------\nlist[float]"},
+    {"convolve", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_388)), METH_VARARGS | METH_KEYWORDS, "convolve(src, kernel)\n--\n\nApplies a square convolution `kernel` to every channel of `src` (alpha included),\nclamping accesses at the border (edge-replicate padding, avoiding any darkening\nartifact a zero-padded border would introduce). `kernel's` side length must be odd.\n\nParameters\n----------\nsrc : Image\nkernel : list[float]\n\nReturns\n-------\nImage"},
+    {"box_blur", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_389)), METH_VARARGS | METH_KEYWORDS, "box_blur(src, radius)\n--\n\nParameters\n----------\nsrc : Image\nradius : int\n\nReturns\n-------\nImage"},
+    {"gaussian_blur", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_390)), METH_VARARGS | METH_KEYWORDS, "gaussian_blur(src, sigma)\n--\n\nParameters\n----------\nsrc : Image\nsigma : float\n\nReturns\n-------\nImage"},
+    {"sharpen", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_391)), METH_VARARGS | METH_KEYWORDS, "sharpen(src, amount=1.0)\n--\n\nSharpens `src` via an unsharp-mask kernel: the center weight grows (and the\nneighbor weights, already negative, grow more negative) as `amount` increases past\nits neutral value of 0 (0 = no change).\n\nParameters\n----------\nsrc : Image\namount : float, default 1.0\n\nReturns\n-------\nImage"},
+    {"sobel_edges", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_392)), METH_VARARGS | METH_KEYWORDS, "sobel_edges(src)\n--\n\nSobel gradient-magnitude edge detection: converts to grayscale first, then computes\nthe horizontal and vertical Sobel gradients at every pixel and returns their\nEuclidean magnitude (clamped to [0, 255]) as a new Grayscale image.\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
+    {"adjust_brightness", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_393)), METH_VARARGS | METH_KEYWORDS, "adjust_brightness(src, delta)\n--\n\nAdds `delta` to every color channel (alpha untouched), clamped to [0, 255].\nNegative `delta` darkens, positive brightens.\n\nParameters\n----------\nsrc : Image\ndelta : int\n\nReturns\n-------\nImage"},
+    {"adjust_contrast", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_394)), METH_VARARGS | METH_KEYWORDS, "adjust_contrast(src, factor)\n--\n\nScales every color channel's distance from mid-gray (128) by `factor` (alpha\nuntouched), clamped to [0, 255]. factor=1 is a no-op; factor=0 collapses to solid\ngray; factor>1 increases contrast.\n\nParameters\n----------\nsrc : Image\nfactor : float\n\nReturns\n-------\nImage"},
+    {"threshold", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_395)), METH_VARARGS | METH_KEYWORDS, "threshold(src, level)\n--\n\nA binary (black/white) Grayscale image: pixels whose luma (rgb_to_gray) is >=\n`level` become 255 (white), everything else becomes 0 (black).\n\nParameters\n----------\nsrc : Image\nlevel : int\n\nReturns\n-------\nImage"},
+    {"lerp_byte", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_396)), METH_VARARGS | METH_KEYWORDS, "lerp_byte(a, b, t)\n--\n\nParameters\n----------\na : int\nb : int\nt : float\n\nReturns\n-------\nint"},
+    {"bilinear_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_397)), METH_VARARGS | METH_KEYWORDS, "bilinear_sample(src, x, y)\n--\n\nParameters\n----------\nsrc : Image\nx : float\ny : float\n\nReturns\n-------\nPixel"},
+    {"resize", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_398)), METH_VARARGS | METH_KEYWORDS, "resize(src, new_width, new_height, filter=1)\n--\n\nA new image of size `new_width` x `new_height`, resampled from `src`. Nearest\nmaps each destination pixel to its closest source pixel (blocky, but exact for\ninteger scale factors); Bilinear interpolates the four surrounding source pixels\n(smoother, the usual default for photographic content).\n\nParameters\n----------\nsrc : Image\nnew_width : int\nnew_height : int\nfilter : ResampleFilter, default ResampleFilter.Bilinear\n\nReturns\n-------\nImage"},
+    {"crop", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_399)), METH_VARARGS | METH_KEYWORDS, "crop(src, x, y, width, height)\n--\n\nThe sub-image [x, x+width) x [y, y+height) of `src`. Throws std::out_of_range if\nthe requested rectangle isn't fully contained in `src`.\n\nParameters\n----------\nsrc : Image\nx : int\ny : int\nwidth : int\nheight : int\n\nReturns\n-------\nImage"},
+    {"flip_horizontal", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_400)), METH_VARARGS | METH_KEYWORDS, "flip_horizontal(src)\n--\n\nA new image with every row reversed left-to-right (mirror image).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
+    {"flip_vertical", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_401)), METH_VARARGS | METH_KEYWORDS, "flip_vertical(src)\n--\n\nA new image with every column reversed top-to-bottom (upside down).\n\nParameters\n----------\nsrc : Image\n\nReturns\n-------\nImage"},
+    {"rotate90", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_402)), METH_VARARGS | METH_KEYWORDS, "rotate90(src, degrees)\n--\n\nA new image rotated clockwise by exactly 90, 180, or 270 degrees (any other value\nthrows std::invalid_argument -- use rotate() for arbitrary angles). 90/270 swap\nwidth and height; 180 keeps them.\n\nParameters\n----------\nsrc : Image\ndegrees : int\n\nReturns\n-------\nImage"},
+    {"rotate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_403)), METH_VARARGS | METH_KEYWORDS, "rotate(src, degrees, fill_color=...)\n--\n\nA new image rotated clockwise by an arbitrary angle (in degrees) about its center,\nvia inverse-mapping + bilinear resampling. The output canvas is exactly large enough\nto contain the fully-rotated source (like Pillow's expand=True), and pixels sourced\nfrom outside the original image are filled with `fill_color`.\n\nParameters\n----------\nsrc : Image\ndegrees : float\nfill_color : Pixel, optional\n\nReturns\n-------\nImage"},
+    {"gaussian_pyramid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_404)), METH_VARARGS | METH_KEYWORDS, "gaussian_pyramid(img, levels, sigma=1.0)\n--\n\nThe classical Gaussian pyramid: level 0 is `img` itself; each subsequent level is\nthe previous level Gaussian-blurred (sigma = `sigma`) then downsampled by 2x\n(bilinear resize) -- a coarse-to-fine multi-resolution representation used\nthroughout this module (e.g. as the natural foundation for a pyramidal optical-flow\nextension, though lucas_kanade_optical_flow() itself stays single-level). Stops\nearly (producing fewer than `levels` images) if a level's dimensions would shrink\nbelow 1x1. Throws std::invalid_argument for levels < 1.\n\nParameters\n----------\nimg : Image\nlevels : int\nsigma : float, default 1.0\n\nReturns\n-------\nlist[Image]"},
+    {"signed_difference_image", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_405)), METH_VARARGS | METH_KEYWORDS, "signed_difference_image(cur, upsampled)\n--\n\nPer-channel signed difference (cur - upsampled), re-centered at 128 and clamped to\n[0, 255] so it stores in an ordinary Image -- the standard way to make a Laplacian\npyramid level (which is naturally signed) visualizable/storable without introducing\na separate signed-pixel image type just for this.\n\nParameters\n----------\ncur : Image\nupsampled : Image\n\nReturns\n-------\nImage"},
+    {"laplacian_pyramid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_406)), METH_VARARGS | METH_KEYWORDS, "laplacian_pyramid(img, levels, sigma=1.0)\n--\n\nThe Laplacian pyramid: for every level except the last, level_i = (Gaussian level i)\nminus (Gaussian level i+1 upsampled back to level i's size) -- the detail lost by\nblurring+downsampling at that scale, re-centered at 128 (see\ndetail::signed_difference_image()) so it stores as an ordinary image; the final\nlevel is the smallest Gaussian level kept as-is (the residual low-frequency image\nthe whole pyramid was built from). Reconstructing the original from a Laplacian\npyramid is the classical use (progressively add each un-recentered level back onto\nthe upsampled reconstruction-so-far) but isn't implemented here -- this module only\nneeded the decomposition direction.\n\nParameters\n----------\nimg : Image\nlevels : int\nsigma : float, default 1.0\n\nReturns\n-------\nlist[Image]"},
+    {"connected_components", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_407)), METH_VARARGS | METH_KEYWORDS, "connected_components(img, eight_connected=True)\n--\n\nLabels every foreground (luma >= 128) connected region of `img` with a distinct\npositive integer via flood fill (simple breadth-first flood fill per unvisited\nforeground pixel, rather than the classical two-pass union-find labeling algorithm\n-- same asymptotic complexity, much easier to verify correct, matching this module's\nestablished simplicity-over-cleverness bias). `eight_connected` selects 8-\nneighborhood (diagonals count) vs. 4-neighborhood (orthogonal only) connectivity.\n\nParameters\n----------\nimg : Image\neight_connected : bool, default True\n\nReturns\n-------\nLabelMap"},
+    {"otsu_threshold", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_408)), METH_VARARGS | METH_KEYWORDS, "otsu_threshold(img)\n--\n\nOtsu's method: the grayscale threshold (0-255) that maximizes the between-class\nvariance of the pixels it would split into \"below\" and \"at-or-above\" groups --\nthe standard automatic threshold selection when a fixed threshold isn't known in\nadvance. Pairs directly with image::threshold(img, otsu_threshold(img)).\n\nParameters\n----------\nimg : Image\n\nReturns\n-------\nint"},
+    {"kmeans_segment", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_409)), METH_VARARGS | METH_KEYWORDS, "kmeans_segment(img, k, max_iterations=20, seed=42)\n--\n\nK-means color segmentation: clusters every pixel of `img` by its RGB value into `k`\nclusters (Lloyd's algorithm, deterministic fixed-seed initialization by sampling k\ndistinct pixels) and returns a new RGB image where every pixel is replaced by its\nassigned cluster's mean color. Throws std::invalid_argument if `k` exceeds the\nnumber of distinct pixels available to seed from.\n\nParameters\n----------\nimg : Image\nk : int\nmax_iterations : int, default 20\nseed : int, default 42\n\nReturns\n-------\nImage"},
+    {"data_home", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_410)), METH_VARARGS | METH_KEYWORDS, "data_home()\n--\n\nThe cache root where downloaded datasets are stored.\n\nThe first of: `$DATAMUNGE_DATA_DIR`; `$XDG_CACHE_HOME/datamunge/datasets`;\n`$HOME/.cache/datamunge/datasets`; on Windows `%LOCALAPPDATA%/datamunge/datasets`;\notherwise `build/datasets` relative to the working directory. Nothing is created.\n\nReturns\n-------\nstr\n    The directory path (it may not exist yet).\n\nSee Also\n--------\nfetch()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\", dm::datasets::data_home());   // e.g. /home/me/.cache/datamunge/datasets"},
+    {"downloadable", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_411)), METH_VARARGS | METH_KEYWORDS, "downloadable()\n--\n\nSorted canonical names accepted by fetch(), including audited UCI tables.\n\nUCI aliases are listed by datasets::uci_catalog().\n\nReturns\n-------\nlist[str]\n    An owned list of names, with no network or filesystem access.\n\nExamples\n--------\n.. code-block:: cpp\n\n    for (const auto& name : dm::datasets::downloadable()) std::print(\"{}\\n\", name);"},
+    {"fetch", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_412)), METH_VARARGS | METH_KEYWORDS, "fetch(name, directory=\"\")\n--\n\nMakes sure a downloadable dataset is on disk and returns where it is.\n\nFor tabular datasets this is the CSV file. UCI names such as \"uci_53\"\nand \"uci_iris\" point to the same cache. UCI verifies size and SHA-256 on\nevery access and stages complete bytes before publishing them. For the\nimage datasets it is a directory: \"mnist\" and \"fashion_mnist\" hold the four uncompressed\nIDX files (`train-images-idx3-ubyte`, ...); \"cifar10\" holds `data_batch_1..5.bin` and\n`test_batch.bin`; \"cifar100\" holds `train.bin` and `test.bin` (the binary versions);\n\"sudoku\" holds Norvig's `easy50.txt`, `top95.txt` and `hardest.txt`.\n\"karate_club\" holds the970-byte original ZIP, GML topology and source README;\nevery cached archive/member is checksum-verified. karate_club() reads34nodes/78edges.\n\"rebot_devarm\" holds 38 pinned Seeed DevArm CAD/URDF/STL files and the\nCERN-OHL-W-2.0 source license in their upstream relative directory layout.\nDevArm verifies the size and SHA-256 of every cached file on every call;\nchanged files throw without replacement. Missing files are staged and verified\nbefore publication. It uses the same offline/mirror/cache controls, and works\nwithout the optional native data-preparation dependencies. Hashing uses memory\nproportional to the largest source file (about 35 MB).\nApproximate download sizes: diamonds 2.7 MB, california_housing 1.4 MB, MNIST 11 MB,\nFashion-MNIST 30 MB, CIFAR-10 163 MB, CIFAR-100 161 MB, sudoku 14 KB, DevArm 56 MB.\n\nParameters\n----------\nname : str\n    One of downloadable() or a registered UCI alias.\ndirectory : str, default \"\"\n    Where the files live; empty means `data_home() + \"/\" + name`. Files\n    already present there are used as they are, except UCI, DevArm and karate_club's verified files.\n\nReturns\n-------\nstr\n    The local path of the CSV file or the dataset directory.\n\nRaises\n------\nValueError\n    for an unknown name.\nRuntimeError\n    `std::runtime_error`: if files are missing and downloading is disabled or fails, or\n    a download does not match its checksum.\n\nSee Also\n--------\ndata_home()\ndownloadable()\ndownload_file()\nkarate_club()\n\nReferences\n----------\n- Seeed reBot-DevArm source: https://github.com/Seeed-Projects/reBot-DevArm\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto housing = dm::datasets::read_csv(dm::datasets::fetch(\"california_housing\"));\n\nFor a complete CAD asset tree, use `dm::datasets::fetch(\"rebot_devarm\")`."},
+    {"download_file", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_413)), METH_VARARGS | METH_KEYWORDS, "download_file(url, destination, md5=\"\")\n--\n\nDownloads `url` to `destination` with curl, unless the destination already exists.\n\nThe file is downloaded into a temporary directory next to `destination`, checked, and only\nthen renamed into place. Parent directories are created as needed. `DATAMUNGE_DATA_OFFLINE`\nis honored; `DATAMUNGE_DATA_MIRROR` is not (fetch() applies it).\n\nParameters\n----------\nurl : str\n    An `https://`, `http://` or `file://` URL.\ndestination : str\n    The final file path.\nmd5 : str, default \"\"\n    Expected lowercase hex MD5 of the downloaded bytes; empty skips the check.\n\nRaises\n------\nRuntimeError\n    `std::runtime_error`: if downloading is disabled or fails, or the checksum differs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::datasets::download_file(\"https://example.org/data.csv\", \"/tmp/data.csv\");"},
+    {"make_uniform_mesh1d", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_414)), METH_VARARGS | METH_KEYWORDS, "make_uniform_mesh1d(a, b, num_elements)\n--\n\nBuilds a uniform mesh of `num_elements` equal-length elements on [a, b].\nThrows std::invalid_argument if num_elements is 0 or b <= a.\n\nParameters\n----------\na : float\nb : float\nnum_elements : int\n\nReturns\n-------\nMesh1D"},
+    {"squared_distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_415)), METH_VARARGS | METH_KEYWORDS, "squared_distance(a, b)\n--\n\nEvaluate squared Euclidean distance using the original double arithmetic.\nNo finite/range validation. Differences, products and sum can overflow,\nunderflow or lose low bits; NaNs propagate according to floating arithmetic.\n\nParameters\n----------\na : Point2D\n    First point.\nb : Point2D\n    Second point.\n\nReturns\n-------\nfloat\n    Rounded squared distance, possibly infinity/NaN or underflowed zero.\n\nSee Also\n--------\ndistance()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::squared_distance({0,0},{3,4}); // 25"},
+    {"distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_416)), METH_VARARGS | METH_KEYWORDS, "distance(a, b)\n--\n\nReturn sqrt(squared_distance(a,b)) with its original range limitations.\nA finite mathematical distance may overflow through the squared intermediate;\nthis convenience primitive performs no checked hypot or input validation.\n\nParameters\n----------\na : Point2D\n    First point.\nb : Point2D\n    Second point.\n\nReturns\n-------\nfloat\n    Rounded square root of the double-valued squared distance.\n\nSee Also\n--------\nsquared_distance()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::distance({0,0},{3,4}); // 5"},
+    {"cross", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_417)), METH_VARARGS | METH_KEYWORDS, "cross(a, b, c)\n--\n\nEvaluate the original double determinant (b-a) cross (c-a).\nA positive exact determinant means counterclockwise, but this approximation\ncan cancel, overflow or underflow and its returned sign is not certified.\nNo tolerance or finite validation is applied. orientation_sign() supplies an\nexact sign for finite stored binary64 points; this primitive remains unchanged.\n\nParameters\n----------\na : Point2D\n    First point.\nb : Point2D\n    Second point.\nc : Point2D\n    Third point.\n\nReturns\n-------\nfloat\n    Rounded double determinant, possibly infinity/NaN or a misleading zero.\n\nSee Also\n--------\norientation_sign()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::cross({0,0},{1,0},{0,1}); // 1"},
+    {"delaunay_triangulation", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_418)), METH_VARARGS | METH_KEYWORDS, "delaunay_triangulation(points)\n--\n\nConstruct a complete unconstrained Delaunay triangulation with exact signs.\nRetains the original one-vector signature and Triangle layout. Finite coordinate\nvalidation precedes even trivial results. Duplicates coalesce to earliest ids;\ncollinear/fewer-than-three distinct sites return no faces. Uses Bowyer-Watson\ncavity replacement with symbolic hull ghosts, avoiding any finite super-triangle\nwhose proximity could remove valid narrow faces. All orientation/incircle signs\nare exact for finite stored binary64, including subnormals/extreme scales.\nCocircular ties retain existing faces under the ordering in DelaunayTrace.\nFaces are strictly CCW, contain no ghosts and reference original ids. Finite\noutput order is canonical as documented on DelaunayTrace. No boundary constraints,\nholes, Steiner refinement or minimum-angle guarantee is supplied. Input unchanged;\nO(n log(n+1)+u^2 log(u+1)) worst-case work for n records/u distinct sites with\nordered cavity maps and full live scans; O(n+u) working/output storage, no shared\nstate or optional resource caps. Exact-predicate cost is bounded per binary64 query.\n\nParameters\n----------\npoints : list[Point2D]\n    Borrowed finite planar sites, possibly empty/duplicate/collinear.\n\nReturns\n-------\nlist[Triangle]\n    Owned complete finite mesh of the distinct sites' convex hull, or no faces for collinearity.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate, even on short input.\nValueError\n    Counter arithmetic or container capacity exceeded.\nRuntimeError\n    `std::logic_error`: Internal cavity topology invariant fails; no partial mesh returned.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\ndelaunay_trace()\nincircle_sign()\n\nReferences\n----------\n- A. Bowyer (1981), Computing Dirichlet tessellations, Computer Journal 24(2),162–166, doi:10.1093/comjnl/24.2.162.\n- D. F. Watson (1981), Computing the n-dimensional Delaunay tessellation with application to Voronoi polytopes, Computer Journal 24(2),167–172, doi:10.1093/comjnl/24.2.167. This variant uses symbolic boundary faces, exact decoded-dyadic signs, earliest duplicate identities and ordered cavity edges.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::delaunay_triangulation({{0,0},{1,0},{.5,.000001}}).size()); // 1"},
+    {"delaunay_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_419)), METH_VARARGS | METH_KEYWORDS, "delaunay_trace(points, max_points=1000000, max_tests=10000000, max_entries=1000000)\n--\n\nCapture actual symbolic-boundary cavity transitions from the same solver.\nNo replay. Full finite validation precedes the original-record cap and all\nallocation. max_tests bounds cumulative incircle plus hull-side calls, checked\nbefore each complete live-face scan. Trace entries charge one per insertion\nplus removed faces, boundary edges and added faces, including ghosts, checked\nbefore retaining the event. Points/maps/final output and temporary cavities are\nexcluded from that entry count; caps do not bound bytes or wall time. Zero\ndisables only an optional cap. O(sum cavity/event sizes) additional history,\nat worst O(u^2), beyond the ordinary solver. Failure returns no partial result.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original coordinates, unchanged.\nmax_points : int, default 1000000\n    Complete original-record cap, default 1000000; zero disables.\nmax_tests : int, default 10000000\n    Cumulative complete-scan conflict cap, default 10000000; zero disables.\nmax_entries : int, default 1000000\n    Cumulative event-entry cap, default 1000000; zero disables.\n\nReturns\n-------\nDelaunayTrace\n    Owned points, original-id maps, finite mesh, actual events and work.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate.\nValueError\n    Optional cap, count arithmetic or container capacity exceeded.\nRuntimeError\n    `std::logic_error`: Internal cavity invariant fails.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\nDelaunayTrace\ndelaunay_triangulation()\n\nReferences\n----------\n- Bowyer (1981), doi:10.1093/comjnl/24.2.162; Watson (1981), doi:10.1093/comjnl/24.2.167; records the symbolic-boundary variant rather than a geometric replay.\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::geometry::delaunay_trace({{0,0},{4,0},{4,4},{0,4},{2,2}},5,10);\n    std::print(\"{} {}\\n\",t.triangles.size(),t.work.incircle_tests+t.work.hull_side_tests); // 4 10"},
+    {"delaunay_analyze", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_420)), METH_VARARGS | METH_KEYWORDS, "delaunay_analyze(points, triangles, max_tests=1000000)\n--\n\nMeasure a supplied mesh and test every nonvertex site against every circle.\nPerforms the structural checks on DelaunayAnalysis first. The complete prospective\ncircle count faces*(unique_sites-3) is checked before circle queries; zero cap\ndisables only that limit. O(n log(n+1)+f log(f+1)+fu) work and O(n+f) storage;\nminimum angles are floating diagnostics and are not certified bounds. This is a\nlocal property analysis, not a global embedding/coverage certificate.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original sites, unchanged.\ntriangles : list[Triangle]\n    Finite CCW faces with valid original indices, unchanged.\nmax_tests : int, default 1000000\n    Complete exact-circle query cap, default 1000000; zero disables.\n\nReturns\n-------\nDelaunayAnalysis\n    Owned scalar topology, actual query/violation counts and approximate angle.\n\nRaises\n------\nValueError\n    Nonfinite coordinates, bad/degenerate/non-CCW/duplicate faces or nonmanifold edges.\nValueError\n    Circle-count arithmetic or optional cap exceeded.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\nDelaunayAnalysis\ndelaunay_triangulation()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::vector<dm::geometry::Point2D> p{{0,0},{1,0},{1,1},{0,1}};\n    const auto a=dm::geometry::delaunay_analyze(p,dm::geometry::delaunay_triangulation(p));\n    std::print(\"{} {} {}\\n\",a.edges,a.boundary_edges,a.circle_tests); // 5 4 2"},
+    {"delaunay_uniform_cloud", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_421)), METH_VARARGS | METH_KEYWORDS, "delaunay_uniform_cloud(count, seed=20250728, extent=10.0, max_points=1000000)\n--\n\nGenerate the report's seeded uniform square-cloud control in the core.\nUses mt19937(seed) and uniform_real_distribution<double>(0,extent), x then y\nfor each point. Same-library runs reproduce the original report's seed20250728\nand 30-site square when defaults are used. Standard distribution algorithms\nneed not match across C++ libraries, so the seed is not a universal byte fixture.\nCoincident draws are allowed and later triangulation deduplicates them.\nO(count) work/storage, owned output, no global RNG or shared mutation.\n\nParameters\n----------\ncount : int\n    Number of original generated records, zero allowed.\nseed : int, default 20250728\n    mt19937 seed, default 20250728.\nextent : float, default 10.0\n    Positive finite square extent, default 10; checked even for count zero.\nmax_points : int, default 1000000\n    Optional complete output-record cap, default 1000000; zero disables.\n\nReturns\n-------\nlist[Point2D]\n    Owned generated points in [0,extent) on each axis.\n\nRaises\n------\nValueError\n    Nonpositive or nonfinite extent.\nValueError\n    Optional count cap or container capacity exceeded before allocation.\nRuntimeError\n    `std::bad_alloc`: Allocation fails.\n\nSee Also\n--------\ndelaunay_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::delaunay_uniform_cloud(30).size()); // 30"},
+    {"make_rectangular_mesh2d", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_422)), METH_VARARGS | METH_KEYWORDS, "make_rectangular_mesh2d(x0, y0, x1, y1, nx, ny)\n--\n\nBuilds a structured rectangular mesh on [x0, x1] x [y0, y1]: nx * ny grid cells,\neach split into two counterclockwise triangles, for a total of nx*ny*2 triangles and\n(nx+1)*(ny+1) nodes, ordered row-major (x fastest, then y).\nThrows std::invalid_argument if nx or ny is 0, or if x1 <= x0 or y1 <= y0.\n\nParameters\n----------\nx0 : float\ny0 : float\nx1 : float\ny1 : float\nnx : int\nny : int\n\nReturns\n-------\nMesh2D"},
+    {"make_mesh2d_from_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_423)), METH_VARARGS | METH_KEYWORDS, "make_mesh2d_from_points(points)\n--\n\nBuilds a mesh over the convex hull of an arbitrary point cloud via Delaunay\ntriangulation (datamunge::geometry::delaunay_triangulation) -- useful for\nunstructured domains a structured grid does not fit.\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nMesh2D"},
+    {"boundary_nodes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_424)), METH_VARARGS | METH_KEYWORDS, "boundary_nodes(mesh)\n--\n\nNode indices lying on the mesh's outer boundary: every node incident to a boundary\nedge (an edge belonging to exactly one triangle). Works generically for both a\nstructured rectangular mesh (the domain's four sides) and an unstructured Delaunay\nmesh (the convex hull), returned in ascending order with no duplicates.\n\nParameters\n----------\nmesh : Mesh2D\n\nReturns\n-------\nlist[int]"},
+    {"bounding_box", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_425)), METH_VARARGS | METH_KEYWORDS, "bounding_box(points)\n--\n\nThe axis-aligned bounding box of `points`. Throws std::invalid_argument for an\nempty point set.\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nBoundingBox"},
+    {"closest_pair", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_426)), METH_VARARGS | METH_KEYWORDS, "closest_pair(points)\n--\n\nReturn the closest point copies and finite-double distance using the checked all-pairs kernel.\nValidates at least two finite points, visits every original i<j pair and compares\nwidened hypot distances. Equal rounded distances keep the lexicographically\nfirst index pair. Duplicates are valid distinct records and can yield zero.\nNo early stop, sorting or spatial pruning; O(n^2) work and O(1) auxiliary storage.\nNo input mutation/shared state. Widened comparison can change former false\nzero/infinite results and last-bit ties; it is not an exact-real predicate.\nThe old call/result layout remains; indexed/traced variants retain input ids.\n\nParameters\n----------\npoints : list[Point2D]\n    Borrowed original finite planar coordinates, length at least two.\n\nReturns\n-------\nClosestPairResult\n    Owned selected point copies and checked finite-double measured distance.\n\nRaises\n------\nValueError\n    If point count is too small or any coordinate is nonfinite.\nValueError\n    If complete pair count cannot fit size_t.\nOverflowError\n    If arithmetic/counters or the selected legacy distance cannot fit.\n\nSee Also\n--------\nclosest_pair_indexed()\nclosest_pair_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::geometry::closest_pair({{0,0},{3,4},{0,1}});\n    std::print(\"{}\\n\",r.distance); // 1"},
+    {"convex_hull", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_427)), METH_VARARGS | METH_KEYWORDS, "convex_hull(points)\n--\n\nCompute Andrew's strict monotone-chain hull using exact binary64 orientation signs.\nValidates all coordinates before internal indexed copies or sorting; the\noriginal by-value argument copy occurs at the call boundary. Exact coordinate\nequality removes duplicates (including signed zero); the earliest matching\noriginal record supplies its representation. Returns lexicographic-minimum\nfirst, counterclockwise, no repeated endpoint and no collinear edge interiors.\nEmpty/singleton/two-point/collinear outputs follow ConvexHullAnalysis. O(n log n)\ncomparisons plus O(n) bounded exact-sign tests, O(n) scratch/output, no global\nstate. The legacy by-value signature is retained and has no optional caps.\nOther geometry routines that use cross() retain their own floating contracts.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite planar records, copied by value as in the original API.\n\nReturns\n-------\nlist[Point2D]\n    Owned strict hull of the represented coordinates.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate.\nValueError\n    Work/container size exhaustion.\n\nSee Also\n--------\nconvex_hull_analyze()\nconvex_hull_trace()\norientation_sign()\n\nReferences\n----------\n- A. M. Andrew (1979), Another efficient algorithm for convex hulls in two\n  dimensions, https://doi.org/10.1016/0020-0190(79)90072-3 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto h=dm::geometry::convex_hull({{0,0},{2,0},{2,2},{0,2},{1,1}});\n    std::cout << h.size(); // 4"},
+    {"convex_hull_analyze", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_428)), METH_VARARGS | METH_KEYWORDS, "convex_hull_analyze(points, options=...)\n--\n\nExecute the same exact-sign hull kernel with identities and actual work.\nSame ordering, degeneracy and complexity contract as convex_hull(). Full finite\nvalidation precedes the complete max_points cap and scratch allocation. No\nevents or completed-chain snapshots are retained; event cap is ignored.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original records; not mutated.\noptions : ConvexHullOptions, optional\n    Complete original-record cap, zero unlimited; defaults one million.\n\nReturns\n-------\nConvexHullAnalysis\n    Owned hull, earliest original indices and actual counters.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nValueError\n    Complete point cap or work/container exhaustion.\n\nSee Also\n--------\nconvex_hull()\nConvexHullOptions\n\nReferences\n----------\n- Andrew (1979), https://doi.org/10.1016/0020-0190(79)90072-3 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto a=dm::geometry::convex_hull_analyze({{0,0},{1,0},{2,0}});\n    std::cout << a.hull.size() << ' ' << a.work.distinct_points; // 2 3"},
+    {"convex_hull_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_429)), METH_VARARGS | METH_KEYWORDS, "convex_hull_trace(points, options=...)\n--\n\nCapture the hull kernel's actual stack events without replay or quadratic snapshots.\nSame computation/work as analyze, plus O(n) owned sorted records, compact\ntest/pop/push edits and completed lower/upper chains. Positive max_events is\nchecked online on actual records, including pushes; zero disables the cap.\n\nParameters\n----------\npoints : list[Point2D]\n    Finite original records; not mutated.\noptions : ConvexHullOptions, optional\n    Complete point and actual event caps.\n\nReturns\n-------\nConvexHullTrace\n    Owned actual sorted coordinates, identities, work and scan edits.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nValueError\n    Point/event cap or work/container exhaustion.\n\nSee Also\n--------\nconvex_hull_analyze()\nHullEvent\n\nReferences\n----------\n- Andrew (1979), https://doi.org/10.1016/0020-0190(79)90072-3 .\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::geometry::convex_hull_trace({{0,0},{1,0}});\n    std::cout << t.events.size(); // 4"},
+    {"sample_gaussian_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_430)), METH_VARARGS | METH_KEYWORDS, "sample_gaussian_points(count=40, seed=20240728, max_points=1000000)\n--\n\nDraw unsnapped independent standard-normal x,y pairs with a local 32-bit MT stream.\nReproduces the original hull report's mt19937/normal_distribution call order,\nincluding its cached normal variate. Distribution mappings can differ between\nstandard libraries; a seed alone does not promise portable coordinate bits.\nComplete count cap precedes allocation. Empty count is valid. O(count) expected\nwork/storage; no global RNG or mutation. Finite draws are checked before return.\n\nParameters\n----------\ncount : int, default 40\n    Number of points, default forty.\nseed : int, default 20240728\n    Local mt19937 seed, default 20240728.\nmax_points : int, default 1000000\n    Complete draw cap, default one million; zero unlimited.\n\nReturns\n-------\nlist[Point2D]\n    Owned unsnapped normal point cloud.\n\nRaises\n------\nValueError\n    Complete draw cap/container exhaustion.\nOverflowError\n    A generated coordinate is nonfinite.\n\nSee Also\n--------\nconvex_hull()\nrandom_point_cloud()\n\nReferences\n----------\n- C++ normal_distribution specification: https://eel.is/c++draft/rand.dist.norm.normal .\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::cout << dm::geometry::sample_gaussian_points(40,20240728).size(); // 40"},
+    {"dtw_trace_entries", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_431)), METH_VARARGS | METH_KEYWORDS, "dtw_trace_entries(n, m)\n--\n\nCompute the complete logical capture size without allocating a DTW matrix.\nChecks positive lengths, int path-index representability and size_t geometry.\nA representable count does not promise that the corresponding buffers fit memory.\n\nParameters\n----------\nn : int\n    Positive first length, at most INT_MAX.\nm : int\n    Positive second length, at most INT_MAX.\n\nReturns\n-------\nint\n    n+m+2*n*m logical entries, excluding result paths and scratch rows.\n\nRaises\n------\nValueError\n    For either zero length.\nValueError\n    For index, product or capture-count overflow.\n\nSee Also\n--------\ndynamic_time_warping_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::dtw_trace_entries(3,4)); // 31"},
+    {"dynamic_time_warping_work", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_432)), METH_VARARGS | METH_KEYWORDS, "dynamic_time_warping_work(a, b)\n--\n\nCompute unrestricted absolute-loss DTW and actual logical work without cost history.\nOwns the result; borrows finite inputs without mutation. No band, slope bound,\nstep weighting, length normalization or fitted parameters. Finite ties choose\ndiagonal, then advance_a, then advance_b. O(n*m) recurrence time, O(n*m+n+m)\nscratch/output, with only two double cost rows and n*m predecessor bytes.\nComplete input/geometry validation precedes allocation. Positive overflowing\noff-path costs remain infinity; only a nonfinite final optimum is rejected.\nUnder ordinary double arithmetic the returned witness sums to the returned\ndistance in forward order. Concurrent independent calls share no mutable state.\n\nParameters\n----------\na : list[float]\n    Nonempty finite scalar sequence, length at most INT_MAX.\nb : list[float]\n    Nonempty finite scalar sequence, length at most INT_MAX.\n\nReturns\n-------\nDTWComputation\n    Independent optimal result and counts, with no retained input/cost history.\n\nRaises\n------\nValueError\n    For empty or nonfinite input.\nValueError\n    For geometry/index/container bounds.\nOverflowError\n    If the final minimum is not finite double.\nRuntimeError\n    `std::bad_alloc`: If scratch or result storage cannot be allocated.\n\nSee Also\n--------\ndynamic_time_warping()\ndynamic_time_warping_trace()\n\nReferences\n----------\n- H. Sakoe and S. Chiba (1978), Dynamic programming algorithm optimization for\n  spoken word recognition, IEEE TASSP26(1):43-49. doi:10.1109/TASSP.1978.1163055.\n  This is the unrestricted scalar absolute-loss variant, without the paper's window/slope rules.\n\nExamples\n--------\nSee DTWWork and DTWComputation for executed work examples."},
+    {"dynamic_time_warping", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_433)), METH_VARARGS | METH_KEYWORDS, "dynamic_time_warping(a, b)\n--\n\nPreserve the original two-argument unrestricted absolute-loss DTW entry point.\nSame validation, ownership, deterministic ties, numerical limits and complexity\nas dynamic_time_warping_work(); discards only its work counters. This distance\nis not a metric: unequal stretched sequences can have zero cost and the triangle\ninequality can fail. Equal-length diagonal alignment bounds it by rigid L1 loss.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first sequence, length at most INT_MAX.\nb : list[float]\n    Nonempty finite second sequence, length at most INT_MAX.\n\nReturns\n-------\nDTWResult\n    Owned optimal distance and inclusive zero-based parallel int paths.\n\nRaises\n------\nValueError\n    For empty or nonfinite input.\nValueError\n    For geometry/index/container bounds.\nOverflowError\n    If the final optimum is not finite double.\nRuntimeError\n    `std::bad_alloc`: If scratch or result storage cannot be allocated.\n\nSee Also\n--------\ndynamic_time_warping_work()\ndtw_path_cost()\n\nReferences\n----------\n- H. Sakoe and S. Chiba (1978), IEEE TASSP26(1):43-49, doi:10.1109/TASSP.1978.1163055.\n\nExamples\n--------\nSee DTWResult for the executed original stretched-sequence example."},
+    {"dynamic_time_warping_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_434)), METH_VARARGS | METH_KEYWORDS, "dynamic_time_warping_trace(a, b, max_entries=1000000)\n--\n\nCapture actual positive-cell costs and predecessor choices from the shared DTW kernel.\nValidates complete finite inputs/geometry before checking the optional complete\ncapture budget, then copies inputs and runs once. Owns every snapshot. No partial\ntrace/result escapes on failure. Same variant/ties/numerical rules as ordinary DTW.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first input, length at most INT_MAX.\nb : list[float]\n    Nonempty finite second input, length at most INT_MAX.\nmax_entries : int, default 1000000\n    Complete logical entry cap, default 1000000; zero disables only cap.\n\nReturns\n-------\nDTWTrace\n    Independent input, costs, directions, optimal result, counts and capture cost.\n\nRaises\n------\nValueError\n    For empty or nonfinite input, before budget checks.\nValueError\n    For geometry/index/container/capture limits.\nOverflowError\n    If the final optimum is not finite double.\nRuntimeError\n    `std::bad_alloc`: If owned or working storage cannot be allocated.\n\nSee Also\n--------\ndtw_trace_entries()\ndynamic_time_warping_work()\n\nReferences\n----------\n- H. Sakoe and S. Chiba (1978), IEEE TASSP26(1):43-49, doi:10.1109/TASSP.1978.1163055.\n\nExamples\n--------\nSee DTWTrace and DTWPredecessor for executed capture examples."},
+    {"dtw_path_cost", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_435)), METH_VARARGS | METH_KEYWORDS, "dtw_path_cost(a, b, path_a, path_b)\n--\n\nValidate a complete monotone witness and sum its unshifted absolute losses.\nChecks all finite input and path geometry before numerical accumulation: equal\nnonempty path lengths, in-bounds indices, exact endpoints and unit advances\n(1,0), (0,1), (1,1). This certifies feasibility/cost, not optimality. O(n+m+L)\nvalidation/sum, no allocations, input unchanged; no shared mutable state.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first sequence.\nb : list[float]\n    Nonempty finite second sequence.\npath_a : list[int]\n    Borrowed signed first indices, zero through a.size()-1.\npath_b : list[int]\n    Borrowed parallel signed second indices, zero through b.size()-1.\n\nReturns\n-------\nfloat\n    Finite forward-order sum of absolute differences on the supplied witness.\n\nRaises\n------\nValueError\n    For invalid finite inputs or path shape/indices/steps/endpoints.\nValueError\n    For input index/geometry bounds.\nOverflowError\n    If the supplied path's accumulated cost is not finite double.\n\nSee Also\n--------\nDTWResult\nplot_dtw_alignment()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::geometry::dynamic_time_warping({1,2},{1,2});\n    std::print(\"{}\\n\",dm::geometry::dtw_path_cost({1,2},{1,2},r.path_a,r.path_b)); // 0"},
+    {"plot_dtw_alignment", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_436)), METH_VARARGS | METH_KEYWORDS, "plot_dtw_alignment(a, b, result, offset=1.6000000000000001, max_pairs=4096)\n--\n\nDraw two scalar series and their validated DTW correspondence segments natively.\nCosts use unshifted inputs; only drawing adds offset to a and subtracts it from b.\nRequires result.distance to equal the validated forward witness sum exactly;\nit does not independently prove optimality. Validates complete inputs/witness,\nfinite plotted coordinates and optional path-pair cap before drawing allocation.\nOwns all series; no file I/O or model mutation. Concurrent calls share no state.\n\nParameters\n----------\na : list[float]\n    Nonempty finite first sequence.\nb : list[float]\n    Nonempty finite second sequence.\nresult : DTWResult\n    Borrowed complete feasible result with exact finite witness cost.\noffset : float, default 1.6000000000000001\n    Finite nonnegative vertical display separation per series, default 1.6.\nmax_pairs : int, default 4096\n    Optional complete correspondence cap, default 4096; zero disables only cap.\n\nReturns\n-------\nRPlot\n    Editable owned RPlot with two lines and gray correspondence segments.\n\nRaises\n------\nValueError\n    For invalid inputs/witness/distance/offset.\nValueError\n    For input geometry/index limits or exceeded nonzero pair cap.\nOverflowError\n    For witness cost or shifted drawing-coordinate overflow.\nRuntimeError\n    `std::bad_alloc`: If owned plot storage cannot be allocated.\n\nSee Also\n--------\ndtw_path_cost()\ngraphics::RPlot\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::geometry::dynamic_time_warping({1,2},{1,2});\n    const auto p=dm::geometry::plot_dtw_alignment({1,2},{1,2},r);\n    std::print(\"{}\\n\",p.series().size()); // 3"},
+    {"discrete_frechet_distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_437)), METH_VARARGS | METH_KEYWORDS, "discrete_frechet_distance(p, q)\n--\n\nThe discrete Fréchet distance between two point sequences (\"curves\") p and q\n(Eiter & Mannila, 1994): the minimum, over every monotone coupling between the two\ncurves, of the MAXIMUM pairwise distance along that coupling -- informally, the\nshortest leash length needed for a person walking along p and a dog walking along q\n(both only moving forward, never backward) to stay connected the whole way.\nComputed via the standard O(n*m) dynamic program (bottom-up, not the naive\nexponential recursion). Differs from DTW in exactly one respect: DTW sums\n(cumulative cost) where Fréchet takes a max (bottleneck cost) -- Fréchet cares about\nthe worst single moment of divergence, DTW about total accumulated divergence.\n\nParameters\n----------\np : list[Point2D]\nq : list[Point2D]\n\nReturns\n-------\nfloat"},
+    {"min_enclosing_circle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_438)), METH_VARARGS | METH_KEYWORDS, "min_enclosing_circle(points)\n--\n\nCompute a seeded incremental enclosing circle using three nested loops.\nFixed MT19937-64 seed42 and std::shuffle preserve ordinary processing order\non the same standard library. One/two/three-point boundary rebuilds use\ntranslated long-double geometry, exact orientation for collinearity, and\noverflow checks. Collinear triples use the farthest-pair diameter.\nContainment tolerance is1e-9*max(1,radius), so the returned circle is a\nnumerical approximation, not an exact enclosure/minimality certificate.\nO(n^3) worst-case tests, O(n) copied driver storage. No expected-linear\nguarantee for this particular loop implementation or timing claim.\n\nParameters\n----------\npoints : list[Point2D]\n    Nonempty finite points; duplicates and collinearity allowed.\n\nReturns\n-------\nCircle\n    Owned finite center/radius.\n\nRaises\n------\nValueError\n    If input is empty or nonfinite.\nOverflowError\n    If rebuilt center/radius is unrepresentable.\n\nSee Also\n--------\nmin_enclosing_circle_trace()\nenclosing_circle_check()\n\nReferences\n----------\n- E. Welzl (1991), Smallest enclosing disks (balls and ellipsoids), LNCS555,359–370, doi:10.1007/BFb0038202 (boundary-set framework; explicit nested-loop variant here).\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0},{1,0}});\n    std::print(\"{} {}\\n\",c.center.x,c.radius); // 1 1"},
+    {"min_enclosing_circle_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_439)), METH_VARARGS | METH_KEYWORDS, "min_enclosing_circle_trace(points, max_entries=1000000)\n--\n\nCapture actual containment/rebuild events of the ordinary producer.\nNo replay. Three copies/identity units per input are pre-admitted, then one\nper actual test. No partial trace escapes a quota failure. History storage\nis proportional to admitted entries; zero disables the optional cap.\n\nParameters\n----------\npoints : list[Point2D]\n    Nonempty finite points, retained by value in original order.\nmax_entries : int, default 1000000\n    Capture cap, default1000000; zero disables.\n\nReturns\n-------\nEnclosingCircleTrace\n    Owned actual order, events and final circle.\n\nRaises\n------\nValueError\n    If input is empty or nonfinite.\nOverflowError\n    If circle geometry is unrepresentable.\nValueError\n    If quota/count geometry exceeds its limit.\nRuntimeError\n    `std::bad_alloc`: If allocation fails.\n\nSee Also\n--------\nEnclosingCircleTrace\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});\n    std::print(\"{}\\n\",t.captured_entries); // 8"},
+    {"enclosing_circle_check", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_440)), METH_VARARGS | METH_KEYWORDS, "enclosing_circle_check(circle, points)\n--\n\nCheck supplied points using the producer's radial containment tolerance.\nO(n) work/storage. No mutation, fitting or exact support/minimality assertion.\n\nParameters\n----------\ncircle : Circle\n    Finite center and finite nonnegative radius.\npoints : list[Point2D]\n    Finite points, empty allowed.\n\nReturns\n-------\nEnclosingCircleCheck\n    Owned original-order residuals and tolerance-aware counts.\n\nRaises\n------\nValueError\n    If any geometry is invalid/nonfinite.\nOverflowError\n    If a residual cannot be represented as double.\n\nSee Also\n--------\nmin_enclosing_circle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}}).outside); // 0"},
+    {"enclosing_circle_demo", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_441)), METH_VARARGS | METH_KEYWORDS, "enclosing_circle_demo()\n--\n\nGenerate the original eighty-point normal cloud.\nUses std::mt19937 seed2718281 and normal_distribution(0,2), drawing x then y.\nDistribution implementation can differ across standard libraries.\n\nReturns\n-------\nlist[Point2D]\n    Owned original80 finite coordinates.\n\nSee Also\n--------\nmin_enclosing_circle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::enclosing_circle_demo().size()); // 80"},
+    {"circle_boundary", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_442)), METH_VARARGS | METH_KEYWORDS, "circle_boundary(circle, segments=100)\n--\n\nSample a supplied circle's boundary for plotting, with a closing duplicate.\n\nParameters\n----------\ncircle : Circle\n    Finite center/nonnegative finite radius.\nsegments : int, default 100\n    Positive segment count, default100, at most1000000.\n\nReturns\n-------\nlist[Point2D]\n    Owned segments+1 points, last equal to first.\n\nRaises\n------\nValueError\n    If circle is invalid or segment count is zero.\nValueError\n    If segment count exceeds1000000.\nOverflowError\n    If a boundary coordinate is unrepresentable.\n\nSee Also\n--------\nCircle\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::circle_boundary({{0,0},1},4).size()); // 5"},
+    {"circle_from_one_point", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_443)), METH_VARARGS | METH_KEYWORDS, "circle_from_one_point(p)\n--\n\nConstruct a singleton zero-radius circle with finite-point validation.\n\nParameters\n----------\np : Point2D\n    Finite point.\n\nReturns\n-------\nCircle\n    Owned singleton circle.\n\nRaises\n------\nValueError\n    If p is nonfinite.\n\nSee Also\n--------\nmin_enclosing_circle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::detail::circle_from_one_point({1,2}).radius); // 0"},
+    {"circle_from_two_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_444)), METH_VARARGS | METH_KEYWORDS, "circle_from_two_points(a, b)\n--\n\nConstruct a two-point diameter circle using checked wide midpoint arithmetic.\n\nParameters\n----------\na : Point2D\n    First finite endpoint.\nb : Point2D\n    Second finite endpoint.\n\nReturns\n-------\nCircle\n    Owned midpoint circle; duplicates give zero radius.\n\nRaises\n------\nValueError\n    If a coordinate is nonfinite.\nOverflowError\n    If radius/center is unrepresentable.\n\nSee Also\n--------\nmin_enclosing_circle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::detail::circle_from_two_points({0,0},{2,0}).radius); // 1"},
+    {"circle_from_three_points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_445)), METH_VARARGS | METH_KEYWORDS, "circle_from_three_points(a, b, c)\n--\n\nConstruct a translated circumcircle or a farthest-pair collinear diameter.\n\nParameters\n----------\na : Point2D\n    First finite boundary point.\nb : Point2D\n    Second finite boundary point.\nc : Point2D\n    Third finite boundary point.\n\nReturns\n-------\nCircle\n    Owned checked circle through noncollinear boundary points, or collinear diameter.\n\nRaises\n------\nValueError\n    If a coordinate is nonfinite.\nOverflowError\n    If circle arithmetic is unrepresentable.\n\nSee Also\n--------\nmin_enclosing_circle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::detail::circle_from_three_points({0,0},{4,0},{0,3}).radius); // 2.5"},
+    {"circle_contains", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_446)), METH_VARARGS | METH_KEYWORDS, "circle_contains(circle, p)\n--\n\nTest a point with the same tolerance used by the incremental producer.\n\nParameters\n----------\ncircle : Circle\n    Finite center and finite nonnegative radius.\np : Point2D\n    Finite query point.\n\nReturns\n-------\nbool\n    Distance<=radius+1e-9*max(1,radius).\n\nRaises\n------\nValueError\n    If circle or point is invalid.\n\nSee Also\n--------\nenclosing_circle_check()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::detail::circle_contains({{0,0},1},{1,0})); // true"},
+    {"polygon_centroid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_447)), METH_VARARGS | METH_KEYWORDS, "polygon_centroid(vertices)\n--\n\nThe centroid (center of mass, assuming uniform density) of the polygon's ENCLOSED\nAREA -- not the average of its vertex coordinates, which is a different point for\nany non-regular polygon. Throws std::invalid_argument for a degenerate\n(zero-area, e.g. collinear or fewer-than-3-vertex) polygon, since the formula\ndivides by the signed area.\n\nParameters\n----------\nvertices : list[Point2D]\n\nReturns\n-------\nPoint2D"},
+    {"is_convex_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_448)), METH_VARARGS | METH_KEYWORDS, "is_convex_polygon(vertices)\n--\n\nTrue if `vertices` form a convex polygon: every triple of consecutive vertices\nturns the same way (all left turns or all right turns), with no reflex vertices.\nFewer than 3 vertices is never convex.\n\nParameters\n----------\nvertices : list[Point2D]\n\nReturns\n-------\nbool"},
+    {"orientation", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_449)), METH_VARARGS | METH_KEYWORDS, "orientation(a, b, c)\n--\n\nReturn the exact orientation enum of three stored finite binary64 points.\nDelegates to the canonical bounded dyadic integer predicate, without epsilon or overflow-prone floating products. Constant bounded work/storage; inputs unchanged.\n\nParameters\n----------\na : Point2D\n    First finite point.\nb : Point2D\n    Second finite point.\nc : Point2D\n    Third finite point.\n\nReturns\n-------\nOrientation\n    Exact collinear, clockwise or counterclockwise enum.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\n\nSee Also\n--------\norientation_sign()\n\nReferences\n----------\n- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",int(dm::geometry::orientation({0,0},{1,0},{0,1}))); // 2"},
+    {"segment_intersection_run", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_450)), METH_VARARGS | METH_KEYWORDS, "segment_intersection_run(p, q, r, s)\n--\n\nClassify exact closed-segment contact and construct its unique point or overlap bounds.\nEvaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.\n\nParameters\n----------\np : Point2D\n    First segment start.\nq : Point2D\n    First segment end.\nr : Point2D\n    Second segment start.\ns : Point2D\n    Second segment end.\n\nReturns\n-------\nSegmentIntersectionRun\n    Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nOverflowError\n    A nonzero construction quotient or final point is outside the finite represented range.\n\nSee Also\n--------\nsegments_intersect()\ncross_difference_ratio()\n\nReferences\n----------\n- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto t=dm::geometry::segment_intersection_run({0,0},{2,2},{0,2},{2,0});\n    std::print(\"{} {} {}\\n\",int(t.contact),t.first.x,t.first.y); // 1 1 1"},
+    {"segment_intersection_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_451)), METH_VARARGS | METH_KEYWORDS, "segment_intersection_trace(p, q, r, s)\n--\n\nClassify exact closed-segment contact and construct its unique point or overlap bounds.\nEvaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.\n\nParameters\n----------\np : Point2D\n    First segment start.\nq : Point2D\n    First segment end.\nr : Point2D\n    Second segment start.\ns : Point2D\n    Second segment end.\n\nReturns\n-------\nSegmentIntersectionRun\n    Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nOverflowError\n    A nonzero construction quotient or final point is outside the finite represented range.\n\nSee Also\n--------\nsegments_intersect()\ncross_difference_ratio()\n\nReferences\n----------\n- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto t=dm::geometry::segment_intersection_trace({0,0},{2,2},{0,2},{2,0});\n    std::print(\"{} {} {}\\n\",int(t.contact),t.first.x,t.first.y); // 1 1 1"},
+    {"segments_intersect", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_452)), METH_VARARGS | METH_KEYWORDS, "segments_intersect(p1, q1, p2, q2)\n--\n\nDecide exact nonempty closed-segment contact through the preserved signature.\nUses the same four-sign classifier without constructing any approximate coordinates; endpoint touching, collinear overlap and zero-length-segment contact are included. Constant bounded work/storage; no epsilon.\n\nParameters\n----------\np1 : Point2D\n    First segment start.\nq1 : Point2D\n    First segment end.\np2 : Point2D\n    Second segment start.\nq2 : Point2D\n    Second segment end.\n\nReturns\n-------\nbool\n    True exactly when the represented closed segments have nonempty intersection.\n\nRaises\n------\nValueError\n    Any nonfinite coordinate.\n\nSee Also\n--------\nsegment_intersection_run()\n\nReferences\n----------\n- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::segments_intersect({0,0},{2,0},{2,0},{3,0})); // true"},
+    {"line_intersection_point", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_453)), METH_VARARGS | METH_KEYWORDS, "line_intersection_point(p1, p2, p3, p4, out)\n--\n\nConstruct the approximate unique intersection of two infinite supporting lines.\nUses exact determinant parallelism and a widened exact-determinant quotient before final coordinate construction. Returns false for parallel, coincident or degenerate supporting lines, even when finite segments overlap. Does not restrict line parameters to [0,1]. On false/error leaves out unchanged. Constructed coordinates are approximate and must be finite doubles; classification is exact for represented inputs. Constant bounded work/storage.\n\nParameters\n----------\np1 : Point2D\n    First line first point.\np2 : Point2D\n    First line second point.\np3 : Point2D\n    Second line first point.\np4 : Point2D\n    Second line second point.\nout : Point2D\n    Borrowed output, assigned only on successful construction.\n\nReturns\n-------\nbool\n    True when a finite approximate unique intersection was constructed.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nOverflowError\n    Nonzero quotient or final coordinate exceeds finite represented range.\n\nSee Also\n--------\nsegment_intersection_point()\n\nReferences\n----------\n- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::geometry::Point2D out;bool ok=dm::geometry::line_intersection_point({0,0},{2,2},{0,2},{2,0},out);\n    std::print(\"{} {}\\n\",ok,out.x); // true 1"},
+    {"segment_intersection_point", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_454)), METH_VARARGS | METH_KEYWORDS, "segment_intersection_point(p1, q1, p2, q2, out)\n--\n\nConstruct the unique point of closed-segment contact through the preserved signature.\nReturns false for disjoint or nonzero-overlap intersections and leaves out unchanged. Correctly returns true for a single collinear endpoint or zero-length contact, fixing the historical determinant-zero shortcut. Proper crossing construction is approximate after exact classification. Constant bounded work/storage.\n\nParameters\n----------\np1 : Point2D\n    First segment start.\nq1 : Point2D\n    First segment end.\np2 : Point2D\n    Second segment start.\nq2 : Point2D\n    Second segment end.\nout : Point2D\n    Borrowed output, assigned only for unique-point success.\n\nReturns\n-------\nbool\n    True exactly for a successfully constructed unique-point contact.\n\nRaises\n------\nValueError\n    Nonfinite coordinate.\nOverflowError\n    Construction quotient or final point outside finite represented range.\n\nSee Also\n--------\nsegment_intersection_run()\n\nReferences\n----------\n- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::geometry::Point2D out;bool ok=dm::geometry::segment_intersection_point({0,0},{2,0},{2,0},{3,0},out);\n    std::print(\"{} {}\\n\",ok,out.x); // true 2"},
+    {"inside_clip_edge", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_455)), METH_VARARGS | METH_KEYWORDS, "inside_clip_edge(p, edge_a, edge_b)\n--\n\nParameters\n----------\np : Point2D\nedge_a : Point2D\nedge_b : Point2D\n\nReturns\n-------\nbool"},
+    {"clip_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_456)), METH_VARARGS | METH_KEYWORDS, "clip_polygon(subject, clip)\n--\n\nClips `subject` (any simple polygon, convex or not) against `clip` (Sutherland-\nHodgman) and returns their intersection as a new polygon. `clip` MUST be convex\nAND counterclockwise-ordered (exactly what convex_hull() produces) -- the algorithm\nprocesses it one directed edge at a time, keeping only the subject-polygon portion\nto the left of every edge, so a clockwise or non-convex clip polygon silently\nproduces a wrong (or empty) result rather than an error. Returns an empty polygon\nif the two don't overlap at all.\n\nParameters\n----------\nsubject : list[Point2D]\nclip : list[Point2D]\n\nReturns\n-------\nlist[Point2D]"},
+    {"point_in_triangle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_457)), METH_VARARGS | METH_KEYWORDS, "point_in_triangle(p, a, b, c)\n--\n\nLegacy unvalidated double-sign triangle containment primitive; robust triangulation uses exact signs.\n\nParameters\n----------\np : Point2D\n    Query point.\na : Point2D\n    First triangle vertex.\nb : Point2D\n    Second triangle vertex.\nc : Point2D\n    Third triangle vertex.\n\nReturns\n-------\nbool\n    Original rounded-sign closed-triangle test, without finite or degeneracy guarantees."},
+    {"triangulate_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_458)), METH_VARARGS | METH_KEYWORDS, "triangulate_polygon(polygon)\n--\n\nTriangulate a finite simple polygon using exact orientation-based ear decisions.\nRejects duplicate vertices, zero area, overlapping adjacent edges and every\nnonadjacent edge intersection/touch. A repeated closing vertex is a duplicate.\nCollinear forward boundary vertices are allowed. Uses the exact turn at the\nlexicographically least vertex for simple-polygon winding, avoiding area\ncancellation. O(n^2) validation and O(n^3) worst-case ear search, O(n) working\nstorage. n<3 returns empty after finite validation. For n=3 the historical\nvertex order is retained; larger clockwise rings are reversed internally.\nInput is borrowed unchanged; no references or mutable global state survive.\n\nParameters\n----------\npolygon : list[Point2D]\n    Finite simple boundary in either winding, without duplicate closing vertex.\n\nReturns\n-------\nlist[Triangle]\n    Owned original-index triangles; valid n>=3 produces exactly n-2.\n\nRaises\n------\nValueError\n    If coordinates or polygon geometry are invalid.\nValueError\n    If default predicate policy or representable storage is exceeded.\nRuntimeError\n    `std::runtime_error`: If exact ear search cannot finish a validated polygon.\n\nReferences\n----------\n- D. Eberly, Triangulation by Ear Clipping, https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf .\n  This implementation uses exact finite-binary64 orientation predicates.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::triangulate_polygon({{0,0},{2,0},{2,2},{0,2}}).size()); // 2"},
+    {"triangulate_polygon_run", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_459)), METH_VARARGS | METH_KEYWORDS, "triangulate_polygon_run(polygon, options=...)\n--\n\nExecute checked ear clipping and return selected actual operation counts.\n\nParameters\n----------\npolygon : list[Point2D]\n    Complete finite simple boundary, unchanged.\noptions : PolygonTriangulationOptions, optional\n    Predicate/history policies; history cap is unused without capture.\n\nReturns\n-------\nPolygonTriangulationRun\n    Owned triangles and actual predicate/candidate counts.\n\nRaises\n------\nValueError\n    If coordinates or geometry are invalid.\nValueError\n    If predicate policy or storage is exceeded.\nRuntimeError\n    `std::runtime_error`: If validated ear search cannot finish.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::triangulate_polygon_run({{0,0},{1,0},{0,1}}).triangles.size()); // 1"},
+    {"triangulate_polygon_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_460)), METH_VARARGS | METH_KEYWORDS, "triangulate_polygon_trace(polygon, options=...)\n--\n\nObserve actual ear tests and post-erasure rings from the shared producer.\nHistory can grow quadratically in candidate records plus ring copies;\nlimits count logical records/ids, not allocator overhead or peak bytes.\n\nParameters\n----------\npolygon : list[Point2D]\n    Complete finite simple boundary, unchanged.\noptions : PolygonTriangulationOptions, optional\n    Predicate and retained-entry policies, checked at actual call/copy sites.\n\nReturns\n-------\nPolygonTriangulationTrace\n    Owned output, actual candidates and actual post-clip rings.\n\nRaises\n------\nValueError\n    If coordinates or geometry are invalid.\nValueError\n    If predicate/history policy or storage is exceeded.\nRuntimeError\n    `std::runtime_error`: If validated ear search cannot finish.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips.size()); // 1"},
+    {"polygon_diameter_run", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_461)), METH_VARARGS | METH_KEYWORDS, "polygon_diameter_run(points, options=...)\n--\n\nFind the farthest hull pair using actual rotating antipodes.\nComputes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.\n\nParameters\n----------\npoints : list[Point2D]\n    Complete finite planar points; duplicate/interior points allowed.\noptions : DiameterOptions, optional\n    Input, actual-event and retained-event bounds.\n\nReturns\n-------\nDiameterRun\n    Owned canonical hull, actual farthest pair and selected pointer work.\n\nRaises\n------\nValueError\n    Nonfinite or fewer than two distinct points.\nValueError\n    Input, actual event, history or capacity policy exceeded.\nOverflowError\n    Farthest distance cannot be represented as finite double.\n\nSee Also\n--------\npolygon_diameter()\ncross_difference_sign()\n\nReferences\n----------\n- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto r=dm::geometry::polygon_diameter_run({{0,0},{3,0},{3,4},{0,4}});\n    std::print(\"{}\\n\",r.result.distance); // 5"},
+    {"polygon_diameter_trace", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_462)), METH_VARARGS | METH_KEYWORDS, "polygon_diameter_trace(points, options=...)\n--\n\nFind the farthest hull pair using actual rotating antipodes and retain their events.\nComputes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.\n\nParameters\n----------\npoints : list[Point2D]\n    Complete finite planar points; duplicate/interior points allowed.\noptions : DiameterOptions, optional\n    Input, actual-event and retained-event bounds.\n\nReturns\n-------\nDiameterRun\n    Owned canonical hull, actual farthest pair and selected pointer work.\n\nRaises\n------\nValueError\n    Nonfinite or fewer than two distinct points.\nValueError\n    Input, actual event, history or capacity policy exceeded.\nOverflowError\n    Farthest distance cannot be represented as finite double.\n\nSee Also\n--------\npolygon_diameter()\ncross_difference_sign()\n\nReferences\n----------\n- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto r=dm::geometry::polygon_diameter_trace({{0,0},{3,0},{3,4},{0,4}});\n    std::print(\"{}\\n\",r.result.distance); // 5"},
+    {"polygon_diameter", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_463)), METH_VARARGS | METH_KEYWORDS, "polygon_diameter(points)\n--\n\nReturn the actual farthest pair through the preserved diameter signature.\nUses the shared checked O(H) rotating antipodes instead of the former O(H^2) exhaustive pair scan. Retains any valid farthest pair; default execution policies apply.\n\nParameters\n----------\npoints : list[Point2D]\n    Complete finite points with at least two distinct locations.\n\nReturns\n-------\nDiameterResult\n    Owned endpoints and finite Euclidean diameter.\n\nRaises\n------\nValueError\n    Invalid/degenerate input.\nValueError\n    Default policy exceeded.\nOverflowError\n    Unrepresentable distance.\n\nSee Also\n--------\npolygon_diameter_run()\n\nReferences\n----------\n- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::polygon_diameter({{0,0},{3,4}}).distance); // 5"},
+    {"diameter_example_cloud", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_464)), METH_VARARGS | METH_KEYWORDS, "diameter_example_cloud(seed=31337)\n--\n\nGenerate the original fifty-point Gaussian diameter fixture in the canonical library.\nUses mt19937(seed31337), one standard-normal distribution, then x=3*next and y=2*next in original order. Distribution realization follows the C++ standard-library implementation; it is a controlled synthetic input, not a real-data sample.\n\nParameters\n----------\nseed : int, default 31337\n    MT seed, default31337.\n\nReturns\n-------\nlist[Point2D]\n    Owned original50 planar observations.\n\nSee Also\n--------\npolygon_diameter_trace()\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::geometry::diameter_example_cloud().size()); // 50"},
+    {"point_to_line_distance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_465)), METH_VARARGS | METH_KEYWORDS, "point_to_line_distance(p, a, b)\n--\n\nParameters\n----------\np : Point2D\na : Point2D\nb : Point2D\n\nReturns\n-------\nfloat"},
+    {"simplify_polyline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_466)), METH_VARARGS | METH_KEYWORDS, "simplify_polyline(points, epsilon)\n--\n\nSimplifies a polyline (Douglas-Peucker): recursively keeps only the point(s)\nfarthest from the current baseline segment whenever that distance exceeds\n`epsilon`, discarding everything closer. Fewer than 3 points are returned\nunchanged (nothing to simplify).\n\nParameters\n----------\npoints : list[Point2D]\nepsilon : float\n\nReturns\n-------\nlist[Point2D]"},
+    {"circumcenter", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_467)), METH_VARARGS | METH_KEYWORDS, "circumcenter(a, b, c)\n--\n\nParameters\n----------\na : Point2D\nb : Point2D\nc : Point2D\n\nReturns\n-------\nPoint2D"},
+    {"voronoi_diagram", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_468)), METH_VARARGS | METH_KEYWORDS, "voronoi_diagram(points)\n--\n\nThe Voronoi diagram of `points`, computed as the dual of their Delaunay\ntriangulation (delaunay_triangulation()) -- see VoronoiDiagram's cells field for\nthe important caveat about unbounded cells at the convex hull boundary. Fewer than\n3 points produce an empty diagram (matching delaunay_triangulation()).\n\nParameters\n----------\npoints : list[Point2D]\n\nReturns\n-------\nVoronoiDiagram"},
+    {"read_bmp", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_469)), METH_VARARGS | METH_KEYWORDS, "read_bmp(path)\n--\n\nReads an uncompressed (BI_RGB) Windows BMP file as an RGB image. Accepts 24-bit\n(BGR), 32-bit (BGRx -- the 4th byte is ignored, never treated as alpha, since plain\nBITMAPINFOHEADER 32-bit files don't reliably agree on what that byte means), and\n8-bit palette (indexed-color) files; any other bit depth or a compressed\n(non-BI_RGB) file throws std::runtime_error.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
+    {"write_bmp", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_470)), METH_VARARGS | METH_KEYWORDS, "write_bmp(img, path)\n--\n\nWrites `img` as an uncompressed 24-bit BGR Windows BMP (BITMAPINFOHEADER, BI_RGB),\nconverting to RGB first if it isn't already (see to_rgb()) -- any alpha channel is\ndropped, matching write_ppm()'s same RGB-only-on-disk tradeoff.\n\nParameters\n----------\nimg : Image\npath : str"},
+    {"set_pixel_clipped", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_471)), METH_VARARGS | METH_KEYWORDS, "set_pixel_clipped(img, x, y, color)\n--\n\nParameters\n----------\nimg : Image\nx : int\ny : int\ncolor : Pixel"},
+    {"stamp", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_472)), METH_VARARGS | METH_KEYWORDS, "stamp(img, cx, cy, color, thickness)\n--\n\nParameters\n----------\nimg : Image\ncx : int\ncy : int\ncolor : Pixel\nthickness : int"},
+    {"draw_line", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_473)), METH_VARARGS | METH_KEYWORDS, "draw_line(img, x0, y0, x1, y1, color, thickness=1)\n--\n\nDraws a straight line from (x0,y0) to (x1,y1) directly onto `img` (Bresenham's\ninteger algorithm). `thickness` > 1 stamps a (thickness x thickness) square at\nevery line pixel -- simple, not a true round/mitered stroke, but sufficient for this\nmodule's scope. Points (and any square stamps) outside `img's` bounds are silently\nclipped rather than throwing, matching typical drawing-library behavior for\npartially-offscreen shapes.\n\nParameters\n----------\nimg : Image\nx0 : int\ny0 : int\nx1 : int\ny1 : int\ncolor : Pixel\nthickness : int, default 1"},
+    {"draw_rectangle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_474)), METH_VARARGS | METH_KEYWORDS, "draw_rectangle(img, x0, y0, x1, y1, color, filled=False)\n--\n\nDraws the rectangle with corners (x0,y0) and (x1,y1) (either diagonal order works)\nonto `img`, either as a one-pixel-wide outline or filled solid.\n\nParameters\n----------\nimg : Image\nx0 : int\ny0 : int\nx1 : int\ny1 : int\ncolor : Pixel\nfilled : bool, default False"},
+    {"draw_circle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_475)), METH_VARARGS | METH_KEYWORDS, "draw_circle(img, cx, cy, radius, color, filled=False)\n--\n\nDraws a circle of the given `radius` centered at (cx,cy) onto `img`, either as a\none-pixel-wide outline (the midpoint circle algorithm) or filled solid (bounding-box\nscan with a squared-distance test).\n\nParameters\n----------\nimg : Image\ncx : int\ncy : int\nradius : int\ncolor : Pixel\nfilled : bool, default False"},
+    {"draw_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_476)), METH_VARARGS | METH_KEYWORDS, "draw_polygon(img, points, color, filled=False)\n--\n\nDraws the polygon defined by `points` (in order, implicitly closed back to the\nfirst point) onto `img`. Outline mode connects consecutive vertices with\ndraw_line(); filled mode uses a standard even-odd scanline fill. Fewer than 3 points\ndraws nothing.\n\nParameters\n----------\nimg : Image\npoints : list[tuple[int, int]]\ncolor : Pixel\nfilled : bool, default False"},
+    {"read_ppm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_477)), METH_VARARGS | METH_KEYWORDS, "read_ppm(path)\n--\n\nReads a binary (P6) Netpbm color image. Only 8-bit-per-channel (maxval <= 255)\nfiles are supported. Throws std::runtime_error on a malformed file or I/O failure.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
+    {"write_ppm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_478)), METH_VARARGS | METH_KEYWORDS, "write_ppm(img, path)\n--\n\nWrites `img` as a binary (P6) Netpbm color image, converting to RGB first if it\nisn't already (see to_rgb()).\n\nParameters\n----------\nimg : Image\npath : str"},
+    {"read_pgm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_479)), METH_VARARGS | METH_KEYWORDS, "read_pgm(path)\n--\n\nReads a binary (P5) Netpbm grayscale image. Only 8-bit (maxval <= 255) files are\nsupported. Throws std::runtime_error on a malformed file or I/O failure.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
+    {"write_pgm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_480)), METH_VARARGS | METH_KEYWORDS, "write_pgm(img, path)\n--\n\nWrites `img` as a binary (P5) Netpbm grayscale image, converting to Grayscale first\nif it isn't already (see to_grayscale()).\n\nParameters\n----------\nimg : Image\npath : str"},
+    {"read_pbm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_481)), METH_VARARGS | METH_KEYWORDS, "read_pbm(path)\n--\n\nReads a binary (P4) Netpbm bitmap image (1 bit per pixel: set bits are black) as a\nGrayscale image (0 = black, 255 = white). Throws std::runtime_error on a malformed\nfile or I/O failure.\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
+    {"write_pbm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_482)), METH_VARARGS | METH_KEYWORDS, "write_pbm(img, path, threshold=128)\n--\n\nWrites `img` as a binary (P4) Netpbm bitmap, converting to grayscale first and then\nthresholding: pixels with luma strictly below `threshold` become set (black) bits.\n\nParameters\n----------\nimg : Image\npath : str\nthreshold : int, default 128"},
+    {"read_png", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_483)), METH_VARARGS | METH_KEYWORDS, "read_png(path)\n--\n\nReads a PNG file as an Image (mode matches the file's color type: Grayscale,\nGrayscaleAlpha, RGB, or RGBA). Only 8-bit-depth, non-interlaced, non-palette PNGs\nare supported (the overwhelming majority of real-world PNGs); indexed-color\n(palette), 16-bit-depth, and Adam7-interlaced files throw std::runtime_error, as\ndoes a corrupt file (bad signature, chunk CRC mismatch, or truncated/invalid zlib\nstream).\n\nParameters\n----------\npath : str\n\nReturns\n-------\nImage"},
+    {"write_png", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_484)), METH_VARARGS | METH_KEYWORDS, "write_png(img, path)\n--\n\nWrites `img` as an 8-bit-depth, non-interlaced PNG, using its ImageMode directly as\nthe PNG color type (Grayscale/GrayscaleAlpha/RGB/RGBA all have a direct PNG\nequivalent, so no conversion is ever needed). Every scanline is written with filter\ntype 0 (None) -- simpler and always correct, at the cost of a somewhat larger file\nthan a filter-optimizing encoder would produce; any standard PNG decoder still reads\nthe result correctly.\n\nParameters\n----------\nimg : Image\npath : str"},
+    {"expected_improvement", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_485)), METH_VARARGS | METH_KEYWORDS, "expected_improvement(mean, sd, incumbent, exploration=0.0)\n--\n\nExpected improvement of a Gaussian prediction below an incumbent (minimisation).\n\nFor `Y\\sim N(\\mu,\\sigma^2)` and target `t=\\text{incumbent}-\\xi`,\n`\\operatorname{E}\\max(t-Y,0)=(t-\\mu)\\Phi(u)+\\sigma\\varphi(u)` with `u=(t-\\mu)/\\sigma`.\n\n`\\mu`.\n\n`\\sigma\\ge0`; 0 gives `\\max(t-\\mu,0)`.\n\n`\\xi\\ge0` an improvement must exceed.\n\nParameters\n----------\nmean : float\n    Predicted mean\nsd : float\n    Predicted standard deviation\nincumbent : float\n    Smallest value observed so far.\nexploration : float, default 0.0\n    Margin\n\nReturns\n-------\nfloat\n    The expected improvement (never negative).\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{:.4f}\\n\", dm::optim::expected_improvement(0.0, 1.0, 0.0));  // 0.3989 = phi(0)"},
+    {"probability_of_improvement", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_486)), METH_VARARGS | METH_KEYWORDS, "probability_of_improvement(mean, sd, incumbent, exploration=0.0)\n--\n\nProbability that a Gaussian prediction falls below incumbent − exploration.\n\n`\\mu`.\n\n`\\xi\\ge0`.\n\n`\\Phi\\big((\\text{incumbent}-\\xi-\\mu)/\\sigma\\big)`.\n\nParameters\n----------\nmean : float\n    Predicted mean\nsd : float\n    Predicted standard deviation; 0 gives 0 or 1.\nincumbent : float\n    Smallest value observed so far.\nexploration : float, default 0.0\n    Margin\n\nReturns\n-------\nfloat\n\nExamples\n--------\n.. code-block:: cpp\n\n    std::print(\"{:.4f}\\n\", dm::optim::probability_of_improvement(1.0, 1.0, 0.0));  // 0.1587"},
+    {"p_adjust", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_487)), METH_VARARGS | METH_KEYWORDS, "p_adjust(p: list[float], method: PAdjustMethod = ...) -> list[float]\np_adjust(p: list[float], method: str) -> list[float]\n\nAdjust a vector of p-values for multiple comparisons, matching R's p.adjust().\n\n- Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.\n- Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than\n  plain Bonferroni while still controlling FWER, no extra assumptions.\n- Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test\n  statistics are independent (or positively dependent).\n- Hommel: step-up FWER control, uniformly more powerful than Hochberg under the\n  same independence assumption; the most expensive to compute (O(n^2)). For n == 2\n  this degenerates to (and is computed as) Hochberg, matching R.\n- BH (Benjamini-Hochberg, aka \"fdr\" in R): controls the false discovery rate under\n  independence or positive regression dependence -- the standard choice for large-\n  scale testing (e.g. genomics, many simultaneous hypothesis tests).\n- BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more\n  conservative than BH.\n- None: returns the input p-values unchanged.\n\nAs in R, a single p-value (n <= 1) is always returned unchanged regardless of\n`method`.\n\np_adjust() with the method given by name, like R's `p.adjust(p, method = \"holm\")`.\n\nEquivalent to `p_adjust(p, p_adjust_method(method))`; see p_adjust_method() for the accepted\nnames. The input is unchanged and the result keeps its order.\n\nParameters\n----------\np : list[float]\n    p-values in [0, 1].\nmethod : PAdjustMethod, default PAdjustMethod.BH or str\n    Method name, e.g. \"bonferroni\", \"holm\", \"BH\".\n\nReturns\n-------\nlist[float]\nlist[float]\n    The adjusted p-values, in input order.\n\nRaises\n------\nValueError\n    An unknown method name.\n\nSee Also\n--------\np_adjust(const std::vector<double>&\nPAdjustMethod)\np_adjust_method()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto adj = dm::stats::p_adjust({0.01, 0.02, 0.04}, \"bonferroni\");\n    std::print(\"{:.2f} {:.2f} {:.2f}\\n\", adj[0], adj[1], adj[2]);   // 0.03 0.06 0.12"},
+    {"p_adjust_method", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_488)), METH_VARARGS | METH_KEYWORDS, "p_adjust_method(name)\n--\n\nParses an adjustment method name, like R's p.adjust.methods.\n\nCase-insensitive. Accepts R's names \"holm\", \"hochberg\", \"hommel\", \"bonferroni\", \"BH\", \"BY\",\n\"fdr\" (an alias of BH, as in R) and \"none\". Tukey's HSD is not a p-value adjustment (it\nneeds the group means, sizes and pooled variance), so it is not accepted here.\n\nParameters\n----------\nname : str\n    Method name.\n\nReturns\n-------\nPAdjustMethod\n    The matching PAdjustMethod.\n\nRaises\n------\nValueError\n    An unknown name; the message lists the accepted names.\n\nSee Also\n--------\np_adjust()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const bool holm = dm::stats::p_adjust_method(\"Holm\") == dm::stats::PAdjustMethod::Holm;\n    std::print(\"{}\\n\", holm);   // true"},
+    {"westfall_young_adjust", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_489)), METH_VARARGS | METH_KEYWORDS, "westfall_young_adjust(resampled_p, sorted_p)\n--\n\nWestfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling-\nbased FWER correction that accounts for the actual dependence structure between\ntests (unlike the analytic methods above, which either assume independence or make\nno assumption at all).\n\n`resampled_p` is a B x m matrix: row b holds the m p-values recomputed on the\nb-th permutation or bootstrap resample (generated by the caller -- this function is\npurely the combinatorial engine, not the resampling scheme itself). `sorted_p` is\nthe m original p-values sorted ascending, and column k of every row in `resampled_p`\nmust correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and\nreorders both consistently before calling).\n\nSingle-step: every hypothesis is compared against the same reference distribution --\nthe per-resample minimum p-value taken over *all* m hypotheses -- so adjusted p[k] =\n(fraction of resamples whose overall minimum p-value <= sorted_p[k]). This is\nautomatically monotonic in sorted_p and valid under subset pivotality, but less\npowerful than the step-down refinement below since it never narrows the comparison\nset as hypotheses are resolved.\n\nReturned in the same (ascending sorted_p) order as the input; the caller is\nresponsible for mapping back to original hypothesis order if needed.\n\nParameters\n----------\nresampled_p : list[list[float]]\nsorted_p : list[float]\n\nReturns\n-------\nlist[float]"},
+    {"romano_wolf_adjust", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_490)), METH_VARARGS | METH_KEYWORDS, "romano_wolf_adjust(resampled_p, sorted_p)\n--\n\nRomano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like\nwestfall_young_adjust, but more powerful: at each step k (in ascending sorted_p\norder), the reference distribution is the per-resample minimum p-value taken only\nover the *remaining* hypotheses k..m-1, narrowing by one hypothesis at each step\nrather than always using all m. This is the step-down generalization that controls\nFWER without requiring subset pivotality. Monotonicity (adjusted p[k] >= adjusted\np[k-1]) is enforced explicitly, since narrowing the comparison set at each step means\nit isn't automatic the way it is for the single-step procedure above.\n\nSame input/output conventions as westfall_young_adjust: `resampled_p` is a B x m\nmatrix with column k aligned to sorted_p[k], and the result is returned in the same\nsorted order.\n\nParameters\n----------\nresampled_p : list[list[float]]\nsorted_p : list[float]\n\nReturns\n-------\nlist[float]"},
+    {"one_way_anova", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_491)), METH_VARARGS | METH_KEYWORDS, "one_way_anova(values, group_sizes)\n--\n\nClassical equal-variance one-way ANOVA, like R oneway.test(var.equal=TRUE).\n\nTests equality of group means with between/within mean-square ratio. Independent normal\nobservations and a common within-group population variance give the exact F reference. This is\nnot Welch ANOVA. O(N) work, O(1) auxiliary storage; input unchanged, no omission or shared\nmutable state.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated group by group.\ngroup_sizes : list[int]\n    At least two positive sizes summing exactly to values.size(); N must exceed\n    the group count.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=F, parameter1=k-1, parameter2=N-k and upper-tail p_value; no CI or group\n    estimates.\n\nRaises\n------\nValueError\n    Invalid grouping/nonfinite input, no residual df, zero within-\n    group variation or arithmetic overflow.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/oneway.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto a=dm::stats::one_way_anova({1,2,3,4,5,6,7,8,9},{3,3,3});\n    std::print(\"{:.0f}\\n\",a.statistic); // 27"},
+    {"welch_anova", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_492)), METH_VARARGS | METH_KEYWORDS, "welch_anova(values, group_sizes)\n--\n\nWelch's one-way test of equal means in independent normal groups with unequal variances.\n\nWeights means by inverse estimated sampling variances and uses an approximate F reference.\nInputs are unchanged. Work is linear in observations with O(k) storage for k groups.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two groups of size two or larger, each with positive variance.\n\nReturns\n-------\nHypothesisTestResult\n    F statistic, numerator and denominator degrees of freedom, and upper-tail p-value.\n\nRaises\n------\nValueError\n    Invalid sizes, nonfinite observations, zero variance or overflow.\n\nSee Also\n--------\none_way_anova()\ngames_howell()\n\nReferences\n----------\n- Welch (1951), On the Comparison of Several Mean Values, doi:10.2307/2332579.\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto fit = dm::stats::welch_anova({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});\n    std::print(\"{:.4f}\\n\", fit.statistic); // 4.1238"},
+    {"games_howell", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_493)), METH_VARARGS | METH_KEYWORDS, "games_howell(values, group_sizes, confidence_level=0.94999999999999996)\n--\n\nCompares all independent normal group means using Games–Howell intervals and p-values.\n\nAllows unequal group sizes and variances. Uses a pair-specific variance and degrees of freedom\nwith a studentized range over all groups. Inputs are unchanged.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two groups of size two or larger, each with positive variance.\nconfidence_level : float, default 0.94999999999999996\n    Desired simultaneous coverage in (0,1), default 0.95.\n\nReturns\n-------\nlist[GamesHowellComparison]\n    Owned comparisons in order (1,0), (2,0), (2,1), and so on.\n\nRaises\n------\nValueError\n    Invalid inputs, numerical overflow or an unresolved critical value.\n\nSee Also\n--------\nwelch_anova()\nstudentized_range_cdf()\n\nReferences\n----------\n- Games and Howell (1976), Pairwise Multiple Comparison Procedures with Unequal N's and/or\n  Variances, doi:10.3102/10769986001002113.\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto rows = dm::stats::games_howell({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});\n    std::print(\"{:.5f}\\n\", rows.front().p_adjusted); // 0.07077"},
+    {"levene_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_494)), METH_VARARGS | METH_KEYWORDS, "levene_test(values, group_sizes, median_center=True)\n--\n\nTests group scale with Levene's mean or Brown–Forsythe's median centering.\n\nRuns one-way ANOVA on absolute within-group deviations. Independent observations\nand comparable group distribution shapes support interpreting the result as a scale test.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two groups of size two or larger partitioning values.\nmedian_center : bool, default True\n    Use group medians when true (default), or group means when false.\n\nReturns\n-------\nHypothesisTestResult\n    F statistic, two degrees of freedom and an approximate upper-tail p-value.\n\nRaises\n------\nValueError\n    Invalid inputs, zero residual deviation variance or overflow.\n\nSee Also\n--------\nbartlett_test()\nfligner_killeen_test()\n\nReferences\n----------\n- Brown and Forsythe (1974), Robust Tests for the Equality of Variances,\n  doi:10.1080/01621459.1974.10482955.\n- https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levene.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto fit = dm::stats::levene_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});\n    std::print(\"{:.3f}\\n\", fit.statistic); // 3.550"},
+    {"bartlett_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_495)), METH_VARARGS | METH_KEYWORDS, "bartlett_test(values, group_sizes)\n--\n\nBartlett's test of equal variances for independent normal groups.\n\nCompares the pooled log variance with the weighted group log variances and\napplies Bartlett's finite-sample correction. Inputs are unchanged.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two groups of size two or larger, each with positive variance.\n\nReturns\n-------\nHypothesisTestResult\n    K-squared statistic, k-1 degrees of freedom and approximate chi-square upper tail.\n\nRaises\n------\nValueError\n    Invalid inputs, zero group variance or overflow.\n\nSee Also\n--------\nlevene_test()\nfligner_killeen_test()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bartlett.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto fit = dm::stats::bartlett_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});\n    std::print(\"{:.3f}\\n\", fit.statistic); // 6.496"},
+    {"fligner_killeen_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_496)), METH_VARARGS | METH_KEYWORDS, "fligner_killeen_test(values, group_sizes)\n--\n\nFligner–Killeen scale test using normal scores of median-centered absolute deviations.\n\nRanks the pooled deviations with midranks for ties. The chi-square reference\nassumes independent groups and is asymptotic.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two groups of size two or larger partitioning values.\n\nReturns\n-------\nHypothesisTestResult\n    Chi-square statistic, k-1 degrees of freedom and the approximate upper-tail p-value.\n\nRaises\n------\nValueError\n    Invalid inputs, zero variation in scores or overflow.\n\nSee Also\n--------\nlevene_test()\nbartlett_test()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fligner.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto fit = dm::stats::fligner_killeen_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});\n    std::print(\"{:.3f}\\n\", fit.statistic); // 4.128"},
+    {"kruskal_wallis_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_497)), METH_VARARGS | METH_KEYWORDS, "kruskal_wallis_test(values, group_sizes)\n--\n\nTie-corrected Kruskal-Wallis rank test, like R kruskal.test().\n\nRanks the pooled observations with average ties and uses the chi-square(k-1) approximation.\nThe usual exchangeability null is identical independent group distributions; a common-shape\nshift model permits a location interpretation. It is not an omnibus test for every possible\ndistributional difference. Small groups can invalidate the approximation. O(N log N) work/O(N)\nspace, no mutation, omission or shared state.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations concatenated by group.\ngroup_sizes : list[int]\n    At least two positive group sizes summing to values.size().\n\nReturns\n-------\nHypothesisTestResult\n    statistic=H, parameter1=k-1 and upper-tail approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid groups, nonfinite input or all observations tied.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kruskal.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto h=dm::stats::kruskal_wallis_test({1,2,3,4,5,6,7,8,9},{3,3,3});\n    std::print(\"{:.1f}\\n\",h.statistic); // 7.2"},
+    {"dunn_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_498)), METH_VARARGS | METH_KEYWORDS, "dunn_test(values, group_sizes, adjustment=1)\n--\n\nPerforms Dunn pairwise comparisons on ranks pooled across all groups.\n\nTied observations get average ranks, and their reduced pooled rank variance\nenters the normal approximation. The standard interpretation assumes\nindependent groups. A location interpretation uses a common-shape shift model.\n\nParameters\n----------\nvalues : list[float]\n    Finite observations, concatenated by group.\ngroup_sizes : list[int]\n    At least two positive counts that partition values.\nadjustment : PAdjustMethod, default PAdjustMethod.Holm\n    Multiplicity method for the whole pairwise family, Holm by default.\n\nReturns\n-------\nlist[DunnComparison]\n    Owned comparisons in order (1,0), (2,0), (2,1), and so on.\n\nRaises\n------\nValueError\n    Invalid groups or zero pooled rank variation.\n\nSee Also\n--------\nkruskal_wallis_test()\np_adjust()\n\nReferences\n----------\n- Dunn (1964), Multiple Comparisons Using Rank Sums, doi:10.2307/1266041.\n- https://cran.r-project.org/web/packages/dunn.test/index.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto rows = dm::stats::dunn_test({1, 2, 4, 5, 7, 8}, {2, 2, 2});\n    std::print(\"{}\\n\", rows.size()); // 3"},
+    {"chi_squared_goodness_of_fit", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_499)), METH_VARARGS | METH_KEYWORDS, "chi_squared_goodness_of_fit(observed, expected_probabilities=...)\n--\n\nPearson chi-square test of specified category probabilities, like R chisq.test().\n\nUses sum((observed-expected)^2/expected) and chi-square(k-1); the probabilities are fixed, not\nestimated here. Expected counts must be sufficiently large for the approximation. Nonnegative\nfractional counts are accepted algebraically but do not automatically define a sampling model.\nO(k) work/storage, inputs unchanged, no shared state or omission.\n\nParameters\n----------\nobserved : list[float]\n    At least two finite nonnegative counts with positive finite total.\nexpected_probabilities : list[float], optional\n    Empty (default) means uniform; otherwise positive finite\n    probabilities matching counts and summing to one within 1e-10.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=X-squared, parameter1=k-1 and approximate upper-tail p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid counts/probabilities, sizes or zero/nonfinite total.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto q=dm::stats::chi_squared_goodness_of_fit({10,10});\n    std::print(\"{:.0f}\\n\",q.statistic); // 0"},
+    {"power_divergence_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_500)), METH_VARARGS | METH_KEYWORDS, "power_divergence_test(observed, expected_probabilities=..., power=0.0, estimated_parameters=0)\n--\n\nCressie–Read power-divergence goodness-of-fit test for specified probabilities.\n\nPower 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,\nand -1 its reverse. A zero observed count is treated by continuity and\nyields an infinite divergence when power is at most -1.\nUses an asymptotic chi-square reference.\n\nParameters\n----------\nobserved : list[float]\n    At least two finite nonnegative counts with positive finite total.\nexpected_probabilities : list[float], optional\n    Positive finite probabilities summing to one, or empty for uniform.\npower : float, default 0.0\n    Finite divergence power, default 0.\nestimated_parameters : int, default 0\n    Degrees of freedom to subtract from k-1, default zero.\n\nReturns\n-------\nHypothesisTestResult\n    Divergence statistic, degrees of freedom and upper-tail p-value.\n\nRaises\n------\nValueError\n    Invalid counts, probabilities, power or degrees of freedom.\n\nSee Also\n--------\nchi_squared_goodness_of_fit()\n\nReferences\n----------\n- https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);\n    std::print(\"{:.1f}\\n\", fit.statistic); // 2.5"},
+    {"chi_squared_test_independence", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_501)), METH_VARARGS | METH_KEYWORDS, "chi_squared_test_independence(table, nrows, ncols, correct=True)\n--\n\nPearson chi-square test for a contingency table, like R chisq.test().\n\nExpected counts are row_sum*column_sum/total; df=(rows-1)(columns-1). The asymptotic reference\nassumes independent multinomial/product-multinomial observations and adequately populated\nexpected cells. O(rows*columns) work and O(rows+columns) space; inputs unchanged, no shared\nstate.\n\nParameters\n----------\ntable : list[float]\n    Finite nonnegative row-major counts with strictly positive margins; integer counts\n    are the usual sampling model.\nnrows : int\n    At least two rows.\nncols : int\n    At least two columns; table length must equal nrows*ncols.\ncorrect : bool, default True\n    True (default) subtracts min(.5,abs(O-E)) from each absolute residual only for\n    2x2 tables.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=X-squared, parameter1=df, approximate upper-tail p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid shape, counts/margins or nonfinite total.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto q=dm::stats::chi_squared_test_independence({10,10,10,10},2,2);\n    std::print(\"{:.0f}\\n\",q.statistic); // 0"},
+    {"pearson_correlation_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_502)), METH_VARARGS | METH_KEYWORDS, "pearson_correlation_test(x, y, alternative=0, conf_level=0.94999999999999996)\n--\n\nPearson product-moment correlation test with Fisher-z confidence bounds.\n\nUses t=r*sqrt((n-2)/(1-r^2)). The exact zero-correlation null reference requires independent\nbivariate-normal pairs; Fisher-z intervals are approximate. At n=3 no confidence interval is\nreported; n>=4 gets one. Perfect correlations use infinite-statistic limits. O(n) work, no\ninput mutation/omission or shared state.\n\nParameters\n----------\nx : list[float]\n    At least three finite nonconstant first measurements.\ny : list[float]\n    Same-length finite nonconstant second measurements, paired by index.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for population correlation.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=t, parameter1=n-2, estimate1=r and p_value; has_conf_int only for n>=4.\n\nRaises\n------\nValueError\n    Invalid lengths, nonfinite/constant samples or invalid controls.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::stats::pearson_correlation_test({1,2,3,4},{2,4,6,8});\n    std::print(\"{:.1f}\\n\",r.estimate1); // 1.0"},
+    {"spearman_correlation_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_503)), METH_VARARGS | METH_KEYWORDS, "spearman_correlation_test(x, y, alternative=0)\n--\n\nSpearman correlation with average ranks and a t-approximation p-value.\n\nComputes Pearson correlation on ranks. The reference is always t(n-2), not a small-sample\nexact permutation distribution; ties receive average ranks. Tests zero rank correlation under\nthe approximation, not arbitrary independence. O(n log n) work/O(n) storage, no\nmutation/omission or shared state.\n\nParameters\n----------\nx : list[float]\n    At least three finite nonconstant first measurements.\ny : list[float]\n    Same-length finite nonconstant paired second measurements.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for population rank correlation.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=rank-correlation t, parameter1=n-2, estimate1=rho, approximate p_value; no\n    CI.\n\nRaises\n------\nValueError\n    Invalid lengths, nonfinite/constant samples or alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto r=dm::stats::spearman_correlation_test({1,2,3,4},{10,20,30,40});\n    std::print(\"{:.1f}\\n\",r.estimate1); // 1.0"},
+    {"kendall_tau", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_504)), METH_VARARGS | METH_KEYWORDS, "kendall_tau(x, y)\n--\n\nKendall rank coefficients by Knight inversion counting.\n\nSorts paired values and counts concordant, discordant and tied pairs in O(n log n) work/O(n)\nstorage. Inputs are unchanged and calls share no mutable state. This is a coefficient\ncalculation, not a hypothesis test; tau_b is zero when its denominator vanishes.\n\nParameters\n----------\nx : list[float]\n    At least two finite first coordinates.\ny : list[float]\n    Equal-length finite second coordinates, paired by index.\n\nReturns\n-------\nKendallTau\n    Owned pair counts, tau_a and tie-adjusted tau_b.\n\nRaises\n------\nValueError\n    Lengths differ, fewer than two values, or nonfinite\n    observations.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::kendall_tau({1,2,3,4},{1,2,3,4});\n    std::print(\"{}\\n\",k.concordant); // 6"},
+    {"fisher_exact_test_2x2", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_505)), METH_VARARGS | METH_KEYWORDS, "fisher_exact_test_2x2(a, b, c, d, alternative=0)\n--\n\nConditional Fisher exact test of a 2x2 table with fixed margins.\n\nConditions on row/column totals and tests odds ratio one. Two-sided p-values sum probabilities\nno larger than the observed table (relative ordering tolerance 1e-7); they are not generally\ntwice the smaller tail. Direct tail summation avoids 1-CDF cancellation. Empty margins give\np=1. O(s) work/O(1) auxiliary storage for feasible support s; inputs unchanged, no shared\nstate.\n\nParameters\n----------\na : int\n    Top-left nonnegative integer count.\nb : int\n    Top-right count.\nc : int\n    Bottom-left count.\nd : int\n    Bottom-right count; total must fit size_t.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for the odds ratio relative to one.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=a, p_value and estimate1=sample odds ratio a*d/(b*c), not R conditional MLE;\n    denominator zero gives infinity for positive numerator or NaN for 0/0. No confidence interval.\n\nRaises\n------\nValueError\n    Count-total overflow or invalid alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fisher.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto f=dm::stats::fisher_exact_test_2x2(0,3,3,0);\n    std::print(\"{:.1f}\\n\",f.p_value); // 0.1"},
+    {"ks_test_one_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_506)), METH_VARARGS | METH_KEYWORDS, "ks_test_one_sample(sample, cdf, alternative=0)\n--\n\nOne-sample Kolmogorov–Smirnov test against a supplied continuous CDF.\n\nUses the same asymptotic reference as the normal and uniform convenience tests.\nThe CDF must be fully specified independently of the observations. Values are\nchecked for range and monotonicity only at the sorted sample points.\n\nParameters\n----------\nsample : list[float]\n    At least two finite observations.\ncdf : Callable[[float], float]\n    Nonempty continuous-null CDF callable, returning values in [0,1].\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less if the empirical CDF is below the reference, or Greater if above.\n\nReturns\n-------\nHypothesisTestResult\n    KS discrepancy, sample size in parameter1, and approximate p-value. Exceptions from the CDF propagate.\n\nRaises\n------\nValueError\n    If inputs violate the stated constraints.\nRuntimeError\n    `std::bad_alloc`: If allocation fails.\n\nSee Also\n--------\nks_test_one_sample_normal()\nks_test_two_sample()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto d = dm::stats::ks_test_one_sample({0.2, 0.6}, [](double x) { return x; });"},
+    {"ks_test_one_sample_normal", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_507)), METH_VARARGS | METH_KEYWORDS, "ks_test_one_sample_normal(x, mean=0.0, sd=1.0, alternative=0)\n--\n\nOne-sample KS test against a fully specified continuous normal CDF.\n\nTwo-sided p-values use the Stephens corrected asymptotic Kolmogorov reference; one-sided\nvalues use exp(-2*n*D^2). Mean and sd must be fixed independently of this sample: fitting them\nhere invalidates the stated calibration. This is not a Lilliefors test. Ties are accepted, but\ncontinuous-null calibration is affected by rounding. O(n log n) work/O(n) storage, input\nunchanged, no omission/shared state.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations.\nmean : float, default 0.0\n    Finite prespecified normal mean, default zero.\nsd : float, default 1.0\n    Positive finite prespecified normal SD, default one.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default); Greater tests empirical CDF above reference, Less below\n    (opposite to a location alternative).\n\nReturns\n-------\nHypothesisTestResult\n    statistic=D or D+/D-, parameter1=n and approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Too few/nonfinite values, invalid mean/sd or alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::ks_test_one_sample_normal({-1,0,1});\n    std::print(\"{:.0f}\\n\",k.parameter1); // 3"},
+    {"ks_test_one_sample_uniform", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_508)), METH_VARARGS | METH_KEYWORDS, "ks_test_one_sample_uniform(x, lower=0.0, upper=1.0, alternative=0)\n--\n\nOne-sample KS test against a specified continuous uniform CDF.\n\nSame asymptotic p-value and tie caveats as ks_test_one_sample_normal(); limits must be\nprespecified rather than estimated from x. O(n log n) work/O(n) storage; no mutation, omission\nor shared state.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations.\nlower : float, default 0.0\n    Finite prespecified lower bound, default zero.\nupper : float, default 1.0\n    Finite upper bound greater than lower, default one.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Greater for empirical CDF above reference or Less below.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=D or D+/D-, parameter1=n, approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid sample, limits or alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::ks_test_one_sample_uniform({.2,.4,.6,.8});\n    std::print(\"{:.1f}\\n\",k.statistic); // 0.2"},
+    {"ks_test_two_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_509)), METH_VARARGS | METH_KEYWORDS, "ks_test_two_sample(x, y, alternative=0)\n--\n\nTwo-sample KS comparison of empirical CDFs with asymptotic p-values.\n\nUses effective n=n_x*n_y/(n_x+n_y) in the asymptotic reference. This is not an exact finite-\nsample calculation; ties/rounding and very small groups affect calibration. O(N log N)\nwork/O(N) storage; inputs unchanged, no omission/shared state.\n\nParameters\n----------\nx : list[float]\n    Nonempty finite first sample.\ny : list[float]\n    Nonempty finite independent second sample.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default); Greater tests F_x above F_y, Less below, so Greater\n    corresponds to stochastically smaller x.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=D or D+/D-, parameter1=n_x, parameter2=n_y and approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Empty/nonfinite samples or invalid alternative.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto k=dm::stats::ks_test_two_sample({1,2,3},{1,2,3});\n    std::print(\"{:.0f}\\n\",k.statistic); // 0"},
+    {"shapiro_francia_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_510)), METH_VARARGS | METH_KEYWORDS, "shapiro_francia_test(x)\n--\n\nShapiro-Francia composite normality test, like R nortest::sf.test().\n\nSquared correlation of sorted observations with Blom normal scores, using Royston (1993) log-\nnormal p-value approximation. Tests some normal distribution; a large p-value does not prove\nnormality. Rounding/ties affect calibration. O(n log n) work/O(n) storage; input unchanged, no\nomission/shared state.\n\nParameters\n----------\nx : list[float]\n    Between 5 and 5000 finite, nonconstant observations.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=estimate1=W-prime and approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Invalid sample size, nonfinite input or constant sample.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://search.r-project.org/CRAN/refmans/nortest/html/sf.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto s=dm::stats::shapiro_francia_test({1,2,3,4,5});\n    std::print(\"{}\\n\",s.has_conf_int); // false"},
+    {"proportion_test_one_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_511)), METH_VARARGS | METH_KEYWORDS, "proportion_test_one_sample(successes, n, p=0.5, alternative=0, correct=True, conf_level=0.94999999999999996)\n--\n\nOne-proportion score test with an uncorrected Wilson confidence interval.\n\nTests a fixed Bernoulli success probability using the signed null-standard-error z statistic;\nstatistic stores z^2 but the chosen tail uses its sign. The optional continuity correction\naffects the test only: its Wilson interval is uncorrected and need not invert that test.\nApproximation requires sufficiently populated success/failure counts. O(1) work/storage, no\nshared state.\n\nParameters\n----------\nsuccesses : int\n    Integer successes in [0,n].\nn : int\n    Positive independent-trial count.\np : float, default 0.5\n    Finite null probability strictly in (0,1), default .5.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for true probability relative to p.\ncorrect : bool, default True\n    True (default) applies the capped half-count correction to z.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=z^2, parameter1=1, estimate1=successes/n, p_value and uncorrected Wilson\n    confidence bounds.\n\nRaises\n------\nValueError\n    Invalid counts, null probability, alternative or confidence\n    level.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto p=dm::stats::proportion_test_one_sample(45,100);\n    std::print(\"{:.2f}\\n\",p.estimate1); // 0.45"},
+    {"proportion_test_two_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_512)), METH_VARARGS | METH_KEYWORDS, "proportion_test_two_sample(successes1, n1, successes2, n2, alternative=0, correct=True, conf_level=0.94999999999999996)\n--\n\nPooled score test for two proportions, with an unpooled difference interval.\n\nTests equality using the pooled null SE and optionally a capped continuity correction. The\ndifference CI uses an unpooled Wald SE and an uncapped half-count width correction when\nrequested; it is approximate and is not a Wilson/Newcombe interval. All-zero/all-one pooled\nsamples return z=0,p=1. O(1) work/storage, no shared state.\n\nParameters\n----------\nsuccesses1 : int\n    First success count in [0,n1].\nn1 : int\n    Positive first independent-trial count.\nsuccesses2 : int\n    Second success count in [0,n2].\nn2 : int\n    Positive independent second-trial count.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for p1-p2.\ncorrect : bool, default True\n    True (default) corrects the score test and adds a half-count CI width.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=z^2, parameter1=1, estimates=sample proportions, p_value and confidence\n    bounds for p1-p2, clamped to [-1,1].\n\nRaises\n------\nValueError\n    Invalid counts, alternative or confidence level.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto p=dm::stats::proportion_test_two_sample(2,10,3,10);\n    std::print(\"{:.1f}\\n\",p.estimate1); // 0.2"},
+    {"binomial_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_513)), METH_VARARGS | METH_KEYWORDS, "binomial_test(successes, n, p=0.5, alternative=0, conf_level=0.94999999999999996)\n--\n\nExact binomial test with Clopper-Pearson confidence bounds, like R binom.test().\n\nOne-sided p-values are inclusive tails. Two-sided p-values sum PMFs no larger than the\nobserved PMF, using relative comparison tolerance 1e-7. The equal-tailed Clopper-Pearson\ninterval has at-least-nominal coverage but need not invert the probability-ordered two-sided\ntest. Null endpoints zero/one are supported. Two-sided enumeration costs O(n), intervals use\nbounded beta-CDF bisection; O(1) auxiliary storage, no shared state.\n\nParameters\n----------\nsuccesses : int\n    Integer observed successes in [0,n].\nn : int\n    Positive independent Bernoulli trial count.\np : float, default 0.5\n    Finite null probability in [0,1], default .5.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for true success probability.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=successes, parameter1=n, estimate1=successes/n, p_value and Clopper-Pearson\n    interval; one-sided intervals end at zero/one.\n\nRaises\n------\nValueError\n    Invalid counts, probability, alternative or confidence level.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/binom.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto b=dm::stats::binomial_test(9,10);\n    std::print(\"{:.6f}\\n\",b.p_value); // 0.021484"},
+    {"newcombe_difference_interval", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_514)), METH_VARARGS | METH_KEYWORDS, "newcombe_difference_interval(successes1, n1, successes2, n2, confidence_level=0.94999999999999996)\n--\n\nCombines separate Wilson score intervals to estimate a difference in proportions.\n\nImplements Newcombe's uncorrected method 10 for two independent binomial samples.\n\nParameters\n----------\nsuccesses1 : int\n    Successes in the first sample, from zero to n1.\nn1 : int\n    Positive size of the first sample.\nsuccesses2 : int\n    Successes in the second sample, from zero to n2.\nn2 : int\n    Positive size of the second sample.\nconfidence_level : float, default 0.94999999999999996\n    Two-sided nominal confidence level in (0,1), default .95.\n\nReturns\n-------\nProportionDifferenceInterval\n    Difference and bounds on the probability scale.\n\nRaises\n------\nValueError\n    Invalid counts or confidence level.\n\nSee Also\n--------\nproportion_test_two_sample()\n\nReferences\n----------\n- Newcombe (1998), Interval estimation for the difference between independent proportions,\n  https://pubmed.ncbi.nlm.nih.gov/9595617/.\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto ci = dm::stats::newcombe_difference_interval(0, 10, 0, 10);\n    std::print(\"{:.4f} {:.4f}\\n\", ci.lower, ci.upper); // -0.2775 0.2775"},
+    {"risk_ratio_score_interval", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_515)), METH_VARARGS | METH_KEYWORDS, "risk_ratio_score_interval(successes1, n1, successes2, n2, confidence_level=0.94999999999999996)\n--\n\nInverts the uncorrected Koopman two-binomial score test for a risk ratio.\n\nAt each candidate ratio, the binomial likelihood is maximized subject\nto that ratio. The fitted risks determine the score variance. This is a\ntwo-sided, asymptotic interval. The estimate is positive infinity when\nonly the denominator risk is zero. When both counts are zero, the\nestimate is absent and the interval is [0, +infinity].\n\nParameters\n----------\nsuccesses1 : int\n    Successes in the first sample, from zero to n1.\nn1 : int\n    Positive first sample size.\nsuccesses2 : int\n    Successes in the second sample, from zero to n2.\nn2 : int\n    Positive second sample size.\nconfidence_level : float, default 0.94999999999999996\n    Two-sided nominal confidence level in (0,1), default .95.\n\nReturns\n-------\nRiskRatioInterval\n    Risk ratio estimate and lower and upper score bounds.\n\nRaises\n------\nValueError\n    Invalid counts or confidence level.\n\nSee Also\n--------\nnewcombe_difference_interval()\nRiskRatioInterval\n\nReferences\n----------\n- P. A. R. Koopman (1984), https://doi.org/10.2307/2531405\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto ci = dm::stats::risk_ratio_score_interval(0, 20, 4, 20);\n    std::print(\"{} {:.3f}\\n\", ci.lower, ci.upper); // 0 0.870"},
+    {"poisson_rate_interval", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_516)), METH_VARARGS | METH_KEYWORDS, "poisson_rate_interval(events, exposure, confidence_level=0.94999999999999996)\n--\n\nInverts Poisson count tails for a Garwood interval on one event rate.\n\nParameters\n----------\nevents : int\n    Number of observed events, including zero.\nexposure : float\n    Positive finite exposure in caller-selected units.\nconfidence_level : float, default 0.94999999999999996\n    Two-sided nominal coverage in (0,1), default .95.\n\nReturns\n-------\nPoissonRateInterval\n    Observed rate and interval in events per unit of exposure.\n\nRaises\n------\nValueError\n    Invalid exposure or confidence level.\n\nSee Also\n--------\npoisson_rate_ratio_interval()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto ci = dm::stats::poisson_rate_interval(0, 5);\n    std::print(\"{:.3f}\\n\", ci.upper); // 0.738"},
+    {"poisson_rate_ratio_interval", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_517)), METH_VARARGS | METH_KEYWORDS, "poisson_rate_ratio_interval(events1, exposure1, events2, exposure2, confidence_level=0.94999999999999996)\n--\n\nComputes an exact conditional interval for a ratio of two independent Poisson rates.\n\nConditional on the combined count, the first count is binomial. Transforms\nits Clopper–Pearson bounds to a rate ratio using the two exposures.\n\nParameters\n----------\nevents1 : int\n    Number of events from the first exposure.\nexposure1 : float\n    Positive finite first exposure.\nevents2 : int\n    Number of events from the second exposure.\nexposure2 : float\n    Positive finite second exposure, in the same units.\nconfidence_level : float, default 0.94999999999999996\n    Two-sided nominal coverage in (0,1), default .95.\n\nReturns\n-------\nPoissonRateInterval\n    First rate divided by the second and its interval. Zero events in both\n    exposures give an absent estimate and the interval [0,+infinity].\n\nRaises\n------\nValueError\n    Invalid exposure or confidence level.\n\nSee Also\n--------\npoisson_rate_interval()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto ci = dm::stats::poisson_rate_ratio_interval(10, 20, 5, 20);\n    std::print(\"{:.0f}\\n\", *ci.estimate); // 2"},
+    {"cochran_armitage_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_518)), METH_VARARGS | METH_KEYWORDS, "cochran_armitage_test(successes, trials, scores=..., alternative=0)\n--\n\nCochran–Armitage score test for a linear trend in independent binomial proportions.\n\nA positive statistic indicates that success is associated with larger\ncategory scores. The standard normal null reference is asymptotic.\n\nParameters\n----------\nsuccesses : list[int]\n    One success count per category, at most the corresponding trial count.\ntrials : list[int]\n    Positive trial counts for at least two categories.\nscores : list[float], optional\n    Finite numeric category scores, or empty to use 1, 2, ... in input order.\nalternative : Alternative, default Alternative.TwoSided\n    Tail of the signed statistic, two-sided by default.\n\nReturns\n-------\nHypothesisTestResult\n    Signed z statistic and approximate p-value.\n\nRaises\n------\nValueError\n    Invalid input, constant scores, or a constant outcome.\n\nSee Also\n--------\nproportion_test_two_sample()\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});\n    std::print(\"{:.3f}\\n\", fit.statistic); // 2.683"},
+    {"t_test_one_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_519)), METH_VARARGS | METH_KEYWORDS, "t_test_one_sample(x, mu=0.0, alternative=0, conf_level=0.94999999999999996)\n--\n\nOne-sample Student t-test of a population mean, like R t.test().\n\nIndependent normal observations give t=(mean-mu)/SE with n-1 df. The CI estimates the\npopulation mean, not mean-mu. Inputs are copied only for paired differences; all routines\nleave inputs unchanged and use no shared mutable state. O(n) work; no null/nonfinite omission.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations with positive representable sample variance.\nmu : float, default 0.0\n    Finite null mean, default zero, in observation units.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater, relative to mu.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level strictly in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=t, parameter1=df, estimate1=sample mean, p_value and mean confidence bounds;\n    remaining scalars retain defaults. One-sided intervals have one infinite endpoint.\n\nRaises\n------\nValueError\n    Too few/nonfinite values, invalid mu/alternative/confidence or\n    zero/nonfinite standard error.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::stats::t_test_one_sample({1,2,3,4});\n    std::print(\"{:.0f}\\n\",t.parameter1); // 3"},
+    {"t_test_two_sample", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_520)), METH_VARARGS | METH_KEYWORDS, "t_test_two_sample(x, y, equal_variance=False, alternative=0, conf_level=0.94999999999999996)\n--\n\nIndependent two-sample Welch or pooled Student mean test, like R t.test().\n\nWelch uses unequal sample variances and Satterthwaite approximate df; normality alone does not\nmake its reference exact. Pooled Student requires equal population variances and independent\nnormal observations for its exact reference. CI estimates mean(x)-mean(y). O(n_x+n_y) work,\ninputs unchanged, no shared mutable state or omission.\n\nParameters\n----------\nx : list[float]\n    At least two finite observations in the first group.\ny : list[float]\n    At least two finite independent observations in the second group.\nequal_variance : bool, default False\n    False (default) uses Welch; true uses pooled variance.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for mean(x)-mean(y).\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=t, parameter1=df, estimate1/2=group means, p_value and confidence bounds for\n    their difference. One-sided bounds can be infinite.\n\nRaises\n------\nValueError\n    Invalid sample sizes/values, alternative/confidence,\n    unrepresentable mean difference or zero/nonfinite combined standard error.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::stats::t_test_two_sample({1,2,3},{4,5,6});\n    std::print(\"{:.0f}\\n\",t.estimate1); // 2"},
+    {"t_test_paired", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_521)), METH_VARARGS | METH_KEYWORDS, "t_test_paired(x, y, alternative=0, conf_level=0.94999999999999996)\n--\n\nPaired Student t-test on aligned differences, like R t.test(paired=TRUE).\n\nRuns the one-sample test on x[i]-y[i]. Differences, rather than the two marginal samples, need\nindependent normal sampling for the exact t reference. Row order defines pairing; no values\nare omitted. O(n) work/storage; inputs unchanged, no shared mutable state.\n\nParameters\n----------\nx : list[float]\n    At least two finite first measurements.\ny : list[float]\n    Equal-length finite second measurements paired by index.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for the population mean difference.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    One-sample difference result with method Paired t-test; estimate1 is mean difference,\n    CI targets the same difference.\n\nRaises\n------\nValueError\n    Length mismatch, nonfinite data/differences, invalid controls or\n    zero/nonfinite difference standard error.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto t=dm::stats::t_test_paired({2,4,7},{1,2,4});\n    std::print(\"{:.0f}\\n\",t.parameter1); // 2"},
+    {"f_test_variance", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_522)), METH_VARARGS | METH_KEYWORDS, "f_test_variance(x, y, alternative=0, conf_level=0.94999999999999996)\n--\n\nF-test and interval for a ratio of variances, like R var.test().\n\nUses sample variance(x)/sample variance(y). Independent normal populations give the\nF(df_x,df_y) reference; it is sensitive to nonnormality and is not a gatekeeper for choosing\nWelch versus pooled t tests. O(n_x+n_y) work/O(1) auxiliary storage; inputs unchanged, no\nomission/shared state.\n\nParameters\n----------\nx : list[float]\n    At least two finite first-sample values with positive finite sample variance.\ny : list[float]\n    At least two finite independent second-sample values with positive finite sample\n    variance.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for population variance ratio relative to\n    one.\nconf_level : float, default 0.94999999999999996\n    Finite confidence level in (0,1), default .95.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=estimate1=variance ratio, parameter1/2=sample sizes minus one, p_value and\n    ratio confidence bounds; one-sided interval ends at zero or infinity.\n\nRaises\n------\nValueError\n    Too few/nonfinite observations, nonpositive/nonfinite variances\n    or invalid controls.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/var.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto f=dm::stats::f_test_variance({1,2,3},{2,4,6});\n    std::print(\"{:.2f}\\n\",f.estimate1); // 0.25"},
+    {"wilcoxon_signed_rank_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_523)), METH_VARARGS | METH_KEYWORDS, "wilcoxon_signed_rank_test(x, mu=0.0, alternative=0)\n--\n\nNormal-approximation Wilcoxon signed-rank test with tie/continuity corrections.\n\nTests symmetry of x-mu about zero under independent observations, not an arbitrary-population\nmean or median null. For paired data pass aligned differences. Exact-zero differences are\nremoved; absolute differences receive average ranks. Always uses a normal approximation, even\nfor small tie-free samples; no exact option or CI. O(n log n) work/O(n) storage; input\nunchanged, no shared state.\n\nParameters\n----------\nx : list[float]\n    Finite values; at least one nonzero difference from mu must remain.\nmu : float, default 0.0\n    Finite symmetry centre, default zero.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for the signed location shift.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=positive rank sum V, estimate1=mu (not an estimated pseudomedian),\n    approximate p_value; no CI.\n\nRaises\n------\nValueError\n    Nonfinite input/mu, invalid alternative, no nonzero differences\n    or zero rank variance.\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto w=dm::stats::wilcoxon_signed_rank_test({1,2,3,4});\n    std::print(\"{:.0f}\\n\",w.statistic); // 10"},
+    {"wilcoxon_rank_sum_test", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_524)), METH_VARARGS | METH_KEYWORDS, "wilcoxon_rank_sum_test(x, y, alternative=0)\n--\n\nTie/continuity-corrected Mann-Whitney U test using a normal approximation.\n\nPools ranks, giving average ranks to ties, and reports U for the first sample. Its identical-\ndistribution null requires independent exchangeable samples. A common-shape shift model\nsupports a location interpretation; equal medians alone is insufficient. U/(n_x*n_y) estimates\nP(X>Y)+P(X=Y)/2, not a mean difference. Approximation is used at every size. O(N log N)\nwork/O(N) storage, inputs unchanged, no shared state.\n\nParameters\n----------\nx : list[float]\n    Nonempty finite first sample.\ny : list[float]\n    Nonempty finite independent second sample.\nalternative : Alternative, default Alternative.TwoSided\n    TwoSided (default), Less or Greater for first-versus-second stochastic\n    location.\n\nReturns\n-------\nHypothesisTestResult\n    statistic=U=rank_sum(x)-n_x(n_x+1)/2 and approximate p_value; no CI or location\n    estimate.\n\nRaises\n------\nValueError\n    Empty/nonfinite samples, invalid alternative or zero rank\n    variance (all pooled observations tied).\n\nSee Also\n--------\nHypothesisTestResult\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto w=dm::stats::wilcoxon_rank_sum_test({1,2,3},{4,5,6});\n    std::print(\"{:.0f}\\n\",w.statistic); // 0"},
+    {"bs", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_525)), METH_VARARGS | METH_KEYWORDS, "bs(lower, upper, knots, degree=3, intercept=False)\n--\n\nConstruct an owned B-spline basis for repeated evaluation with eval().\nFree-function spelling of Bspline: construction fixes the knots and boundaries\nwithout evaluating a design matrix or fitting a model. The returned value owns\nits basis; the input knot vector may be modified or destroyed after this call.\n\nParameters\n----------\nlower : float\n    Finite left boundary, strictly below upper.\nupper : float\n    Finite right boundary.\nknots : list[float]\n    Finite, strictly increasing breakpoints in [lower, upper]. Boundary\n    entries are optional; an empty vector creates a basis without interior knots.\ndegree : int, default 3\n    Polynomial degree, default 3 (cubic).\nintercept : bool, default False\n    Keep the first basis column, default false. Leave false with\n    an intercept formula such as `y ~ .`; use a no-intercept formula when true.\n\nReturns\n-------\nBspline\n    Owned Bspline with the same degree, intercept policy and validation\n    as its constructor. Call eval() on training and prediction coordinates.\n\nRaises\n------\nValueError\n    For invalid boundaries, knots or overflowing degree.\n\nSee Also\n--------\nBspline\nBspline::eval()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto basis = dm::bs(0, 1, dm::seql(0, 1, 3));\n    const auto design = basis.eval(dm::c(0, 0.5, 1));\n    std::print(\"{} {}\\n\", design.rows(), design.cols()); // 3 4"},
+    {"mkdir", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_526)), METH_VARARGS | METH_KEYWORDS, "mkdir(path)\n--\n\nCreate a directory and any missing parent directories.\nAccepts native filesystem paths, strings and string literals. An existing\ndirectory is a successful no-op; an existing file at the target or along its\nparents is an error. Relative paths use the current working directory, which\nthis function does not change. Permissions follow the native filesystem and\nprocess defaults. A failed recursive operation may leave created parents.\nThis C++ convenience forwards to std::filesystem::create_directories().\n\nParameters\n----------\npath : str | os.PathLike\n    Directory to create, including any missing parents; must not be empty.\n\nReturns\n-------\nbool\n    True if the target directory was created, false if it already existed.\n\nRaises\n------\nRuntimeError\n    `std::filesystem::filesystem_error`: For an empty path, a conflicting file,\n    insufficient permissions or other operating-system filesystem errors.\n\nSee Also\n--------\nstd::filesystem::create_directories()\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::mkdir(\"build/figs\");\n    std::print(\"{}\\n\", std::filesystem::is_directory(\"build/figs\")); // true"},
+    {"hello", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_527)), METH_VARARGS | METH_KEYWORDS, "hello()\n--\n\nPrints a hello message to standard output."},
+    {"call_with_callback", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_528)), METH_VARARGS | METH_KEYWORDS, "call_with_callback(x, cb)\n--\n\nInvokes a callback with the given value.\n\nParameters\n----------\nx : float\n    Input value passed to the callback.\ncb : Callback | None\n    Pointer to a `Callback` instance; must not be null.\n\nReturns\n-------\nfloat\n    Result of `cb->call(x)`."},
+    {"map_dvector_with_callback", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_529)), METH_VARARGS | METH_KEYWORDS, "map_dvector_with_callback(values, cb)\n--\n\nApplies a callback to every element of a vector.\n\nParameters\n----------\nvalues : list[float]\n    Source vector of doubles.\ncb : Callback | None\n    Pointer to a `Callback` instance; must not be null.\n\nReturns\n-------\nlist[float]\n    New vector where each element is the result of `cb->call(v)`\n    for the corresponding element `v` in `values`."},
+    {"make_dvector", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_530)), METH_VARARGS | METH_KEYWORDS, "make_dvector(a, b, c)\n--\n\nConstructs a three-element vector from individual values.\n\nParameters\n----------\na : float\n    First element.\nb : float\n    Second element.\nc : float\n    Third element.\n\nReturns\n-------\nlist[float]\n    `std::vector<double>{a`, b, c}."},
+    {"sum_dvector", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_531)), METH_VARARGS | METH_KEYWORDS, "sum_dvector(values)\n--\n\nComputes the sum of all elements in a vector.\n\nParameters\n----------\nvalues : list[float]\n    Vector of doubles to sum.\n\nReturns\n-------\nfloat\n    Sum of all elements, or 0.0 if the vector is empty."},
+    {"make_dpair", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_532)), METH_VARARGS | METH_KEYWORDS, "make_dpair(a, b)\n--\n\nConstructs a pair of doubles.\n\nParameters\n----------\na : float\n    First element.\nb : float\n    Second element.\n\nReturns\n-------\ntuple[float, float]\n    `std::pair<double`, double>{a, b}."},
+    {"sum_dpair", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_533)), METH_VARARGS | METH_KEYWORDS, "sum_dpair(values)\n--\n\nComputes the sum of both elements in a pair.\n\nParameters\n----------\nvalues : tuple[float, float]\n    Pair of doubles.\n\nReturns\n-------\nfloat\n    `values.first` + values.second."},
+    {"refine_basis", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_552)), METH_VARARGS | METH_KEYWORDS, "refine_basis(basis, inserted_knots)\n--\n\nInserts knots into a clamped B-spline basis (Oslo algorithm).\n\nBuilds the refined knot vector (old knots merged with `inserted_knots`) and the sparse\ndiscrete-B-spline operator that re-expresses every coarse spline on it exactly. Each\nrow has at most degree + 1 nonzeros and the work is O(m p^2) for m refined functions.\n\nParameters\n----------\nbasis : BSplineBasis\n    Basis to refine; its knot vector must be clamped (first and last knots\n    repeated degree + 1 times, as produced by BSplineBasis::open_uniform()).\ninserted_knots : list[float]\n    Knots to add, strictly inside the domain, in any order. Repeats\n    are allowed while every knot multiplicity stays <= degree + 1.\n\nReturns\n-------\nBSplineRefinement\n    The refined basis and its refinement operator.\n\nRaises\n------\nValueError\n    If the basis is not clamped, a knot is outside the open\n    domain or non-finite, or a multiplicity would exceed degree + 1.\n\nSee Also\n--------\ndyadic_refine()\n\nReferences\n----------\n- E. Cohen, T. Lyche and R. Riesenfeld (1980). Discrete B-splines and subdivision\n  techniques in computer-aided geometric design and computer graphics. Computer Graphics\n  and Image Processing 14(2), 87-111. https://doi.org/10.1016/0146-664X(80)90040-4\n- W. Boehm (1980). Inserting new knots into B-spline curves. Computer-Aided Design\n  12(4), 199-201. https://doi.org/10.1016/0010-4485(80)90154-2\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto coarse = dm::fda::BSplineBasis::open_uniform(1, 2);   // knots 0 0 1 1\n    auto r = dm::fda::refine_basis(coarse, {0.25});\n    std::print(\"{}\\n\", r.apply({0.0, 4.0}));                   // [0, 1, 4]"},
+    {"dyadic_refine", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_553)), METH_VARARGS | METH_KEYWORDS, "dyadic_refine(basis)\n--\n\nHalves every knot span of a clamped basis (inserts each positive span's midpoint).\n\nThis is the nested-space step between consecutive levels of HB/THB splines: the refined\nspace contains the coarse one, and the operator maps coefficients exactly.\n\nParameters\n----------\nbasis : BSplineBasis\n    Clamped basis to refine.\n\nReturns\n-------\nBSplineRefinement\n    The refined basis and its refinement operator.\n\nRaises\n------\nValueError\n    If the basis is not clamped.\n\nSee Also\n--------\nrefine_basis()\nTensorBSpline::dyadic_refine()\n\nReferences\n----------\n- E. Cohen, T. Lyche and R. Riesenfeld (1980). Discrete B-splines and subdivision\n  techniques in computer-aided geometric design and computer graphics.\n  https://doi.org/10.1016/0146-664X(80)90040-4\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto r = dm::fda::dyadic_refine(dm::fda::BSplineBasis::open_uniform(3, 5));\n    std::print(\"{} -> {}\\n\", 5, r.basis.basis_size()); // 5 -> 7"},
+    {"fit_tensor_bspline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_554)), METH_VARARGS | METH_KEYWORDS, "fit_tensor_bspline(bases, points, values, options=...)\n--\n\nFits a tensor-product B-spline to scattered data by ordinary least squares.\n\nBuilds the sparse design B (each row has at most prod(degree_k + 1) nonzeros), then\nsolves (B^T B) c = B^T y. Coordinates outside a basis domain are clamped to it.\n\nParameters\n----------\nbases : list[BSplineBasis]\n    One basis per dimension.\npoints : list[list[float]]\n    Sample locations, each of length bases.size().\nvalues : list[float]\n    One response per point.\noptions : SplineSolveOptions, optional\n    Solver settings (default: automatic).\n\nReturns\n-------\nTensorBSpline\n    The fitted spline.\n\nRaises\n------\nValueError\n    On empty or mismatched inputs, or non-finite data.\nRuntimeError\n    `std::runtime_error`: If the normal equations are singular (some basis function has\n    too little data; use a penalized fit or fewer functions).\n\nSee Also\n--------\nfit_tensor_pspline()\n\nReferences\n----------\n- C. de Boor (2001). A Practical Guide to Splines, revised edition. Springer.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto b = dm::fda::BSplineBasis::open_uniform(1, 2);\n    auto f = dm::fda::fit_tensor_bspline({b}, {{0.0}, {0.5}, {1.0}}, {1.0, 2.0, 3.0});\n    std::print(\"{:.3f}\\n\", f.evaluate(0.25)); // 1.500"},
+    {"fit_tensor_pspline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_555)), METH_VARARGS | METH_KEYWORDS, "fit_tensor_pspline(bases, points, values, lambdas, order=2, options=...)\n--\n\nFits a tensor-product P-spline: least squares plus an anisotropic difference\npenalty, solving (B^T B + P) c = B^T y with P from tensor_difference_penalty().\n\nAll-zero lambdas reproduce fit_tensor_bspline(). Positive lambdas keep the system\nwell-posed even with fewer points than coefficients (for order 0, or once the data\ndetermine the order-q polynomial null space).\n\nParameters\n----------\nbases : list[BSplineBasis]\n    One basis per dimension.\npoints : list[list[float]]\n    Sample locations, each of length bases.size().\nvalues : list[float]\n    One response per point.\nlambdas : list[float]\n    Nonnegative per-axis smoothing weights, one per basis.\norder : int, default 2\n    Difference order (default 2, the conventional curvature penalty).\noptions : SplineSolveOptions, optional\n    Solver settings (default: automatic).\n\nReturns\n-------\nTensorBSpline\n    The fitted spline.\n\nRaises\n------\nValueError\n    On empty/mismatched inputs, invalid lambdas, or an axis\n    with no more functions than `order`.\nRuntimeError\n    `std::runtime_error`: If the penalized normal equations are singular.\n\nSee Also\n--------\nfit_tensor_bspline()\nfit_pspline()\n\nReferences\n----------\n- P. H. C. Eilers and B. D. Marx (1996). Flexible smoothing with B-splines and penalties.\n  https://doi.org/10.1214/ss/1038425655\n- P. H. C. Eilers, I. D. Currie and M. Durban (2006). Fast and compact smoothing on large\n  multidimensional grids. https://doi.org/10.1016/j.csda.2004.07.008\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto b = dm::fda::BSplineBasis::open_uniform(3, 8);\n    auto f = dm::fda::fit_tensor_pspline({b}, {{0.0}, {1.0}}, {0.0, 1.0}, {1e3});\n    std::print(\"{:.3f}\\n\", f.evaluate(0.5)); // 0.500"},
+    {"nn_gemm_backend", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_556)), METH_VARARGS | METH_KEYWORDS, "nn_gemm_backend()\n--\n\nThe GEMM backend nn uses: \"inhouse-<isa>\" (e.g. \"inhouse-avx512\"), or \"accelerate\", \"openblas\" or \"cblas\" in DATAMUNGE_USE_BLAS builds.\n\nReturns\n-------\nstr"},
+    {"nn_get_num_threads", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_557)), METH_VARARGS | METH_KEYWORDS, "nn_get_num_threads()\n--\n\nThreads used by nn kernels.\n\nReturns\n-------\nint"},
+    {"nn_set_num_threads", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_558)), METH_VARARGS | METH_KEYWORDS, "nn_set_num_threads(threads)\n--\n\nParameters\n----------\nthreads : int"},
+    {"set_seed", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_559)), METH_VARARGS | METH_KEYWORDS, "set_seed(seed)\n--\n\nReseeds the generator shared by unif() and rnorm(), like R's set.seed().\n\nParameters\n----------\nseed : int"},
+    {"unif", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_560)), METH_VARARGS | METH_KEYWORDS, "unif(lower, upper, n)\n--\n\nn draws from Uniform[lower, upper).\n\nParameters\n----------\nlower : float\nupper : float\nn : int\n\nReturns\n-------\nlist[float]"},
+    {"runif", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_561)), METH_VARARGS | METH_KEYWORDS, "runif(lower, upper, n)\n--\n\nAlias for unif(lower, upper, n), sharing its generator and validation.\n\nParameters\n----------\nlower : float\nupper : float\nn : int\n\nReturns\n-------\nlist[float]"},
+    {"rnorm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_562)), METH_VARARGS | METH_KEYWORDS, "rnorm(mean, sd, n)\n--\n\nn draws from Normal(mean, sd).\n\nParameters\n----------\nmean : float\nsd : float\nn : int\n\nReturns\n-------\nlist[float]"},
+    {"seql", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_563)), METH_VARARGS | METH_KEYWORDS, "seql(_from, /, to, n)\n--\n\nn evenly spaced values from `from` to `to` inclusive.\n\nParameters\n----------\n_from : float\nto : float\nn : int\n\nReturns\n-------\nlist[float]"},
     {"_set_doc", rosetta_py::set_doc, METH_VARARGS, "_set_doc(obj, text)\n--\n\nSet obj.__doc__, including for this module's (read-only) functions and methods."},
     {nullptr, nullptr, 0, nullptr}};
 static int rosetta_exec(PyObject* module) {
@@ -2944,144 +3044,12 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "ResidualFunction", Py_NewRef(type));
         }
         {
-            auto& info = rosetta_py::Info<datamunge::bayes::GibbsOptions>::value;
-            rosetta_py::register_type<datamunge::bayes::GibbsOptions>(info, "GibbsOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_21_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "GibbsOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::GibbsResult>::value;
-            rosetta_py::register_type<datamunge::bayes::GibbsResult>(info, "GibbsResult");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_22_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "GibbsResult", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::GibbsSampler>::value;
-            rosetta_py::register_type<datamunge::bayes::GibbsSampler>(info, "GibbsSampler");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_23_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "GibbsSampler", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::HMCOptions>::value;
-            rosetta_py::register_type<datamunge::bayes::HMCOptions>(info, "HMCOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_24_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "HMCOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::HMCResult>::value;
-            rosetta_py::register_type<datamunge::bayes::HMCResult>(info, "HMCResult");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_25_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "HMCResult", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::HMC>::value;
-            rosetta_py::register_type<datamunge::bayes::HMC>(info, "HMC");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_26_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "HMC", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::ImportanceSamplingOptions>::value;
-            rosetta_py::register_type<datamunge::bayes::ImportanceSamplingOptions>(info, "ImportanceSamplingOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_27_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ImportanceSamplingOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::ImportanceSamplingResult>::value;
-            rosetta_py::register_type<datamunge::bayes::ImportanceSamplingResult>(info, "ImportanceSamplingResult");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_28_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ImportanceSamplingResult", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::ImportanceSampling>::value;
-            rosetta_py::register_type<datamunge::bayes::ImportanceSampling>(info, "ImportanceSampling");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_29_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ImportanceSampling", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::MAPOptions>::value;
-            rosetta_py::register_type<datamunge::bayes::MAPOptions>(info, "MAPOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_30_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "MAPOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::bayes::MAP>::value;
-            rosetta_py::register_type<datamunge::bayes::MAP>(info, "MAP");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_31_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "MAP", Py_NewRef(type));
-        }
-        {
             auto& info = rosetta_py::Info<datamunge::bayes::NUTSOptions>::value;
             rosetta_py::register_type<datamunge::bayes::NUTSOptions>(info, "NUTSOptions");
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_32_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_21_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3093,7 +3061,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_33_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_22_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3105,11 +3073,254 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_34_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_23_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "NUTS", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::Callback>::value;
+            rosetta_py::register_type<datamunge::Callback>(info, "Callback");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_24_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "Callback", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::RGB>::value;
+            rosetta_py::register_type<datamunge::graphics::RGB>(info, "RGB");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_25_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RGB", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::DataSeries>::value;
+            rosetta_py::register_type<datamunge::graphics::DataSeries>(info, "DataSeries");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_26_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "DataSeries", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::ABLine>::value;
+            rosetta_py::register_type<datamunge::graphics::ABLine>(info, "ABLine");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_27_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ABLine", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::LegendEntry>::value;
+            rosetta_py::register_type<datamunge::graphics::LegendEntry>(info, "LegendEntry");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_28_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "LegendEntry", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::Plot>::value;
+            rosetta_py::register_type<datamunge::graphics::Plot>(info, "Plot");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_29_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "Plot", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::RPlot>::value;
+            rosetta_py::register_type<datamunge::graphics::RPlot>(info, "RPlot");
+            info.bases.clear();
+            rosetta_py::add_base<datamunge::graphics::RPlot, datamunge::graphics::Plot>(info);
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::Plot>::value.type)));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_30_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RPlot", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::graphics::RLayout>::value;
+            rosetta_py::register_type<datamunge::graphics::RLayout>(info, "RLayout");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_31_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RLayout", Py_NewRef(type));
+            rosetta_py::add_object(type, "title_band_px", rosetta_py::Value<std::remove_cv_t<decltype(datamunge::graphics::RLayout::title_band_px)>>::cast(static_cast<std::remove_cv_t<decltype(datamunge::graphics::RLayout::title_band_px)>>(datamunge::graphics::RLayout::title_band_px)));
+            rosetta_py::add_object(type, "min_panel_px", rosetta_py::Value<std::remove_cv_t<decltype(datamunge::graphics::RLayout::min_panel_px)>>::cast(static_cast<std::remove_cv_t<decltype(datamunge::graphics::RLayout::min_panel_px)>>(datamunge::graphics::RLayout::min_panel_px)));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::GibbsOptions>::value;
+            rosetta_py::register_type<datamunge::bayes::GibbsOptions>(info, "GibbsOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_32_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "GibbsOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::GibbsResult>::value;
+            rosetta_py::register_type<datamunge::bayes::GibbsResult>(info, "GibbsResult");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_33_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "GibbsResult", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::GibbsSampler>::value;
+            rosetta_py::register_type<datamunge::bayes::GibbsSampler>(info, "GibbsSampler");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_34_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "GibbsSampler", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::HMCOptions>::value;
+            rosetta_py::register_type<datamunge::bayes::HMCOptions>(info, "HMCOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_35_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "HMCOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::HMCResult>::value;
+            rosetta_py::register_type<datamunge::bayes::HMCResult>(info, "HMCResult");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_36_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "HMCResult", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::HMC>::value;
+            rosetta_py::register_type<datamunge::bayes::HMC>(info, "HMC");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_37_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "HMC", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::HMCProposal>::value;
+            rosetta_py::register_type<datamunge::bayes::HMCProposal>(info, "HMCProposal");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_38_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "HMCProposal", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::ImportanceSamplingOptions>::value;
+            rosetta_py::register_type<datamunge::bayes::ImportanceSamplingOptions>(info, "ImportanceSamplingOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_39_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ImportanceSamplingOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::ImportanceSamplingResult>::value;
+            rosetta_py::register_type<datamunge::bayes::ImportanceSamplingResult>(info, "ImportanceSamplingResult");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_40_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ImportanceSamplingResult", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::ImportanceSampling>::value;
+            rosetta_py::register_type<datamunge::bayes::ImportanceSampling>(info, "ImportanceSampling");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_41_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ImportanceSampling", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::MAPOptions>::value;
+            rosetta_py::register_type<datamunge::bayes::MAPOptions>(info, "MAPOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_42_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "MAPOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::bayes::MAP>::value;
+            rosetta_py::register_type<datamunge::bayes::MAP>(info, "MAP");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_43_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "MAP", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::bayes::RWMOptions>::value;
@@ -3117,7 +3328,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_35_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_44_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3129,7 +3340,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_36_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_45_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3141,7 +3352,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_37_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_46_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3153,7 +3364,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_38_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_47_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3165,7 +3376,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_39_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_48_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3177,7 +3388,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_40_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_49_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3189,7 +3400,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_41_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_50_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3201,7 +3412,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_42_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_51_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3213,7 +3424,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_43_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_52_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3225,7 +3436,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_44_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_53_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3237,7 +3448,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_45_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_54_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3249,7 +3460,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_46_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_55_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3261,7 +3472,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_47_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_56_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3273,7 +3484,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_48_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_57_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3285,7 +3496,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_49_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_58_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3297,7 +3508,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_50_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_59_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3309,7 +3520,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_51_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_60_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3321,7 +3532,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_52_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_61_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3333,7 +3544,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_53_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_62_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3345,7 +3556,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_54_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_63_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3357,7 +3568,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_55_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_64_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3369,7 +3580,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_56_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_65_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3381,7 +3592,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_57_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_66_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3395,7 +3606,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_58_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_67_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3407,7 +3618,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_59_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_68_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3419,7 +3630,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_60_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_69_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3431,7 +3642,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_61_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_70_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3443,7 +3654,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_62_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_71_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3455,7 +3666,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_63_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_72_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3467,7 +3678,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_64_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_73_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3479,7 +3690,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_65_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_74_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3491,7 +3702,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_66_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_75_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3503,7 +3714,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_67_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_76_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3515,7 +3726,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_68_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_77_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3527,7 +3738,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_69_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_78_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3539,7 +3750,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_70_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_79_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3551,7 +3762,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_71_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_80_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3563,7 +3774,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_72_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_81_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3575,7 +3786,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_73_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_82_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3587,7 +3798,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_74_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_83_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3599,7 +3810,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_75_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_84_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3611,7 +3822,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_76_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_85_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3623,7 +3834,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_77_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_86_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3635,7 +3846,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_78_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_87_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3647,7 +3858,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_79_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_88_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3659,7 +3870,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_80_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_89_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3671,7 +3882,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_81_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_90_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3683,7 +3894,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_82_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_91_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3695,7 +3906,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_83_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_92_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3707,7 +3918,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_84_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_93_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3719,7 +3930,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_85_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_94_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3731,110 +3942,11 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_86_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_95_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "ConvexHullTrace", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::Callback>::value;
-            rosetta_py::register_type<datamunge::Callback>(info, "Callback");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_87_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "Callback", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::RGB>::value;
-            rosetta_py::register_type<datamunge::graphics::RGB>(info, "RGB");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_88_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "RGB", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::DataSeries>::value;
-            rosetta_py::register_type<datamunge::graphics::DataSeries>(info, "DataSeries");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_89_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "DataSeries", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::ABLine>::value;
-            rosetta_py::register_type<datamunge::graphics::ABLine>(info, "ABLine");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_90_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ABLine", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::LegendEntry>::value;
-            rosetta_py::register_type<datamunge::graphics::LegendEntry>(info, "LegendEntry");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_91_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "LegendEntry", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::Plot>::value;
-            rosetta_py::register_type<datamunge::graphics::Plot>(info, "Plot");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_92_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "Plot", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::RPlot>::value;
-            rosetta_py::register_type<datamunge::graphics::RPlot>(info, "RPlot");
-            info.bases.clear();
-            rosetta_py::add_base<datamunge::graphics::RPlot, datamunge::graphics::Plot>(info);
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::Plot>::value.type)));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_93_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "RPlot", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::graphics::RLayout>::value;
-            rosetta_py::register_type<datamunge::graphics::RLayout>(info, "RLayout");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_94_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "RLayout", Py_NewRef(type));
-            rosetta_py::add_object(type, "title_band_px", rosetta_py::Value<std::remove_cv_t<decltype(datamunge::graphics::RLayout::title_band_px)>>::cast(static_cast<std::remove_cv_t<decltype(datamunge::graphics::RLayout::title_band_px)>>(datamunge::graphics::RLayout::title_band_px)));
-            rosetta_py::add_object(type, "min_panel_px", rosetta_py::Value<std::remove_cv_t<decltype(datamunge::graphics::RLayout::min_panel_px)>>::cast(static_cast<std::remove_cv_t<decltype(datamunge::graphics::RLayout::min_panel_px)>>(datamunge::graphics::RLayout::min_panel_px)));
         }
         {
             auto& info = rosetta_py::Info<datamunge::geometry::DTWResult>::value;
@@ -3842,7 +3954,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_95_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_96_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3854,7 +3966,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_96_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_97_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3866,7 +3978,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_97_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_98_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3878,11 +3990,47 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_98_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_99_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "DTWTrace", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::KDNearestProbe>::value;
+            rosetta_py::register_type<datamunge::geometry::KDNearestProbe>(info, "KDNearestProbe");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_100_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "KDNearestProbe", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::KDSearchWork>::value;
+            rosetta_py::register_type<datamunge::geometry::KDSearchWork>(info, "KDSearchWork");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_101_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "KDSearchWork", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::KDNearestTrace>::value;
+            rosetta_py::register_type<datamunge::geometry::KDNearestTrace>(info, "KDNearestTrace");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_102_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "KDNearestTrace", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::geometry::KDTree2D>::value;
@@ -3890,7 +4038,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_99_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_103_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3902,11 +4050,119 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_100_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_104_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "Circle", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::EnclosingCircleEvent>::value;
+            rosetta_py::register_type<datamunge::geometry::EnclosingCircleEvent>(info, "EnclosingCircleEvent");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_105_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "EnclosingCircleEvent", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::EnclosingCircleTrace>::value;
+            rosetta_py::register_type<datamunge::geometry::EnclosingCircleTrace>(info, "EnclosingCircleTrace");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_106_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "EnclosingCircleTrace", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::EnclosingCircleCheck>::value;
+            rosetta_py::register_type<datamunge::geometry::EnclosingCircleCheck>(info, "EnclosingCircleCheck");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_107_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "EnclosingCircleCheck", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::SegmentIntersectionRun>::value;
+            rosetta_py::register_type<datamunge::geometry::SegmentIntersectionRun>(info, "SegmentIntersectionRun");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_108_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "SegmentIntersectionRun", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::PolygonEarCandidate>::value;
+            rosetta_py::register_type<datamunge::geometry::PolygonEarCandidate>(info, "PolygonEarCandidate");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_109_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PolygonEarCandidate", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::PolygonEarClip>::value;
+            rosetta_py::register_type<datamunge::geometry::PolygonEarClip>(info, "PolygonEarClip");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_110_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PolygonEarClip", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::PolygonTriangulationOptions>::value;
+            rosetta_py::register_type<datamunge::geometry::PolygonTriangulationOptions>(info, "PolygonTriangulationOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_111_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PolygonTriangulationOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::PolygonTriangulationRun>::value;
+            rosetta_py::register_type<datamunge::geometry::PolygonTriangulationRun>(info, "PolygonTriangulationRun");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_112_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PolygonTriangulationRun", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::PolygonTriangulationTrace>::value;
+            rosetta_py::register_type<datamunge::geometry::PolygonTriangulationTrace>(info, "PolygonTriangulationTrace");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_113_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PolygonTriangulationTrace", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::geometry::DiameterResult>::value;
@@ -3914,23 +4170,47 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_101_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_114_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "DiameterResult", Py_NewRef(type));
         }
         {
-            auto& info = rosetta_py::Info<datamunge::geometry::MinimumBoundingRectangle>::value;
-            rosetta_py::register_type<datamunge::geometry::MinimumBoundingRectangle>(info, "MinimumBoundingRectangle");
+            auto& info = rosetta_py::Info<datamunge::geometry::DiameterOptions>::value;
+            rosetta_py::register_type<datamunge::geometry::DiameterOptions>(info, "DiameterOptions");
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_102_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_115_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
-            rosetta_py::add_object(module, "MinimumBoundingRectangle", Py_NewRef(type));
+            rosetta_py::add_object(module, "DiameterOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::CaliperEvent>::value;
+            rosetta_py::register_type<datamunge::geometry::CaliperEvent>(info, "CaliperEvent");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_116_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "CaliperEvent", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::geometry::DiameterRun>::value;
+            rosetta_py::register_type<datamunge::geometry::DiameterRun>(info, "DiameterRun");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_117_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "DiameterRun", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::geometry::VoronoiDiagram>::value;
@@ -3938,7 +4218,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_103_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_118_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3950,7 +4230,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_104_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_119_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3962,7 +4242,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_105_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_120_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -3974,11 +4254,23 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_106_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_121_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "ODEOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::ode::ODEExecutionLimits>::value;
+            rosetta_py::register_type<datamunge::ode::ODEExecutionLimits>(info, "ODEExecutionLimits");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_122_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ODEExecutionLimits", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::ode::ODESolution>::value;
@@ -3986,11 +4278,47 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_107_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_123_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "ODESolution", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::ode::ODEEvaluation>::value;
+            rosetta_py::register_type<datamunge::ode::ODEEvaluation>(info, "ODEEvaluation");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_124_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ODEEvaluation", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::ode::ODEAttempt>::value;
+            rosetta_py::register_type<datamunge::ode::ODEAttempt>(info, "ODEAttempt");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_125_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ODEAttempt", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::ode::ODETrace>::value;
+            rosetta_py::register_type<datamunge::ode::ODETrace>(info, "ODETrace");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_126_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ODETrace", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::ode::ODESolver>::value;
@@ -3998,7 +4326,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_108_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_127_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4010,7 +4338,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_109_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_128_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4022,7 +4350,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_110_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_129_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4034,7 +4362,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_111_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_130_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4046,7 +4374,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_112_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_131_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4058,7 +4386,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_113_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_132_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4070,7 +4398,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_114_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_133_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4082,7 +4410,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_115_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_134_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4094,7 +4422,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_116_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_135_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4106,7 +4434,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_117_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_136_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4118,7 +4446,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_118_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_137_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4130,7 +4458,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_119_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_138_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4142,7 +4470,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_120_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_139_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4154,7 +4482,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_121_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_140_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4166,7 +4494,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_122_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_141_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4178,7 +4506,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_123_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_142_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4190,7 +4518,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_124_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_143_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4202,7 +4530,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_125_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_144_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4214,7 +4542,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_126_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_145_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4226,7 +4554,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_127_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_146_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4238,7 +4566,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_128_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_147_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4250,7 +4578,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_129_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_148_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4262,7 +4590,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_130_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_149_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4274,7 +4602,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_131_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_150_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4286,7 +4614,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_132_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_151_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4298,7 +4626,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_133_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_152_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4310,7 +4638,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_134_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_153_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4322,7 +4650,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_135_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_154_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4334,7 +4662,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_136_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_155_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4346,7 +4674,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_137_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_156_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4358,7 +4686,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_138_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_157_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4370,7 +4698,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_139_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_158_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4382,7 +4710,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_140_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_159_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4394,7 +4722,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_141_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_160_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4406,7 +4734,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_142_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_161_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4418,7 +4746,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_143_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_162_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4430,7 +4758,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_144_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_163_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4442,7 +4770,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_145_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_164_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4454,7 +4782,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_146_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_165_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4466,7 +4794,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_147_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_166_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4478,7 +4806,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_148_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_167_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4490,7 +4818,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_149_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_168_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4502,7 +4830,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_150_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_169_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4514,7 +4842,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_151_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_170_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4526,7 +4854,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_152_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_171_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4538,7 +4866,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_153_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_172_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4550,7 +4878,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_154_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_173_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4562,7 +4890,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_155_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_174_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4574,275 +4902,11 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_156_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "InteriorPoint", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::LBFGSOptions>::value;
-            rosetta_py::register_type<datamunge::optim::LBFGSOptions>(info, "LBFGSOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_157_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "LBFGSOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::LBFGS>::value;
-            rosetta_py::register_type<datamunge::optim::LBFGS>(info, "LBFGS");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_158_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "LBFGS", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::LevenbergMarquardtOptions>::value;
-            rosetta_py::register_type<datamunge::optim::LevenbergMarquardtOptions>(info, "LevenbergMarquardtOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_159_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "LevenbergMarquardtOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::LevenbergMarquardt>::value;
-            rosetta_py::register_type<datamunge::optim::LevenbergMarquardt>(info, "LevenbergMarquardt");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_160_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "LevenbergMarquardt", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::NelderMeadOptions>::value;
-            rosetta_py::register_type<datamunge::optim::NelderMeadOptions>(info, "NelderMeadOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_161_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "NelderMeadOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::NelderMead>::value;
-            rosetta_py::register_type<datamunge::optim::NelderMead>(info, "NelderMead");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_162_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "NelderMead", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::NesterovAcceleratedGradientOptions>::value;
-            rosetta_py::register_type<datamunge::optim::NesterovAcceleratedGradientOptions>(info, "NesterovAcceleratedGradientOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_163_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "NesterovAcceleratedGradientOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::NesterovAcceleratedGradient>::value;
-            rosetta_py::register_type<datamunge::optim::NesterovAcceleratedGradient>(info, "NesterovAcceleratedGradient");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_164_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "NesterovAcceleratedGradient", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::NadamOptions>::value;
-            rosetta_py::register_type<datamunge::optim::NadamOptions>(info, "NadamOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_165_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "NadamOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::Nadam>::value;
-            rosetta_py::register_type<datamunge::optim::Nadam>(info, "Nadam");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_166_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "Nadam", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::NewtonOptions>::value;
-            rosetta_py::register_type<datamunge::optim::NewtonOptions>(info, "NewtonOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_167_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "NewtonOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::Newton>::value;
-            rosetta_py::register_type<datamunge::optim::Newton>(info, "Newton");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_168_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "Newton", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::ParallelTemperingOptions>::value;
-            rosetta_py::register_type<datamunge::optim::ParallelTemperingOptions>(info, "ParallelTemperingOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_169_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ParallelTemperingOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::ParallelTempering>::value;
-            rosetta_py::register_type<datamunge::optim::ParallelTempering>(info, "ParallelTempering");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_170_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ParallelTempering", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::PSOOptions>::value;
-            rosetta_py::register_type<datamunge::optim::PSOOptions>(info, "PSOOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_171_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "PSOOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::PSO>::value;
-            rosetta_py::register_type<datamunge::optim::PSO>(info, "PSO");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_172_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "PSO", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::ProximalGradientOptions>::value;
-            rosetta_py::register_type<datamunge::optim::ProximalGradientOptions>(info, "ProximalGradientOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_173_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ProximalGradientOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::ProximalGradient>::value;
-            rosetta_py::register_type<datamunge::optim::ProximalGradient>(info, "ProximalGradient");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_174_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "ProximalGradient", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::RandomizedBlockCoordinateDescentOptions>::value;
-            rosetta_py::register_type<datamunge::optim::RandomizedBlockCoordinateDescentOptions>(info, "RandomizedBlockCoordinateDescentOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
             info.type = rosetta_py::make_type(module, &rosetta_class_175_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
-            rosetta_py::add_object(module, "RandomizedBlockCoordinateDescentOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::RandomizedBlockCoordinateDescent>::value;
-            rosetta_py::register_type<datamunge::optim::RandomizedBlockCoordinateDescent>(info, "RandomizedBlockCoordinateDescent");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_176_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "RandomizedBlockCoordinateDescent", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::RMSPropOptions>::value;
-            rosetta_py::register_type<datamunge::optim::RMSPropOptions>(info, "RMSPropOptions");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_177_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "RMSPropOptions", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::optim::RMSProp>::value;
-            rosetta_py::register_type<datamunge::optim::RMSProp>(info, "RMSProp");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_178_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "RMSProp", Py_NewRef(type));
+            rosetta_py::add_object(module, "InteriorPoint", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::optim::SurrogatePrediction>::value;
@@ -4850,11 +4914,23 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_179_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_176_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "SurrogatePrediction", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::GaussianJointPosterior>::value;
+            rosetta_py::register_type<datamunge::optim::GaussianJointPosterior>(info, "GaussianJointPosterior");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_177_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "GaussianJointPosterior", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::optim::GaussianProcessSurrogateOptions>::value;
@@ -4862,7 +4938,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_180_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_178_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4875,11 +4951,299 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_base<datamunge::optim::RBFGaussianProcessSurrogate, datamunge::optim::BayesianSurrogate>(info);
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::optim::BayesianSurrogate>::value.type)));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_181_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_179_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "RBFGaussianProcessSurrogate", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::LBFGSOptions>::value;
+            rosetta_py::register_type<datamunge::optim::LBFGSOptions>(info, "LBFGSOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_180_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "LBFGSOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::LBFGS>::value;
+            rosetta_py::register_type<datamunge::optim::LBFGS>(info, "LBFGS");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_181_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "LBFGS", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::LevenbergMarquardtOptions>::value;
+            rosetta_py::register_type<datamunge::optim::LevenbergMarquardtOptions>(info, "LevenbergMarquardtOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_182_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "LevenbergMarquardtOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::LevenbergMarquardt>::value;
+            rosetta_py::register_type<datamunge::optim::LevenbergMarquardt>(info, "LevenbergMarquardt");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_183_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "LevenbergMarquardt", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::NelderMeadOptions>::value;
+            rosetta_py::register_type<datamunge::optim::NelderMeadOptions>(info, "NelderMeadOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_184_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "NelderMeadOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::NelderMead>::value;
+            rosetta_py::register_type<datamunge::optim::NelderMead>(info, "NelderMead");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_185_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "NelderMead", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::NesterovAcceleratedGradientOptions>::value;
+            rosetta_py::register_type<datamunge::optim::NesterovAcceleratedGradientOptions>(info, "NesterovAcceleratedGradientOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_186_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "NesterovAcceleratedGradientOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::NesterovAcceleratedGradient>::value;
+            rosetta_py::register_type<datamunge::optim::NesterovAcceleratedGradient>(info, "NesterovAcceleratedGradient");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_187_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "NesterovAcceleratedGradient", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::NadamOptions>::value;
+            rosetta_py::register_type<datamunge::optim::NadamOptions>(info, "NadamOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_188_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "NadamOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::Nadam>::value;
+            rosetta_py::register_type<datamunge::optim::Nadam>(info, "Nadam");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_189_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "Nadam", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::NewtonOptions>::value;
+            rosetta_py::register_type<datamunge::optim::NewtonOptions>(info, "NewtonOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_190_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "NewtonOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::Newton>::value;
+            rosetta_py::register_type<datamunge::optim::Newton>(info, "Newton");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_191_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "Newton", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::ParallelTemperingOptions>::value;
+            rosetta_py::register_type<datamunge::optim::ParallelTemperingOptions>(info, "ParallelTemperingOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_192_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ParallelTemperingOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::SwapAttempt>::value;
+            rosetta_py::register_type<datamunge::optim::SwapAttempt>(info, "SwapAttempt");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_193_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "SwapAttempt", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::TemperingHistory>::value;
+            rosetta_py::register_type<datamunge::optim::TemperingHistory>(info, "TemperingHistory");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_194_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "TemperingHistory", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::ParallelTempering>::value;
+            rosetta_py::register_type<datamunge::optim::ParallelTempering>(info, "ParallelTempering");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_195_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ParallelTempering", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::PSOOptions>::value;
+            rosetta_py::register_type<datamunge::optim::PSOOptions>(info, "PSOOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_196_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PSOOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::PSO>::value;
+            rosetta_py::register_type<datamunge::optim::PSO>(info, "PSO");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_197_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PSO", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::ProximalGradientOptions>::value;
+            rosetta_py::register_type<datamunge::optim::ProximalGradientOptions>(info, "ProximalGradientOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_198_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ProximalGradientOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::ProximalGradient>::value;
+            rosetta_py::register_type<datamunge::optim::ProximalGradient>(info, "ProximalGradient");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_199_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ProximalGradient", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::RandomizedBlockCoordinateDescentOptions>::value;
+            rosetta_py::register_type<datamunge::optim::RandomizedBlockCoordinateDescentOptions>(info, "RandomizedBlockCoordinateDescentOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_200_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RandomizedBlockCoordinateDescentOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::RandomizedBlockCoordinateDescent>::value;
+            rosetta_py::register_type<datamunge::optim::RandomizedBlockCoordinateDescent>(info, "RandomizedBlockCoordinateDescent");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_201_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RandomizedBlockCoordinateDescent", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::RMSPropOptions>::value;
+            rosetta_py::register_type<datamunge::optim::RMSPropOptions>(info, "RMSPropOptions");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_202_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RMSPropOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::RMSProp>::value;
+            rosetta_py::register_type<datamunge::optim::RMSProp>(info, "RMSProp");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_203_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RMSProp", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::optim::SGDOptions>::value;
@@ -4887,7 +5251,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_182_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_204_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4899,7 +5263,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_183_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_205_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4911,11 +5275,23 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_184_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_206_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "SimulatedAnnealingOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::optim::AnnealingHistory>::value;
+            rosetta_py::register_type<datamunge::optim::AnnealingHistory>(info, "AnnealingHistory");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_207_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "AnnealingHistory", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::optim::SimulatedAnnealing>::value;
@@ -4923,7 +5299,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_185_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_208_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4935,7 +5311,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_186_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_209_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4947,7 +5323,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_187_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_210_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4959,7 +5335,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_188_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_211_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4971,7 +5347,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_189_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_212_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4983,7 +5359,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_190_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_213_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -4995,7 +5371,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_191_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_214_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5007,7 +5383,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_192_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_215_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5019,7 +5395,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_193_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_216_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5031,7 +5407,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_194_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_217_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5043,23 +5419,11 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_195_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_218_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "WhaleOptimization", Py_NewRef(type));
-        }
-        {
-            auto& info = rosetta_py::Info<datamunge::fda::BSplineBasis>::value;
-            rosetta_py::register_type<datamunge::fda::BSplineBasis>(info, "BSplineBasis");
-            info.bases.clear();
-            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
-            if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_196_spec, bases.get());
-            PyObject* type = reinterpret_cast<PyObject*>(info.type);
-            rosetta_py::keep(module, type);
-            Py_DECREF(type);
-            rosetta_py::add_object(module, "BSplineBasis", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::stats::HypothesisTestResult>::value;
@@ -5067,11 +5431,47 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_197_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_219_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "HypothesisTestResult", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::fda::BSplineBasis>::value;
+            rosetta_py::register_type<datamunge::fda::BSplineBasis>(info, "BSplineBasis");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_220_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "BSplineBasis", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::stats::GamesHowellComparison>::value;
+            rosetta_py::register_type<datamunge::stats::GamesHowellComparison>(info, "GamesHowellComparison");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_221_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "GamesHowellComparison", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::stats::DunnComparison>::value;
+            rosetta_py::register_type<datamunge::stats::DunnComparison>(info, "DunnComparison");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_222_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "DunnComparison", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::stats::ARIMAOptions>::value;
@@ -5079,7 +5479,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_198_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_223_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5091,7 +5491,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_199_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_224_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5103,7 +5503,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_200_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_225_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5115,11 +5515,23 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_201_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_226_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "ExponentialSmoothingOptions", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::stats::ExponentialSmoothingComponents>::value;
+            rosetta_py::register_type<datamunge::stats::ExponentialSmoothingComponents>(info, "ExponentialSmoothingComponents");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_227_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ExponentialSmoothingComponents", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::stats::ExponentialSmoothing>::value;
@@ -5127,11 +5539,47 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_202_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_228_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
             rosetta_py::add_object(module, "ExponentialSmoothing", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::stats::ProportionDifferenceInterval>::value;
+            rosetta_py::register_type<datamunge::stats::ProportionDifferenceInterval>(info, "ProportionDifferenceInterval");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_229_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "ProportionDifferenceInterval", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::stats::RiskRatioInterval>::value;
+            rosetta_py::register_type<datamunge::stats::RiskRatioInterval>(info, "RiskRatioInterval");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_230_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "RiskRatioInterval", Py_NewRef(type));
+        }
+        {
+            auto& info = rosetta_py::Info<datamunge::stats::PoissonRateInterval>::value;
+            rosetta_py::register_type<datamunge::stats::PoissonRateInterval>(info, "PoissonRateInterval");
+            info.bases.clear();
+            rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
+            if (!bases) throw rosetta_py::python_error{};
+            info.type = rosetta_py::make_type(module, &rosetta_class_231_spec, bases.get());
+            PyObject* type = reinterpret_cast<PyObject*>(info.type);
+            rosetta_py::keep(module, type);
+            Py_DECREF(type);
+            rosetta_py::add_object(module, "PoissonRateInterval", Py_NewRef(type));
         }
         {
             auto& info = rosetta_py::Info<datamunge::Bspline>::value;
@@ -5139,7 +5587,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_203_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_232_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5151,7 +5599,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_204_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_233_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5163,7 +5611,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_205_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_234_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5175,7 +5623,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_206_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_235_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5187,7 +5635,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_207_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_236_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5199,7 +5647,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_208_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_237_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5211,7 +5659,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_209_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_238_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5223,7 +5671,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_210_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_239_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5235,7 +5683,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_211_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_240_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5247,7 +5695,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_212_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_241_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5259,7 +5707,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_213_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_242_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5271,7 +5719,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_214_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_243_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5283,7 +5731,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_215_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_244_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5295,7 +5743,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_216_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_245_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5307,7 +5755,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_217_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_246_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5319,7 +5767,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_218_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_247_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5331,7 +5779,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_219_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_248_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5343,7 +5791,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_220_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_249_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5355,7 +5803,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_221_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_250_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5367,7 +5815,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_222_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_251_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5379,7 +5827,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_223_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_252_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5391,7 +5839,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_224_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_253_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5403,7 +5851,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_225_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_254_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5415,7 +5863,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_226_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_255_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5427,7 +5875,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_227_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_256_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5439,7 +5887,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_228_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_257_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5451,7 +5899,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_229_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_258_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5463,7 +5911,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_230_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_259_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5475,7 +5923,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_231_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_260_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5487,7 +5935,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_232_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_261_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5499,7 +5947,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_233_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_262_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5511,7 +5959,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_234_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_263_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5523,7 +5971,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_235_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_264_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5535,7 +5983,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_236_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_265_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5547,7 +5995,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_237_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_266_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5559,7 +6007,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_238_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_267_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5571,7 +6019,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_239_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_268_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5583,7 +6031,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_240_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_269_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5595,7 +6043,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_241_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_270_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5607,7 +6055,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_242_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_271_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5619,7 +6067,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_243_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_272_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5631,7 +6079,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_244_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_273_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5643,7 +6091,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_245_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_274_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5655,7 +6103,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_246_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_275_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5667,7 +6115,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_247_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_276_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5679,7 +6127,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_248_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_277_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5691,7 +6139,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_249_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_278_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5703,7 +6151,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_250_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_279_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5715,7 +6163,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_251_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_280_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5727,7 +6175,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_252_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_281_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5739,7 +6187,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_253_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_282_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5751,7 +6199,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_254_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_283_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5763,7 +6211,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_255_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_284_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5775,7 +6223,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_256_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_285_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5787,7 +6235,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_257_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_286_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5799,7 +6247,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_258_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_287_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5811,7 +6259,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_259_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_288_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5823,7 +6271,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_260_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_289_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5835,7 +6283,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_261_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_290_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5847,7 +6295,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_262_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_291_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5860,7 +6308,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_263_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_292_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5872,7 +6320,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_264_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_293_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5884,7 +6332,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_265_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_294_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5896,7 +6344,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_266_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_295_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5908,7 +6356,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_267_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_296_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5920,7 +6368,7 @@ static int rosetta_exec(PyObject* module) {
             info.bases.clear();
             rosetta_py::Ref bases(PyTuple_Pack(1, reinterpret_cast<PyObject*>(rosetta_py::root_type())));
             if (!bases) throw rosetta_py::python_error{};
-            info.type = rosetta_py::make_type(module, &rosetta_class_268_spec, bases.get());
+            info.type = rosetta_py::make_type(module, &rosetta_class_297_spec, bases.get());
             PyObject* type = reinterpret_cast<PyObject*>(info.type);
             rosetta_py::keep(module, type);
             Py_DECREF(type);
@@ -5936,6 +6384,34 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "MonomialOrder_Lex", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Lex")));
             rosetta_py::add_object(module, "MonomialOrder_Grlex", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Grlex")));
             rosetta_py::add_object(module, "MonomialOrder_Grevlex", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Grevlex")));
+        }
+        {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "MarkerShape", "MarkerShape", {{"Circle", 0LL}, {"Square", 1LL}, {"Triangle", 2LL}, {"Diamond", 3LL}, {"Cross", 4LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or\nsegments), as stored by RPlot's layer verbs and read back through Plot::series().\nMarker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for\ngroups (redundant encoding), so figures stay readable in greyscale and for colour-blind\nreaders.\n\nA plain aggregate holding data coordinates and styling. Which fields matter depends on\nkind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn\nin insertion order, after the reference lines, and every layer's coordinates widen the\nautomatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts\nthe layer in the automatic legend unless it is a Text layer. User code normally creates\nlayers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.\n\n.. code-block:: cpp\n\n    auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), \"pts\");\n    const dm::graphics::DataSeries& s = plt.series()[0];\n    std::print(\"{} {} {} {}\\n\", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),\n               s.label, s.marker_size);  // true 2 pts 4\n\n.. code-block:: cpp\n\n    auto p = dm::graphics::RPlot::create();\n    p.points({1, 2}, {1, 2}, \"a\").marker(dm::graphics::MarkerShape::Triangle);\n    std::println(\"{}\", p.to_svg().find(\"<polygon\") != std::string::npos); // true"))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::graphics::MarkerShape))] = enum_type;
+            rosetta_py::add_object(module, "MarkerShape", Py_NewRef(enum_type));
+            rosetta_py::add_object(module, "MarkerShape_Circle", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Circle")));
+            rosetta_py::add_object(module, "MarkerShape_Square", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Square")));
+            rosetta_py::add_object(module, "MarkerShape_Triangle", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Triangle")));
+            rosetta_py::add_object(module, "MarkerShape_Diamond", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Diamond")));
+            rosetta_py::add_object(module, "MarkerShape_Cross", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Cross")));
+        }
+        {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "Kind", "DataSeries.Kind", {{"Scatter", 0LL}, {"Line", 1LL}, {"Bar", 2LL}, {"Box", 3LL}, {"Polygon", 4LL}, {"Text", 5LL}, {"Segment", 6LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("How a DataSeries is drawn and how its coordinate vectors are read."))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::graphics::DataSeries::Kind))] = enum_type;
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind", Py_NewRef(enum_type));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Scatter", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Scatter")));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Line", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Line")));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Bar", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Bar")));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Box", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Box")));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Polygon", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Polygon")));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Text", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Text")));
+            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Segment", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Segment")));
         }
         {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "ImageMode", "ImageMode", {{"Grayscale", 1LL}, {"GrayscaleAlpha", 2LL}, {"RGB", 3LL}, {"RGBA", 4LL}, }, {});
@@ -6001,21 +6477,6 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "HullAction_push", rosetta_py::checked(PyObject_GetAttrString(enum_type, "push")));
         }
         {
-            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "Kind", "DataSeries.Kind", {{"Scatter", 0LL}, {"Line", 1LL}, {"Bar", 2LL}, {"Box", 3LL}, {"Polygon", 4LL}, {"Text", 5LL}, {"Segment", 6LL}, }, {});
-            rosetta_py::keep(module, enum_type);
-            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("How a DataSeries is drawn and how its coordinate vectors are read."))).get()) < 0) throw rosetta_py::python_error{};
-            Py_DECREF(enum_type);
-            rosetta_py::enum_types()[std::type_index(typeid(datamunge::graphics::DataSeries::Kind))] = enum_type;
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind", Py_NewRef(enum_type));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Scatter", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Scatter")));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Line", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Line")));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Bar", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Bar")));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Box", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Box")));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Polygon", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Polygon")));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Text", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Text")));
-            rosetta_py::add_object(reinterpret_cast<PyObject*>(rosetta_py::Info<datamunge::graphics::DataSeries>::value.type), "Kind_Segment", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Segment")));
-        }
-        {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "DTWPredecessor", "DTWPredecessor", {{"origin", 0LL}, {"diagonal", 1LL}, {"advance_a", 2LL}, {"advance_b", 3LL}, {"unrepresentable", 4LL}, }, {});
             rosetta_py::keep(module, enum_type);
             if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Selected predecessor of an actual positive DTW cell.\nadvance_a changes the first coordinate, advance_b the second. Finite ties\nprefer diagonal, then advance_a, then advance_b. Unrepresentable accumulated\ncosts have no finite predecessor witness; successful traceback never uses them.\n\n.. code-block:: cpp\n\n    const auto t=dm::geometry::dynamic_time_warping_trace({1},{1});\n    std::print(\"{}\\n\",t.predecessors[0]==dm::geometry::DTWPredecessor::origin); // true"))).get()) < 0) throw rosetta_py::python_error{};
@@ -6029,8 +6490,19 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "DTWPredecessor_unrepresentable", rosetta_py::checked(PyObject_GetAttrString(enum_type, "unrepresentable")));
         }
         {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "KDProbeAction", "KDProbeAction", {{"Visit", 0LL}, {"FarPlane", 1LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Actual nearest-query phase: visited point or post-near-subtree far-plane decision.\n\n.. code-block:: cpp\n\n    const auto t=dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,1});\n    std::print(\"{}\\n\",t.probes[0].action==dm::geometry::KDProbeAction::Visit); // true"))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::geometry::KDProbeAction))] = enum_type;
+            rosetta_py::add_object(module, "KDProbeAction", Py_NewRef(enum_type));
+            rosetta_py::add_object(module, "KDProbeAction_Visit", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Visit")));
+            rosetta_py::add_object(module, "KDProbeAction_FarPlane", rosetta_py::checked(PyObject_GetAttrString(enum_type, "FarPlane")));
+        }
+        {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "Orientation", "Orientation", {{"Collinear", 0LL}, {"Clockwise", 1LL}, {"CounterClockwise", 2LL}, }, {});
             rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Exact orientation of three stored finite binary64 points.\n\n.. code-block:: cpp\n\n    const auto value=dm::geometry::Orientation::Collinear;\n    std::print(\"{}\\n\",static_cast<int>(value)); // 0"))).get()) < 0) throw rosetta_py::python_error{};
             Py_DECREF(enum_type);
             rosetta_py::enum_types()[std::type_index(typeid(datamunge::geometry::Orientation))] = enum_type;
             rosetta_py::add_object(module, "Orientation", Py_NewRef(enum_type));
@@ -6039,8 +6511,31 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "Orientation_CounterClockwise", rosetta_py::checked(PyObject_GetAttrString(enum_type, "CounterClockwise")));
         }
         {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "SegmentContact", "SegmentContact", {{"_None", 0LL}, {"Point", 1LL}, {"Overlap", 2LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Exact intersection-set type for two closed finite segments.\n\n.. code-block:: cpp\n\n    const auto value=dm::geometry::SegmentContact::None;\n    std::print(\"{}\\n\",static_cast<int>(value)); // 0"))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::geometry::SegmentContact))] = enum_type;
+            rosetta_py::add_object(module, "SegmentContact", Py_NewRef(enum_type));
+            rosetta_py::add_object(module, "SegmentContact__None", rosetta_py::checked(PyObject_GetAttrString(enum_type, "_None")));
+            rosetta_py::add_object(module, "SegmentContact_Point", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Point")));
+            rosetta_py::add_object(module, "SegmentContact_Overlap", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Overlap")));
+        }
+        {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "CaliperEventKind", "CaliperEventKind", {{"AreaAdvance", 0LL}, {"AreaStop", 1LL}, {"PairTest", 2LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Kind of one actual antipodal support decision.\n\n.. code-block:: cpp\n\n    const auto kind=dm::geometry::CaliperEventKind::AreaAdvance;\n    std::print(\"{}\\n\",static_cast<int>(kind)); // 0"))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::geometry::CaliperEventKind))] = enum_type;
+            rosetta_py::add_object(module, "CaliperEventKind", Py_NewRef(enum_type));
+            rosetta_py::add_object(module, "CaliperEventKind_AreaAdvance", rosetta_py::checked(PyObject_GetAttrString(enum_type, "AreaAdvance")));
+            rosetta_py::add_object(module, "CaliperEventKind_AreaStop", rosetta_py::checked(PyObject_GetAttrString(enum_type, "AreaStop")));
+            rosetta_py::add_object(module, "CaliperEventKind_PairTest", rosetta_py::checked(PyObject_GetAttrString(enum_type, "PairTest")));
+        }
+        {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "StepMethod", "StepMethod", {{"Euler", 0LL}, {"Midpoint", 1LL}, {"RK4", 2LL}, {"RK45", 3LL}, {"AdamsBashforth", 4LL}, {"AdamsMoulton", 5LL}, }, {});
             rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Original native explicit/adaptive/PECE method selectors.\n\n.. code-block:: cpp\n\n    dm::ode::ODEOptions o;std::print(\"{}\\n\",o.method==dm::ode::StepMethod::RK4); // true"))).get()) < 0) throw rosetta_py::python_error{};
             Py_DECREF(enum_type);
             rosetta_py::enum_types()[std::type_index(typeid(datamunge::ode::StepMethod))] = enum_type;
             rosetta_py::add_object(module, "StepMethod", Py_NewRef(enum_type));
@@ -6050,6 +6545,20 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "StepMethod_RK45", rosetta_py::checked(PyObject_GetAttrString(enum_type, "RK45")));
             rosetta_py::add_object(module, "StepMethod_AdamsBashforth", rosetta_py::checked(PyObject_GetAttrString(enum_type, "AdamsBashforth")));
             rosetta_py::add_object(module, "StepMethod_AdamsMoulton", rosetta_py::checked(PyObject_GetAttrString(enum_type, "AdamsMoulton")));
+        }
+        {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "ODEAttemptKind", "ODEAttemptKind", {{"fixed_step", 0LL}, {"rk45_trial", 1LL}, {"rk4_startup", 2LL}, {"adams_bashforth", 3LL}, {"adams_pece", 4LL}, {"rk4_tail", 5LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Actual selected step kernel, distinguishing startup/shortened Adams tails.\n\n.. code-block:: cpp\n\n    std::print(\"{}\\n\",dm::ode::ODEAttemptKind::rk4_tail==dm::ode::ODEAttemptKind::rk4_tail); // true"))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::ode::ODEAttemptKind))] = enum_type;
+            rosetta_py::add_object(module, "ODEAttemptKind", Py_NewRef(enum_type));
+            rosetta_py::add_object(module, "ODEAttemptKind_fixed_step", rosetta_py::checked(PyObject_GetAttrString(enum_type, "fixed_step")));
+            rosetta_py::add_object(module, "ODEAttemptKind_rk45_trial", rosetta_py::checked(PyObject_GetAttrString(enum_type, "rk45_trial")));
+            rosetta_py::add_object(module, "ODEAttemptKind_rk4_startup", rosetta_py::checked(PyObject_GetAttrString(enum_type, "rk4_startup")));
+            rosetta_py::add_object(module, "ODEAttemptKind_adams_bashforth", rosetta_py::checked(PyObject_GetAttrString(enum_type, "adams_bashforth")));
+            rosetta_py::add_object(module, "ODEAttemptKind_adams_pece", rosetta_py::checked(PyObject_GetAttrString(enum_type, "adams_pece")));
+            rosetta_py::add_object(module, "ODEAttemptKind_rk4_tail", rosetta_py::checked(PyObject_GetAttrString(enum_type, "rk4_tail")));
         }
         {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "Acquisition", "Acquisition", {{"ExpectedImprovement", 0LL}, {"ProbabilityOfImprovement", 1LL}, {"LowerConfidenceBound", 2LL}, }, {});
@@ -6074,6 +6583,21 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "Alternative_Greater", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Greater")));
         }
         {
+            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "PAdjustMethod", "PAdjustMethod", {{"Bonferroni", 0LL}, {"Holm", 1LL}, {"Hochberg", 2LL}, {"Hommel", 3LL}, {"BH", 4LL}, {"BY", 5LL}, {"_None", 6LL}, }, {});
+            rosetta_py::keep(module, enum_type);
+            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Multiple-comparison p-value adjustment methods, matching R's p.adjust.methods.\nBonferroni/Holm/Hochberg/Hommel control the family-wise error rate (FWER); BH/BY\ncontrol the false discovery rate (FDR); None returns the p-values unchanged."))).get()) < 0) throw rosetta_py::python_error{};
+            Py_DECREF(enum_type);
+            rosetta_py::enum_types()[std::type_index(typeid(datamunge::stats::PAdjustMethod))] = enum_type;
+            rosetta_py::add_object(module, "PAdjustMethod", Py_NewRef(enum_type));
+            rosetta_py::add_object(module, "PAdjustMethod_Bonferroni", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Bonferroni")));
+            rosetta_py::add_object(module, "PAdjustMethod_Holm", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Holm")));
+            rosetta_py::add_object(module, "PAdjustMethod_Hochberg", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Hochberg")));
+            rosetta_py::add_object(module, "PAdjustMethod_Hommel", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Hommel")));
+            rosetta_py::add_object(module, "PAdjustMethod_BH", rosetta_py::checked(PyObject_GetAttrString(enum_type, "BH")));
+            rosetta_py::add_object(module, "PAdjustMethod_BY", rosetta_py::checked(PyObject_GetAttrString(enum_type, "BY")));
+            rosetta_py::add_object(module, "PAdjustMethod__None", rosetta_py::checked(PyObject_GetAttrString(enum_type, "_None")));
+        }
+        {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "TrendType", "TrendType", {{"_None", 0LL}, {"Additive", 1LL}, {"AdditiveDamped", 2LL}, }, {});
             rosetta_py::keep(module, enum_type);
             Py_DECREF(enum_type);
@@ -6092,21 +6616,6 @@ static int rosetta_exec(PyObject* module) {
             rosetta_py::add_object(module, "SeasonalType__None", rosetta_py::checked(PyObject_GetAttrString(enum_type, "_None")));
             rosetta_py::add_object(module, "SeasonalType_Additive", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Additive")));
             rosetta_py::add_object(module, "SeasonalType_Multiplicative", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Multiplicative")));
-        }
-        {
-            PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "PAdjustMethod", "PAdjustMethod", {{"Bonferroni", 0LL}, {"Holm", 1LL}, {"Hochberg", 2LL}, {"Hommel", 3LL}, {"BH", 4LL}, {"BY", 5LL}, {"_None", 6LL}, }, {});
-            rosetta_py::keep(module, enum_type);
-            if (PyObject_SetAttrString(enum_type, "__doc__", rosetta_py::Ref(rosetta_py::checked(PyUnicode_FromString("Multiple-comparison p-value adjustment methods, matching R's p.adjust.methods.\nBonferroni/Holm/Hochberg/Hommel control the family-wise error rate (FWER); BH/BY\ncontrol the false discovery rate (FDR); None returns the p-values unchanged."))).get()) < 0) throw rosetta_py::python_error{};
-            Py_DECREF(enum_type);
-            rosetta_py::enum_types()[std::type_index(typeid(datamunge::stats::PAdjustMethod))] = enum_type;
-            rosetta_py::add_object(module, "PAdjustMethod", Py_NewRef(enum_type));
-            rosetta_py::add_object(module, "PAdjustMethod_Bonferroni", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Bonferroni")));
-            rosetta_py::add_object(module, "PAdjustMethod_Holm", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Holm")));
-            rosetta_py::add_object(module, "PAdjustMethod_Hochberg", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Hochberg")));
-            rosetta_py::add_object(module, "PAdjustMethod_Hommel", rosetta_py::checked(PyObject_GetAttrString(enum_type, "Hommel")));
-            rosetta_py::add_object(module, "PAdjustMethod_BH", rosetta_py::checked(PyObject_GetAttrString(enum_type, "BH")));
-            rosetta_py::add_object(module, "PAdjustMethod_BY", rosetta_py::checked(PyObject_GetAttrString(enum_type, "BY")));
-            rosetta_py::add_object(module, "PAdjustMethod__None", rosetta_py::checked(PyObject_GetAttrString(enum_type, "_None")));
         }
         {
             PyObject* enum_type = rosetta_py::make_enum(module, "IntEnum", "SplineSolver", "SplineSolver", {{"Automatic", 0LL}, {"Cholesky", 1LL}, {"ConjugateGradient", 2LL}, }, {});

@@ -500,6 +500,143 @@ int main() {
 \caption(Fisher sums the two endpoint probabilities to 0.1. The table reports the two approximate chi-square alternatives separately, with their actual statistics.)
 \alttext(Four bars have heights 0.05, 0.45, 0.45 and 0.05. The endpoint bars are highlighted as the selected two-sided conditional tail.)
 
+>> Null references and rejection regions
+
+Every p-value above is a tail area of a null reference distribution.
+`test_reference_plot` draws any `NullReference` with the rejection region
+of a level-5% test and the observed statistic: normal, Student, chi-square
+and F laws, and the exact signed-rank and rank-sum distributions, whose
+probabilities `NullReference::signed_rank` and `NullReference::rank_sum`
+compute exactly. The four panels use the examples above: the rank-sum test
+of \((1,2,3)\) against \((4,5,6)\) with its normal approximation and its
+exact null, and the Kruskal–Wallis and ANOVA statistics of the three
+groups.
+
+```{cpp, id=hypothesis-references, file="figures/hypothesis-references.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/null_reference.hpp>
+#include <datamunge/stats/test_reference_plots.hpp>
+
+int main() {
+    using dm::stats::NullReference;
+    const std::vector<double> x = {1, 2, 3}, y = {4, 5, 6};
+    const auto w = dm::stats::wilcoxon_rank_sum_test(x, y);
+    // The continuity-corrected normal score behind the approximate rank-sum p-value.
+    const double z = (w.statistic - 4.5 + 0.5) / std::sqrt(3.0 * 3.0 * 7.0 / 12.0);
+    const std::vector<double> values = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+    const auto anova = dm::stats::one_way_anova(values, {3, 3, 3});
+    const auto kw = dm::stats::kruskal_wallis_test(values, {3, 3, 3});
+    const auto exact = NullReference::rank_sum(3, 3);
+    std::print("Rank-sum U = {:.0f}: normal score {:.4f}, approximate p {:.4f} (reported {:.4f}); exact p {:.4f}.\n",
+               w.statistic, z, dm::stats::reference_p_value(NullReference::standard_normal(), z), w.p_value,
+               dm::stats::reference_p_value(exact, w.statistic));
+    std::print("Kruskal-Wallis H = {:.1f}, p {:.4f}; ANOVA F = {:.0f}, p {:.6f}.\n", kw.statistic,
+               dm::stats::reference_p_value(NullReference::chi_squared(kw.parameter1), kw.statistic), anova.statistic,
+               dm::stats::reference_p_value(NullReference::f(anova.parameter1, anova.parameter2), anova.statistic));
+    auto a = dm::stats::test_reference_plot(NullReference::standard_normal(), z, dm::stats::Alternative::TwoSided, 0.05, "z");
+    a.title("Rank sum, normal approximation");
+    auto b = dm::stats::test_reference_plot(exact, w.statistic, dm::stats::Alternative::TwoSided, 0.05, "U");
+    b.title("Rank sum, exact null (3 and 3)");
+    auto c = dm::stats::test_reference_plot(NullReference::chi_squared(kw.parameter1), kw.statistic,
+                                            dm::stats::Alternative::TwoSided, 0.05, "H");
+    c.title("Kruskal-Wallis, chi-square(2)");
+    auto d = dm::stats::test_reference_plot(NullReference::f(anova.parameter1, anova.parameter2), anova.statistic,
+                                            dm::stats::Alternative::TwoSided, 0.05, "F");
+    d.title("One-way ANOVA, F(2, 6)");
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 2).add(a).add(b).add(c).add(d).size(1200, 820).fit_panels().save_svg(
+        "build/hypothesis_references.svg");
+}
+```
+// result_begin: markdown
+Rank-sum U = 0: normal score -1.7457, approximate p 0.0809 (reported 0.0809); exact p 0.1000.
+Kruskal-Wallis H = 7.2, p 0.0273; ANOVA F = 27, p 0.001000.
+\image(figures/hypothesis-references.svg)
+// result_end
+\caption(Null distributions with the 5% rejection regions in red and the observed statistics as black lines: the normal approximation (top left) and exact null (top right) of the rank-sum test of (1, 2, 3) against (4, 5, 6), and the Kruskal–Wallis (bottom left) and one-way ANOVA (bottom right) statistics of the three-group example.)
+\alttext(Top left: a standard normal curve with red tails below −1.96 and above 1.96 and a black line at −1.75 inside the acceptance region; subtitle observed −1.75, p = 0.0809. Top right: blue bars at U = 0 to 9 with probabilities 0.05, 0.05, 0.10, 0.15, 0.15, 0.15, 0.15, 0.10, 0.05, 0.05, none red, and a black line at U = 0; subtitle observed 0, p = 0.1; no outcome is significant at 5%. Bottom left: a chi-square(2) density falling from 0.5 at 0, red beyond 5.99, with a black line at 7.2; subtitle p = 0.0273. Bottom right: an F(2, 6) density falling steeply from 1 at 0, a thin red tail from 5.14 and a black line far out at 27; subtitle p = 0.001.)
+
+The top row is the same test seen two ways. The normal approximation puts
+the continuity-corrected score at −1.75, inside the acceptance region,
+with p = 0.081. The exact null shows why no approximation can be trusted at
+this size. With three observations per group there are only 20 equally
+likely rankings, U takes ten values, and even the most extreme outcome,
+complete separation, has two-sided probability 0.1. No data from this
+design can be significant at 5%, so the test has zero power at that
+level. The bottom row shows upper-tail statistics. Kruskal–Wallis
+\(H=7.2\) lies just past the chi-square critical value 5.99. The ANOVA
+\(F=27\) is so far beyond the F critical value 5.14 that its tail area
+cannot be seen. A picture of the reference makes clear what a p-value
+measures. It also shows how much the conclusion depends on the reference
+being the right one.
+
+
+>> Normality-test display
+
+`plot_normality` combines a test of normality with the picture that
+explains it. It draws the standardized normal QQ plot inside a 95%
+simultaneous envelope from `normal_qq_envelope`, marks points outside it
+in red, and gives the Shapiro–Wilk and Anderson–Darling results. The
+envelope is calibrated by simulation so that a whole normal sample stays
+inside it 95% of the time. The program checks 80 normal values and 80
+values from a gamma law with shape 4.
+
+```{cpp, id=normality-display, file="figures/normality-display.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/normality_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // Two samples of 80: one normal, one from a gamma law with shape 4 (skewness 1).
+    std::mt19937_64 rng(11);
+    std::normal_distribution<double> normal(10, 2);
+    std::gamma_distribution<double> gamma(4.0, 1.0);
+    std::vector<double> a(80), b(80);
+    for (auto& v : a)
+        v = normal(rng);
+    for (auto& v : b)
+        v = gamma(rng);
+    const auto ea = dm::stats::normal_qq_envelope(a);
+    const auto eb = dm::stats::normal_qq_envelope(b);
+    std::println("Simultaneous coverage {:.3f} (pointwise level {:.4f}); outside: {} (normal), {} (gamma).",
+                 ea.coverage, ea.pointwise_level, ea.outside, eb.outside);
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    layout.add(dm::stats::plot_normality(a)).add(dm::stats::plot_normality(b)).size(1200, 480).fit_panels();
+    std::filesystem::create_directories("build");
+    layout.save_svg("build/normality-display.svg");
+}
+```
+// result_begin: markdown
+Simultaneous coverage 0.945 (pointwise level 1.0000); outside: 0 (normal), 8 (gamma).
+\image(figures/normality-display.svg)
+// result_end
+\caption(Standardized normal QQ plots with 95% simultaneous envelopes for 80 normal values (left) and 80 values from a gamma law with shape 4 (right), with Shapiro-Wilk and Anderson-Darling results.)
+\alttext(Left: blue points follow the diagonal from about −2.3 to 2.1 inside a shaded envelope that is narrow in the middle and flares at both ends; subtitle Shapiro-Wilk W = 0.982 (p = 0.308); A-D A² = 0.392 (p = 0.386); annotation 0 of 80 outside the 95% simultaneous envelope. Right: the points bend in an S-shape typical of right skew. The three lowest values sit near −1.25, well above the diagonal and outside the envelope at the left, and five points between about 0 and 0.35 on the normal scale fall just below the narrow centre of the envelope. The largest value, 3.55, is inside the top of the envelope. Subtitle Shapiro-Wilk W = 0.918 (p = 7.43e-05); A-D A² = 1.974 (p = 0.0005); annotation in red: 8 of 80 outside.)
+
+The normal sample stays inside the envelope and both tests agree
+(p = 0.31 and 0.39). The gamma sample fails both tests, and the plot
+shows how. Its lower tail is too short: the smallest values sit about
+1.25 standard deviations below the mean, where a normal sample of 80
+reaches about 2.4. Its centre lies below the line, because the median of
+a right-skewed law is below its mean. The Anderson–Darling p-value,
+0.0005, is the smallest a 2000-draw Monte Carlo test can report, 1/2001.
+
+For 80 observations the envelope has to be wide. Calibrated on a second
+set of 2000 simulated samples, it reaches 94.5% simultaneous coverage
+only when each interval is the full range of the 2000 simulated values
+for that order statistic. Pointwise 95% bands, as often drawn, would be
+crossed somewhere by most normal samples of this size. The envelope
+therefore guards against reading structure into noise. For larger
+samples, more simulations are needed; `coverage` reports what was
+attained.
+
+
 > Checking calibration and power
 
 Exact enumeration provides an independent repeated-sampling question: how often

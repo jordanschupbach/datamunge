@@ -99,9 +99,37 @@ class AdaBoostClassifier {
     ///        @p data; a row is misclassified exactly when its margin is negative.
     /// @param rounds Use only the first @p rounds stumps; 0 means all.
     [[nodiscard]] std::vector<double> margins(const dstruct::DataFrame& data, std::size_t rounds = 0) const;
+    /// @brief The ±1 label of every labelled row of @p data and each stump's ±1 prediction for it.
+    /// @param data Frame with the response and predictors; rows with a missing value are skipped.
+    /// @param labels Receives +1 for positive_class() and −1 for the other class.
+    /// @return Stump predictions, [round][labelled row].
+    /// @throws std::invalid_argument For a missing column or an unseen class.
+    /// @par Example
+    /// @code
+    /// const auto [train, test] = dm::stats::train_test_split(dm::datasets::breast_cancer(), 0.3, 1, "diagnosis");
+    /// const dm::stats::AdaBoostClassifier m(train, "diagnosis ~ .", {.n_rounds = 5});
+    /// std::vector<int> y;
+    /// const auto h = m.round_predictions(train, y);
+    /// std::println("{} {}", h.size(), h[0].size() == y.size()); // 5 true
+    /// @endcode
+    /// @see stats::boosting_weights()
+    [[nodiscard]] std::vector<std::vector<int>> round_predictions(const dstruct::DataFrame& data, std::vector<int>& labels) const;
 
     /// @brief Sum of the votes \f$\alpha_t\f$ of each predictor's stumps, normalized to sum to 1.
     [[nodiscard]] dstruct::DataFrame feature_importance() const;
+    /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+    /// @param top Show at most this many predictors (0 shows all).
+    /// @return The plot.
+    /// @see stats::plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+    /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+    /// @param top Draw only the @p top most important predictors; 0 draws all.
+    /// @return The importance bar chart.
+    /// @par Example
+    /// See plot_feature_importance().
+    /// @see plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
 
     /// @brief The exact decision regions of a two-predictor model with @p data drawn on top.
     ///

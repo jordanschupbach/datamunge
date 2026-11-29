@@ -31,6 +31,80 @@ int main() {
 | 0.50 | 0.857 | 0.0120 | 0.0320 |
 // result_end
 
+> Look at the p-values
+
+Before adjusting, look at the p-values. `plot_p_values` draws three
+standard views. The histogram shows how many tests are null; the sorted
+p-values against the Benjamini–Hochberg line show which tests BH rejects;
+the volcano plot shows how large the rejected effects are. The program
+runs 2000 two-sample t-tests with 8 observations per group, of which 200
+have a true shift of 1.5 standard deviations.
+
+```{cpp, id=p-value-plots, file="figures/p-value-plots.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/discovery_bounds.hpp>
+#include <datamunge/stats/p_adjust.hpp>
+#include <datamunge/stats/p_value_plots.hpp>
+#include <datamunge/stats/t_test.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // 2000 two-sample t-tests with 8 observations per group; 200 have a true shift of 1.5 SD.
+    std::mt19937_64 rng(31);
+    std::normal_distribution<double> z;
+    std::bernoulli_distribution sign(0.5);
+    const std::size_t m = 2000, signals = 200;
+    std::vector<double> p, effect;
+    std::size_t true_hits = 0, false_hits = 0;
+    for (std::size_t j = 0; j < m; ++j) {
+        const double shift = j < signals ? (sign(rng) ? 1.5 : -1.5) : 0.0;
+        std::vector<double> a(8), b(8);
+        for (auto& v : a)
+            v = z(rng);
+        for (auto& v : b)
+            v = z(rng) + shift;
+        const auto t = dm::stats::t_test_two_sample(b, a);
+        p.push_back(t.p_value);
+        effect.push_back(t.estimate1 - t.estimate2);
+    }
+    const auto adj = dm::stats::p_adjust(p, dm::stats::PAdjustMethod::BH);
+    for (std::size_t j = 0; j < m; ++j)
+        if (adj[j] <= 0.05)
+            (j < signals ? true_hits : false_hits) += 1;
+    std::println("Storey null fraction {:.3f} (true 0.9). BH at 5%: {} discoveries, {} true and {} false "
+                 "(false discovery proportion {:.3f}).", dm::stats::storey_qvalues(p).front().null_fraction,
+                 true_hits + false_hits, true_hits, false_hits, double(false_hits) / (true_hits + false_hits));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_p_values(p, effect, 0.05, 1.0).save_svg("build/p-value-plots.svg");
+}
+```
+// result_begin: markdown
+Storey null fraction 0.896 (true 0.9). BH at 5%: 19 discoveries, 19 true and 0 false (false discovery proportion 0.000).
+\image(figures/p-value-plots.svg)
+// result_end
+\caption(P-value views of 2000 simulated two-sample t-tests (8 per group; 200 with a true 1.5 SD shift): histogram with Storey's null level, sorted p-values against the Benjamini–Hochberg line on log10 axes, and a volcano plot with |effect| ≥ 1 marked.)
+\alttext(Left: a histogram with its first bin at density 2.4, a smaller second bin near 1.25, and the rest flat near 0.9, matching a red line at π0 = 0.896. Centre: sorted p-values rise from 10^−5.2 at rank 1 along a curve; the straight black BH line runs from 10^−4.6 to 0.05. The first 19 points, in red, lie below or near the line, and the grey points rise above it. Subtitle: red: 19 of 2000 rejected at FDR 0.05; line p = iq/m. Right: a V-shaped cloud of grey points with −log10 p up to about 3.2, a horizontal line at about 3.3, vertical lines at ±1, and 19 red points above the horizontal line with effects between about 1.4 and 2.8 in absolute value.)
+
+The histogram shows the signal and estimates its size: a spike near
+zero above a flat floor at \(\hat\pi_0=0.896\), close to the true null
+fraction 0.9. The other two panels show that the signal is mostly
+undetectable test by test. With 8 observations per group, BH at 5%
+makes only 19 discoveries out of 200 true signals. All 19 are true, but
+power is about 10%. In the BH panel the rejected tests are where the
+sorted p-values dip below the line. The volcano plot shows why the
+rejected effects look large. Only estimates that happened to come out
+far above the true 1.5 reach significance, so their absolute values run
+up to 2.8. This is the winner's curse: effects selected for significance
+overstate the true effects and need independent replication to
+estimate.
+
+
 > Bound discoveries in a selected subset
 
 One closed Simes analysis allows several overlapping subset queries at the

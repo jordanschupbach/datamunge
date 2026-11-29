@@ -148,4 +148,157 @@ Even at \(n=120\), a forecaster with twice the idiosyncratic noise is detected o
 
 The statistic, p-values for all three alternatives, both variance estimators, absolute and squared loss, and the fallback to \(h=1\) when the truncated variance is negative all match R's `forecast::dm.test`. `diebold_mariano_test_differentials` accepts differentials from any loss.
 
+> A rolling-origin comparison
+
+The test needs out-of-sample errors from both methods over the same targets.
+`rolling_origin_errors` produces them. It refits a method at each origin on
+all data so far and records its errors 1 to 12 steps ahead. Here three
+methods forecast log monthly air passengers from 48 origins, the first after
+eight years: the airline ARIMA model, additive Holt–Winters and the seasonal
+naive forecast (the same month last year).
+
+```{cpp, id=dm-accuracy, file="figures/dm-accuracy.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+namespace st = dm::stats;
+
+// Rolling-origin errors on log air passengers: first origin after 8 years, 12 horizons.
+struct Evaluation {
+    std::vector<std::vector<double>> airline, holt_winters, seasonal_naive;
+};
+
+Evaluation evaluate() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    for (double& v : y) v = std::log(v);
+    const st::Forecaster airline = [](const std::vector<double>& h, std::size_t k) {
+        st::ARIMAOptions o;
+        o.d = 1, o.q = 1, o.seasonal_d = 1, o.seasonal_q = 1, o.seasonal_period = 12;
+        return st::ARIMA(h, o).forecast(k);
+    };
+    const st::Forecaster holt_winters = [](const std::vector<double>& h, std::size_t k) {
+        st::ExponentialSmoothingOptions o;
+        o.trend = st::TrendType::Additive, o.seasonal = st::SeasonalType::Additive, o.seasonal_period = 12;
+        return st::ExponentialSmoothing(h, o).forecast(k);
+    };
+    const st::Forecaster seasonal_naive = [](const std::vector<double>& h, std::size_t k) {
+        std::vector<double> f;
+        for (std::size_t j = 0; j < k; ++j) f.push_back(h[h.size() - 12 + j % 12]);
+        return f;
+    };
+    return {st::rolling_origin_errors(y, airline, 96, 12), st::rolling_origin_errors(y, holt_winters, 96, 12),
+            st::rolling_origin_errors(y, seasonal_naive, 96, 12)};
+}
+
+int main() {
+    const auto e = evaluate();
+    std::println("| Method | RMSE, h = 1 | RMSE, h = 12 |");
+    std::println("| --- | ---: | ---: |");
+    const auto rmse = [](const std::vector<std::vector<double>>& m, std::size_t h) {
+        double s = 0;
+        int c = 0;
+        for (const auto& row : m)
+            if (std::isfinite(row[h - 1])) s += row[h - 1] * row[h - 1], ++c;
+        return std::sqrt(s / c);
+    };
+    for (const auto& [name, m] : {std::pair{"Airline ARIMA", &e.airline}, {"Holt–Winters", &e.holt_winters},
+                                  {"Seasonal naive", &e.seasonal_naive}})
+        std::println("| {} | {:.4f} | {:.4f} |", name, rmse(*m, 1), rmse(*m, 12));
+    std::filesystem::create_directories("build");
+    st::plot_forecast_accuracy({e.airline, e.holt_winters, e.seasonal_naive},
+                               {"airline ARIMA", "Holt–Winters", "seasonal naive"})
+        .save_svg("build/dm-accuracy.svg");
+}
+```
+// result_begin: markdown
+| Method | RMSE, h = 1 | RMSE, h = 12 |
+| --- | ---: | ---: |
+| Airline ARIMA | 0.0326 | 0.0678 |
+| Holt–Winters | 0.0385 | 0.0514 |
+| Seasonal naive | 0.1031 | 0.0986 |
+\image(figures/dm-accuracy.svg)
+// result_end
+\caption(Rolling-origin evaluation on log air passengers, 48 origins from January 1957: RMSE by horizon for the airline ARIMA model, additive Holt–Winters and the seasonal naive forecast (left), and each method's one-step errors by origin (right).)
+\alttext(Left: RMSE against horizon 1 to 12. The seasonal naive line is flat near 0.10. The airline ARIMA line rises steadily from 0.033 to 0.068. The Holt–Winters line rises from 0.039 to a peak near 0.081 at horizon 6, then falls to 0.051 at 12, crossing below the ARIMA line at horizon 10. Right: one-step errors over 48 origins; the ARIMA and Holt–Winters errors move almost together between −0.1 and 0.09, while the seasonal naive errors run mostly above them, between 0 and 0.18.)
+
+Both models beat the seasonal naive forecast at every horizon, by a factor
+of three one step ahead. Between the two models, the ranking depends on the
+horizon. The airline model is more accurate up to nine months; Holt–Winters
+catches up at ten and is better at twelve. Its RMSE curve rises and then
+falls because its seasonal pattern is re-estimated from the most recent
+year, which suits forecasts exactly a year ahead. The one-step errors of the
+two models are highly correlated, since they make the same surprises. That
+correlation is what lets the Diebold–Mariano test detect a small difference
+in accuracy, because it works with the difference in losses.
+
+
+> The loss differential
+
+Is the airline model really better than Holt–Winters one month ahead? The
+loss differential \(d_t=e_{1t}^2-e_{2t}^2\) carries the whole test:
+`plot_loss_differential` draws it with its mean and the band
+\(\bar d\pm1.96\sqrt{\hat V}\), plus its autocorrelations.
+
+```{cpp, id=dm-differential, file="figures/dm-differential.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+namespace st = dm::stats;
+
+// Rolling-origin errors on log air passengers: first origin after 8 years, 12 horizons.
+struct Evaluation {
+    std::vector<std::vector<double>> airline, holt_winters, seasonal_naive;
+};
+
+Evaluation evaluate() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    for (double& v : y) v = std::log(v);
+    const st::Forecaster airline = [](const std::vector<double>& h, std::size_t k) {
+        st::ARIMAOptions o;
+        o.d = 1, o.q = 1, o.seasonal_d = 1, o.seasonal_q = 1, o.seasonal_period = 12;
+        return st::ARIMA(h, o).forecast(k);
+    };
+    const st::Forecaster holt_winters = [](const std::vector<double>& h, std::size_t k) {
+        st::ExponentialSmoothingOptions o;
+        o.trend = st::TrendType::Additive, o.seasonal = st::SeasonalType::Additive, o.seasonal_period = 12;
+        return st::ExponentialSmoothing(h, o).forecast(k);
+    };
+    const st::Forecaster seasonal_naive = [](const std::vector<double>& h, std::size_t k) {
+        std::vector<double> f;
+        for (std::size_t j = 0; j < k; ++j) f.push_back(h[h.size() - 12 + j % 12]);
+        return f;
+    };
+    return {st::rolling_origin_errors(y, airline, 96, 12), st::rolling_origin_errors(y, holt_winters, 96, 12),
+            st::rolling_origin_errors(y, seasonal_naive, 96, 12)};
+}
+
+int main() {
+    const auto e = evaluate();
+    std::vector<double> a, b;
+    for (std::size_t o = 0; o < e.airline.size(); ++o)
+        a.push_back(e.airline[o][0]), b.push_back(e.holt_winters[o][0]);
+    const auto test = st::diebold_mariano_test(a, b);
+    std::println("One-step DM test, airline against Holt–Winters: statistic {:.2f}, p = {:.3f}, "
+                 "{} errors each.", test.statistic, test.p_value, a.size());
+    std::filesystem::create_directories("build");
+    st::plot_loss_differential(a, b, {}, {"airline ARIMA", "Holt–Winters"}).save_svg("build/dm-differential.svg");
+}
+```
+// result_begin: markdown
+One-step DM test, airline against Holt–Winters: statistic -1.96, p = 0.056, 48 errors each.
+\image(figures/dm-differential.svg)
+// result_end
+\caption(One-step squared-error loss differential, airline ARIMA minus Holt–Winters, over the 48 origins, with its mean (red line) and the 95% band of the test (shaded), and its autocorrelations.)
+\alttext(Left: the differential fluctuates near zero, with runs of negative values down to −0.004 near origins 6 and 18 and one positive spike of 0.006 at origin 40. The red mean line is at −0.00042 and the shaded band, from about −0.00085 to 0.00001, just reaches zero. Right: autocorrelations within the ±0.283 bounds at all lags, the largest about 0.24 at lags 1 and 2.)
+
+The airline model has the smaller mean squared error, but the test only
+just fails to reject equal accuracy (DM \(=-1.96\), \(p=0.056\)), and the
+band only just reaches zero. The plot shows why the evidence is weak. Most
+of the advantage comes from two runs, around origins 6 and 18, and a single
+month at origin 40 gives back a large part of it. With 48 errors, a few
+months decide the result. Positive autocorrelation at lags 1 and 2,
+although inside the bounds, also suggests the \(h=1\) variance (which
+ignores autocorrelation) may slightly understate the uncertainty.
+
+
 [Diebold and Mariano (1995)|https://doi.org/10.1080/07350015.1995.10524599] · [Harvey, Leybourne and Newbold (1997)|https://doi.org/10.1016/S0169-2070(96)00719-4]

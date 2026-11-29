@@ -404,6 +404,47 @@ plausible physical reading is that a short eruption leaves the reservoir partly
 charged, so the next one is long, while a very long one empties it, so the next
 is shorter. An independent mixture cannot express any of this.
 
+> Posterior states under the series
+
+`plot_regimes` takes the fitted two-state model directly. It runs
+forward-backward for the posterior state probabilities and draws them under
+the series of all 272 eruption durations, shading each eruption by its more
+probable state.
+
+```{cpp, id=bw-regimes, file="figures/bw-regimes.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+namespace alg = dm::algorithms;
+
+int main() {
+    const auto faithful = dm::datasets::faithful();
+    const auto& x = faithful.get_column("eruptions").values();
+    const auto fit = alg::baum_welch_gaussian(x, alg::gaussian_hmm_initial(x, 2), {2000, 1e-10, 1e-3, false});
+    const auto post = alg::gaussian_hmm_posteriors(fit.model, x);
+    std::size_t confident = 0;
+    for (const auto& g : post) confident += std::max(g[0], g[1]) > 0.99;
+    std::print("Eruptions assigned with posterior probability above 0.99: {} of {}.\n", confident, x.size());
+    std::filesystem::create_directories("build");
+    dm::stats::plot_regimes(fit.model, x, {"short", "long"}).save_svg("build/bw-regimes.svg");
+}
+```
+// result_begin: markdown
+Eruptions assigned with posterior probability above 0.99: 268 of 272.
+\image(figures/bw-regimes.svg)
+// result_end
+\caption(All 272 Old Faithful eruption durations shaded by the more probable state of the two-state Gaussian HMM (top), and the posterior probabilities of the short (blue) and long (red) states (bottom).)
+\alttext(Top: durations alternating between about 2 and 4.5 minutes, on a background that is mostly pink (long) with many thin blue stripes (short), 97 short and 175 long. Bottom: columns almost entirely red or entirely blue; blue columns are almost always isolated, with only a few adjacent pairs, and only a handful of columns are mixed.)
+
+Nearly every eruption is classified with certainty: 268 of the 272 have a
+posterior probability above 0.99. The duration alone separates the two
+states, because the fitted means (2.04 and 4.29 minutes) are more than five
+standard deviations apart (0.26 and 0.41). Where the plot shows the Markov part
+at work is the pattern of the blue columns. Short eruptions are mostly
+isolated: only 6 of the 97 are followed by another short one, which is the
+probability of 0.062 that the two-state transition matrix above estimates.
+
+
 > Summary
 
 - Baum–Welch is EM for hidden Markov models: forward–backward gives the expected

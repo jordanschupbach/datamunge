@@ -113,4 +113,161 @@ The zero-inflated fit recovers \(\pi\) and \(\lambda\) within about one standard
 
 When an estimate is on or very close to a bound, `at_bound` is set. Regular asymptotic theory then does not apply to that parameter, and its standard error should not be used. Supplying an analytic score avoids the \(2p\) extra likelihood evaluations per observation that central differences need. It also makes the observed information more accurate.
 
+>> Checking a fitted law
+
+`maximum_likelihood` returns estimates and standard errors, but not
+whether the law fits. `plot_distribution_fit` draws the standard checks
+for any fitted continuous law given as a density, distribution and
+quantile function: the density over a histogram, QQ and PP plots, and the
+empirical against the fitted distribution function. The program
+simulates 300 waiting times from a Weibull law with shape 1.5 and scale 2,
+and fits both a Weibull law (by `maximum_likelihood`) and a lognormal law
+(whose estimates have a closed form). The first figure checks the Weibull
+fit.
+
+```{cpp, id=fit-weibull, file="figures/fit-weibull.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/distributions.hpp>
+#include <datamunge/stats/distribution_fit_plots.hpp>
+#include <datamunge/stats/maximum_likelihood.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+namespace dr = datamunge::random;
+
+int main() {
+    // 300 waiting times from a Weibull law with shape 1.5 and scale 2.
+    std::mt19937_64 rng(8);
+    std::weibull_distribution<double> weibull(1.5, 2.0);
+    std::vector<double> y(300);
+    for (auto& v : y)
+        v = weibull(rng);
+    const auto wl = [&](const std::vector<double>& t, std::size_t i) {
+        return std::log(dr::weibull_pdf(y[i], t[0], t[1]));
+    };
+    const auto wfit = dm::stats::maximum_likelihood(y.size(), {1.0, 1.0}, wl, {.lower = {0, 0}});
+    // The lognormal maximum likelihood estimates are the mean and (divisor n) SD of the logs.
+    double mu = 0, s2 = 0;
+    for (double v : y)
+        mu += std::log(v) / y.size();
+    for (double v : y)
+        s2 += (std::log(v) - mu) * (std::log(v) - mu) / y.size();
+    const double sigma = std::sqrt(s2);
+    double lognormal_ll = 0;
+    for (double v : y)
+        lognormal_ll += std::log(dr::lognormal_pdf(v, mu, sigma));
+    std::println("Weibull: shape {:.3f} (SE {:.3f}), scale {:.3f} (SE {:.3f}), log-likelihood {:.2f}.",
+                 wfit.estimate[0], wfit.standard_errors[0], wfit.estimate[1], wfit.standard_errors[1],
+                 wfit.log_likelihood);
+    std::println("Lognormal: log-mean {:.3f}, log-SD {:.3f}, log-likelihood {:.2f}.", mu, sigma, lognormal_ll);
+    const double k = wfit.estimate[0], lambda = wfit.estimate[1];
+    const dm::stats::ContinuousLaw fitted_weibull{
+        [=](double x) { return x < 0 ? 0.0 : dr::weibull_pdf(x, k, lambda); },
+        [=](double x) { return x < 0 ? 0.0 : dr::weibull_cdf(x, k, lambda); },
+        [=](double p) { return dr::weibull_quantile(p, k, lambda); }};
+    const dm::stats::ContinuousLaw fitted_lognormal{
+        [=](double x) { return x <= 0 ? 0.0 : dr::lognormal_pdf(x, mu, sigma); },
+        [=](double x) { return x <= 0 ? 0.0 : dr::lognormal_cdf(x, mu, sigma); },
+        [=](double p) { return dr::lognormal_quantile(p, mu, sigma); }};
+    std::filesystem::create_directories("build");
+    dm::stats::plot_distribution_fit(y, fitted_weibull, "Weibull").save_svg("build/fit-weibull.svg");
+}
+```
+// result_begin: markdown
+Weibull: shape 1.521 (SE 0.068), scale 2.064 (SE 0.083), log-likelihood -450.41.
+Lognormal: log-mean 0.348, log-SD 0.825, log-likelihood -472.43.
+\image(figures/fit-weibull.svg)
+// result_end
+\caption(Goodness-of-fit panel for the maximum likelihood Weibull fit (shape 1.52, scale 2.06) to 300 simulated Weibull waiting times: fitted density over a histogram, QQ plot, PP plot, and empirical against fitted distribution function.)
+\alttext(Top left: a histogram rising to 0.35 near 1 and decaying to near zero by 6, with a blue Weibull density that starts at 0, peaks at about 0.36 near 1 and follows the bars. Top right: QQ points along the diagonal up to about 4.5; a few points between 5 and 6.2 fall slightly below it and the largest observation, 8.1, lies near the line at a fitted quantile of 7. Bottom left: PP points lie on the diagonal throughout. Bottom right: the empirical step function and the blue fitted CDF overlap; subtitle Kolmogorov-Smirnov distance 0.037.)
+
+The Weibull law fits. Its estimates are within one standard error of the
+true shape 1.5 and scale 2. The PP plot lies on the diagonal and the
+largest gap between the distribution functions is 0.037. The QQ plot
+shows the only visible departure. A handful of the largest observations
+below the maximum are slightly smaller than their fitted quantiles,
+which is the usual scatter of extreme order statistics in a sample of
+300, not misfit.
+
+
+
+The second checks the lognormal fit to the same data.
+
+```{cpp, id=fit-lognormal, file="figures/fit-lognormal.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/distributions.hpp>
+#include <datamunge/stats/distribution_fit_plots.hpp>
+#include <datamunge/stats/maximum_likelihood.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+namespace dr = datamunge::random;
+
+int main() {
+    // 300 waiting times from a Weibull law with shape 1.5 and scale 2.
+    std::mt19937_64 rng(8);
+    std::weibull_distribution<double> weibull(1.5, 2.0);
+    std::vector<double> y(300);
+    for (auto& v : y)
+        v = weibull(rng);
+    const auto wl = [&](const std::vector<double>& t, std::size_t i) {
+        return std::log(dr::weibull_pdf(y[i], t[0], t[1]));
+    };
+    const auto wfit = dm::stats::maximum_likelihood(y.size(), {1.0, 1.0}, wl, {.lower = {0, 0}});
+    // The lognormal maximum likelihood estimates are the mean and (divisor n) SD of the logs.
+    double mu = 0, s2 = 0;
+    for (double v : y)
+        mu += std::log(v) / y.size();
+    for (double v : y)
+        s2 += (std::log(v) - mu) * (std::log(v) - mu) / y.size();
+    const double sigma = std::sqrt(s2);
+    double lognormal_ll = 0;
+    for (double v : y)
+        lognormal_ll += std::log(dr::lognormal_pdf(v, mu, sigma));
+    std::println("Weibull: shape {:.3f} (SE {:.3f}), scale {:.3f} (SE {:.3f}), log-likelihood {:.2f}.",
+                 wfit.estimate[0], wfit.standard_errors[0], wfit.estimate[1], wfit.standard_errors[1],
+                 wfit.log_likelihood);
+    std::println("Lognormal: log-mean {:.3f}, log-SD {:.3f}, log-likelihood {:.2f}.", mu, sigma, lognormal_ll);
+    const double k = wfit.estimate[0], lambda = wfit.estimate[1];
+    const dm::stats::ContinuousLaw fitted_weibull{
+        [=](double x) { return x < 0 ? 0.0 : dr::weibull_pdf(x, k, lambda); },
+        [=](double x) { return x < 0 ? 0.0 : dr::weibull_cdf(x, k, lambda); },
+        [=](double p) { return dr::weibull_quantile(p, k, lambda); }};
+    const dm::stats::ContinuousLaw fitted_lognormal{
+        [=](double x) { return x <= 0 ? 0.0 : dr::lognormal_pdf(x, mu, sigma); },
+        [=](double x) { return x <= 0 ? 0.0 : dr::lognormal_cdf(x, mu, sigma); },
+        [=](double p) { return dr::lognormal_quantile(p, mu, sigma); }};
+    std::filesystem::create_directories("build");
+    dm::stats::plot_distribution_fit(y, fitted_lognormal, "lognormal").save_svg("build/fit-lognormal.svg");
+}
+```
+// result_begin: markdown
+Weibull: shape 1.521 (SE 0.068), scale 2.064 (SE 0.083), log-likelihood -450.41.
+Lognormal: log-mean 0.348, log-SD 0.825, log-likelihood -472.43.
+\image(figures/fit-lognormal.svg)
+// result_end
+\caption(The same panel for the lognormal fit (log-mean 0.348, log-SD 0.825) to the same Weibull data.)
+\alttext(Top left: the blue lognormal density peaks at 0.48 near 0.7, well above the histogram bar of 0.29 there, and decays slowly, staying above the bars beyond 5. Top right: QQ points follow the diagonal up to about 4, then bend sharply below it; at a fitted quantile of 16 the sample maximum is only 8.1. Bottom left: PP points lie above the diagonal through the middle, by up to about 0.07 near 0.45. Bottom right: the fitted CDF rises faster than the empirical one below 2 and more slowly above 3; subtitle Kolmogorov-Smirnov distance 0.084.)
+
+The lognormal law does not fit, and each panel shows a different
+symptom. Its density is too peaked near 0.7 and its upper tail too heavy.
+The QQ plot shows the tail most clearly: the fitted law puts the
+quantile matched to the largest of 300 observations (its 99.8th
+percentile) near 16, twice the observed maximum. The PP
+plot shows the centre. Fitted probabilities run up to 0.07 above the
+empirical ones, so the lognormal puts too much mass below the median. The
+log-likelihood agrees: −472.4 against −450.4 for the Weibull law, a
+difference of 22 for the same number of parameters. With estimated
+parameters, the standard KS p-value would be too large. A parametric
+bootstrap of the distance is the valid test.
+
+
 [Fisher (1922)|https://doi.org/10.1098/rsta.1922.0009] · [White (1982)|https://doi.org/10.2307/1912526] · [Nocedal and Wright (2006)|https://doi.org/10.1007/978-0-387-40065-5] · [R stats4::mle|https://stat.ethz.ch/R-manual/R-devel/library/stats4/html/mle.html]

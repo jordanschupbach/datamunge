@@ -160,4 +160,77 @@ The change-in-mean cost is a sum of squares divided by the noise variance, so th
 
 Changepoints, penalties and segment estimates match R's `changepoint` package with `method = "PELT"` for the normal mean, variance (with estimated or known mean), mean-and-variance, Poisson and exponential costs. The tests cover the MBIC, BIC, AIC, Hannan–Quinn and manual penalties and minimum segment lengths above the default, including an AIC case with 22 changepoints. A separate test checks the pruned recursion against exhaustive optimal partitioning.
 
+> Segments, spread and the penalty path
+
+The penalty decides how many changes PELT reports, so it is worth seeing
+what other penalties would give. `changepoint_penalty_path` runs CROPS over
+penalties from 15 to 2000 and returns every segmentation that is optimal
+somewhere in that range. `plot_changepoints` draws the fit with each segment's
+mean ± 2 sd, the number of changes against the penalty, and the
+unpenalized cost against the number of changes. The series is the one
+above.
+
+```{cpp, id=pelt-path, file="figures/pelt-path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::ChangeCost;
+
+int main() {
+    // The series above: mean change at 200, variance change at 350, both at 500 (seed 31).
+    std::mt19937_64 random(31);
+    std::normal_distribution<double> z;
+    std::vector<double> x;
+    for (const auto [length, mean, sd] : {std::tuple{200, 0.0, 1.0}, {150, 2.0, 1.0}, {150, 2.0, 3.0}, {250, -1.0, .5}})
+        for (int i = 0; i < length; ++i) x.push_back(mean + sd * z(random));
+    const dm::stats::PeltOptions options{.cost = ChangeCost::normal_mean_variance};
+    const auto fit = dm::stats::pelt_changepoints(x, options);
+    const auto path = dm::stats::changepoint_penalty_path(x, options, 15, 2000);
+    std::println("| Changes | Penalty range | Cost | Changepoints |");
+    std::println("| ---: | --- | ---: | --- |");
+    for (const auto& s : path) {
+        std::string where;
+        for (std::size_t i = 0; i < s.changepoints.size() && i < 6; ++i)
+            where += (i ? ", " : "") + std::to_string(s.changepoints[i]);
+        if (s.changepoints.size() > 6) where += ", …";
+        std::println("| {} | {:.1f} – {:.1f} | {:.1f} | {} |", s.changes, s.penalty_low,
+                     s.penalty_high, s.cost, where);
+    }
+    std::println("\nMBIC penalty used by the fit: {:.1f}.", fit.penalty);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_changepoints(x, fit, path, true).save_svg("build/pelt-path.svg");
+}
+```
+// result_begin: markdown
+| Changes | Penalty range | Cost | Changepoints |
+| ---: | --- | ---: | --- |
+| 8 | 15.0 – 15.3 | 2007.8 | 14, 17, 198, 350, 356, 446, … |
+| 6 | 15.3 – 16.7 | 2038.3 | 198, 350, 356, 446, 448, 499 |
+| 5 | 16.7 – 18.4 | 2055.0 | 198, 350, 446, 448, 499 |
+| 3 | 18.4 – 140.8 | 2091.8 | 198, 350, 499 |
+| 2 | 140.8 – 257.2 | 2232.6 | 198, 499 |
+| 1 | 257.2 – 683.3 | 2489.8 | 499 |
+| 0 | 683.3 – 2000.0 | 3173.1 |  |
+
+MBIC penalty used by the fit: 26.5.
+\image(figures/pelt-path.svg)
+// result_end
+\caption(PELT with the normal mean-and-variance cost and MBIC penalty on the simulated series: segments with mean ± 2 sd, the CROPS path of optimal changepoint counts for penalties from 15 to 2000, and the unpenalized cost against the number of changes.)
+\alttext(Top: the series with vertical lines at 198, 350 and 499, a red step through the segment means −0.14, 1.92, 1.86 and −1.02, and shaded bands that are wide (about −4 to 8) for the third segment and narrow for the last. Middle: horizontal steps showing 8, 6, 5, 3, 2, 1 and 0 changes as the penalty rises; 3 changes hold from 18.4 to 140.8, and a red line marks the MBIC penalty 26.5. Bottom: cost falling steeply from 3173 at 0 changes to 2092 at 3 (red), then only slowly to 2008 at 8.)
+
+Three changes are optimal over almost a decade of penalties, 18.4 to 141.
+That stability is the strongest sign that the answer does not hinge on the
+penalty rule; MBIC (26.5) lies well inside the range. The cost curve has a
+clear elbow at three changes. The first three reduce the cost by 1081, and
+the next five together by only 84. Those extra changes (at 14 and 17, at 356,
+and at 446 and 448) cut out short runs of a few unusual values, the usual way
+the variance cost overfits. The shaded bands show what
+the third change detects: the mean stays near 1.9 at 350 while the spread
+triples.
+
+
 [Killick, Fearnhead and Eckley (2012)|https://doi.org/10.1080/01621459.2012.737745] · [Zhang and Siegmund (2007)|https://doi.org/10.1111/j.1541-0420.2006.00662.x]

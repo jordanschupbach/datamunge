@@ -39,6 +39,23 @@ struct ExponentialSmoothingOptions {
 ///        decomposition of the first one or two seasonal cycles and then held fixed; only
 ///        the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
 ///        one-step-ahead sum of squared errors with DifferentialEvolution.
+/// @brief Smoothed states of an exponential smoothing fit after each observation.
+///
+/// Entry t holds the state after observation t has been used: the level \f$\ell_t\f$, the trend
+/// \f$b_t\f$ (0 without a trend) and the seasonal term \f$s_t\f$ updated at t, for the season of
+/// observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+/// the warm-up prefix that sets the initial states are NaN.
+/// @par Example
+/// @code
+/// const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+/// std::println("{:.4f}", fit.components().level.back()); // 5.0312
+/// @endcode
+struct ExponentialSmoothingComponents {
+    std::vector<double> level;  ///< \f$\ell_t\f$.
+    std::vector<double> trend;  ///< \f$b_t\f$.
+    std::vector<double> season; ///< \f$s_t\f$.
+};
+
 class ExponentialSmoothing {
  public:
     ExponentialSmoothing(const std::vector<double>& y, ExponentialSmoothingOptions options = {});
@@ -66,6 +83,38 @@ class ExponentialSmoothing {
     /// @brief Point forecasts for the next @p horizon periods.
     [[nodiscard]] std::vector<double> forecast(std::size_t horizon) const;
 
+    /// @brief Smoothed level, trend and seasonal states after each observation.
+    /// @return The states, aligned to the input series.
+    /// @par Example
+    /// @code
+    /// const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+    /// std::println("{}", fit.components().level.size()); // 6
+    /// @endcode
+    [[nodiscard]] const ExponentialSmoothingComponents& components() const { return components_; }
+
+    /// @brief Standard errors of the point forecasts for an additive model.
+    ///
+    /// Written in innovations state-space form, an additive model (no multiplicative season)
+    /// has h-step forecast variance \f$\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}\f$ with
+    /// \f$c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}\f$, where \f$\beta^*=\alpha\beta\f$ and
+    /// \f$\gamma^*=\gamma(1-\alpha)\f$ convert this class's error-correction parameters,
+    /// \f$\phi_j=\sum_{i=1}^j\phi^i\f$ (j without damping, 0 without a trend), and \f$d_j\f$ is 1
+    /// when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+    /// @param horizon Number of steps.
+    /// @return One standard error per step.
+    /// @throws std::invalid_argument For multiplicative seasonality, which has no closed form.
+    /// @par Example
+    /// @code
+    /// const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+    /// const auto se = fit.forecast_standard_errors(2);
+    /// std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+    /// @endcode
+    /// @par References
+    /// - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+    ///   Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+    ///   doi:10.1007/978-3-540-71918-2
+    [[nodiscard]] std::vector<double> forecast_standard_errors(std::size_t horizon) const;
+
  private:
     void fit(const std::vector<double>& y);
 
@@ -91,6 +140,7 @@ class ExponentialSmoothing {
     double final_level_{0.0};
     double final_trend_{0.0};
     std::vector<double> final_season_; // length seasonal_period
+    ExponentialSmoothingComponents components_; // states after each observation
 };
 
 } // namespace datamunge::stats

@@ -62,5 +62,54 @@ int main() {
 \caption(Final weights for the two fits on the same observations.)
 \alttext(Huber weights are one over most of the predictor range. The two weight curves fall toward zero on the right. Huber gives the rightmost observation a small weight, and Tukey gives it zero.)
 
+
+> Which observations the fit distrusts
+
+`stats::robust_diagnostics()` puts the robust residuals on the scale of the fit and
+measures each predictor row by its robust Mahalanobis distance from the minimum
+covariance determinant estimate. Residuals beyond ±2.5 mark vertical outliers.
+Distances beyond \(\sqrt{\chi^2_{1,0.975}}\) mark leverage points. A point can be
+both, which is the most harmful kind.
+
+The last observation, at x = 11, is a vertical outlier rather than a leverage
+point. Its predictor value is within 2.24 robust distances of the others. Its
+response is about 35 robust scales above the line.
+
+```{cpp, id=robust-diagnostics, file="figures/robust_regression_diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const std::vector<double> x{0, 1, 2, 3, 4, 5, 6, 7, 8, 11};
+    const std::vector<double> y{2.1, 3.3, 5.5, 6.2, 8.4, 9.3, 11.5, 12.4, 13.6, 38};
+    linalg::DenseMatrix<double> design(x.size(), 2, 1), predictors(x.size(), 1);
+    for (std::size_t i = 0; i < x.size(); ++i) design(i, 1) = predictors(i, 0) = x[i];
+    const auto huber = stats::robust_regression(design, y);
+    const auto d = stats::robust_diagnostics(huber, predictors);
+    std::println("| Row | x | Weight | Standardized residual | Robust distance |");
+    std::println("| ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < x.size(); ++i)
+        if (d.weights[i] < 1 || d.robust_distances[i] > d.distance_cutoff)
+            std::println("| {} | {} | {:.3f} | {:.2f} | {:.2f} |", i + 1, x[i], d.weights[i],
+                         d.standardized_residuals[i], d.robust_distances[i]);
+    std::println("\nDistance cut-off {:.2f}; residual cut-off ±{}.", d.distance_cutoff, d.residual_cutoff);
+    std::filesystem::create_directories("build");
+    stats::plot_robust_diagnostics(d).size(1100, 430).fit_panels().save_svg("build/robust_regression_diagnostics.svg");
+}
+```
+// result_begin: markdown
+| Row | x | Weight | Standardized residual | Robust distance |
+| ---: | ---: | ---: | ---: | ---: |
+| 9 | 8 | 0.964 | -1.39 | 0.94 |
+| 10 | 11 | 0.039 | 34.76 | 1.80 |
+
+Distance cut-off 2.24; residual cut-off ±2.5.
+\image(figures/robust_regression_diagnostics.svg)
+// result_end
+\caption(Left: Huber robustness weights by observation, labelling those below one half. Right: standardized robust residuals against robust distances of the predictor, with the residual and distance cut-offs.)
+\alttext(Left: nine weights at or near one and the tenth close to zero, labelled 10. Right: nine grey points near zero residual at small distances, and observation 10 in red far above the residual cut-off but inside the distance cut-off.)
+
 [Huber (1973)|https://doi.org/10.1214/aos/1176342503] ·
 [Beaton and Tukey (1974)|https://doi.org/10.1080/00401706.1974.10489171]

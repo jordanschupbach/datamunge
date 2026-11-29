@@ -129,10 +129,26 @@ class KNNRegressor {
 
     /// @brief Leave-one-out predictions against the observed responses.
     /// @return The plot.
+    /// @see stats::plot_predicted_vs_actual() (the shared implementation)
     [[nodiscard]] graphics::RPlot plot_predicted_vs_actual() const;
     /// @brief Leave-one-out residuals against the leave-one-out predictions.
     /// @return The plot.
+    /// @see stats::plot_residuals_vs_fitted() (the shared implementation)
     [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+    /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+    /// @return Residuals against fitted values.
+    /// @par Example
+    /// See plot_residuals_vs_fitted().
+    /// @see plot_residuals_vs_fitted()
+    [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+    /// @brief The standard diagnostic panel: residuals against fitted values and predicted against actual.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+    /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
 
  private:
     /// @brief Builds the design, the scaling and the leave-one-out predictions.

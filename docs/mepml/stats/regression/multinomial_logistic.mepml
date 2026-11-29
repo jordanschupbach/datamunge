@@ -77,4 +77,60 @@ The joint covariance includes off-diagonal blocks for coefficients from
 different classes. Those terms matter when forming contrasts, such as the
 difference between the x slopes for classes C and B.
 
+> Draw stacked probabilities and decision regions
+
+Two views show what a multinomial fit says about individual cases. Stacking the
+class probabilities against one predictor shows how the total of one is shared
+out as the predictor rises. Shading the plane of two predictors by the most
+probable class shows the decision regions. Their boundaries are straight lines
+because each pair of classes differs by a linear log odds. The example
+simulates 300 cases in three overlapping groups.
+
+```{cpp, id=multinomial-regions, file="figures/multinomial_logistic_regions.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <filesystem>
+#include <print>
+#include <random>
+int main() {
+    using namespace datamunge;
+    const std::size_t n = 300;
+    const double centre[3][2]{{-1, -.5}, {.6, 1.2}, {1.4, -.8}};
+    std::mt19937_64 rng(5);
+    std::normal_distribution<double> noise(0, .8);
+    linalg::DenseMatrix<double> design(n, 3, 1);
+    std::vector<std::int64_t> label(n);
+    std::vector<std::size_t> index(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        index[i] = i % 3;
+        label[i] = static_cast<std::int64_t>(index[i]);
+        design(i, 1) = centre[index[i]][0] + noise(rng);
+        design(i, 2) = centre[index[i]][1] + noise(rng);
+    }
+    const auto fit = stats::multinomial_logistic(design, label);
+    const std::vector<std::string> classes{"A", "B", "C"};
+    const auto sweep = stats::sweep_design(design, 1, 101);
+    auto stacked = stats::plot_class_probabilities(sweep.values, fit.predict(sweep.design), classes, true, "x");
+    stacked.subtitle("z held at its mean");
+    auto regions = stats::plot_multinomial_regions(fit, design, index, 1, 2, classes, {"x", "z"});
+    std::filesystem::create_directories("build");
+    graphics::RLayout::create(1, 2).add(stacked).add(regions)
+        .size(1200, 520).fit_panels().save_svg("build/multinomial_logistic_regions.svg");
+    std::size_t correct = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const auto p = fit.predict(linalg::DenseMatrix<double>(1, 3, {1, design(i, 1), design(i, 2)}));
+        std::size_t best = 0;
+        for (std::size_t c = 1; c < 3; ++c) if (p(0, c) > p(0, best)) best = c;
+        correct += best == index[i];
+    }
+    std::println("The most probable class is the true class for {} of {} training cases.", correct, n);
+}
+```
+// result_begin: markdown
+The most probable class is the true class for 258 of 300 training cases.
+\image(figures/multinomial_logistic_regions.svg)
+// result_end
+
+\caption(Left: fitted class probabilities stacked against x with z at its mean. Right: decision regions over x and z, with each case coloured by its true class.)
+\alttext(Left: class A fills most of the probability at low x and class C at high x, with class B taking a share in the middle. Right: the plane is split into three regions by straight boundaries meeting near the centre; most points lie in the region of their own colour, with mixing near the boundaries.)
+
 [R multinomial regression reference|https://stat.ethz.ch/R-manual/R-devel/library/nnet/html/multinom.html]

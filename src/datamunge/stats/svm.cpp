@@ -2,6 +2,9 @@
 /// @brief Formula SVM fitting with simplified SMO, pairwise decisions and optimality diagnostics.
 
 #include <datamunge/stats/svm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
 
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/random/random.hpp>
@@ -150,6 +153,18 @@ SMOResult train_binary_smo(const linalg::DenseMatrix<double>& K, const std::vect
 
 SVM::SVM(const dstruct::DataFrame& data, const std::string& formula, SVMOptions options) : formula_(formula) {
     fit(data, std::move(options));
+}
+
+linalg::DenseMatrix<double> SVM::kernel_matrix() const {
+    const std::size_t n = training_labels_.size();
+    linalg::DenseMatrix<double> K(n, n, 0.0);
+    for (std::size_t a = 0; a < n; ++a)
+        for (std::size_t b = a; b < n; ++b) {
+            const double value = kernel(scaled_training_X_.row(a), scaled_training_X_.row(b));
+            K(a, b) = value;
+            K(b, a) = value;
+        }
+    return K;
 }
 
 double SVM::kernel(const std::vector<double>& a, const std::vector<double>& b) const {
@@ -528,7 +543,7 @@ graphics::RPlot SVM::plot_decision_regions(const std::string& x_feature, const s
     const auto box = limits.value_or(std::array<double,4>{*xmin-xp,*xmax+xp,*ymin-yp,*ymax+yp});
     for (double v : box) if (!std::isfinite(v))
         throw std::invalid_argument("SVM::plot_decision_regions: finite limits required");
-    const std::vector<graphics::RGB> colors{{37,99,235},{220,38,38},{22,163,74},{147,51,234}};
+    const auto& colors = graphics::class_palette();
     std::vector<graphics::RGB> fills;
     for (std::size_t c = 0; c < classes_.size(); ++c) fills.push_back(graphics::tint(colors[c%colors.size()],0.85));
     auto plot = graphics::RPlot::create();
@@ -552,3 +567,13 @@ graphics::RPlot SVM::plot_decision_regions(const std::string& x_feature, const s
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout SVM::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion});
+}
+
+}  // namespace datamunge::stats

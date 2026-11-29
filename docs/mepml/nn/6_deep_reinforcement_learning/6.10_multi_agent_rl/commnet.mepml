@@ -68,6 +68,7 @@ int main() {
   const auto [muted_output,muted,muted_reward]=evaluate(inputs,correct,0);
   std::print("\nFinal expected reward with messages muted: {:.6f}.\n",muted_reward.item());
   std::filesystem::create_directories("build");
+  params.save("build/commnet.params");
   n::save_npz("build/commnet_policy.npz",{{"bits",bits},{"history",n::from_vector(history)},
       {"active",active},{"active_reward",reward},{"muted",muted},{"muted_reward",muted_reward},
       {"hidden0",output[1]},{"message0",output[2]},{"hidden1",output[3]},{"message1",output[4]}});
@@ -89,3 +90,78 @@ int main() {
 Final expected reward with messages muted: 0.249950.
 \image(figures/commnet.svg)
 // result_end
+
+>> Who listens to whom
+
+The muted evaluation shows that communication matters, but not between
+which agents. This block measures it. Flipping one agent's private bit
+in each of the eight patterns changes every agent's probability of
+choosing action 1. The mean absolute change, sender by receiver, is an
+influence matrix, and `plot_agent_influence` draws it. With messages
+muted, a bit can only affect its own agent, so every off-diagonal entry
+must be exactly zero.
+
+```{cpp, id=commnet_influence, file="figures/commnet_influence.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  // The eight bit patterns as one-hot private observations [8, 3, 2], as above.
+  std::vector<int> patterns;
+  for (int row = 0; row < 8; ++row)
+    for (int agent = 0; agent < 3; ++agent) patterns.push_back((row >> agent) & 1);
+  n::ParameterStore params(2546);
+  (void)dm::rl::commnet_policy(params, n::one_hot(n::from_vector(patterns, {8, 3}), 2), n::ones({16}), 2);
+  params.load("build/commnet.params");
+  const n::NoGradGuard guard;
+  // P(action 1) of every agent for a set of patterns, with the channel at `gain`.
+  const auto p1 = [&](const std::vector<int>& bits, float gain) {
+    const auto out = dm::rl::commnet_policy(params, n::one_hot(n::from_vector(bits, {8, 3}), 2), gain * n::ones({16}), 2);
+    return n::softmax(out[0], -1).to_vector<double>();  // [8, 3, 2]
+  };
+  // Influence of agent i on agent j: mean over the 8 patterns of |Δ P_j(action 1)| when only i's bit flips.
+  const std::vector<std::string> names{"agent 0", "agent 1", "agent 2"};
+  for (const float gain : {1.f, 0.f}) {
+    const auto base = p1(patterns, gain);
+    std::vector<std::vector<double>> influence(3, std::vector<double>(3, 0));
+    for (int i = 0; i < 3; ++i) {
+      auto flipped = patterns;
+      for (int row = 0; row < 8; ++row) flipped[row * 3 + i] ^= 1;
+      const auto moved = p1(flipped, gain);
+      for (int j = 0; j < 3; ++j)
+        for (int row = 0; row < 8; ++row) influence[i][j] += std::abs(moved[(row * 3 + j) * 2 + 1] - base[(row * 3 + j) * 2 + 1]) / 8;
+    }
+    std::println("Messages {}: influence rows (sender) {}.", gain > 0 ? "active" : "muted",
+                 [&] { std::vector<std::string> r; for (auto& row : influence) r.push_back(std::format("{::.3f}", row)); return r; }());
+    if (gain > 0) {
+      std::filesystem::create_directories("build");
+      auto plot = dm::rl::plot_agent_influence(influence, names, "mean |Δ P(action 1)|", "CommNet: effect of flipping one agent's bit on each agent's action");
+      std::println("{}.", plot.subtitle_text());
+      plot.size(760, 560).save("build/commnet_influence.svg");
+    }
+  }
+}
+```
+// result_begin: markdown
+Messages active: influence rows (sender) ["[0.510, 0.485, 0.485]", "[0.485, 0.510, 0.485]", "[0.485, 0.485, 0.510]"].
+mean between agents 0.485, mean self 0.51.
+Messages muted: influence rows (sender) ["[0.982, 0.000, 0.000]", "[0.000, 0.982, 0.000]", "[0.000, 0.000, 0.982]"].
+\image(figures/commnet_influence.svg)
+// result_end
+\caption(Influence of each agent's private bit on each agent's action in the trained CommNet with messages active: the mean, over the eight bit patterns, of the absolute change in a receiving agent's probability of action 1 when only the sending agent's bit is flipped. The diagonal is outlined.)
+\alttext(A 3 by 3 heatmap, almost uniformly yellow. The three diagonal cells read 0.51 and the six off-diagonal cells 0.485.)
+
+Every agent responds almost equally to every bit, its own included:
+0.51 on the diagonal and 0.485 between agents. That is what the task
+asks for. The action should be the majority bit, and flipping any one
+bit changes the majority in exactly four of the eight patterns, those
+where the other two bits disagree. An ideal majority policy therefore
+has influence 0.5 everywhere, and the learned policy is within 0.015 of
+it. With messages muted the matrix changes completely. The six
+off-diagonal entries are exactly 0.000, as they must be, and each
+agent's own bit moves its action by 0.982. Without the channel each
+agent simply copies its own bit, which is right only when all three
+bits agree. That is why muted reward falls to 0.250.
+
+

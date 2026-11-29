@@ -79,6 +79,7 @@ struct StructuredSVMObjective {
   double value{};       ///< Actual regularizer plus mean hinge.
   std::size_t
       correct{}; ///< Actual highest-score training predictions matching labels; lowest-index ties.
+  std::size_t violations{}; ///< Actual training rows with a positive multiclass hinge (a margin violation); the rows a subgradient step can act on.
 };
 /// @brief Own the StructuredSVMEpoch contract for one independent native call.
 /// Field descriptions specify actual producer values or policy units. Defaults are in-class initializers. Containers own their values; no borrowed storage or shared mutable state. Creating the record alone performs no algorithm execution.

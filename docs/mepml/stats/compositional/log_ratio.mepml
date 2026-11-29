@@ -395,6 +395,142 @@ The simulations show which choices are defensible. For rounded zeros, the analys
 
 Count zeros are harder, because counting noise is part of the observed variation, whatever is done about the zeros. With 30 counts per composition, every method roughly doubles the latent total variance. The more aggressive priors (SQ and BL) do so most, and a pseudo-count of 1 appears accurate only because it shrinks every ratio toward 1, at the cost of the worst center (RMSE 0.57). With 100 counts, zeros are rarer and the methods converge, while the inflation from counting noise remains. For sparse counts, a multinomial-logistic or Dirichlet-multinomial model of the counts themselves is often better than replacing zeros and treating the result as observed compositions.
 
+>> Seeing the budgets
+
+Three standard compositional figures summarise the same household data. A
+ternary diagram shows a three-part subcomposition directly. The clr biplot
+shows all four parts at once. The balance dendrogram shows the partition
+used for the tests above.
+
+```{cpp, id=lr-ternary, file="figures/log_ratio_ternary.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/compositional_plots.hpp>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    std::ifstream in("data/household.txt");
+    std::vector<std::vector<double>> rows;
+    std::vector<std::string> sex;
+    for (std::string line; std::getline(in, line);) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream s(line);
+        rows.emplace_back(4);
+        double code;
+        s >> rows.back()[0] >> rows.back()[1] >> rows.back()[2] >> rows.back()[3] >> code;
+        sex.push_back(code > 0 ? "Men" : "Women");
+    }
+    Matrix x(rows.size(), 4);
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = rows[i][j];
+    Matrix sub(x.rows(), 3);  // Food, Other, Services: Housing dropped
+    for (std::size_t i = 0; i < x.rows(); ++i)
+        for (std::size_t j = 0; j < 3; ++j) sub(i, j) = x(i, j + 1);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_ternary(sub, {"Food", "Other", "Services"}, sex).save_svg("build/log_ratio_ternary.svg");
+}
+```
+// result_begin: markdown
+\image(figures/log_ratio_ternary.svg)
+// result_end
+\caption(The Food–Other–Services subcomposition of each household, by sex. Large markers are the compositional centres; heavy curves are 95% confidence regions for each centre and light curves 95% prediction regions for a new household, both from a bivariate normal model in ilr coordinates.)
+\alttext(A triangle with Food at the bottom left, Other at the bottom right and Services at the top. Men's points (blue) spread along the lower half from near the Food corner towards the middle, with a centre at roughly half Food. Women's points (red) lie further right, towards Other, with a centre at roughly a quarter Food. The two small heavy regions do not overlap; the light prediction regions are long curved bands that overlap widely.)
+
+Because the regions are ellipses in log-ratio coordinates, they bend in the
+triangle and never cross its edges. The centres are clearly separated, but the
+prediction regions overlap: knowing a household's Food–Other–Services split
+says something, but not much, about whether it belongs to a man or a woman.
+These are the same log-ratios as in the four-part analysis, since dropping
+Housing does not change them.
+
+```{cpp, id=lr-clr-biplot, file="figures/log_ratio_clr_biplot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/compositional_plots.hpp>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    std::ifstream in("data/household.txt");
+    std::vector<std::vector<double>> rows;
+    std::vector<std::string> sex;
+    for (std::string line; std::getline(in, line);) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream s(line);
+        rows.emplace_back(4);
+        double code;
+        s >> rows.back()[0] >> rows.back()[1] >> rows.back()[2] >> rows.back()[3] >> code;
+        sex.push_back(code > 0 ? "Men" : "Women");
+    }
+    Matrix x(rows.size(), 4);
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = rows[i][j];
+    std::filesystem::create_directories("build");
+    dm::stats::plot_clr_biplot(x, {"Housing", "Food", "Other", "Services"}, sex)
+        .save_svg("build/log_ratio_clr_biplot.svg");
+}
+```
+// result_begin: markdown
+\image(figures/log_ratio_clr_biplot.svg)
+// result_end
+\caption(Covariance biplot of the centred log-ratio coordinates of all four parts. Points are households by sex; rays are parts, stretched by the stated factor. The distance between two ray tips approximates the standard deviation of the log-ratio of those parts.)
+\alttext(Points: men (blue) mostly in the upper left, women (red) mostly in the lower right. Rays from the origin: Food points left, Other right, Housing down and Services is very short. The first axis holds 83.2% of the log-ratio variance and the second 16.2%.)
+
+The long Food and Other rays point in opposite directions, so the tip-to-tip
+link between them is the longest: log(Food/Other) is the most variable
+log-ratio (variance 3.44 in the table above). The first axis, which is mostly
+this contrast, separates the sexes: men spend relatively more on food. The
+short Services ray means Services is close to proportional to the geometric
+mean of all four parts, so it plays almost no part in the variation.
+
+```{cpp, id=lr-dendrogram, file="figures/log_ratio_dendrogram.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/compositional_plots.hpp>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    std::ifstream in("data/household.txt");
+    std::vector<std::vector<double>> rows;
+    std::vector<std::string> sex;
+    for (std::string line; std::getline(in, line);) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream s(line);
+        rows.emplace_back(4);
+        double code;
+        s >> rows.back()[0] >> rows.back()[1] >> rows.back()[2] >> rows.back()[3] >> code;
+        sex.push_back(code > 0 ? "Men" : "Women");
+    }
+    Matrix x(rows.size(), 4);
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = rows[i][j];
+    const Matrix partition(4, 3, {1, 1, 0, -1, 0, 1, -1, 0, -1, 1, -1, 0});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_balance_dendrogram(x, partition, {"Housing", "Food", "Other", "Services"}, sex)
+        .save_svg("build/log_ratio_dendrogram.svg");
+}
+```
+// result_begin: markdown
+\image(figures/log_ratio_dendrogram.svg)
+// result_end
+\caption(Balance dendrogram of the partition used in the tests above. Thick bars are the balance variances; on each node's horizontal line, zero is at the centre and positive values lie towards the numerator on the right. Grey bars span the quartiles, ticks mark medians and dots mark the means for men and women.)
+\alttext(A tree with leaves Other, Food, Services and Housing. The Food-versus-Other node has a tall bar of about 1.7, with the women's mean to the left (towards Other) and the men's to the right (towards Food). The root node, Housing and Services against Food and Other, and the Housing-versus-Services node have short bars of about 0.2; on both, the women's mean lies further right than the men's.)
+
+The total variance, 2.108, is the sum of the three bars. Most of it, about
+1.7, is in the Food-versus-Other balance, matching the long link in the
+biplot. Here the sexes differ in opposite directions: men's mean is towards
+Food and women's towards Other. The other two balances vary less, but the
+sexes differ consistently on them, which is why their Welch tests are the
+most significant.
+
 >> Practical guidance
 
 - Analyse compositions through log-ratios. Use clr for symmetric summaries and biplots, ilr balances from a sequential binary partition for models and tests, and alr only when a natural reference part exists. Do not interpret alr distances.

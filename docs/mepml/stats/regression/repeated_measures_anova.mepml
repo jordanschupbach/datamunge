@@ -11,7 +11,7 @@ to have the same variance across participants. The spread of the later
 scores suggests that this assumption may be doubtful.
 
 ```{cpp, id=repeated-anova, file="figures/repeated_anova_scores.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
-#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
 #include <datamunge/stats/repeated_measures_anova.hpp>
 #include <cmath>
 #include <filesystem>
@@ -21,8 +21,6 @@ int main() {
     using namespace datamunge;
     linalg::DenseMatrix<double> scores(18,4);
     const std::vector<double> session{1,2,3,4};
-    std::vector<double> mean(session.size());
-    auto plot = graphics::RPlot::create();
     for (std::size_t row = 0; row < scores.rows(); ++row) {
         const double id = row + 1;
         const auto pace = std::sin(id*.22), baseline = std::sin(id*.41);
@@ -32,11 +30,8 @@ int main() {
             6 + .8*pace + .31*std::cos(3*id) + .33*baseline,
             6 + .7*pace + 1.3*std::cos(.9*id) + .6*group + .41*baseline,
             7 + .6*pace + 2.1*std::cos(.73*id) + .8*group + .25*baseline};
-        for (std::size_t j = 0; j < session.size(); ++j) {
+        for (std::size_t j = 0; j < session.size(); ++j)
             scores(row,j) = values[j];
-            mean[j] += values[j] / scores.rows();
-        }
-        plot.line(session, values, "", graphics::RGBA{120,135,153,80}, 1.1);
     }
     const auto test = stats::repeated_measures_anova(scores);
     std::println("| Reference distribution | F | Epsilon | Numerator df | Denominator df | p-value |");
@@ -50,9 +45,8 @@ int main() {
     show("Huynh–Feldt", test.huynh_feldt.value());
 
     std::filesystem::create_directories("build");
-    plot.line(session, mean, "", graphics::RGBA{16,80,146}, 3)
-        .title("Task scores across four sessions").x_label("Session").y_label("Task score")
-        .x_ticks(session, {"1","2","3","4"}).size(720,420).save_svg("build/repeated_anova_scores.svg");
+    stats::plot_repeated_measures(scores, {"session 1","session 2","session 3","session 4"})
+        .save_svg("build/repeated_anova_scores.svg");
 }
 ```
 // result_begin: markdown
@@ -63,8 +57,13 @@ int main() {
 | Huynh–Feldt | 11.232 | 0.588 | 1.76 | 29.97 | 0.000368 |
 \image(figures/repeated_anova_scores.svg)
 // result_end
-\caption(Thin lines show individual participants. The thick blue line shows the session mean.)
-\alttext(Eighteen score trajectories cross over four sessions. Scores range from about 4 to 7 in session 1 and from about 5 to 10 in session 4. The mean rises from about 5.4 to 7.4.)
+\caption(Left, each participant's scores across the four sessions (grey) and the session means (black). Right, the session means with 95% Cousineau–Morey within-subject intervals, which remove the differences between participants' overall levels.)
+\alttext(Left: eighteen grey trajectories over sessions 1 to 4, from about 4 to 6.2 in session 1 and fanning out to between 4.9 and 9.7 in session 4; the black mean line rises from 5.3 to 6.3, dips slightly to 6.2 and rises to 7.3. Right: the four means with vertical intervals about ±0.35 to ±0.45 in sessions 1 to 3 and ±0.8 in session 4. The subtitle reads GG epsilon 0.54, p = 0.00057.)
+
+The within-subject intervals are much narrower than the spread of the
+grey lines, because each participant's own level is removed. The widening at
+session 4, where the trajectories fan out, is the unequal variance that makes
+the sphericity estimate small.
 
 Both corrections multiply the numerator and denominator degrees of
 freedom by an estimate of epsilon from the residual contrasts. The F

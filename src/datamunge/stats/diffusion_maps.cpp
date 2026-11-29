@@ -1,6 +1,7 @@
 /// @file diffusion_maps.cpp
 /// @brief Shared dense Gaussian fit and optional actual-matrix capture.
 #include <datamunge/stats/diffusion_maps.hpp>
+#include <datamunge/plot/palette.hpp>
 
 #include <datamunge/linalg/eigen.hpp>
 
@@ -18,9 +19,7 @@ namespace datamunge::stats {
 namespace {
 
 /// @brief Fixed six-colour palette for grouped plots.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Copies, sorts and deduplicates group labels.
 /// @param labels Borrowed groups.
@@ -268,7 +267,7 @@ graphics::RPlot DiffusionMaps::plot_embedding(const std::vector<std::string>& gr
             xs.push_back(embedding_(i, dimension_x));
             ys.push_back(embedding_(i, dimension_y));
         }
-        plot.points(xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, groups[g], graphics::class_color(g)).marker(graphics::class_marker(g));
     }
     plot.title("Diffusion Maps")
         .x_label("Dim" + std::to_string(dimension_x + 1))

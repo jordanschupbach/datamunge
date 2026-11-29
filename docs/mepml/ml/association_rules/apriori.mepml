@@ -403,6 +403,157 @@ Lift above 1 on its own is a weak filter. All 227 rules in the scatter have lift
 at least 1.12, yet many are near-duplicates. Improvement asks the sharper
 question: does this rule tell us anything its shorter versions do not?
 
+>> Seeing many rules at once
+
+A table of rules does not scale, and the scatter above needed hand-built
+colours. `plot_rule_scatter` draws any rule list by support and confidence,
+coloured by lift with a colour bar, and numbers the highest-lift rules.
+`plot_rule_matrix` groups rules in the manner of the R package arulesViz.
+It has one row per consequent and one column per item that appears in
+antecedents. Each cell shows the largest lift among the rules that link the
+two, and its text gives how many rules do.
+
+```{cpp, id=apriori_rule_views, file="figures/apriori_rule_views.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/algorithms/association_rule_plots.hpp>
+
+namespace alg = dm::algorithms;
+
+int main() {
+    std::filesystem::create_directories("build");
+    // The passengers, items and rules from above.
+    const auto passengers =
+        dm::datasets::titanic() | dm::mutate("Survived", [](const auto &r) {
+        return std::string(r.get_double("Survived") > 0 ? "yes" : "no");
+    }) | dm::mutate("Age", [](const auto &r) {
+        return std::string(r.is_null("Age") ? "unknown" : r.get_double("Age") < 18 ? "child" : "adult");
+    }) | dm::mutate("Family", [](const auto &r) {
+        return std::string(r.get_double("SibSp") + r.get_double("Parch") > 0 ? "with" : "alone");
+    });
+    const auto enc = alg::encode_transactions(passengers, {"Pclass", "Sex", "Age", "Family", "Embarked", "Survived"});
+    const std::size_t N = enc.transactions.size();
+    const auto frequent = alg::apriori_frequent_itemsets(enc.transactions, 45);
+    const auto all_rules = alg::association_rules(frequent, N, 0.8);
+    std::vector<alg::AssociationRule> survival;
+    for (const auto &r : all_rules)
+        if (r.consequent.size() == 1 && enc.labels[r.consequent[0]].starts_with("Survived")) survival.push_back(r);
+
+    auto scatter = alg::plot_rule_scatter(all_rules, N, enc.labels, 5);
+    auto matrix = alg::plot_rule_matrix(survival, enc.labels, 12);
+    std::println("Scatter: {}.\n\nMatrix: {}.\n", scatter.subtitle_text(), matrix.subtitle_text());
+    auto order = all_rules;
+    std::ranges::stable_sort(order, [](const auto &a, const auto &b) { return a.lift > b.lift; });
+    std::println("| number | rule | support | confidence | lift |\n| ---: | :--- | ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < 5; ++i)
+        std::println("| {} | {} => {} | {} | {:.3f} | {:.2f} |", i + 1, alg::itemset_label(order[i].antecedent, enc.labels),
+                     alg::itemset_label(order[i].consequent, enc.labels), order[i].support, order[i].confidence, order[i].lift);
+    dm::graphics::RLayout::create(2, 1).add(scatter).add(matrix).size(1100, 1150).fit_panels().save_svg("build/apriori_rule_views.svg");
+}
+```
+// result_begin: markdown
+Scatter: 227 rules; lift 1.121 to 3.61; highest: {Age=adult, Survived=yes, Pclass=2} => {Embarked=S, Sex=female} (3.61).
+
+Matrix: 53 rules: 2 consequents × 11 antecedent items (of 11); colour = max lift, text = rules.
+
+| number | rule | support | confidence | lift |
+| ---: | :--- | ---: | ---: | ---: |
+| 1 | {Age=adult, Survived=yes, Pclass=2} => {Embarked=S, Sex=female} | 51 | 0.823 | 3.61 |
+| 2 | {Age=adult, Embarked=C, Survived=yes} => {Pclass=1} | 50 | 0.820 | 3.38 |
+| 3 | {Age=adult, Sex=female, Pclass=2} => {Embarked=S, Survived=yes} | 51 | 0.823 | 3.38 |
+| 4 | {Sex=female, Pclass=2} => {Embarked=S, Survived=yes} | 61 | 0.803 | 3.30 |
+| 5 | {Age=adult, Survived=yes, Pclass=2} => {Sex=female} | 56 | 0.903 | 2.56 |
+\image(figures/apriori_rule_views.svg)
+// result_end
+\caption(Top: all 227 rules at confidence 0.8 or more by support and confidence, coloured by lift, with the five highest-lift rules numbered. Bottom: the 53 survival rules grouped by consequent (rows) and antecedent item (columns). Colour is the largest lift in the cell, the number is how many rules there are, and grey cells have no rules.)
+\alttext(Top: a scatter of purple points between confidence 0.8 and 0.98, crowded at support below 0.13 and spreading thinly out to 0.53. The few green and yellow high-lift points lie at support near 0.06. Bottom: a two-row heat map. The Survived=no row is dark purple (lift about 1.5) with counts 35 for Sex=male and 24 for Embarked=S. The Survived=yes row is yellow (lift about 2.5) in the columns Sex=female (10 rules), Pclass=1 (5), Pclass=2 (4), Age=adult (4), Embarked=S (3), Family=with (2) and Embarked=C (1).)
+
+The scatter's highest-lift rules are not survival rules. Rule 1,
+\(\{\)adult, survived, second class\(\}\Rightarrow\{\)embarked at
+Southampton, female\(\}\) with lift 3.61, has a two-item consequent that
+is itself uncommon, which inflates lift. All five numbered rules have
+support between 50 and 61 passengers (5.6–6.8%), at the left edge of
+the plot. Here, high lift goes with small support.
+
+The matrix sorts the 53 survival rules in one view. Sex separates the two
+consequents: male appears only in death rules (35 of them) and female only
+in survival rules (10). Third class, travelling alone and unknown age
+appear only on the death side, and first class and Cherbourg only on the
+survival side. Second class appears on both sides: adult men in second
+class died, while women in second class survived. The colours differ
+mainly because the base rates differ. Lift is confidence divided by the
+consequent's base rate, so a confidence of 0.9 gives lift 0.9/0.384 = 2.34
+for survival but 0.9/0.616 = 1.46 for death. Comparing lift across
+consequents with different base rates is therefore misleading.
+
+
+>> A rule graph
+
+`rule_graph` draws the highest-lift rules as small nodes between their
+items. Antecedent items are on the left and consequent items on the right.
+Node area grows with support and the fill darkens with lift.
+
+```{cpp, id=apriori_rule_graph, file="figures/apriori_rule_graph.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/algorithms/association_rule_plots.hpp>
+
+namespace alg = dm::algorithms;
+
+int main() {
+    std::filesystem::create_directories("build");
+    // The passengers, items and rules from above.
+    const auto passengers =
+        dm::datasets::titanic() | dm::mutate("Survived", [](const auto &r) {
+        return std::string(r.get_double("Survived") > 0 ? "yes" : "no");
+    }) | dm::mutate("Age", [](const auto &r) {
+        return std::string(r.is_null("Age") ? "unknown" : r.get_double("Age") < 18 ? "child" : "adult");
+    }) | dm::mutate("Family", [](const auto &r) {
+        return std::string(r.get_double("SibSp") + r.get_double("Parch") > 0 ? "with" : "alone");
+    });
+    const auto enc = alg::encode_transactions(passengers, {"Pclass", "Sex", "Age", "Family", "Embarked", "Survived"});
+    const std::size_t N = enc.transactions.size();
+    const auto frequent = alg::apriori_frequent_itemsets(enc.transactions, 45);
+    const auto all_rules = alg::association_rules(frequent, N, 0.8);
+    std::vector<alg::AssociationRule> survival;
+    for (const auto &r : all_rules)
+        if (r.consequent.size() == 1 && enc.labels[r.consequent[0]].starts_with("Survived")) survival.push_back(r);
+
+    const auto d = alg::rule_graph(survival, enc.labels, 10);
+    auto order = survival;
+    std::ranges::stable_sort(order, [](const auto &a, const auto &b) { return a.lift > b.lift; });
+    std::println("| rule | support | confidence | lift |\n| :--- | ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < 10; ++i)
+        std::println("| {} => {} | {} | {:.3f} | {:.2f} |", alg::itemset_label(order[i].antecedent, enc.labels),
+                     alg::itemset_label(order[i].consequent, enc.labels), order[i].support, order[i].confidence, order[i].lift);
+    d.save_svg("build/apriori_rule_graph.svg");
+}
+```
+// result_begin: markdown
+| rule | support | confidence | lift |
+| :--- | ---: | ---: | ---: |
+| {Age=adult, Family=with, Pclass=1, Sex=female} => {Survived=yes} | 45 | 0.978 | 2.55 |
+| {Age=adult, Pclass=1, Sex=female} => {Survived=yes} | 75 | 0.974 | 2.54 |
+| {Pclass=1, Sex=female} => {Survived=yes} | 91 | 0.968 | 2.52 |
+| {Family=with, Pclass=1, Sex=female} => {Survived=yes} | 58 | 0.967 | 2.52 |
+| {Embarked=S, Pclass=1, Sex=female} => {Survived=yes} | 46 | 0.958 | 2.50 |
+| {Sex=female, Pclass=2} => {Survived=yes} | 70 | 0.921 | 2.40 |
+| {Embarked=S, Sex=female, Pclass=2} => {Survived=yes} | 61 | 0.910 | 2.37 |
+| {Age=adult, Sex=female, Pclass=2} => {Survived=yes} | 56 | 0.903 | 2.35 |
+| {Age=adult, Embarked=S, Sex=female, Pclass=2} => {Survived=yes} | 51 | 0.895 | 2.33 |
+| {Sex=female, Embarked=C} => {Survived=yes} | 64 | 0.877 | 2.28 |
+\image(figures/apriori_rule_graph.svg)
+// result_end
+\caption(The ten survival rules with the highest lift, each drawn as a node between its antecedent items (left) and its consequent (right). Node area grows with support and darker red means higher lift.)
+\alttext(Seven antecedent items on the left (Age=adult, Family=with, Embarked=S, Pclass=1, Sex=female, Embarked=C, Pclass=2) send arrows into a column of ten red circles labelled with lifts from 2.55 down to 2.28. Every circle sends one arrow to the single consequent Survived=yes on the right. Sex=female has an arrow into every circle.)
+
+All ten rules share the item female and one of first class, second class
+or Cherbourg. The others add adult, with family or Southampton. The
+graph shows how the redundancy above comes about. The first five rules are
+\(\{\)first class, female\(\}\) (support 91, lift 2.52) and four
+extensions of it with one or two items added, and their lifts lie between
+2.50 and 2.55. The largest node is the shorter rule, because adding an
+item cannot raise support.
+
+
 > Summary
 
 - Support can only fall as an itemset grows, so a candidate with an infrequent

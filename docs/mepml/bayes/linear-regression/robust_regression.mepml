@@ -54,6 +54,62 @@ Gaussian slope 1.62. Student-t slope 1.09.
 \caption(Posterior mean fits from Gaussian and Student-t likelihoods on the same data.)
 \alttext(Posterior mean fits from Gaussian and Student-t likelihoods on the same data.)
 
+> The grid posterior
+
+`plot_grid_posterior` draws the quadrature directly: each marginal with
+its 95% highest-density region, and the joint density with 50%, 80% and
+95% regions. The program also prints the posterior summaries of both
+models.
+
+```{cpp, id=robust-grid, file="figures/robust-grid.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/inference_plots.hpp>
+
+namespace b = datamunge::bayes;
+
+int main() {
+    const std::vector<double> x{-3, -2, -1, 0, 1, 2, 3};
+    const std::vector<double> y{-2.3, -1.1, 0.1, 0.9, 1.7, 3.1, 9.5};
+    for (const bool robust : {false, true}) {
+        b::LogDensity target([&](const auto& q) {
+            double lp = b::normal_lpdf(q[0], 0., 3.) + b::normal_lpdf(q[1], 0., 3.);
+            for (std::size_t i = 0; i < x.size(); ++i) {
+                const double mean = q[0] + q[1] * x[i];
+                lp += robust ? b::student_t_lpdf(y[i], 3., mean, 0.6) : b::normal_lpdf(y[i], mean, 0.6);
+            }
+            return lp;
+        });
+        const auto post = b::grid_posterior(target, {-3, -2}, {6, 5}, 220);
+        std::println("{}: intercept {:.2f} (SD {:.2f}), slope {:.2f} (SD {:.2f}), correlation {:.2f}.\n",
+                     robust ? "Student-t" : "Gaussian", post.mean[0], post.sd[0], post.mean[1], post.sd[1],
+                     post.covariance[0][1] / (post.sd[0] * post.sd[1]));
+        if (robust) {
+            std::filesystem::create_directories("build");
+            b::plot_grid_posterior(post, {"intercept", "slope"}).save_svg("build/robust-grid.svg");
+        }
+    }
+}
+```
+// result_begin: markdown
+Gaussian: intercept 1.69 (SD 0.23), slope 1.62 (SD 0.11), correlation 0.00.
+
+Student-t: intercept 0.99 (SD 0.28), slope 1.09 (SD 0.16), correlation 0.37.
+
+\image(figures/robust-grid.svg)
+// result_end
+\caption(Grid posterior of the Student-t regression on a 220 × 220 grid: marginal densities of the intercept and slope with 95% highest-density regions shaded (left, centre), and their joint density with 50%, 80% and 95% highest-density regions and the posterior mean (right).)
+\alttext(Left: the intercept density peaks at about 1 with height 1.55; the shaded 95% region runs from about 0.45 to 1.55, and the right tail is longer than the left. Centre: the slope density peaks near 1.07 with height 2.7, shaded from about 0.78 to 1.40, again with a longer right tail. Right: nested blue regions tilted upwards to the right, centred near intercept 1 and slope 1.1, with the red mean point inside the 50% region; the outer 95% region bulges towards larger values of both. Subtitle: mass in outer cells 4.3e-14.)
+
+The Student-t posterior is unimodal here, and each highest-density region
+is a single interval, but it is not Gaussian. Both marginals have a longer
+right tail, towards the Gaussian fit, because a line that partly follows
+the outlier remains plausible under a heavy-tailed likelihood. The joint
+regions show the dependence the Gaussian model lacks. The Gaussian
+posterior has correlation 0.00, because \(x\) is centred and the scale is
+known, while the Student-t posterior has correlation 0.37. The negligible
+edge mass confirms that the grid box contains the whole posterior.
+
+
 > Reference
 
 Stan User’s Guide 2.19, section 1.4.

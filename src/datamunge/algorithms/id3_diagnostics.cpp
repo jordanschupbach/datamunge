@@ -1,6 +1,8 @@
 /// @file id3_diagnostics.cpp
 /// @brief Split accounting, safe categorical traversal and frozen frame dictionaries.
 #include <datamunge/algorithms/id3_diagnostics.hpp>
+#include <datamunge/algorithms/decision_tree_diagram.hpp>
+#include <datamunge/plot/tree_diagram.hpp>
 #include <functional>
 #include <limits>
 #include <numeric>
@@ -338,6 +340,31 @@ std::vector<int> ID3FrameClassifier::predict(const dstruct::DataFrame& f) const 
   for (const auto& row : x)
     out.push_back(id3_predict(tree_, row));
   return out;
+}
+std::vector<std::vector<std::string>> ID3FrameClassifier::level_names() const {
+  std::vector<std::vector<std::string>> out(levels_.size());
+  for (std::size_t j = 0; j < levels_.size(); ++j) {
+    out[j].resize(levels_[j].size());
+    for (const auto& [cell, code] : levels_[j])
+      out[j][static_cast<std::size_t>(code)] =
+          std::holds_alternative<std::string>(cell) ? std::get<std::string>(cell)
+          : std::holds_alternative<double>(cell)    ? graphics::tree_diagram_number(std::get<double>(cell))
+                                                    : std::string("NA");
+  }
+  return out;
+}
+graphics::Diagram ID3FrameClassifier::plot_tree(
+    const dstruct::DataFrame& f, const std::vector<std::string>& class_names, const std::string& title) const {
+  const auto labels = frame_labels(f, response_);
+  std::vector<std::vector<double>> rows;
+  for (const auto& row : encode(f))
+    rows.emplace_back(row.begin(), row.end());
+  return plot_decision_tree(tree_, {.feature_names = names_,
+                                    .class_names   = class_names,
+                                    .value_names   = level_names(),
+                                    .rows          = std::move(rows),
+                                    .labels        = labels,
+                                    .title         = title});
 }
 dstruct::DataFrame ID3FrameClassifier::evaluate(const dstruct::DataFrame& f) const {
   return id3_evaluate(tree_, encode(f), frame_labels(f, response_));

@@ -658,6 +658,65 @@ that fallback does not integrate the distribution of a new island. The smooth
 curves therefore illustrate the fitted mean field rather than calibrated
 posterior predictive probabilities.
 
+>> Inside the approximation
+
+`plot_inla` draws what the fit above integrated over: the marginal
+posterior of the island SD \(\lambda\), the retained integration points,
+and every latent coordinate with its mixture interval. The model and
+options are the same as above.
+
+```{cpp, id=inla-diagnostics, file="figures/inla-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/inference_plots.hpp>
+
+int main() {
+    const auto d = dm::datasets::penguins().filter([](const auto& r) {
+        return !r.is_null("sex") && !r.is_null("body_mass_g") && !r.is_null("island");
+    }).mutate_with("male", [](const auto& r) {
+        return r.get_string("sex") == "male" ? 1. : 0.;
+    }).mutate_with("mass", [](const auto& r) {
+        return r.get_double("body_mass_g") / 1000 - 4.2;
+    });
+    dm::stats::INLAMixedModelOptions o;
+    o.family = dm::stats::INLAMixedModelFamily::Binomial;
+    o.fixed_effect_prior_sd = 2.5;
+    o.lambda_diag_epsilon = .01;
+    o.lambda_bound = 3;
+    o.grid_points_per_dim = 41;
+    o.grid_span = 5;
+    o.mode_population_size = 20;
+    o.mode_max_generations = 80;
+    const dm::stats::INLAMixedModel model(d, "male ~ mass + (1 | island)", o);
+    const auto& post = model.posterior();
+    std::vector<std::string> names{"(Intercept)", "mass"};
+    for (const auto& g : model.group_labels()) names.push_back("island " + g);
+    const auto [lo, hi] = std::ranges::minmax(post.theta_grid);
+    std::println("Integration points span lambda from {:.3f} to {:.3f}; posterior mean {:.3f}, SD {:.3f}.",
+                 lo, hi, post.theta_mean[0], post.theta_sd[0]);
+    std::filesystem::create_directories("build");
+    dm::bayes::plot_inla(post, {"λ (island SD)"}, {}, names).save_svg("build/inla-diagnostics.svg");
+}
+```
+// result_begin: markdown
+Integration points span lambda from 0.043 to 2.918; posterior mean 1.791, SD 0.605.
+\image(figures/inla-diagnostics.svg)
+// result_end
+\caption(INLA diagnostics for the penguin model: approximate marginal posterior of the island SD λ from the retained grid weights (left), log posterior of λ at the 17 retained integration points relative to its maximum (centre), and mixture means with 95% intervals of the five latent coordinates (right).)
+\alttext(Left: the density is near zero below λ = 0.4, rises to a peak of about 0.57 near λ = 1.45 and falls slowly to about 0.28 at λ = 2.9, the last point before the prior bound of 3. Subtitle: mean 1.79, SD 0.605. Centre: points rise from −20 at λ = 0.04 and −14 at 0.17 to within 1 of the maximum for λ from about 0.9 to 2.9; subtitle: 17 retained, 24 skipped; largest weight 0.106; edge mass 0. Right: horizontal intervals for the intercept (about −1.7 to 2.3), mass (about 1.9 to 3.0), and the Torgersen, Biscoe and Dream intercepts (−1.15 to 2.95, −3.68 to 0.43 and −1.08 to 2.98), with a grey line at 0.)
+
+The left panel shows why the prior-bound check in the next section is
+needed. The marginal of \(\lambda\) is still at half its peak height at
+the upper prior bound of 3, so the bound cuts off posterior mass, and the
+grid's edge mass of 0 does not detect this, because that statistic
+measures the outer layer of the whitened grid, not the prior's support.
+The centre panel shows that the integration points span the region that
+matters: the log posterior is flat to within 1 unit from \(\lambda\approx0.9\)
+to the bound and falls by 20 units towards 0. Of the 41 candidate points,
+24 lay outside the prior box and were skipped. The latent intervals are
+the mixture quantiles in the random-effects table above; only the mass
+coefficient is clearly away from zero.
+
+
 >> Separate grid sensitivity from prior sensitivity
 
 First change only the number of grid points, holding the [0.01,3] SD prior

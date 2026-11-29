@@ -134,3 +134,76 @@ int main() {
 Training champion held-out return: -2.370273.
 \image(figures/map_elites.svg)
 // result_end
+
+>> The archive as a map
+
+The scatter above shows the final elites. `plot_qd_archive` draws an
+archive as a heatmap over its behaviour grid, with empty cells left
+blank. The subtitle gives the coverage and the QD score, the summed
+fitness above a common floor. Here the archive is rebuilt after each of
+the three rounds from the saved round files, on one colour scale, so
+both growth and improvement are visible.
+
+```{cpp, id=map_elites_archive, file="figures/map_elites_archive.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+int main() {
+  // Per round: the 64 candidates' training returns, and the elite id occupying each of the 64 cells
+  // (−1 empty). Candidate id k was inserted in round k / 64 as candidate k % 64.
+  std::vector<std::vector<double>> returns(3), occupants(3);
+  for (int r = 0; r < 3; ++r)
+    for (const auto& [k, v] : dm::nn::load_npz(std::format("build/map_elites_round{}.npz", r + 1))) {
+      if (k == "returns") returns[r] = v.to_vector<double>();
+      if (k == "archive") occupants[r] = v.to_vector<double>();
+    }
+  std::vector<std::vector<double>> fitness(3, std::vector<double>(64, std::nan("")));
+  double lo = 1e300, hi = -1e300;
+  for (int r = 0; r < 3; ++r)
+    for (int c = 0; c < 64; ++c)
+      if (const int id = int(occupants[r][c]); id >= 0) {
+        fitness[r][c] = returns[id / 64][id % 64];
+        lo = std::min(lo, fitness[r][c]), hi = std::max(hi, fitness[r][c]);
+      }
+  std::println("Training returns of all elites ever archived range from {:.1f} to {:.3f}.", lo, hi);
+  auto layout = dm::graphics::RLayout::create(1, 3);
+  for (int r = 0; r < 3; ++r) {
+    auto p = dm::rl::plot_qd_archive(fitness[r], {8, 8}, {0.25, 0.15},
+                                     {.descriptor_names = {"mean |position|", "mean |velocity|"}, .fitness_label = "training return",
+                                      .fitness_range = {lo, hi}, .title = std::format("After round {}", r + 1)});
+    std::println("Round {}: {}.", r + 1, p.subtitle_text());
+    layout.add(p);
+  }
+  // Elites from each round that survive to the end.
+  std::array<int, 3> survivors{};
+  for (int c = 0; c < 64; ++c)
+    if (const int id = int(occupants[2][c]); id >= 0) ++survivors[id / 64];
+  std::println("Final elites by round of origin: {}, {}, {}.", survivors[0], survivors[1], survivors[2]);
+  std::filesystem::create_directories("build");
+  layout.title("MAP-Elites archive by round (shared colour scale)").size(1400, 480).fit_panels().save("build/map_elites_archive.svg");
+}
+```
+// result_begin: markdown
+Training returns of all elites ever archived range from -133.5 to -2.260.
+Round 1: 19 of 64 cells filled; best -4.256 (outlined); QD score 1700.577.
+Round 2: 26 of 64 cells filled; best -2.26 (outlined); QD score 2589.164.
+Round 3: 29 of 64 cells filled; best -2.26 (outlined); QD score 2980.085.
+Final elites by round of origin: 6, 9, 14.
+\image(figures/map_elites_archive.svg)
+// result_end
+\caption(The MAP-Elites archive after each of the three rounds, as an 8 × 8 grid over mean absolute position (0.25-wide cells) and mean absolute velocity (0.15-wide cells) in the second half of the training rollouts. Filled cells are coloured by their elite's training return on one scale shared by all panels (−133.5 to −2.26). Empty cells are pale grey, and the best elite is outlined in orange.)
+\alttext(Three heatmaps side by side. Filled cells form a diagonal band from low position and velocity (yellow, high return) to high position and velocity (dark blue and purple, low return). The band thickens from round 1 to round 3, mainly toward the lower left. The outlined best cell moves from the second position column in round 1 to the lowest-position, lowest-velocity corner cell in rounds 2 and 3.)
+
+The archive grows along one diagonal band. Policies that leave the
+state near the origin score well, and those that leave large position
+and velocity score poorly, so behaviour and quality are strongly
+linked in this task. Off the band, such as large position with small
+velocity, nothing was ever found. Coverage rises from 19 to 26 to 29
+of 64 cells, and the QD score from 1700.6 to 2589.2 to 2980.1. The best
+return improves only in round 2, from −4.256 to −2.26, when an elite
+first reaches the corner cell. Round 3 adds three cells and better
+elites elsewhere without beating it. Most of the final archive is
+recent: of its 29 elites, 6 come from round 1, 9 from round 2 and 14
+from round 3.
+
+

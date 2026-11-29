@@ -604,6 +604,56 @@ fold fits converge. The selected KKT violation is about 6.5e-9; this is
 numerical evidence about optimization, separate from the prediction checks
 below.
 
+>> Read the path against the L1 norm and the explained variance
+
+The log-penalty axis spreads the path evenly in the penalty but says little about the fit. Plotting the same path against the L1 norm of the slopes shows how much coefficient budget each predictor takes. Plotting it against the fraction of variance explained shows where extra predictors stop improving the fit. The numbers along the top count the nonzero slopes, the lasso's degrees of freedom.
+
+```{cpp, id=en-iris-path-axes, file="figures/en_iris_path_axes.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/regularization_plots.hpp>
+int main() {
+    const auto d = dm::datasets::iris();
+    std::vector<std::size_t> train_rows;
+    for (std::size_t i = 0; i < d.nrows(); ++i)
+        if (i % 5 != 0) train_rows.push_back(i);
+    const auto train = d.take_rows(train_rows);
+    dm::stats::ElasticNetOptions o;
+    o.alpha = .5;
+    o.n_lambda = 60;
+    o.max_iter = 50000;
+    o.tol = 1e-8;
+    o.lambda_min_ratio = 1e-6;
+    const dm::stats::ElasticNet m(train,
+        "Petal.Length ~ Sepal.Length + Sepal.Width + Petal.Width + Sepal.Length:Petal.Width", o);
+    // The design in predictor_names() order, without the intercept.
+    const auto sl = train.numeric_column("Sepal.Length").values(), sw = train.numeric_column("Sepal.Width").values(),
+               pw = train.numeric_column("Petal.Width").values(), pl = train.numeric_column("Petal.Length").values();
+    dm::linalg::DenseMatrix<double> x(train.nrows(), 4);
+    std::vector<double> y(train.nrows());
+    for (std::size_t i = 0; i < train.nrows(); ++i)
+        x(i, 0) = sl[i], x(i, 1) = sw[i], x(i, 2) = pw[i], x(i, 3) = sl[i] * pw[i], y[i] = pl[i];
+    auto path = dm::stats::coefficient_path(m, x, y);
+    path.names = {"SL", "SW", "PW", "SL:PW"};
+    auto by_norm = dm::stats::plot_coefficient_path(path, dm::stats::PathAxis::l1_norm);
+    auto by_fit = dm::stats::plot_coefficient_path(path, dm::stats::PathAxis::deviance_explained);
+    by_norm.title("Against the L1 norm");
+    by_fit.title("Against the variance explained");
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(by_norm).add(by_fit).size(1200, 480).fit_panels()
+        .save_svg("build/en_iris_path_axes.svg");
+    const auto at = std::ranges::find(path.lambda, m.lambda()) - path.lambda.begin();
+    std::println("At the selected penalty the {} nonzero slopes explain {:.1f}% of the training variance; "
+                 "the least-penalized fit explains {:.1f}%.",
+                 path.nonzero[at], 100 * path.deviance_explained[at], 100 * path.deviance_explained.back());
+}
+```
+// result_begin: markdown
+At the selected penalty the 3 nonzero slopes explain 96.9% of the training variance; the least-penalized fit explains 96.9%.
+\image(figures/en_iris_path_axes.svg)
+// result_end
+\caption(The alpha = 0.5 Iris path drawn against the L1 norm of the slopes (left) and the fraction of training variance explained (right). The numbers on top count nonzero slopes.)
+\alttext(Two coefficient-path panels with four lines each. On the left the lines spread out as the L1 norm grows. On the right most lines change only beyond about 0.9 variance explained, where they spread apart quickly.)
+
 >> Compare declared alpha values and an unpenalized baseline
 
 Use alpha=0,.25,.5,.75,1 as a declared sensitivity set. Each fit uses the same

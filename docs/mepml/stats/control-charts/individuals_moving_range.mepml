@@ -65,6 +65,82 @@ pair, so its first point is batch two. A lasting level shift can leave the
 individuals chart outside its limits even after the adjacent ranges return to
 their baseline scale.
 
+> Supplementary run rules
+
+A shift of one standard deviation rarely produces a point beyond 3σ.
+Run rules look for patterns instead. `run_rule_violations` applies the
+Western Electric or Nelson rules, and `plot_run_rules` marks each point
+that completes a pattern with its rule number. The series has 30
+baseline batches and then a sustained shift of one standard deviation.
+
+```{cpp, id=run-rules, file="figures/run-rules.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/control_chart.hpp>
+#include <datamunge/stats/control_chart_rules.hpp>
+
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+namespace spc = dm::stats;
+
+int main() {
+    // 30 baseline fills with SD 0.3 g, then a sustained shift of one SD (+0.3 g).
+    dm::random::SplitMix64 rng(17);
+    std::vector<double> grams;
+    for (int i = 0; i < 50; ++i) grams.push_back(500 + (i >= 30 ? 0.3 : 0.0) + 0.3 * rng.normal());
+    const auto chart = spc::individuals_chart(grams, {.baseline_size = 30});
+    std::size_t beyond = 0;
+    for (const auto& p : chart.points) beyond += p.outside;
+    std::println("Points beyond the 3-sigma limits: {}.\n", beyond);
+    std::println("| Rule set | First signal after the shift (batch) | Signalling batches |");
+    std::println("| --- | ---: | ---: |");
+    for (const auto& [set, name] : {std::pair{spc::RuleSet::western_electric, "Western Electric"},
+                                    std::pair{spc::RuleSet::nelson, "Nelson"}}) {
+        const auto v = spc::run_rule_violations(chart, set);
+        std::size_t first = 0, count = 0, last = static_cast<std::size_t>(-1);
+        for (const auto& r : v) {
+            if (r.position >= 30 && first == 0) first = r.position + 1;
+            if (r.position != last) ++count, last = r.position;
+        }
+        std::println("| {} | {} | {} |", name, first, count);
+    }
+    std::filesystem::create_directories("build");
+    auto layout = dm::graphics::RLayout::create(2, 1);
+    layout.add(spc::plot_run_rules(chart, spc::RuleSet::western_electric))
+        .add(spc::plot_run_rules(chart, spc::RuleSet::nelson))
+        .size(1000, 820)
+        .fit_panels();
+    layout.save_svg("build/run-rules.svg");
+}
+```
+// result_begin: markdown
+Points beyond the 3-sigma limits: 0.
+
+| Rule set | First signal after the shift (batch) | Signalling batches |
+| --- | ---: | ---: |
+| Western Electric | 48 | 4 |
+| Nelson | 49 | 3 |
+\image(figures/run-rules.svg)
+// result_end
+\caption(Individuals chart of 50 simulated fills, limits from the first 30, with a one-SD upward shift from batch 31. Points completing a run-rule pattern are circled in red and labelled with the rule: Western Electric rules (top), Nelson rules (bottom). Grey lines are the 1σ and 2σ zone boundaries.)
+\alttext(Two identical individuals charts with red control limits near 499.0 and 501.1 g and a black centre line near 500.0. No point crosses a control limit. In both panels batch 10 is circled and labelled 5 (two of three beyond 2σ below the centre). Top: batches 48, 49 and 50 are circled with the label 8s (eight in a row above the centre). Bottom: batches 49 and 50 are labelled 2 (nine in a row above the centre).)
+
+No point crosses the 3σ limits, so the basic Shewhart rule never detects
+the shift. The run rules do, but late: the first post-shift signal comes
+at batch 48 (Western Electric) or 49 (Nelson), 18 batches after the
+change. A one-sigma shift moves only about 16% of points beyond the upper 2σ
+line, so the zone rules (5 and 6) rarely trigger; the same-side runs need
+eight or nine consecutive points above the centre, which the noise keeps
+breaking. The rules also cost false alarms: batch 10, in the stable
+baseline, completes rule 5. Each added rule raises the false-alarm rate,
+which is why rule sets are chosen in advance rather than all applied at
+once. For small sustained shifts, a CUSUM or EWMA chart is the better
+tool.
+
+
 > References
 
 - [NIST individuals control charts|https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm]

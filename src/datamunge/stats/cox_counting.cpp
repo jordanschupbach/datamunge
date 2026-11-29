@@ -661,4 +661,28 @@ ProportionalHazardsTest test_proportional_hazards(const std::vector<CountingReco
     return result;
 }
 
+CoxResiduals cox_residuals(const std::vector<CountingRecord>& records, const linalg::DenseMatrix<double>& covariates,
+                           const CoxCountingFit& fit, const CoxCountingOptions& options) {
+    const std::size_t n = records.size(), p = fit.coefficients.size();
+    if (covariates.rows() != n || covariates.cols() != p || fit.reference.size() != p)
+        throw std::invalid_argument("cox_residuals: records, covariates and fit do not match");
+    if (!options.strata.empty() && options.strata.size() != n)
+        throw std::invalid_argument("cox_residuals: one stratum label per record");
+    CoxResiduals out;
+    out.martingale.resize(n), out.deviance.resize(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const int stratum = options.strata.empty() ? 0 : options.strata[i];
+        // Baseline cumulative hazard at the reference covariates: H0(t) = -log S0(t).
+        const auto h0 = [&](double t) { return -std::log(fit.predict_survival(t, fit.reference, stratum)); };
+        double eta = 0;
+        for (std::size_t j = 0; j < p; ++j) eta += (covariates(i, j) - fit.reference[j]) * fit.coefficients[j];
+        const double expected = std::exp(eta) * (h0(records[i].stop) - h0(records[i].start));
+        const double d = records[i].event ? 1.0 : 0.0, m = d - expected;
+        out.martingale[i] = m;
+        const double inner = m + (d > 0 ? d * std::log(d - m) : 0.0);
+        out.deviance[i] = (m >= 0 ? 1.0 : -1.0) * std::sqrt(std::max(0.0, -2 * inner));
+    }
+    return out;
+}
+
 } // namespace datamunge::stats

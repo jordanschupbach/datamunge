@@ -86,6 +86,65 @@ int main() {
 \caption(Only the fitted AR(1) curve changes with the distance between visits.)
 \alttext(Independence stays at zero, exchangeable stays at 0.77, and AR(1) declines from 0.93 at one day to about 0.60 at seven days.)
 
+>> Check the working correlation against the sandwich
+
+The fitted AR(1) working correlation can be drawn as a matrix over the visit
+days. The standard errors give a check on it. The model-based errors assume the
+working correlation is right; the sandwich errors do not. Points far from the
+identity line mean the working correlation is wrong.
+
+```{cpp, id=gee-working-matrix, file="figures/gee_working_matrix.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const std::vector<std::vector<std::size_t>> days{
+        {0,1,4}, {1,3,4}, {0,2,3,7}, {1,2,4}, {0,3,5,6}, {0,2,3,4}};
+    const double instrument_effect[]{-.7,.4,1.1,-.9,-.25,.6};
+    linalg::DenseMatrix<double> x(21, 2, 1);
+    std::vector<double> y;
+    std::vector<std::size_t> instruments, visits;
+    stats::GEEOptions options{.correlation = stats::GEECorrelation::AR1};
+    for (std::size_t g = 0; g < days.size(); ++g) {
+        const auto instrument = g + 1;
+        for (const auto day : days[g]) {
+            const auto setting = std::cos(instrument + .4*day);
+            const auto offset = .15 * std::cos(day);
+            x(y.size(), 1) = setting;
+            options.offset.push_back(offset);
+            y.push_back(2 + .7*setting + instrument_effect[g] + .45*std::sin((instrument+1)*day)
+                        + .1*day + offset);
+            instruments.push_back(instrument);
+            visits.push_back(day);
+        }
+    }
+    options.visit = visits;
+    const auto fit = stats::fit_gee(x, y, instruments, options);
+    std::filesystem::create_directories("build");
+    stats::plot_gee_correlation(fit, stats::GEECorrelation::AR1, 8, {"(Intercept)", "Setting"})
+        .save_svg("build/gee_working_matrix.svg");
+    std::println("| Coefficient | Model SE | Sandwich SE | Ratio |");
+    std::println("| --- | ---: | ---: | ---: |");
+    for (std::size_t j = 0; j < 2; ++j) {
+        const double m = std::sqrt(fit.model_covariance(j, j)), r = std::sqrt(fit.sandwich_covariance(j, j));
+        std::println("| {} | {:.3f} | {:.3f} | {:.2f} |", j ? "Setting" : "(Intercept)", m, r, r / m);
+    }
+}
+```
+// result_begin: markdown
+| Coefficient | Model SE | Sandwich SE | Ratio |
+| --- | ---: | ---: | ---: |
+| (Intercept) | 0.344 | 0.313 | 0.91 |
+| Setting | 0.220 | 0.230 | 1.05 |
+\image(figures/gee_working_matrix.svg)
+// result_end
+
+\caption(Left: the fitted AR(1) working correlation between visit days 1 to 8 of one instrument. Right: model-based against sandwich standard errors for the two coefficients, with the identity line.)
+\alttext(Left: a heatmap whose diagonal is 1 and whose entries fade with distance from the diagonal. Right: two labelled points near the identity line.)
+
 Exchangeable correlation assigns the same value to every gap. The
 AR(1) correlation declines with the gap. The slope and both uncertainty
 estimates reflect the working correlation used in each fit.

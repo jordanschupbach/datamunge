@@ -141,6 +141,29 @@ public:
     /// @return One value per retained draw, in chain order.
     [[nodiscard]] const std::vector<double>& noise_sd_draws() const noexcept;
 
+    /// @brief Counts the leaves of every tree in every retained draw.
+    /// @return One row per retained draw, in chain order, with one leaf count per tree.
+    /// @par Example
+    /// @code
+    /// const dm::linalg::DenseMatrix<double> x(4, 1, {0, 1, 2, 3});
+    /// const dm::stats::BART fit(x, {0, 0, 1, 1}, {.num_trees = 2, .warmup = 4, .draws = 5, .min_leaf = 1});
+    /// std::print("{} {}", fit.tree_leaf_counts().size(), fit.tree_leaf_counts()[0].size()); // 5 2
+    /// @endcode
+    /// @see variable_split_counts()
+    [[nodiscard]] std::vector<std::vector<std::size_t>> tree_leaf_counts() const;
+
+    /// @brief Counts the splitting rules on each predictor, summed over the trees of each draw.
+    /// @return One row per retained draw and one column per predictor. Dividing a row by its total
+    ///         gives that draw's variable inclusion proportions (Chipman, George and McCulloch 2010).
+    /// @par Example
+    /// @code
+    /// const dm::linalg::DenseMatrix<double> x(4, 2, {0, 5, 1, 5, 2, 5, 3, 5});
+    /// const dm::stats::BART fit(x, {0, 0, 1, 1}, {.num_trees = 2, .warmup = 4, .draws = 5, .min_leaf = 1});
+    /// std::print("{}", fit.variable_split_counts().cols()); // 2
+    /// @endcode
+    /// @see tree_leaf_counts()
+    [[nodiscard]] linalg::DenseMatrix<double> variable_split_counts() const;
+
     /// @brief Returns the fraction of accepted structure moves over all sweeps.
     /// @return Fraction including rejected and infeasible grow/prune attempts in its denominator.
     [[nodiscard]] double structure_acceptance_rate() const noexcept;

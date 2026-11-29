@@ -145,3 +145,66 @@ TEST(Granger, Validation) {
 }
 
 } // namespace
+
+namespace {
+
+datamunge::linalg::DenseMatrix<double> simulate_var1(std::size_t n) {
+    datamunge::linalg::DenseMatrix<double> y(n, 2);
+    unsigned long long state = 12345;
+    const auto u = [&] {
+        state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+        return static_cast<double>(state >> 11) / 9007199254740992.0 - 0.5;
+    };
+    for (std::size_t t = 1; t < n; ++t) {
+        const double e0 = u(), e1 = 0.6 * e0 + u();
+        y(t, 0) = 0.5 * y(t - 1, 0) + 0.1 * y(t - 1, 1) + e0;
+        y(t, 1) = 0.4 * y(t - 1, 0) + 0.3 * y(t - 1, 1) + e1;
+    }
+    return y;
+}
+
+} // namespace
+
+TEST(VarImpulse, ResponsesArePowersTimesCholesky) {
+    const auto m = datamunge::stats::fit_var(simulate_var1(600), {.lags = 1});
+    const auto& a = m.lag_coefficients[0];
+    const auto r = datamunge::stats::var_impulse_response(m, 3, {.draws = 0});
+    ASSERT_EQ(r.responses.size(), 4u);
+    EXPECT_TRUE(r.lower.empty());
+    // P: lower Cholesky factor of sigma.
+    const double p00 = std::sqrt(m.sigma(0, 0)), p10 = m.sigma(1, 0) / p00,
+                 p11 = std::sqrt(m.sigma(1, 1) - p10 * p10);
+    EXPECT_NEAR(r.responses[0](0, 0), p00, 1e-12);
+    EXPECT_NEAR(r.responses[0](1, 0), p10, 1e-12);
+    EXPECT_NEAR(r.responses[0](0, 1), 0, 1e-15);
+    // Theta_2 = A^2 P.
+    double a2[2][2];
+    for (int i = 0; i < 2; ++i)
+        for (int j = 0; j < 2; ++j) a2[i][j] = a(i, 0) * a(0, j) + a(i, 1) * a(1, j);
+    EXPECT_NEAR(r.responses[2](1, 0), a2[1][0] * p00 + a2[1][1] * p10, 1e-12);
+    EXPECT_NEAR(r.responses[2](0, 1), a2[0][1] * p11, 1e-12);
+    // FEVD at horizon 1 comes from impact responses only.
+    const auto w = datamunge::stats::var_variance_decomposition(m, 5);
+    ASSERT_EQ(w.size(), 5u);
+    EXPECT_NEAR(w[0](0, 0), 1, 1e-12);
+    EXPECT_NEAR(w[0](1, 0), p10 * p10 / m.sigma(1, 1), 1e-12);
+    for (const auto& s : w)
+        for (int i = 0; i < 2; ++i) EXPECT_NEAR(s(i, 0) + s(i, 1), 1, 1e-12);
+}
+
+TEST(VarImpulse, MonteCarloBandsMatchCoefficientStandardErrors) {
+    const auto m = datamunge::stats::fit_var(simulate_var1(600), {.lags = 1});
+    const auto r = datamunge::stats::var_impulse_response(m, 4, {.orthogonalized = false, .draws = 4000, .seed = 3});
+    // Phi_0 = I exactly; Phi_1 = A_1, whose band is about A_1 +- 1.96 se.
+    EXPECT_EQ(r.lower[0](0, 0), 1);
+    EXPECT_EQ(r.upper[0](1, 0), 0);
+    for (int i = 0; i < 2; ++i)
+        for (int j = 0; j < 2; ++j) {
+            const double se = m.standard_errors(1 + j, i); // row: constant, then y_{j,t-1}; column: equation i
+            EXPECT_NEAR((r.upper[1](i, j) - r.lower[1](i, j)) / (2 * 1.959964 * se), 1, 0.06);
+            EXPECT_NEAR((r.upper[1](i, j) + r.lower[1](i, j)) / 2, r.responses[1](i, j), 0.15 * se);
+        }
+    EXPECT_THROW((void)datamunge::stats::var_impulse_response(m, 0), std::invalid_argument);
+    EXPECT_THROW((void)datamunge::stats::var_impulse_response(m, 2, {.coverage = 1}), std::invalid_argument);
+    EXPECT_THROW((void)datamunge::stats::var_variance_decomposition(m, 0), std::invalid_argument);
+}

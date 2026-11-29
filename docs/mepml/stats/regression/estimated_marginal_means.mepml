@@ -78,5 +78,54 @@ grid. Both differences use method A, so their estimates share its
 uncertainty. The reported intervals use the fitted residual degrees of
 freedom and apply a Bonferroni adjustment to each table.
 
+
+> Drawing the means and their comparisons
+
+`stats::marginal_means_comparison()` averages the weighted fit over the two batches
+with equal weight, unlike the 3:1 mix above, and compares every pair of methods.
+`stats::plot_marginal_means()` draws each mean with its 95% interval and a red
+comparison arrow. The arrows are sized so that two of them overlap roughly when the
+Bonferroni-adjusted difference is not significant at 5%.
+
+```{cpp, id=marginal-means-plot, file="figures/marginal_means_arrows.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using datamunge::dstruct::DataFrame;
+    namespace stats = datamunge::stats;
+    DataFrame data;
+    data.add_column("method", std::vector<std::string>{
+        "A", "A", "A", "A", "A", "B", "B", "B", "B", "B", "C", "C", "C", "C", "C"});
+    data.add_column("batch", std::vector<std::string>{
+        "Cool", "Cool", "Cool", "Warm", "Warm", "Cool", "Cool", "Warm",
+        "Warm", "Warm", "Cool", "Cool", "Warm", "Warm", "Warm"});
+    data.add_column("yield", std::vector<double>{8, 9, 10, 12, 13, 12, 14, 16, 17, 18, 13, 15, 16, 19, 19});
+    data.add_column("precision", std::vector<double>{1, 2, 1, 1, 3, 2, 1, 1, 2, 1, 1, 2, 2, 1, 3});
+    const stats::LM fit(data, "yield ~ method * batch", {.weights_column = "precision"});
+    const auto c = stats::marginal_means_comparison(fit, data, "method");
+    std::println("| Method | Equal-batch mean | 95% interval | Arrow half-length |");
+    std::println("| --- | ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < c.levels.size(); ++i)
+        std::println("| {} | {:.3f} | [{:.3f}, {:.3f}] | {:.3f} |", c.levels[i], c.estimate[i], c.lower[i], c.upper[i], c.arrow[i]);
+    std::println("\nBonferroni p-values: A–B {:.4f}, A–C {:.4f}, B–C {:.4f}.", c.p_values[0][1], c.p_values[0][2], c.p_values[1][2]);
+    std::filesystem::create_directories("build");
+    stats::plot_marginal_means(c).size(780, 380).save_svg("build/marginal_means_arrows.svg");
+}
+```
+// result_begin: markdown
+| Method | Equal-batch mean | 95% interval | Arrow half-length |
+| --- | ---: | ---: | ---: |
+| A | 10.875 | [9.622, 12.128] | 1.149 |
+| B | 14.833 | [13.480, 16.187] | 1.243 |
+| C | 16.167 | [14.914, 17.419] | 1.149 |
+
+Bonferroni p-values: A–B 0.0027, A–C 0.0002, B–C 0.4091.
+\image(figures/marginal_means_arrows.svg)
+// result_end
+\caption(Equal-batch marginal means of the three methods (black points) with 95% intervals (blue boxes) and comparison arrows (red); non-overlapping arrows indicate significant adjusted differences.)
+\alttext(Three rows for methods A, B and C. A is lowest. The red arrows of A and of B do not overlap, nor do those of A and C. The arrows of B and C overlap.)
+
 [Lenth, emmeans reference manual|https://cran.r-project.org/web/packages/emmeans/refman/emmeans.html] ·
 [Confidence intervals and tests in emmeans|https://cran.r-project.org/web/packages/emmeans/vignettes/confidence-intervals.html]

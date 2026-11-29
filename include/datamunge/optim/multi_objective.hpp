@@ -39,6 +39,40 @@ struct ParetoPoint {
 ///        the Pareto-optimal approximation extracted from a final population/archive.
 [[nodiscard]] std::vector<ParetoPoint> non_dominated_front(const std::vector<ParetoPoint>& points);
 
+/// @brief Exact hypervolume (minimization) dominated by a set of objective vectors and bounded by
+///        a reference point: the Lebesgue measure of the union of the boxes [y, reference].
+///
+/// Points that do not strictly dominate the reference in every objective contribute nothing, and
+/// dominated or duplicate points add no volume. Two objectives use a sort-and-sweep in
+/// O(n log n); three objectives sweep slices along the third objective in O(n² log n).
+/// @param objectives One objective vector per point, all with the reference's length.
+/// @param reference Reference (worst acceptable) point, 2 or 3 objectives.
+/// @return The hypervolume (0 for an empty set).
+/// @throws std::invalid_argument For a reference of length other than 2 or 3, a length mismatch, or
+///         non-finite values.
+/// @par Example
+/// @code
+/// std::println("{}", dm::optim::hypervolume({{0, 1}, {1, 0}}, {2, 2})); // 3
+/// @endcode
+/// @par References
+/// - E. Zitzler and L. Thiele (1998). Multiobjective optimization using evolutionary algorithms —
+///   a comparative case study. PPSN V, LNCS 1498, 292–301.
+/// - C. M. Fonseca, L. Paquete and M. López-Ibáñez (2006). An improved dimension-sweep algorithm for
+///   the hypervolume indicator. IEEE CEC, 1157–1163.
+/// @see non_dominated_front()
+[[nodiscard]] double hypervolume(const std::vector<std::vector<double>>& objectives, const std::vector<double>& reference);
+
+/// @brief hypervolume() of the objective vectors of a set of ParetoPoint.
+/// @param points The points.
+/// @param reference Reference point (2 or 3 objectives).
+/// @return The hypervolume.
+/// @throws std::invalid_argument As hypervolume().
+/// @par Example
+/// @code
+/// std::println("{}", dm::optim::hypervolume(std::vector<dm::optim::ParetoPoint>{{{}, {1, 1}}}, {2, 3})); // 2
+/// @endcode
+[[nodiscard]] double hypervolume(const std::vector<ParetoPoint>& points, const std::vector<double>& reference);
+
 namespace detail {
 
 /// @brief Simulated Binary Crossover (SBX; Deb & Agrawal 1995). Recombines real-valued

@@ -133,6 +133,8 @@ StructuredSVMObjective objective(
         truth = value;
     }
     hinge = finite(hinge + finite(augmented - truth));
+    if (augmented - truth > 0)
+      ++out.violations;
     if (predicted == static_cast<std::size_t>(y[i]))
       ++out.correct;
   }

@@ -98,6 +98,68 @@ from about 0.35 to about 0.47: the summer peak became relatively more
 pronounced. But the log removes most of the growth, and the model below treats
 what is left as noise.
 
+> Seasonal shape
+
+`plot_seasonal` draws each year as a line across the months, and each month
+across the years with its mean. On the log scale the yearly lines are nearly
+parallel: the summer peak is a fixed proportion of the level.
+
+```{cpp, id=arima-seasonal, file="figures/arima-seasonal.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_seasonal(ly, 12, {"J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"})
+        .save_svg("build/arima-seasonal.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-seasonal.svg)
+// result_end
+\caption(Seasonal plot (left) and seasonal subseries (right) of log monthly air passengers, 1949–1960.)
+\alttext(Left: twelve yearly lines across the months J to D, light blue for 1949 rising to dark blue for 1960, each peaking in July and August and dipping in November; the lines are nearly parallel. Right: for each month, a short rising line through its twelve yearly values, with a red bar at the month's mean; the means are highest in July and August (about 5.76) and lowest in November (about 5.37).)
+
+The yearly lines are almost parallel on the log scale. A fixed seasonal
+pattern added to a rising level is what \((1-B^{12})\) removes. In the
+subseries every month rises at about the same rate, so no month's share of
+the year drifts much.
+
+
+> Why difference
+
+`plot_time_series` draws a series with its ACF and PACF. For the log series
+the autocorrelations decay slowly and stay far outside the white-noise bounds
+for three years of lags, which is the signature of a trend that differencing
+must remove.
+
+```{cpp, id=arima-display, file="figures/arima-display.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_time_series(ly, 36, "log passengers").save_svg("build/arima-display.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-display.svg)
+// result_end
+\caption(Log passengers (top) with their sample ACF (middle) and PACF (bottom) to lag 36, and ±1.96/√144 white-noise bounds.)
+\alttext(Top: the log series rises from about 4.7 to 6.4 over 144 months with a yearly cycle. Middle: autocorrelations start at 0.95 at lag 1 and decay slowly to about 0.3 at lag 36, all well above the red bound of 0.163, with small bumps at lags 12 and 24. Bottom: partial autocorrelations are near 1 at lag 1, then mostly small, with a spike near −0.48 at lag 13.)
+
+Slow, nearly linear decay of the ACF is the sign of a unit root: the
+series' level wanders, so values far apart remain correlated. The PACF puts
+almost all of that into lag 1. Both say to difference before choosing ARMA
+terms.
+
+
 > The model
 
 >> Seasonal ARIMA
@@ -283,6 +345,35 @@ these small enough to leave out. The residual check below supports that choice.
 The PACF, which for a pure MA process decays instead of cutting off, has large
 values at 1 and 12 and smaller ones around them. It points the same way.
 
+> Lag plots of the differenced series
+
+`plot_lags` plots \(w_t\) against \(w_{t-k}\). The airline structure shows
+as negative slopes at lags 1 and 12 and no visible relation elsewhere.
+
+```{cpp, id=arima-lags, file="figures/arima-lags.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    const auto w = dm::stats::difference(dm::stats::difference(ly, 1), 12);
+    dm::stats::plot_lags(w, 12).save_svg("build/arima-lags.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-lags.svg)
+// result_end
+\caption(Lag plots of the differenced log series w at lags 1 to 12, with each lag's autocorrelation.)
+\alttext(A 4 by 3 grid of scatter plots of w(t) against w(t − k) for k = 1 to 12, with a grey identity line. Most panels are round clouds with r between −0.08 and 0.11. Lag 1 (r = −0.34) and lag 12 (r = −0.39) tilt downward, lag 3 (−0.20) slightly, and lag 9 (0.18) slightly upward.)
+
+Only lags 1 and 12 show clear negative tilts, the two MA terms of the
+airline model. Lags 3 and 9 are the small extra correlations discussed in
+the identification section.
+
+
 > Estimation and diagnostics
 
 The block fits the airline model, prints the estimates next to R's, and tests
@@ -365,6 +456,87 @@ same as R's. It uses all 144 residuals, including the 13 zeros where the
 recursion starts, as R does. Only one of 36 residual autocorrelations crosses
 the bounds, about what chance gives. The structure at lags 3 and 9 seen above is
 gone, so the model has captured the dependence.
+
+> Residual diagnostics in one figure
+
+`plot_residual_diagnostics` combines the standard checks for the 131
+residuals that follow the 13-value start-up: residuals over time, their ACF,
+a normal QQ plot, and Ljung–Box p-values at every lag. The degrees of freedom
+are reduced by the 2 fitted MA coefficients.
+
+```{cpp, id=arima-diagnostics, file="figures/arima-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    dm::stats::ARIMAOptions o;
+    o.d = 1;
+    o.q = 1;
+    o.seasonal_d = 1;
+    o.seasonal_q = 1;
+    o.seasonal_period = 12;
+    const dm::stats::ARIMA model(ly, o);
+    const auto& r = model.residuals();
+    const std::vector<double> used(r.end() - static_cast<std::ptrdiff_t>(model.n_used()), r.end());
+    dm::stats::plot_residual_diagnostics(used, 2, 36).save_svg("build/arima-diagnostics.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-diagnostics.svg)
+// result_end
+\caption(Residual diagnostics for the airline model: standardized residuals over time, their ACF, a normal QQ plot, and Ljung–Box p-values for lags 3 to 36 (df = lag − 2).)
+\alttext(Top left: standardized residuals for 131 months fluctuate between −2.5 and 3 with one point at −3.2 at residual 49 (February 1954) marked red. Top right: residual autocorrelations within ±0.171 except lag 23 at about 0.21. Bottom left: QQ points follow the red identity line, with the lowest point at −3.2 below it. Bottom right: Ljung–Box p-values between 0.15 and 0.79, all above the 0.05 line.)
+
+The residuals pass every check here. No Ljung–Box p-value falls below 0.05
+at any lag from 3 to 36. The QQ plot is straight except for one residual near
+\(-3.2\), in February 1954 (point 49 of the time panel). The single
+autocorrelation outside the bounds, at lag 23, is what about 1 in 20 lags gives
+by chance.
+
+
+> Invertibility
+
+`plot_unit_roots` draws the inverse roots of the expanded MA polynomial
+\((1+\theta B)(1+\Theta B^{12})\). The model is invertible when they all lie
+inside the unit circle.
+
+```{cpp, id=arima-roots, file="figures/arima-roots.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    dm::stats::ARIMAOptions o;
+    o.d = 1;
+    o.q = 1;
+    o.seasonal_d = 1;
+    o.seasonal_q = 1;
+    o.seasonal_period = 12;
+    const dm::stats::ARIMA model(ly, o);
+    dm::stats::plot_unit_roots(model.expanded_ar_coefficients(), model.expanded_ma_coefficients())
+        .save_svg("build/arima-roots.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-roots.svg)
+// result_end
+\caption(Inverse roots of the airline model's AR polynomial (none) and of its expanded MA polynomial (1 + θB)(1 + ΘB¹²), against the unit circle.)
+\alttext(Left: an empty unit circle (the model has no AR terms). Right: thirteen blue points inside the unit circle: one on the positive real axis at 0.38, and twelve evenly spaced around a circle of radius 0.955, just inside the unit circle.)
+
+All thirteen inverse roots lie inside the circle, so the model is
+invertible. The twelve on a ring come from the seasonal factor
+\(1+\Theta B^{12}\), with modulus \(|\Theta|^{1/12}=0.572^{1/12}=0.955\). The
+single root at 0.38 is \(|\theta|\). Seasonal MA roots always sit close to the
+circle, so a modulus near 1 here does not signal overdifferencing as it would
+for a regular MA root.
+
 
 > Forecasting a held-out year
 
@@ -483,6 +655,131 @@ Holt-Winters fits push the seasonal smoothing parameter to its upper limit,
 \(\gamma=1\): each new month replaces its seasonal index completely. This is how
 they follow the steepening summer peaks noted above. One hold-out period is a
 single draw, so the ranking should not be taken as general.
+
+> The forecast as a fan
+
+`plot_forecast` draws the same airline forecast from the 1949–1958 fit with
+80% and 95% fans on the log scale. The 24 held-out log values are added as
+red points.
+
+```{cpp, id=arima-fan, file="figures/arima-fan.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    dm::stats::ARIMAOptions o;
+    o.d = 1;
+    o.q = 1;
+    o.seasonal_d = 1;
+    o.seasonal_q = 1;
+    o.seasonal_period = 12;
+    const std::vector<double> train(ly.begin(), ly.begin() + 120), test(ly.begin() + 120, ly.end());
+    const dm::stats::ARIMA model(train, o);
+    auto plot = dm::stats::plot_forecast(model, train, 24);
+    std::vector<double> t;
+    for (std::size_t h = 0; h < test.size(); ++h) t.push_back(121.0 + h);
+    plot.points(t, test, "held out", {220, 38, 38}, 3).y_label("log passengers").x_label("Month (1 = Jan 1949)");
+    plot.save_svg("build/arima-fan.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-fan.svg)
+// result_end
+\caption(Airline-model forecasts of log passengers for 1959–1960 from the 1949–1958 fit, with 80% and 95% prediction fans, and the 24 held-out values (red).)
+\alttext(Black log series from month 1 to 120, then a blue forecast line for months 121 to 144 that repeats the seasonal shape, inside darker (80%) and lighter (95%) blue fans that widen with the horizon. The red held-out points sit above the forecast line throughout, inside the 95% fan, and mostly inside the 80% fan.)
+
+All 24 held-out values lie above the point forecast, but 23 of them are
+inside the 80% fan and all 24 inside the 95% fan. The errors are strongly
+correlated, as multi-step errors are: one surprise in the level carries
+through every later month. So 24 points on one side is weaker evidence of bias
+than 24 independent errors would be.
+
+
+> Holt-Winters fan and states
+
+Additive Holt-Winters is an innovations state-space model, so it has a
+forecast variance too, \(\sigma^2\{1+\sum_{j<h}c_j^2\}\) with
+\(c_j=\alpha+\alpha\beta j+\gamma(1-\alpha)d_j\). Here \(d_j\) is 1 at whole
+years. Its fan, on the original scale, is drawn with the held-out values.
+
+```{cpp, id=arima-hw-fan, file="figures/arima-hw-fan.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    const std::vector<double> train(y.begin(), y.begin() + 120), test(y.begin() + 120, y.end());
+    dm::stats::ExponentialSmoothingOptions eo;
+    eo.trend = dm::stats::TrendType::Additive;
+    eo.seasonal = dm::stats::SeasonalType::Additive;
+    eo.seasonal_period = 12;
+    const dm::stats::ExponentialSmoothing hw(train, eo);
+    auto plot = dm::stats::plot_forecast(hw, train, 24);
+    std::vector<double> t;
+    for (std::size_t h = 0; h < test.size(); ++h) t.push_back(121.0 + h);
+    plot.points(t, test, "held out", {220, 38, 38}, 3).y_label("passengers").x_label("Month (1 = Jan 1949)");
+    plot.save_svg("build/arima-hw-fan.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-hw-fan.svg)
+// result_end
+\caption(Additive Holt-Winters forecasts for 1959–1960 from the 1949–1958 fit, with 80% and 95% prediction fans, and the 24 held-out values (red).)
+\alttext(Black series of monthly passengers from about 110 to 500 over months 1 to 120, then a blue forecast with narrow fans for months 121 to 144. Several red held-out points, including the summer peaks of 559 and 622, lie above the 95% fan.)
+
+The point forecasts are good (6.7% error), but the fan is far too narrow.
+Only 15 of the 24 held-out values fall inside the 95% fan, and the summer
+peaks of both years lie above it. The standard error grows only from 12 to 26
+thousand passengers over two years. It is computed from the in-sample
+one-step variance, and the fit drove \(\gamma\) to 1, which makes the
+one-step errors small. An additive model also cannot let the seasonal swing
+grow with the level. The log-scale airline model's fan widens in proportion
+and covers every month.
+
+
+> Holt-Winters states
+
+`plot_ets_components` draws the smoothed states behind that forecast: the
+level, the slope and the seasonal term, each after every month.
+
+```{cpp, id=arima-hw-states, file="figures/arima-hw-states.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+int main() {
+    auto y = dm::datasets::air_passengers().get_column<double>("passengers").values();
+    std::vector<double> ly;
+    for (double v : y) ly.push_back(std::log(v));
+    std::filesystem::create_directories("build");
+    const std::vector<double> train(y.begin(), y.begin() + 120);
+    dm::stats::ExponentialSmoothingOptions eo;
+    eo.trend = dm::stats::TrendType::Additive;
+    eo.seasonal = dm::stats::SeasonalType::Additive;
+    eo.seasonal_period = 12;
+    const dm::stats::ExponentialSmoothing hw(train, eo);
+    dm::stats::plot_ets_components(hw, train).save_svg("build/arima-hw-states.svg");
+}
+```
+// result_begin: markdown
+\image(figures/arima-hw-states.svg)
+// result_end
+\caption(States of the additive Holt-Winters fit to 1949–1958: data with one-step fitted values, then the smoothed level, slope and seasonal term after each month (the first 12 months set the initial states).)
+\alttext(Four stacked panels over months 1 to 120. Top: observed series (black) and one-step fitted values (red) almost on top of each other; the subtitle gives α = 0.236, β = 0.030, γ = 1.000. Second: the level rises smoothly from about 127 to 380. Third: the slope rises from about 1.1 to a peak of 3.1 near month 105, then falls to 2.3. Bottom: the seasonal term swings with growing amplitude, from about ±30 in the early years to −70 to +130 in the last.)
+
+With \(\gamma=1\) the seasonal term at each month is simply that month's
+deviation from the level, so the bottom panel tracks the data's own seasonal
+swings. They grow from about ±30 to more than +100. An additive model treats
+that growth as a series of surprises rather than as part of the structure.
+The slope, in passengers per month, roughly triples over the decade, which is
+the accelerating growth that the airline model's forecast underestimated.
+
 
 > Summary
 

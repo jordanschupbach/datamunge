@@ -29,7 +29,6 @@ Initial centers are zero, as in the seeded API.
 
 ```{cpp, results="markdown", file="figures/fcm_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::FuzzyCMeansMatrix x{{0},{5},{10}},u{{.8,.2},{.5,.5},{.2,.8}};
@@ -137,7 +136,6 @@ center update. The reported objective uses that exact returned pair.
 
 ```{cpp, results="markdown", file="figures/fcm_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto data=dm::algorithms::fuzzy_c_means_example_data();
@@ -208,7 +206,6 @@ Comparing their raw values across different c or m requires care.
 
 ```{cpp, results="markdown", file="figures/fcm_iris.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   auto iris=dm::datasets::iris();
@@ -254,6 +251,68 @@ Species shown after fitting; descriptive membership means:
 \caption(Each line is one native cluster membership. Canonical Iris row order groups species into three fifty-row blocks; vertical boundaries and grouped labels are added only after fitting.)
 \alttext(Three membership curves across150 canonical Iris rows show a concentrated first species block and more overlap between the later two. Species boundaries at fifty and one hundred are descriptive overlays.)
 
+>> Draw the memberships
+
+`plot_membership_points` colours each flower by mixing the cluster colours
+in proportion to its memberships. A crisp flower takes its cluster's
+colour, and a flower split between two clusters takes a blend. Flowers
+whose largest membership is below 0.6 are ringed. The fit uses all four
+measurements, but the plot shows only the two petal coordinates.
+`plot_membership_bars` stacks each flower's memberships into one bar,
+grouped by hard cluster and sorted within each group from the most
+decided flower to the least.
+
+```{cpp, id=fcm_membership, file="figures/fcm_membership.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/membership_plots.hpp>
+int main(){
+  std::filesystem::create_directories("build");
+  const auto iris=dm::datasets::iris();
+  const std::vector<std::string> features{"Sepal.Length","Sepal.Width","Petal.Length","Petal.Width"};
+  dm::algorithms::FuzzyCMeansMatrix points(iris.nrows());
+  for(std::size_t i=0;i<iris.nrows();++i)for(const auto& name:features)points[i].push_back(iris.double_at(name,i));
+  const auto fit=dm::algorithms::fuzzy_c_means_work(points,3,2,300,1e-7,7);  // the fit above
+  std::vector<double> x,y,cx,cy;
+  for(const auto& p:points){x.push_back(p[2]);y.push_back(p[3]);}
+  for(const auto& c:fit.result.centers){cx.push_back(c[2]);cy.push_back(c[3]);}
+  auto shaded=dm::stats::plot_membership_points(x,y,fit.result.membership,cx,cy,0.6,"Petal.Length","Petal.Width");
+  shaded.title("Memberships, shown on the petal plane");
+  auto bars=dm::stats::plot_membership_bars(fit.result.membership);
+  std::print("{}.\n\n{}.\n\n",shaded.subtitle_text(),bars.subtitle_text());
+  std::print("| Species | largest membership < 0.6 |\n| :--- | ---: |\n");
+  for(const std::string sp:{"setosa","versicolor","virginica"}){
+    std::size_t n=0;
+    for(std::size_t i=0;i<points.size();++i)
+      if(iris.string_at("Species",i)==sp&&*std::ranges::max_element(fit.result.membership[i])<0.6)++n;
+    std::print("| {} | {} |\n",sp,n);
+  }
+  dm::graphics::RLayout::create(1,2).add(shaded).add(bars).size(1300,500).fit_panels().save_svg("build/fcm_membership.svg");
+}
+```
+// result_begin: markdown
+150 points; 13 with largest membership below 0.6.
+
+mean largest membership by cluster: 0.965, 0.783, 0.835.
+
+| Species | largest membership < 0.6 |
+| :--- | ---: |
+| setosa | 0 |
+| versicolor | 7 |
+| virginica | 6 |
+\image(figures/fcm_membership.svg)
+// result_end
+\caption(Fuzzy c-means memberships of the four-measurement iris fit (c = 3, m = 2). Left: flowers on the petal plane, coloured by the membership-weighted mix of the three cluster colours; flowers whose largest membership is below 0.6 have a dark ring, and orange discs are the cluster centres projected onto the petal plane. Right: one stacked membership bar per flower, grouped by hard cluster and sorted by decreasing largest membership.)
+\alttext(Left: a compact pure blue group of setosa flowers at the lower left; a red group in the middle that turns brownish where it meets a green group at the upper right; thirteen ringed points, most where the red and green groups meet near petal length 5, and two at petal lengths 3.0 and 3.3. Right: a block of about fifty nearly full blue bars; a red block whose green share grows to the right, with a few bars that have a large blue share; and a green block whose red share grows to about one half at the right end.)
+
+The setosa cluster is almost crisp. Its flowers have a mean largest
+membership of 0.965, and none falls below 0.6. The other two clusters are
+softer, at 0.783 and 0.835. The 13 ringed flowers are 7 versicolor and 6
+virginica. Most lie where the two larger groups meet on the petal plane,
+and two are the shortest-petalled non-setosa flowers, at 3.0 and 3.3 cm.
+Both plots show the same mixing: brown and olive points on the left, and
+bars split between red and green on the right.
+
+
 > Fixed centers: softness and distant-point ambiguity
 
 For two fixed centers 0 and 10 and m=2, the left membership is
@@ -278,7 +337,6 @@ these numerical failures rather than presenting them as a successful fit.
 
 ```{cpp, results="markdown", file="figures/fcm_softness.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::FuzzyCMeansMatrix centers{{0},{10}};
@@ -346,7 +404,6 @@ objective can overflow even if an ordinary fitted final objective is representab
 
 ```{cpp, results="markdown", file="figures/fcm_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   dm::algorithms::FuzzyCMeansMatrix x{{0},{5},{10}},u{{.8,.2},{.5,.5},{.2,.8}};

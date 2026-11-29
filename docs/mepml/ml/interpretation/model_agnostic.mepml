@@ -1,0 +1,355 @@
+//? Title: Explaining Any Model's Predictions
+//? Subtitle: Importance, partial dependence, accumulated local effects, Shapley values, surrogates and interactions
+//? Exports: both
+//? Lang: en-GB
+
+\abstract(
+Interpretation methods that only call the model's prediction function work
+for every model. This report fits a random forest to the 1974 Motor Trend
+road tests, predicting fuel economy from weight, horsepower, displacement,
+quarter-mile time and rear-axle ratio. It then explains the forest's
+predictions in several ways: which inputs matter, how each one moves the
+prediction, why one car gets its prediction, which simple models imitate the
+forest, and where inputs interact. All of these functions take the model as a
+`dm::stats::RowPredictor`, a function from rows of numbers to predictions.
+)
+
+\toc
+
+> Model and prediction function
+
+Every block fits the same forest and wraps it as a row predictor.
+
+```{cpp, eval="no"}
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const auto mpg = cars.get_column("mpg").values();
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+```
+
+> Which inputs matter
+
+The forest's own impurity importance comes from `plot_feature_importance()`,
+a method on every tree ensemble. Permutation importance asks how much the
+mean squared error grows when one column is shuffled. It needs only
+predictions, so it applies to any model. Ten shuffles per input show its
+variability.
+
+```{cpp, results="markdown", file="figures/interp_importance.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const auto mpg = cars.get_column("mpg").values();
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+
+const auto neg_mse = [](const std::vector<double>& y, const std::vector<double>& p) {
+    double e = 0;
+    for (std::size_t i = 0; i < y.size(); ++i) e += (y[i] - p[i]) * (y[i] - p[i]);
+    return -e / y.size();
+};
+const auto imp = dm::stats::permutation_importance(x, mpg, predict, neg_mse, 10, false, 3);
+std::print("| input | impurity importance | permutation importance (MSE increase) | SD |\n| :--- | ---: | ---: | ---: |\n");
+for (std::size_t f = 0; f < names.size(); ++f)
+    std::print("| {} | {:.3f} | {:.2f} | {:.2f} |\n", names[f], forest.feature_importance()[f], imp.mean[f], imp.sd[f]);
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(1, 2).size(1200, 400)
+    .add(forest.plot_feature_importance().title("Random forest impurity importance"))
+    .add(dm::stats::plot_permutation_importance(imp, names).x_label("Increase in MSE when shuffled, mpg²"))
+    .fit_panels().save_svg("build/interp_importance.svg");
+}
+```
+// result_begin: markdown
+| input | impurity importance | permutation importance (MSE increase) | SD |
+| :--- | ---: | ---: | ---: |
+| wt | 0.273 | 7.02 | 1.62 |
+| hp | 0.207 | 5.31 | 1.08 |
+| disp | 0.233 | 6.06 | 0.60 |
+| qsec | 0.136 | 2.07 | 0.37 |
+| drat | 0.151 | 2.26 | 0.38 |
+\image(figures/interp_importance.svg)
+// result_end
+\caption(Left: the forest's impurity importance from its `plot_feature_importance()` method. Right: permutation importance on the training cars as the increase in mean squared error, with ±1 SD whiskers and every shuffle as a dot.)
+\alttext(Two horizontal bar charts. Both rank weight and horsepower or displacement near the top and rear-axle ratio and quarter-mile time near the bottom. The permutation bars carry short whiskers and small dots for the individual shuffles.)
+
+> How each input moves the prediction
+
+Partial dependence averages the prediction with one input set to each value.
+Individual conditional expectation (ICE) curves show the same for each car.
+Here they are centred at the lightest weight. Accumulated local effects
+average only local changes inside narrow intervals of the input. They never
+pair a heavy car with an impossible horsepower, so they stay valid when
+inputs are correlated, as weight and displacement are here. The two-input
+versions show the joint effect of weight and horsepower and their pure
+interaction.
+
+```{cpp, results="markdown", file="figures/interp_effects.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+
+namespace s = dm::stats;
+const auto pd = s::partial_dependence(x, predict, 0);
+const auto ale = s::accumulated_local_effects(x, predict, 0, 8);
+std::print("Partial dependence on weight falls {:.2f} mpg from {:.2f} to {:.2f} thousand lb; "
+           "the accumulated local effect falls {:.2f} mpg over the same range.\n",
+           pd.average.front() - pd.average.back(), pd.grid.front(), pd.grid.back(), ale.effect.front() - ale.effect.back());
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(2, 2).size(1250, 950)
+    .add(s::plot_partial_dependence(pd, "wt (1000 lb)", {.ice = true, .centered = true}))
+    .add(s::plot_ale(ale, "wt (1000 lb)"))
+    .add(s::plot_partial_dependence_2d(s::partial_dependence_2d(x, predict, 0, 1, 20), x, 0, 1, "wt (1000 lb)", "hp"))
+    .add(s::plot_ale_2d(s::accumulated_local_effects_2d(x, predict, 0, 1, 5), "wt (1000 lb)", "hp"))
+    .fit_panels().save_svg("build/interp_effects.svg");
+}
+```
+// result_begin: markdown
+Partial dependence on weight falls 5.00 mpg from 1.51 to 5.42 thousand lb; the accumulated local effect falls 5.53 mpg over the same range.
+\image(figures/interp_effects.svg)
+// result_end
+\caption(Top left: centred ICE curves (grey) and the centred partial dependence (red) of predicted mpg on weight, with a rug of the observed weights. Top right: the accumulated local effect of weight. Bottom left: two-way partial dependence on weight and horsepower, with the cars as white points. Bottom right: the second-order accumulated local effect of weight and horsepower, the interaction left after both main effects are removed.)
+\alttext(Four panels. The ICE curves and the red partial-dependence line all fall as weight rises, in steps near 2.5 and 3.5 thousand pounds. The ALE curve falls in the same way. The two-way partial dependence is brightest (highest mpg) for light, low-horsepower cars in the lower left. The interaction surface is mostly pale, with weak blue and red patches.)
+
+> Why one car gets its prediction
+
+Shapley values split each prediction minus the average prediction among the
+inputs. Each input gets its average marginal contribution over all orders of
+adding inputs. With five inputs every coalition is enumerated, so the values
+are exact for the chosen background (all 32 cars). The summary shows every
+car's attributions. The dependence plot shows how weight's attribution varies
+with weight. The waterfall and force plots explain the Cadillac Fleetwood.
+
+```{cpp, results="markdown", file="figures/interp_shapley.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+
+namespace s = dm::stats;
+const auto shap = s::shapley_values(x, x, predict);
+const auto models = cars.get_column<std::string>("model").values();
+const auto cad = static_cast<std::size_t>(std::ranges::find(models, "Cadillac Fleetwood") - models.begin());
+double sum = shap.baseline;
+for (double v : shap.values[cad]) sum += v;
+std::print("Average prediction {:.2f} mpg; Cadillac Fleetwood: prediction {:.2f} mpg = baseline + attributions "
+           "(sum check {:.2f}); weight contributes {:+.2f} mpg.\n",
+           shap.baseline, predict({x[cad]})[0], sum, shap.values[cad][0]);
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(2, 2).size(1300, 900)
+    .add(s::plot_shap_summary(shap, names))
+    .add(s::plot_shap_dependence(shap, 0, names))
+    .add(s::plot_shap_waterfall(shap, cad, names).title("Cadillac Fleetwood: Shapley waterfall"))
+    .add(s::plot_shap_force(shap, cad, names).title("Cadillac Fleetwood: force plot"))
+    .fit_panels().save_svg("build/interp_shapley.svg");
+}
+```
+// result_begin: markdown
+Average prediction 20.10 mpg; Cadillac Fleetwood: prediction 11.38 mpg = baseline + attributions (sum check 11.38); weight contributes -2.06 mpg.
+\image(figures/interp_shapley.svg)
+// result_end
+\caption(Top left: Shapley summary. Each car is a point at its attribution in each input's row, coloured from low (blue) to high (red) input value, with rows ordered by mean absolute attribution. Top right: weight's attribution against weight, coloured by the input that best explains the remaining spread. Bottom: the Cadillac Fleetwood's prediction as a waterfall from the baseline and as a force plot, where negative attributions (blue) push the prediction down.)
+\alttext(Four panels. In the summary, heavy cars (red) have large negative weight attributions and light cars (blue) positive ones, and the same holds for horsepower and displacement. The dependence plot falls from positive to negative attributions as weight rises. The waterfall steps down from the baseline near 20 mpg to about 12 mpg, mostly through weight, displacement and horsepower. The force plot shows long blue blocks between the prediction and the baseline.)
+
+> Imitating the model, and finding interactions
+
+A local surrogate fits a weighted linear model to the forest's predictions
+near one car. A global surrogate fits a depth-3 regression tree to its
+predictions for all cars. Its fidelity is the share of the forest's variation
+the tree reproduces. Friedman's \(H^2\) measures how much of each pair's joint
+effect is interaction. The ceteris-paribus profile varies each input of the
+Cadillac alone. The last panel checks predictions against outcomes within each
+cylinder count, a factor the forest never saw.
+
+```{cpp, results="markdown", file="figures/interp_surrogates.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const auto mpg = cars.get_column("mpg").values();
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+
+namespace s = dm::stats;
+const auto models = cars.get_column<std::string>("model").values();
+const auto cad = static_cast<std::size_t>(std::ranges::find(models, "Cadillac Fleetwood") - models.begin());
+const auto lime = s::local_surrogate(x[cad], x, predict, 3000, 0, 5);
+const auto global = s::global_surrogate(x, names, predict, 3);
+const auto h = s::friedman_h(x, predict, 32);
+std::size_t bj = 0, bk = 1;
+for (std::size_t j = 0; j < names.size(); ++j)
+    for (std::size_t k = j + 1; k < names.size(); ++k)
+        if (h[j][k] > h[bj][bk]) bj = j, bk = k;
+std::vector<std::string> cyl;
+for (double c : cars.get_column("cyl").values()) cyl.push_back(std::format("{} cylinders", c));
+std::print("Local surrogate R² {:.3f} around the Cadillac. Depth-3 global surrogate fidelity R² {:.3f}. "
+           "Strongest pairwise interaction: {} × {} (H² = {:.3f}).\n",
+           lime.local_r2, global.fidelity, names[bj], names[bk], h[bj][bk]);
+std::filesystem::create_directories("build");
+dm::graphics::RLayout::create(1, 3).size(1700, 480)
+    .add(s::plot_local_surrogate(lime, names, x[cad]).title("Cadillac Fleetwood: local surrogate"))
+    .add(s::plot_interaction_strength(h, names))
+    .add(s::plot_group_breakdown(cyl, forest.predict(cars), mpg))
+    .fit_panels().save_svg("build/interp_surrogates.svg");
+}
+```
+// result_begin: markdown
+Local surrogate R² 0.631 around the Cadillac. Depth-3 global surrogate fidelity R² 0.966. Strongest pairwise interaction: qsec × drat (H² = 0.009).
+\image(figures/interp_surrogates.svg)
+// result_end
+\caption(Left: the local linear surrogate around the Cadillac Fleetwood, as the change in prediction per standard deviation of each input. Centre: pairwise Friedman \(H^2\) for all input pairs. Right: mean prediction and mean observed mpg (± 1.96 SE) for each cylinder count.)
+\alttext(Three panels. The local surrogate has negative bars for weight, displacement and horsepower. The interaction heatmap is mostly dark, with a few brighter cells. In the group panel the blue predicted means sit close to the red observed means for 4, 6 and 8 cylinders.)
+
+```{cpp, results="markdown", file="figures/interp_global_tree.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const auto mpg = cars.get_column("mpg").values();
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+
+namespace s = dm::stats;
+const auto global = s::global_surrogate(x, names, predict, 3);
+std::print("The depth-3 tree reproduces {:.1f}% of the variance of the forest's predictions.\n", 100 * global.fidelity);
+std::filesystem::create_directories("build");
+global.tree.save_svg("build/interp_global_tree.svg");
+}
+```
+// result_begin: markdown
+The depth-3 tree reproduces 96.6% of the variance of the forest's predictions.
+\image(figures/interp_global_tree.svg)
+// result_end
+\caption(Global surrogate: a depth-3 regression tree fitted to the forest's predictions for the 32 cars, with the mean predicted mpg and the number of cars in each node.)
+\alttext(A tree diagram whose first split is on weight or displacement, followed by further splits on horsepower and weight, ending in eight leaves with mean predictions from about 11 to 30 mpg.)
+
+```{cpp, file="figures/interp_ceteris.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+const auto cars = dm::datasets::mtcars();
+const std::vector<std::string> names{"wt", "hp", "disp", "qsec", "drat"};
+std::vector<std::vector<double>> x(cars.nrows(), std::vector<double>(names.size()));
+for (std::size_t f = 0; f < names.size(); ++f) {
+    const auto v = cars.get_column(names[f]).values();
+    for (std::size_t i = 0; i < v.size(); ++i) x[i][f] = v[i];
+}
+const auto mpg = cars.get_column("mpg").values();
+const dm::stats::RandomForestRegressor forest(cars, "mpg ~ wt + hp + disp + qsec + drat", {.n_trees = 300, .seed = 7});
+const dm::stats::RowPredictor predict = [&](const std::vector<std::vector<double>>& rows) {
+    dm::dstruct::DataFrame d;
+    for (std::size_t f = 0; f < names.size(); ++f) {
+        std::vector<double> c;
+        for (const auto& r : rows) c.push_back(r[f]);
+        d.add_column(names[f], c);
+    }
+    return forest.predict(d);
+};
+
+namespace s = dm::stats;
+const auto models = cars.get_column<std::string>("model").values();
+const auto cad = static_cast<std::size_t>(std::ranges::find(models, "Cadillac Fleetwood") - models.begin());
+std::filesystem::create_directories("build");
+s::plot_ceteris_paribus(x[cad], x, predict, names, 5).save_svg("build/interp_ceteris.svg");
+}
+```
+// result_begin:
+// \image(figures/interp_ceteris.svg)
+// result_end
+\caption(Ceteris-paribus profile of the Cadillac Fleetwood: each panel varies one input over its observed range while the others keep the Cadillac's values. The red point is the car itself and the grey line its prediction.)
+\alttext(Five small line charts. Predicted mpg rises steeply as weight is lowered from the Cadillac's 5.25 thousand pounds, rises more modestly as horsepower or displacement fall, and rises by about three mpg as quarter-mile time or rear-axle ratio increase.)

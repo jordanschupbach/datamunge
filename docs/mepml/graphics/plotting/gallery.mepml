@@ -508,3 +508,396 @@ int main() {
 // result_begin:
 // \image(figures/plot_gallery_geometry.svg)
 // result_end
+
+> Colour scales, annotated heatmaps and filled contours
+
+A `ColorScale` maps numbers to colours. A sequential scale runs from low to
+high through viridis. A diverging scale puts its middle colour at a stated
+centre, usually zero, so the sign of a value reads at a glance even when the
+range is lopsided. `add_heatmap` draws a matrix with row 0 at the top, writes
+each value in its cell in black or white by the cell's luminance, and adds a
+`add_color_bar` legend. `add_filled_contours` shades the bands between contour
+levels of a gridded surface and draws the interior contour lines over them.
+These three layers are the base for confusion matrices, correlation matrices,
+hyperparameter grids and probability surfaces.
+
+```{cpp, file="figures/plot_gallery_heatmaps.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/heatmap.hpp>
+
+int main() {
+    namespace g = dm::graphics;
+    const std::vector<std::string> names{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    const auto iris = dm::datasets::iris();
+    auto pearson = [](const std::vector<double>& a, const std::vector<double>& b) {
+        const double n = static_cast<double>(a.size());
+        double ma = 0, mb = 0, sab = 0, saa = 0, sbb = 0;
+        for (std::size_t k = 0; k < a.size(); ++k) ma += a[k] / n, mb += b[k] / n;
+        for (std::size_t k = 0; k < a.size(); ++k)
+            sab += (a[k] - ma) * (b[k] - mb), saa += (a[k] - ma) * (a[k] - ma), sbb += (b[k] - mb) * (b[k] - mb);
+        return sab / std::sqrt(saa * sbb);
+    };
+    std::vector<std::vector<double>> r(4, std::vector<double>(4));
+    for (std::size_t i = 0; i < 4; ++i)
+        for (std::size_t j = 0; j < 4; ++j)
+            r[i][j] = pearson(iris.get_column(names[i]).values(), iris.get_column(names[j]).values());
+    auto corr = g::heatmap(r, {.row_labels = names, .col_labels = names, .diverging = true,
+                               .show_values = true, .color_bar_label = "r"});
+    corr.title("Iris correlations");
+
+    const auto grid = dm::seql(-2.0, 2.0, 41);
+    std::vector<std::vector<double>> z(grid.size(), std::vector<double>(grid.size()));
+    for (std::size_t i = 0; i < grid.size(); ++i)
+        for (std::size_t j = 0; j < grid.size(); ++j)
+            z[i][j] = std::exp(-grid[i] * grid[i] - 0.5 * grid[j] * grid[j]) +
+                      0.5 * std::exp(-4 * std::pow(grid[i] - 1.2, 2) - 4 * std::pow(grid[j] + 1, 2));
+    auto bands = g::RPlot::create().title("Two-bump surface").x_label("x").y_label("y");
+    g::add_filled_contours(bands, grid, grid, z, {.color_bar = true, .color_bar_label = "z"});
+
+    std::print("Petal length and width: r = {:.3f}\n", r[2][3]);
+    std::filesystem::create_directories("build");
+    g::RLayout::create(1, 2).size(1320, 560).add(corr).add(bands).fit_panels()
+        .save_svg("build/plot_gallery_heatmaps.svg");
+}
+```
+// result_begin:
+// Petal length and width: r = 0.963
+// \image(figures/plot_gallery_heatmaps.svg)
+// result_end
+\caption(Left: the correlation matrix of the four Iris measurements on a diverging scale centred at zero, with each coefficient written in its cell. Right: filled contours of a two-bump surface with its colour bar.)
+\alttext(Two panels. The left is a four-by-four grid of cells coloured from blue for negative to red for positive correlation; petal length and width correlate at 0.96, and sepal width is weakly negative with the others. The right shows nested coloured bands around a large central bump with a smaller bump at the lower right, and a colour bar from 0 to 1.)
+
+> Dense scatter, densities and ellipses
+
+Thousands of points overplot. `add_hexbin` counts them in regular hexagons and
+colours each by its count. `add_density_contours` estimates a Gaussian
+product-kernel density and draws highest-density contours that hold stated
+shares of the sample. `add_ellipse` draws a normal-theory data ellipse, or a
+confidence ellipse for the mean, at a stated coverage. `add_ridgeline` stacks
+one kernel density per group, and `marginal_plot` puts the two marginal
+histograms beside a scatter.
+
+```{cpp, file="figures/plot_gallery_densities.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/density_layers.hpp>
+
+int main() {
+    namespace g = dm::graphics;
+    std::mt19937 gen(42);
+    std::normal_distribution<double> z;
+    std::vector<double> x(5000), y(5000);
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        x[i] = z(gen);
+        y[i] = 0.6 * x[i] + 0.8 * z(gen);
+    }
+    auto hex = g::RPlot::create().title("Hexagonal bins, 5000 points").x_label("x").y_label("y");
+    const auto bins = g::add_hexbin(hex, x, y, {.gridsize = 25});
+
+    const auto iris = dm::datasets::iris();
+    const auto len = iris.get_column("Petal.Length").values(), wid = iris.get_column("Petal.Width").values();
+    const auto species = iris.get_column<std::string>("Species").values();
+    const std::vector<std::string> names{"setosa", "versicolor", "virginica"};
+    const std::vector<dm::RGB> cols{{37, 99, 235}, {234, 88, 12}, {22, 163, 74}};
+    auto ell = g::RPlot::create().title("Iris petals: 95% data ellipses").x_label("Petal.Length").y_label("Petal.Width");
+    std::vector<std::vector<double>> by_species(3);
+    for (std::size_t s = 0; s < 3; ++s) {
+        std::vector<double> px, py;
+        for (std::size_t i = 0; i < len.size(); ++i)
+            if (species[i] == names[s]) px.push_back(len[i]), py.push_back(wid[i]);
+        ell.points(px, py, dm::RGBA{cols[s].r, cols[s].g, cols[s].b, 0.6}, 3.0);
+        g::add_ellipse(ell, px, py, 0.95, g::EllipseKind::data, cols[s], 0.12);
+        by_species[s] = px;
+    }
+    ell.legend(names, {cols[0], cols[1], cols[2]});
+
+    auto dens = g::RPlot::create().title("Density contours: 50, 80, 95%").x_label("x").y_label("y");
+    dens.points(std::vector<double>(x.begin(), x.begin() + 600), std::vector<double>(y.begin(), y.begin() + 600),
+                dm::RGBA{100, 116, 139, 0.4}, 2.0);
+    g::add_density_contours(dens, std::vector<double>(x.begin(), x.begin() + 600),
+                            std::vector<double>(y.begin(), y.begin() + 600));
+
+    auto ridges = g::RPlot::create().title("Petal length by species").x_label("Petal.Length").y_label("");
+    g::add_ridgeline(ridges, by_species, names);
+
+    std::print("{} nonempty hexagons; the fullest holds {} points.\n", bins.cells.size(),
+               std::ranges::max(bins.cells, {}, &g::HexCell::count).count);
+    std::filesystem::create_directories("build");
+    g::RLayout::create(2, 2).size(1240, 980).add(hex).add(ell).add(dens).add(ridges).fit_panels()
+        .save_svg("build/plot_gallery_densities.svg");
+}
+```
+// result_begin:
+// 337 nonempty hexagons; the fullest holds 80 points.
+// \image(figures/plot_gallery_densities.svg)
+// result_end
+\caption(Top left: hexagonal bin counts of 5000 correlated normal points. Top right: 95% normal-theory data ellipses for the petal measurements of each Iris species. Bottom left: kernel-density contours holding 50, 80 and 95% of 600 points. Bottom right: ridgeline densities of petal length by species.)
+\alttext(Four panels. Hexagons shaded from purple to yellow form a tilted oval of counts that peak in the middle. Three translucent ellipses enclose the setosa, versicolor and virginica petal clusters, with setosa small and separate at the lower left. Three nested contour lines surround a grey point cloud. Three overlapping density ridges show setosa petals near 1.5 cm, versicolor near 4.3 cm and virginica near 5.5 cm.)
+
+```{cpp, file="figures/plot_gallery_marginals.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/density_layers.hpp>
+
+int main() {
+    const auto iris = dm::datasets::iris();
+    auto margins = dm::graphics::marginal_plot(iris.get_column("Petal.Width").values(),
+                                               iris.get_column("Petal.Length").values(), {.bins = 18});
+    margins.title("Petal width and length with marginal histograms").x_label("Petal.Width").y_label("Petal.Length");
+    std::filesystem::create_directories("build");
+    margins.size(760, 560).save_svg("build/plot_gallery_marginals.svg");
+}
+```
+// result_begin:
+// \image(figures/plot_gallery_marginals.svg)
+// result_end
+\caption(Petal width against petal length with the two marginal histograms drawn beside the scatter, which show the gap between setosa and the other two species on both axes.)
+\alttext(A scatter of 150 Iris flowers with a histogram of petal width above it and a histogram of petal length to its right. Both histograms have a separate small cluster at low values and a larger spread-out mode.)
+
+> Uncertainty bands, intervals and counts
+
+`add_fan` draws nested prediction bands around a central path, widest first,
+so the darkest band is the most likely region. `interval_plot` draws point
+estimates with an outer and an inner interval, one row each, optionally sorted
+and with a reference line. `add_step_ribbon` shades a band around a
+right-continuous step function, as a survival curve needs. `rootogram` compares
+observed with expected count frequencies on a square-root scale. Hanging bars
+that stop above zero show counts the model over-predicts.
+
+```{cpp, file="figures/plot_gallery_intervals.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/interval_layers.hpp>
+
+int main() {
+    namespace g = dm::graphics;
+    // A random walk forecast: the h-step standard deviation grows as sqrt(h).
+    std::vector<double> t, centre;
+    std::vector<g::FanBand> bands{{.level = 0.5}, {.level = 0.8}, {.level = 0.95}};
+    const double z[3] = {0.6745, 1.2816, 1.96};
+    for (int h = 0; h <= 24; ++h) {
+        t.push_back(h);
+        centre.push_back(100 + 0.4 * h);
+        for (int b = 0; b < 3; ++b) {
+            bands[b].lower.push_back(centre.back() - z[b] * 2.0 * std::sqrt(h));
+            bands[b].upper.push_back(centre.back() + z[b] * 2.0 * std::sqrt(h));
+        }
+    }
+    auto fan = g::RPlot::create().title("Fan chart").x_label("horizon").y_label("value");
+    g::add_fan(fan, t, centre, bands);
+
+    const std::vector<double> est{0.42, -0.15, 0.08, 0.61, -0.33}, se{0.10, 0.12, 0.05, 0.20, 0.15};
+    std::vector<double> lo, hi, ilo, ihi;
+    for (std::size_t i = 0; i < est.size(); ++i) {
+        lo.push_back(est[i] - 1.96 * se[i]), hi.push_back(est[i] + 1.96 * se[i]);
+        ilo.push_back(est[i] - 0.674 * se[i]), ihi.push_back(est[i] + 0.674 * se[i]);
+    }
+    auto cat = g::interval_plot(est, lo, hi, {.labels = {"age", "dose", "bmi", "smoker", "female"},
+                                              .inner_lower = ilo, .inner_upper = ihi, .sort = true, .reference = 0});
+    cat.title("Estimates with 50% and 95% intervals");
+
+    auto steps = g::RPlot::create().title("Step function with band").x_label("time").y_label("S(t)");
+    const std::vector<double> times{0, 2, 3, 5, 8, 9}, s{1, 0.9, 0.78, 0.62, 0.45, 0.3};
+    std::vector<double> slo, shi;
+    for (double v : s) slo.push_back(std::max(0.0, v - 0.12 * (1 - v) - 0.03 * (v < 1))), shi.push_back(std::min(1.0, v + 0.1 * (1 - v)));
+    g::add_step_ribbon(steps, times, slo, shi, 11.0);
+    steps.steps(times, s, "", dm::RGB{37, 99, 235}, 2.0).ylim(0, 1.05);
+
+    // Overdispersed counts against a Poisson fit with the same mean.
+    std::mt19937 gen(7);
+    std::negative_binomial_distribution<int> nb(2, 0.4);
+    std::vector<double> k, obs(12, 0.0), expd;
+    double mean = 0;
+    for (int i = 0; i < 400; ++i) { const int c = nb(gen); mean += c / 400.0; if (c < 12) obs[c] += 1; }
+    for (int c = 0; c < 12; ++c) {
+        k.push_back(c);
+        expd.push_back(400 * std::exp(-mean + c * std::log(mean) - std::lgamma(c + 1.0)));
+    }
+    auto root = g::rootogram(k, obs, expd);
+    root.title("Hanging rootogram: Poisson fit to overdispersed counts");
+
+    std::print("Sample mean {:.2f}; zeros observed {} against {:.1f} expected.\n", mean, obs[0], expd[0]);
+    std::filesystem::create_directories("build");
+    g::RLayout::create(2, 2).size(1240, 960).add(fan).add(cat).add(steps).add(root).fit_panels()
+        .save_svg("build/plot_gallery_intervals.svg");
+}
+```
+// result_begin:
+// Sample mean 3.15; zeros observed 58 against 17.1 expected.
+// \image(figures/plot_gallery_intervals.svg)
+// result_end
+\caption(Top left: a fan chart with 50, 80 and 95% bands that widen with the forecast horizon. Top right: five estimates sorted by size, each with a thick 50% and a thin 95% interval and a reference line at zero. Bottom left: a step function with a shaded band around each step. Bottom right: a hanging rootogram of overdispersed counts against a Poisson fit.)
+\alttext(Four panels. The fan chart's bands open from a point at horizon zero into a widening wedge around a rising line. The interval plot lists female, dose, bmi, age and smoker from bottom to top with a dashed line at zero. The step plot falls from 1 to 0.3 with a translucent band. In the rootogram, grey bars hang from a red curve, and the bars for zero and large counts end below zero while those for middle counts end above it.)
+
+Small multiples split one plot by the levels of a factor and give every panel
+the same axes, so panels compare at a glance.
+
+```{cpp, file="figures/plot_gallery_facets_shared.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/interval_layers.hpp>
+
+int main() {
+    const auto iris = dm::datasets::iris();
+    auto fig = dm::graphics::small_multiples(iris.get_column("Sepal.Length").values(),
+                                             iris.get_column("Petal.Length").values(),
+                                             iris.get_column<std::string>("Species").values(),
+                                             {.columns = 3, .title = "Petal against sepal length by species"});
+    std::filesystem::create_directories("build");
+    fig.save_svg("build/plot_gallery_facets_shared.svg");
+}
+```
+// result_begin:
+// \image(figures/plot_gallery_facets_shared.svg)
+// result_end
+\caption(Petal length against sepal length in one panel per Iris species, with shared axes.)
+\alttext(Three scatter panels titled setosa, versicolor and virginica with identical axis ranges. Setosa points sit low near petal length 1.5; versicolor and virginica rise with sepal length, virginica highest.)
+
+> Vector fields, streamlines and biplot arrows
+
+`add_vector_field` draws a field's arrows on a grid, scaled so the longest
+fills a cell. `add_streamlines` integrates the field with fourth-order
+Runge–Kutta steps from a grid of seeds, both forwards and backwards, and marks
+each line's direction. `add_biplot_arrows` overlays variable loadings on a
+score plot; `biplot_scale` sets one factor so the longest arrow reaches a
+stated share of the score cloud.
+
+```{cpp, file="figures/plot_gallery_vector_fields.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/fields.hpp>
+
+int main() {
+    namespace g = dm::graphics;
+    // Damped pendulum phase portrait: x' = v, v' = -sin(x) - 0.3 v.
+    const g::VectorField2D pendulum = [](double x, double v) { return std::array<double, 2>{v, -std::sin(x) - 0.3 * v}; };
+    auto arrows = g::RPlot::create().title("Damped pendulum field").x_label("angle").y_label("velocity");
+    g::add_vector_field(arrows, pendulum, {-4, 4, -3, 3}, 17);
+    auto stream = g::RPlot::create().title("Streamlines").x_label("angle").y_label("velocity");
+    const auto lines = g::add_streamlines(stream, pendulum, {-4, 4, -3, 3}, 7);
+
+    // A biplot of the standardized Iris measurements from a 2 x 2 rotation of their first two axes.
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> names{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::vector<double>> cols;
+    for (const auto& n : names) {
+        auto v = iris.get_column(n).values();
+        double m = 0, s = 0;
+        for (double a : v) m += a / v.size();
+        for (double a : v) s += (a - m) * (a - m) / (v.size() - 1);
+        for (auto& a : v) a = (a - m) / std::sqrt(s);
+        cols.push_back(v);
+    }
+    // Leading eigenvectors of the Iris correlation matrix (as R's prcomp(scale. = TRUE) reports them).
+    const std::vector<std::array<double, 2>> load{{0.521, -0.377}, {-0.269, -0.923}, {0.580, -0.024}, {0.565, -0.067}};
+    std::vector<std::array<double, 2>> scores;
+    std::vector<double> sx, sy;
+    for (std::size_t i = 0; i < cols[0].size(); ++i) {
+        double a = 0, b = 0;
+        for (std::size_t j = 0; j < 4; ++j) a += cols[j][i] * load[j][0], b += cols[j][i] * load[j][1];
+        scores.push_back({a, b}), sx.push_back(a), sy.push_back(b);
+    }
+    auto bi = g::RPlot::create().title("Biplot of standardized Iris").x_label("PC1").y_label("PC2");
+    bi.points(sx, sy, dm::RGBA{100, 116, 139, 0.6}, 3.0);
+    const double s = g::biplot_scale(scores, load, 0.8);
+    g::add_biplot_arrows(bi, load, names, s);
+
+    std::print("{} streamlines; biplot arrows scaled by {:.2f}.\n", lines, s);
+    std::filesystem::create_directories("build");
+    g::RLayout::create(1, 3).size(1500, 480).add(arrows).add(stream).add(bi).fit_panels()
+        .save_svg("build/plot_gallery_vector_fields.svg");
+}
+```
+// result_begin:
+// 48 streamlines; biplot arrows scaled by 2.92.
+// \image(figures/plot_gallery_vector_fields.svg)
+// result_end
+\caption(Left: the damped pendulum's vector field. Centre: its streamlines spiral into the stable equilibria at angle 0 and ±2π. Right: a biplot of the standardized Iris measurements with the four variable arrows on a shared scale.)
+\alttext(Three panels. The left shows a grid of small arrows circulating clockwise around the origin. The centre shows blue curves spiralling inwards towards the origin, with arrow heads along them. The right shows a grey point cloud in two groups with four red arrows from the origin; the petal arrows and sepal length point right, and sepal width points down.)
+
+> Trees, networks, flows, sets and correlation structure
+
+`dendrogram` draws any merge tree in SciPy's linkage convention, with a cut
+line that colours the clusters below it. `average_linkage` builds such a tree
+from a distance matrix. `network_plot` lays out a weighted graph with a
+force-directed, circular or layered layout, and edge width and colour show
+the weight and its sign. `sankey` and `alluvial` draw flows between ordered
+categorical stages. `upset_plot` shows exclusive set-intersection sizes above
+the dot matrix that names each intersection. `correlation_plot` draws a
+correlation matrix with circles, squares, ellipses or numbers, optionally
+reordered by clustering and with non-significant cells crossed out.
+
+```{cpp, file="figures/plot_gallery_structures.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/graph_charts.hpp>
+
+int main() {
+    namespace g = dm::graphics;
+    const auto cars = dm::datasets::mtcars();
+    const std::vector<std::string> vars{"mpg", "cyl", "disp", "hp", "drat", "wt", "qsec"};
+    std::vector<std::vector<double>> cols;
+    for (const auto& v : vars) cols.push_back(cars.get_column(v).values());
+    const std::size_t p = vars.size(), n = cols[0].size();
+    std::vector<std::vector<double>> r(p, std::vector<double>(p));
+    for (std::size_t i = 0; i < p; ++i)
+        for (std::size_t j = 0; j < p; ++j) {
+            double mi = 0, mj = 0, sij = 0, sii = 0, sjj = 0;
+            for (std::size_t k = 0; k < n; ++k) mi += cols[i][k] / n, mj += cols[j][k] / n;
+            for (std::size_t k = 0; k < n; ++k)
+                sij += (cols[i][k] - mi) * (cols[j][k] - mj), sii += std::pow(cols[i][k] - mi, 2), sjj += std::pow(cols[j][k] - mj, 2);
+            r[i][j] = sij / std::sqrt(sii * sjj);
+        }
+    auto corr = g::correlation_plot(r, vars, {.glyph = g::CorrelationGlyph::ellipse, .cluster = true});
+    corr.title("mtcars correlations, clustered");
+
+    std::vector<std::vector<double>> d(p, std::vector<double>(p));
+    for (std::size_t i = 0; i < p; ++i)
+        for (std::size_t j = 0; j < p; ++j) d[i][j] = 1 - std::abs(r[i][j]);
+    auto tree = g::dendrogram(g::average_linkage(d), {.labels = vars, .cut_height = 0.25});
+    tree.title("Variables clustered on 1 - |r|");
+
+    std::vector<std::vector<double>> a = r;
+    for (std::size_t i = 0; i < p; ++i)
+        for (std::size_t j = 0; j < p; ++j) a[i][j] = (i != j && std::abs(r[i][j]) > 0.6) ? r[i][j] : 0.0;
+    auto net = g::network_plot(a, {.labels = vars, .seed = 4});
+    net.title("Correlations above 0.6 in size");
+
+    std::vector<std::vector<bool>> sets;
+    for (std::size_t k = 0; k < n; ++k)
+        sets.push_back({cols[0][k] > 20, cols[3][k] > 150, cols[5][k] > 3.2, cars.get_column("am").values()[k] == 1});
+    auto up = g::upset_plot(sets, {"mpg > 20", "hp > 150", "wt > 3.2", "manual"});
+    up.title("Overlap of car features");
+
+    std::print("Clustered order puts {} first.\n", vars[g::correlation_order(r, true)[0]]);
+    std::filesystem::create_directories("build");
+    g::RLayout::create(2, 2).size(1300, 1040).add(corr).add(tree).add(net).add(up).fit_panels()
+        .save_svg("build/plot_gallery_structures.svg");
+}
+```
+// result_begin:
+// Clustered order puts hp first.
+// \image(figures/plot_gallery_structures.svg)
+// result_end
+\caption(Top left: the mtcars correlation matrix as ellipses, reordered by clustering. Top right: the variables clustered on one minus the absolute correlation, with a cut that colours three groups. Bottom left: a network of the correlations larger than 0.6 in size, blue for positive and red for negative. Bottom right: an UpSet plot of four car features.)
+\alttext(Four panels. In the correlation panel, narrow blue and red ellipses tilt along and against the diagonal, and fuel economy sits apart from cylinders, displacement, horsepower and weight. The dendrogram joins those four quickly and keeps quarter-mile time apart. The network draws thick red edges from mpg to the power variables. The UpSet bars show that the largest exclusive group has only high weight.)
+
+```{cpp, file="figures/plot_gallery_flows.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/graph_charts.hpp>
+
+int main() {
+    namespace g = dm::graphics;
+    const auto iris = dm::datasets::iris();
+    const auto species = iris.get_column<std::string>("Species").values();
+    const auto len = iris.get_column("Petal.Length").values(), wid = iris.get_column("Sepal.Width").values();
+    std::vector<std::string> petal, sepal;
+    for (std::size_t i = 0; i < len.size(); ++i) {
+        petal.push_back(len[i] < 2.5 ? "short petal" : len[i] < 5 ? "medium petal" : "long petal");
+        sepal.push_back(wid[i] < 3 ? "narrow sepal" : "wide sepal");
+    }
+    auto flows = g::alluvial({species, petal, sepal}, {"species", "petal length", "sepal width"});
+    flows.title("Iris flowers through three groupings").size(1100, 560);
+    std::filesystem::create_directories("build");
+    flows.save_svg("build/plot_gallery_flows.svg");
+}
+```
+// result_begin:
+// \image(figures/plot_gallery_flows.svg)
+// result_end
+\caption(An alluvial diagram of the 150 Iris flowers: each band follows the flowers of one species into a petal-length group and then a sepal-width group.)
+\alttext(Three columns of coloured blocks joined by translucent bands. All setosa flowers flow into the short-petal block and mostly on to wide sepals; versicolor flows mainly to medium petals and narrow sepals; virginica splits between medium and long petals.)

@@ -182,6 +182,111 @@ The synthetic control cuts the RMSE to 0.34 with optimised \(V\). Matching 20 pr
 
 The placebo test keeps its level: with no effect it rejects in 7.0% of panels at the 10% level, as expected for a permutation test when the treated unit is exchangeable with the donors. With 31 units the smallest attainable p-value is 1/31, so the test has limited resolution, yet it detects an effect of twice the noise SD in 69% of panels. The ratio of post- to pre-treatment RMSPE matters here: a donor at the edge of the loading distribution fits poorly before treatment and has large gaps afterwards as well, and dividing by the pre-treatment RMSPE prevents such placebos from looking like effects.
 
+>> Diagnostic plots for one panel
+
+`plot_synthetic_control` draws the four standard views of a synthetic
+control: the treated and synthetic paths, their gap, the donor weights and
+the gaps of the in-space placebos. The panel is a new draw from the
+simulation above with an effect of 1, fitted with optimised \(V\) for the
+treated unit and every placebo.
+
+```{cpp, id=synth-plots, file="figures/synth-plots.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/synthetic_control.hpp>
+#include <datamunge/causal/synthetic_control_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+constexpr std::size_t donors = 30, pre = 20, periods = 30, blocks = 4;
+
+// One panel from the factor model; unit 0 is treated with a constant effect from period 20.
+dm::causal::SyntheticControlData simulate(dm::random::SplitMix64& rng, double effect) {
+    std::vector<double> delta(periods), theta(periods), f1(periods), f2(periods);
+    double a = 0, b = 0;
+    for (std::size_t t = 0; t < periods; ++t) {
+        a = 0.8 * a + rng.normal();
+        b = 0.8 * b + rng.normal();
+        delta[t] = 0.1 * static_cast<double>(t) + 0.3 * rng.normal();
+        theta[t] = 1 + 0.2 * rng.normal();
+        f1[t] = 2 * a;
+        f2[t] = 2 * b;
+    }
+    const auto path = [&](double z, double m1, double m2, double shift) {
+        std::vector<double> y(periods);
+        for (std::size_t t = 0; t < periods; ++t)
+            y[t] = delta[t] + theta[t] * z + f1[t] * m1 + f2[t] * m2 + 0.5 * rng.normal() +
+                   (t >= pre ? shift : 0);
+        return y;
+    };
+    const auto predictors = [&](double z, const std::vector<double>& y) {
+        std::vector<double> x{z};
+        for (std::size_t k = 0; k < blocks; ++k) {
+            double s = 0;
+            for (std::size_t t = 5 * k; t < 5 * k + 5; ++t)
+                s += y[t] / 5;
+            x.push_back(s);
+        }
+        return x;
+    };
+    dm::causal::SyntheticControlData d;
+    d.treated_outcome = path(0.7, 0.85, 0.8, effect);
+    d.treated_predictors = predictors(0.7, d.treated_outcome);
+    d.donor_predictors = Matrix(blocks + 1, donors, 0.0);
+    d.donor_outcomes = Matrix(periods, donors, 0.0);
+    for (std::size_t j = 0; j < donors; ++j) {
+        const double z = rng.uniform01();
+        const auto y = path(z, rng.uniform01(), rng.uniform01(), 0);
+        const auto x = predictors(z, y);
+        for (std::size_t r = 0; r <= blocks; ++r)
+            d.donor_predictors(r, j) = x[r];
+        for (std::size_t t = 0; t < periods; ++t)
+            d.donor_outcomes(t, j) = y[t];
+    }
+    for (std::size_t t = 0; t < pre; ++t)
+        d.fit_periods.push_back(t);
+    d.treatment_period = pre;
+    return d;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(11);
+    const auto d = simulate(rng, 1.0);
+    const auto r = dm::causal::synthetic_control_placebos(d);
+    std::println("Pre-treatment RMSPE {:.3f}, post {:.3f}; RMSPE ratio {:.2f}; placebo p-value {:.3f}.",
+                 r.treated.pre_rmspe, r.treated.post_rmspe, r.treated.rmspe_ratio, r.p_value);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_synthetic_control(d, r).save_svg("build/synth-plots.svg");
+}
+```
+// result_begin: markdown
+Pre-treatment RMSPE 0.572, post 1.008; RMSPE ratio 1.76; placebo p-value 0.129.
+\image(figures/synth-plots.svg)
+// result_end
+\caption(One simulated panel with a true effect of 1 from period 21: treated and synthetic outcome paths (top left), their gap (top right), the donor weights (bottom left), and the gaps of the 30 in-space placebos in grey behind the treated gap in red (bottom right).)
+\alttext(Top left: red treated and blue synthetic paths swing together between about −2 and 5 over periods 1 to 20, then the red path rises above the blue to 6.8 at period 24. Top right: the gap moves between −0.9 and 1.2 before the vertical line at 20.5, then spikes to 2.1 at period 24 and falls back to about −0.4 by period 30. Subtitle: RMSPE pre 0.572, post 1.01; mean post gap 0.493. Bottom left: seven horizontal bars, donor 23 at 0.22, donors 28 and 15 at about 0.16, donor 3 at 0.15, donors 9 and 20 at about 0.11 and donor 10 at 0.09. Bottom right: thin grey placebo gaps fill a band from about −1.5 to 1.5 throughout, with a few reaching ±2; the red treated gap lies inside the band before treatment and pokes above it only around period 24. Subtitle: 3 of 30 placebos have RMSPE ratio ≥ treated; p = 0.129.)
+
+This panel is one of the 31% in which the placebo test misses the
+effect. The synthetic path tracks the treated unit before treatment with
+RMSPE 0.57, roughly the noise SD of 0.5, and the weights spread over
+seven donors. After treatment the gap averages 0.49 rather than 1: the
+noise and the remaining factor mismatch push the post-treatment gaps down
+in the last few periods. The placebo panel shows why the test cannot
+reject. The treated gap stands out only around period 24, and three
+placebos, whose own fits are worse, reach a post- to pre-treatment RMSPE
+ratio at least as large as the treated unit's 1.76. With 31 units a
+p-value of 4/31 = 0.129 is as far as this evidence goes. The plot makes
+that judgement visible: an effect that the test can detect shows as a red
+line that leaves the grey band and stays out.
+
+
 >> Practical guidance
 
 - Use synthetic controls when there are few treated units and a long pre-treatment period. The method relies on matching many pre-treatment outcomes, and a short pre-period invites overfitting the noise.

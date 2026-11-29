@@ -310,6 +310,131 @@ int main(){auto archive=dm::nn::load_npz("build/mcts_source.npz");auto plot=dm::
 \image(figures/mcts_diagnostic1.svg)
 // result_end
 
+>> The search tree behind one move
+
+A visit-count vector says which move the search chose, but not why. This
+block runs the library's PUCT search (`planning::Mcts`, with a 4-rollout
+evaluator) for 2000 simulations from a tic-tac-toe position where O must
+block. `keep_tree(true)` keeps the final tree, and `plot_search_tree`
+draws its two most visited levels. Node area grows with visits, and the
+colour is the backed-up value from O's point of view.
+
+```{cpp, id=mcts_tree, file="figures/mcts_tree.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace p = dm::rl::planning;
+
+int main() {
+  // X takes a corner (0), O the centre (4), X the next edge (1): X threatens the top row, so O must take 2.
+  dm::rl::environments::TicTacToe game;
+  game.Reset();
+  for (int a : {0, 4, 1}) game.Apply(a);
+  std::print("Position, O to move:\n\n```\n{}```\n\n", game.Render());
+
+  std::mt19937_64 rng(11);
+  p::Mcts search(p::RolloutEvaluator(&rng, 4));
+  search.keep_tree(true);
+  const auto visits = search.Search(game, 2000, rng);
+  const auto& tree = search.last_tree();
+  std::println("Root visits by action: {}; most visited {}; root value for O {:.3f}; {} nodes in the tree.", visits,
+               std::ranges::max_element(visits) - visits.begin(), search.last_root_value(), tree.size());
+
+  // Values are for the player to move at each node; flip every other ply to O's (the root player's) view.
+  std::vector<dm::rl::SearchTreeNode> nodes;
+  for (const auto& s : tree)
+    nodes.push_back({s.parent, s.action < 0 ? "" : std::format("{},{}", s.action / 3, s.action % 3), double(s.visits),
+                     (s.depth % 2 ? -1.0 : 1.0) * s.value});
+  for (const auto& s : tree)
+    if (s.depth == 1) std::println("O plays {}: {} visits, value for O {:+.3f}.", s.action, s.visits, -s.value);
+  std::filesystem::create_directories("build");
+  auto plot = dm::rl::plot_search_tree(nodes, {.max_depth = 2, .max_children = 4, .title = "MCTS from O's move: 2000 simulations, edges row,col"});
+  std::println("{}.", plot.subtitle_text());
+  plot.size(1100, 520).save("build/mcts_tree.svg");
+}
+```
+// result_begin: markdown
+Position, O to move:
+
+```
+X X . 
+. O . 
+. . . 
+```
+
+Root visits by action: [0, 0, 1949, 10, 0, 10, 10, 11, 10]; most visited 2; root value for O -0.002; 141 nodes in the tree.
+O plays 2: 1949 visits, value for O +0.022.
+O plays 3: 10 visits, value for O -0.925.
+O plays 5: 10 visits, value for O -1.000.
+O plays 6: 10 visits, value for O -0.950.
+O plays 7: 11 visits, value for O -0.909.
+O plays 8: 10 visits, value for O -0.950.
+root visits 2000; 12 of 141 nodes drawn; labels: visits | value.
+\image(figures/mcts_tree.svg)
+// result_end
+```
+X X . 
+. O . 
+. . . 
+```
+
+Root visits by action: [0, 0, 1949, 10, 0, 10, 10, 11, 10]; most visited 2; root value for O -0.002; 141 nodes in the tree.
+O plays 2: 1949 visits, value for O +0.022.
+O plays 3: 10 visits, value for O -0.925.
+O plays 5: 10 visits, value for O -1.000.
+O plays 6: 10 visits, value for O -0.950.
+O plays 7: 11 visits, value for O -0.909.
+O plays 8: 10 visits, value for O -0.950.
+root visits 2000; 12 of 141 nodes drawn; labels: visits | value.
+\image(figures/mcts_tree.svg)
+// result_end
+```
+X X . 
+. O . 
+. . . 
+```
+
+Root visits by action: [0, 0, 1949, 10, 0, 10, 10, 11, 10]; most visited 2; root value for O -0.002; 141 nodes in the tree.
+O plays 2: 1949 visits, value for O +0.022.
+O plays 3: 10 visits, value for O -0.925.
+O plays 5: 10 visits, value for O -1.000.
+O plays 6: 10 visits, value for O -0.950.
+O plays 7: 11 visits, value for O -0.909.
+O plays 8: 10 visits, value for O -0.950.
+root visits 2000; 12 of 141 nodes drawn; labels: visits | value.
+\image(figures/mcts_tree.svg)
+// result_end
+```
+X . . 
+O X . 
+. . . 
+```
+
+Root visits by action: [0, 260, 278, 0, 0, 149, 259, 273, 781]; most visited 8; root value for O -0.928; 637 nodes in the tree.
+O plays 1: 260 visits, value for O -0.933.
+O plays 2: 278 visits, value for O -0.934.
+O plays 5: 149 visits, value for O -0.966.
+O plays 6: 259 visits, value for O -0.937.
+O plays 7: 273 visits, value for O -0.935.
+O plays 8: 781 visits, value for O -0.911.
+root visits 2000; 21 of 637 nodes drawn; labels: visits | value.
+\image(figures/mcts_tree.svg)
+// result_end
+\caption(The two most visited levels of the final 2000-simulation PUCT tree from the position above, O to move. Edges are labelled with the move (row, column) and drawn wider for more visits. Node area grows with visits, colour is the backed-up value from O's point of view (red −1, white 0, blue +1), and each node is labelled "visits | value"; at most four children are drawn per node.)
+\alttext(A tree with the root at the top. A thick edge labelled 0,2 leads to a large white node with 1949 visits and value +0.02. Under it, a thick edge 2,0 leads to a large white node (1885 visits, −0.00), and three thin edges lead to small blue nodes with values +0.67 to +0.75. Three thin edges from the root, labelled 1,0, 1,2 and 2,1, lead to small red nodes with about 10 visits and values −0.91 to −1.00, each with a single red child reached by 0,2 with value −1.00.)
+
+The tree shows how the search settles on the block. Every move except
+taking the top-right corner (0,2) lets X complete the top row. The
+search explores each alternative for about 10 simulations, finds X's
+winning reply 0,2 below it (value −1.00), and stops. 1949 of the 2000
+simulations go to the block, which is worth +0.022 for O. Below the
+block, the search has discovered X's forced reply: taking 2,0 stops O's
+diagonal and is visited 1885 times, with a value of −0.00 for O, a draw.
+X's other replies leave O winning, at +0.67 to +0.75. So the tree holds
+a principal variation two plies deep, block and counter-block, which
+the root visit counts alone do not show.
+
+
 > Interpretation and provenance
 
 The retained checks and printed outcomes determine what this run supports. Weak or deferred quality checks are not evidence of full convergence. Native APIs provide pure differentiable model components, owning transitions and cloned-game search; every objective, optimizer, episode/self-play loop, controller search and training schedule stays editable above.

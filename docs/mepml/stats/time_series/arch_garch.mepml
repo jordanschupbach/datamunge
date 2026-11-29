@@ -140,4 +140,54 @@ The coverage table shows why the sandwich matters. With Gaussian shocks the two 
 
 Estimates, log likelihoods, conditional volatilities, AIC and BIC, variance forecasts, and robust and classical standard errors match the Python `arch` package at interior optima. This includes its backcast, an exponentially weighted (λ = 0.94) mean of the first 75 squared residuals. ARCH-LM statistics and both p-values match statsmodels' `het_arch`. At a boundary optimum, where `arch` sets a coefficient exactly to zero, `fit_garch` stops just inside the parameter space, within \(10^{-6}\) of the log likelihood.
 
+> Volatility and residual checks
+
+`plot_volatility` collects the standard GARCH figures for the fit above:
+the returns inside \(\hat\mu\pm2\hat\sigma_t\), the conditional standard
+deviation with a 60-day forecast, the news-impact curve, and three checks of
+the standardized residuals \(z_t=\varepsilon_t/\hat\sigma_t\).
+
+```{cpp, id=garch-volatility, file="figures/garch-volatility.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    // The same simulation as above: GARCH(1,1), Student-t(5) shocks, seed 21.
+    std::mt19937_64 random(21);
+    std::student_t_distribution<double> t5(5);
+    std::vector<double> y;
+    double s2 = .05 / (1 - .98), e = 0;
+    for (int t = 0; t < 1700; ++t) {
+        s2 = .05 + .08 * e * e + .9 * s2;
+        e = std::sqrt(s2) * t5(random) * std::sqrt(3.0 / 5.0);
+        if (t >= 200) y.push_back(.05 + e);
+    }
+    const auto fit = dm::stats::fit_garch(y);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_volatility(fit, y, 60).save_svg("build/garch-volatility.svg");
+}
+```
+// result_begin: markdown
+\image(figures/garch-volatility.svg)
+// result_end
+\caption(GARCH(1,1) fit to 1500 simulated returns with Student-t(5) shocks: returns in the ±2σ band, conditional standard deviation with a 60-day forecast, news-impact curve, and ACFs and normal QQ plot of the standardized residuals.)
+\alttext(Six panels. Top left: returns between about −7 and 9 inside a light blue band that widens in three bursts near days 100, 750 and 1130; 4.3% of returns fall outside it. Top centre: the conditional standard deviation, between 0.85 and 3.2, spiking at the same three bursts and decaying back toward the grey unconditional level of 1.47; a short red forecast rises from 1.18 toward 1.38 over 60 days. Top right: an upward parabola of tomorrow's variance against today's shock, with minimum 2.03 at zero, near the grey baseline of 2.17. Bottom left and centre: autocorrelations of the standardized residuals and of their squares, all within ±0.051 except lag 30 of the residuals (−0.055) and lag 31 of the squares (0.078); ARCH-LM p = 0.553. Bottom right: QQ points follow the red line between −2 and 2 and bend away in both tails, reaching −5.3 and 6.0; kurtosis 6.76.)
+
+The fit removes the volatility clustering: the squared standardized
+residuals show no autocorrelation (ARCH-LM \(p=0.55\), against
+\(p=3\times10^{-13}\) for the demeaned returns). What it does not remove is the fat tail.
+The QQ plot bends away from the line beyond ±2, and the kurtosis of 6.8
+is far above the normal 3, as Student-t(5) shocks predict. This is why the
+robust standard errors in the table above matter. The 4.3% of returns
+outside the ±2σ band is close to the normal 4.6%, because the t(5) has
+lighter shoulders and heavier extreme tails. The forecast rises slowly to
+the unconditional level, since persistence 0.98 means a shock's effect on
+variance halves only after about 34 days.
+
+
 [Engle (1982)|https://doi.org/10.2307/1912773] · [Bollerslev (1986)|https://doi.org/10.1016/0304-4076(86)90063-1] · [Bollerslev and Wooldridge (1992)|https://doi.org/10.1080/07474939208800229]

@@ -20,6 +20,7 @@ The example analyses the Dutch dune meadow vegetation (Jongman, ter Braak and va
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/random/random.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
 #include <datamunge/stats/permanova.hpp>
 
 #include <cmath>
@@ -164,32 +165,12 @@ int main() {
                      disp_rej / reps, adj_rej / reps);
     }
 
-    // Figure: first two principal coordinates by management, joined to 2-D centroids.
-    const char* levels[]{"BF", "HF", "NM", "SF"};
-    const dm::graphics::RGBA colors[]{
-        {196, 154, 60}, {26, 90, 147}, {46, 139, 87}, {178, 74, 38}};
-    auto fig = dm::graphics::RPlot::create();
-    for (int l = 0; l < 4; ++l) {
-        std::vector<double> px, py;
-        for (std::size_t i = 0; i < n; ++i)
-            if (management[i] == levels[l])
-                px.push_back(ord.coordinates(i, 0)), py.push_back(ord.coordinates(i, 1));
-        double cx = 0, cy = 0;
-        for (std::size_t k = 0; k < px.size(); ++k)
-            cx += px[k] / px.size(), cy += py[k] / py.size();
-        for (std::size_t k = 0; k < px.size(); ++k)
-            fig.line({cx, px[k]}, {cy, py[k]}, "", colors[l], 1);
-        fig.points(px, py, levels[l], colors[l], 5);
-        fig.points({cx}, {cy}, "", colors[l], 9);
-    }
-    fig.x_limits(-0.6, 0.6)
-        .y_limits(-0.5, 0.7)
-        .title("Dune meadows: principal coordinates of Bray–Curtis")
-        .x_label("PCoA 1")
-        .y_label("PCoA 2")
-        .size(640, 440);
+    // Figure: first two principal coordinates by management, with spiders to the
+    // group centroids, 1 SD ellipses and the Management-only PERMANOVA.
     std::filesystem::create_directories("build");
-    fig.save_svg("build/permanova.svg");
+    dm::stats::plot_pcoa(ord, management, dm::stats::permanova(d, {m}, opt))
+        .title("Dune meadows: principal coordinates of Bray–Curtis")
+        .save_svg("build/permanova.svg");
 }
 ```
 // result_begin: markdown
@@ -239,6 +220,8 @@ PCoA of Bray–Curtis: 19 axes, 5 negative; negative eigenvalues sum to -0.295 (
 | Location shift 0.6, equal dispersion, 15 + 15 | 0.965 | 0.022 | 0.022 |
 \image(figures/permanova.svg)
 // result_end
+\caption(The 20 dune meadows on the first two principal coordinates of their Bray–Curtis dissimilarities, coloured by management. Lines join each site to its group's centroid in the plane, and ellipses cover one standard deviation. The subtitle gives a PERMANOVA with Management as the only term and the F-test of the spatial-median dispersion test.)
+\alttext(Four groups of points. The green nature-management (NM) sites are spread widely in the upper right, around a centroid near (0.18, 0.26). Biological farming (BF, blue) forms a tight cluster near (−0.27, 0), hobby farming (HF, red) lies near (−0.14, −0.06) and standard farming (SF, orange) lies along the bottom near (0.07, −0.21). The NM ellipse is much the largest. Axis 1 holds 37.4% and axis 2 22.3%.)
 
 Management explains about a third of the variation in dune vegetation (R² = 0.34, p < 0.001 entered first), and the A1 horizon a further tenth. Their interaction is not significant. Because the terms are correlated (A1 differs between management types), the sequential partition depends on the order: entered first, A1 claims 0.17 rather than 0.10, and Management drops to 0.28. Each term's unique contribution, adjusted for the other terms, is much smaller. In the marginal table with land use added, neither Management (p = 0.058) nor A1 (p = 0.086) reaches 5%. Much of the explained variation is shared among correlated predictors, so the type of sums of squares has to match the question being asked.
 

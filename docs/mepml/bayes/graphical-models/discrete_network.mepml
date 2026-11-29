@@ -30,8 +30,6 @@ int main() {
 ```{cpp, results="markdown", file="figures/discrete_network.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
 
-namespace dm = datamunge;
-
 int main() {
     const dm::causal::DAG graph(3, {{0, 1}, {0, 2}, {1, 2}});
     const dm::bayes::DiscreteBayesianNetwork truth(graph, {2, 2, 2},
@@ -68,3 +66,81 @@ distribution and replaces the treatment mechanism. The generating contrast
 under intervention is 0.2. The Chow–Liu tree chooses edges by empirical
 mutual information and orients them from a chosen root for factorization.
 The causal interpretation in this example comes from the supplied DAG.
+
+> The fitted tables
+
+`network_diagram` draws the fitted network with each node's conditional
+probability table, and `plot_network_marginals` compares every node's
+marginal distribution before and after evidence or an intervention. The
+network is the one fitted above to the same 3,000 simulated cases.
+
+```{cpp, id=network-cpt, file="figures/network-cpt.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/network_plots.hpp>
+
+int main() {
+    const dm::causal::DAG graph(3, {{0, 1}, {0, 2}, {1, 2}});
+    const dm::bayes::DiscreteBayesianNetwork truth(graph, {2, 2, 2},
+        {{.5, .5}, {.8, .2, .2, .8}, {.9, .1, .7, .3, .5, .5, .3, .7}});
+    const auto fit = dm::bayes::fit_discrete_network(graph, {2, 2, 2}, truth.sample(3000, 119));
+    std::filesystem::create_directories("build");
+    dm::bayes::network_diagram(fit, {{5, 3.6}, {0, 0}, {10, 0}}, {"Cause", "Treatment", "Outcome"})
+        .save_svg("build/network-cpt.svg");
+}
+```
+// result_begin: markdown
+\image(figures/network-cpt.svg)
+// result_end
+\caption(The fitted network with each node's conditional probability table, estimated from 3,000 simulated cases with a Dirichlet(1) prior.)
+\alttext(Three boxes joined by arrows from Cause to Treatment, from Cause to Outcome and from Treatment to Outcome. Cause, a root node shaded green: P(=0) 0.50, P(=1) 0.50. Treatment: given Cause=0, 0.81 and 0.19; given Cause=1, 0.19 and 0.81. Outcome, four rows: Cause=0, Treatment=0: 0.90, 0.10; Cause=0, Treatment=1: 0.70, 0.30; Cause=1, Treatment=0: 0.50, 0.50; Cause=1, Treatment=1: 0.32, 0.68.)
+
+Every fitted probability is within 0.02 of the generating value
+(0.8/0.2 for the treatment and 0.9, 0.7, 0.5, 0.3 for a zero outcome).
+Each outcome row is a conditional distribution, so each row sums to 1.
+The table shows the confounding directly: the outcome probability depends
+on Treatment within each level of Cause, and Cause also shifts which
+treatment a unit is likely to receive.
+
+
+>> Evidence against intervention
+
+The two panels compare observing \(\text{Treatment}=1\) with setting it,
+in the fitted network.
+
+```{cpp, id=network-marginals, file="figures/network-marginals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/network_plots.hpp>
+
+int main() {
+    const dm::causal::DAG graph(3, {{0, 1}, {0, 2}, {1, 2}});
+    const dm::bayes::DiscreteBayesianNetwork truth(graph, {2, 2, 2},
+        {{.5, .5}, {.8, .2, .2, .8}, {.9, .1, .7, .3, .5, .5, .3, .7}});
+    const auto fit = dm::bayes::fit_discrete_network(graph, {2, 2, 2}, truth.sample(3000, 119));
+    const std::vector<std::string> names{"Cause", "Treatment", "Outcome"};
+    std::println("P(Cause = 1): {:.3f} unconditionally, {:.3f} given Treatment = 1, {:.3f} setting Treatment = 1.",
+                 fit.marginal(0)[1], fit.marginal(0, {{1, 1}})[1], fit.marginal(0, {}, {{1, 1}})[1]);
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2)
+        .add(dm::bayes::plot_network_marginals(fit, names, {{1, 1}}))
+        .add(dm::bayes::plot_network_marginals(fit, names, {}, {{1, 1}}))
+        .size(1200, 440)
+        .fit_panels()
+        .save_svg("build/network-marginals.svg");
+}
+```
+// result_begin: markdown
+P(Cause = 1): 0.504 unconditionally, 0.813 given Treatment = 1, 0.504 setting Treatment = 1.
+\image(figures/network-marginals.svg)
+// result_end
+\caption(Marginal distribution of each node in the fitted network without evidence (grey) and after observing Treatment = 1 (left, blue) or setting Treatment = 1 by intervention (right, blue).)
+\alttext(Two panels of paired horizontal bars, one pair per node state. Left: Cause shifts from 0.50/0.50 to 0.19/0.81; Treatment becomes 0.00/1.00; Outcome shifts from about 0.61/0.39 to 0.39/0.61. Right: Cause stays at 0.50/0.50; Treatment becomes 0.00/1.00; Outcome shifts to 0.51/0.49.)
+
+Observing that a unit was treated is evidence about its cause: the
+probability that Cause = 1 rises from 0.504 to 0.813. Because the cause
+also raises the outcome, the observed outcome probability rises to 0.61.
+Setting the treatment cuts the arrow into Treatment, so Cause keeps its
+prior distribution, and the outcome probability rises only to 0.49.
+The difference between the two blue Outcome bars is the confounding bias
+that the plot above showed for both treatment levels.
+
+

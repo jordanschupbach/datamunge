@@ -2,6 +2,9 @@
 /// @brief Random forest regressor: fitting, out-of-bag error, importance and plots.
 
 #include <datamunge/stats/random_forest_regressor.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -104,9 +107,13 @@ void RandomForestRegressor::fit(const dstruct::DataFrame& data, RandomForestRegr
     }
 
     fitted_values_ = predict(complete);
+    training_leaves_.clear();
+    training_leaves_.reserve(trees_.size());
+    for (const auto& tree : trees_) training_leaves_.push_back(tree.apply(complete));
 
     std::vector<double>      oob_sum(n, 0.0);
     std::vector<std::size_t> oob_count(n, 0);
+    oob_rmse_path_.assign(trees_.size(), std::numeric_limits<double>::quiet_NaN());
     for (std::size_t t = 0; t < trees_.size(); ++t) {
         const auto preds = trees_[t].predict(complete);
         for (std::size_t i = 0; i < n; ++i) {
@@ -114,6 +121,15 @@ void RandomForestRegressor::fit(const dstruct::DataFrame& data, RandomForestRegr
             oob_sum[i] += preds[i];
             ++oob_count[i];
         }
+        double path_sse = 0.0;
+        std::size_t path_rows = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            if (oob_count[i] == 0) continue;
+            const double r = training_y_[i] - oob_sum[i] / static_cast<double>(oob_count[i]);
+            path_sse += r * r;
+            ++path_rows;
+        }
+        if (path_rows > 0) oob_rmse_path_[t] = std::sqrt(path_sse / static_cast<double>(path_rows));
     }
     double sse = 0.0, tss = 0.0;
     std::size_t considered = 0;
@@ -222,21 +238,86 @@ std::vector<double> RandomForestRegressor::predict(const dstruct::DataFrame& new
     return result;
 }
 
+std::vector<std::vector<double>> RandomForestRegressor::tree_predictions(const dstruct::DataFrame& newdata) const {
+    design_.validate_categorical_levels(newdata, "RandomForestRegressor::tree_predictions");
+    const std::size_t n = newdata.nrows();
+    std::vector<std::vector<double>> out(n, std::vector<double>(trees_.size(), std::numeric_limits<double>::quiet_NaN()));
+    for (std::size_t t = 0; t < trees_.size(); ++t) {
+        const auto preds = trees_[t].predict(newdata);
+        for (std::size_t i = 0; i < n; ++i) out[i][t] = preds[i];
+    }
+    return out;
+}
+
+std::vector<std::vector<double>> RandomForestRegressor::predict_quantiles(const dstruct::DataFrame& newdata,
+                                                                          const std::vector<double>& probabilities) const {
+    for (double p : probabilities)
+        if (!(p >= 0.0 && p <= 1.0)) throw std::invalid_argument("RandomForestRegressor::predict_quantiles: probabilities must lie in [0, 1]");
+    design_.validate_categorical_levels(newdata, "RandomForestRegressor::predict_quantiles");
+    const std::size_t n = newdata.nrows(), m = training_y_.size(), T = trees_.size();
+    constexpr auto none = std::numeric_limits<std::size_t>::max();
+    // Leaf sizes per tree, counting all training rows.
+    std::vector<std::vector<std::size_t>> leaf_size(T);
+    for (std::size_t t = 0; t < T; ++t) {
+        leaf_size[t].assign(trees_[t].node_count(), 0);
+        for (std::size_t i = 0; i < m; ++i) ++leaf_size[t][training_leaves_[t][i]];
+    }
+    std::vector<std::vector<std::size_t>> query(T);
+    for (std::size_t t = 0; t < T; ++t) query[t] = trees_[t].apply(newdata);
+    std::vector<std::size_t> order(m);
+    std::iota(order.begin(), order.end(), 0);
+    std::ranges::sort(order, [&](auto a, auto b) { return training_y_[a] < training_y_[b]; });
+    std::vector<std::vector<double>> out(n, std::vector<double>(probabilities.size(), std::numeric_limits<double>::quiet_NaN()));
+    std::vector<double> w(m);
+    for (std::size_t r = 0; r < n; ++r) {
+        std::ranges::fill(w, 0.0);
+        std::size_t used = 0;
+        for (std::size_t t = 0; t < T; ++t) {
+            const std::size_t leaf = query[t][r];
+            if (leaf == none || leaf_size[t][leaf] == 0) continue;
+            ++used;
+            const double share = 1.0 / static_cast<double>(leaf_size[t][leaf]);
+            for (std::size_t i = 0; i < m; ++i)
+                if (training_leaves_[t][i] == leaf) w[i] += share;
+        }
+        if (used == 0) continue;
+        for (double& v : w) v /= static_cast<double>(used);
+        for (std::size_t k = 0; k < probabilities.size(); ++k) {
+            double cum = 0.0;
+            double value = training_y_[order.back()];
+            for (std::size_t i : order) {
+                cum += w[i];
+                if (cum >= probabilities[k] - 1e-12 && w[i] > 0) {
+                    value = training_y_[i];
+                    break;
+                }
+            }
+            out[r][k] = value;
+        }
+    }
+    return out;
+}
+
 graphics::RPlot RandomForestRegressor::plot_predicted_vs_actual() const {
-    auto plot = graphics::RPlot::create();
-    plot.points(training_y_, fitted_values_, "predictions");
-    plot.title("Predicted vs Actual").x_label("Actual").y_label("Predicted");
-    return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_values_, {.title = "Predicted vs Actual", .x_label = "Actual", .y_label = "Predicted"});
 }
 
 graphics::RPlot RandomForestRegressor::plot_residuals_vs_fitted() const {
-    std::vector<double> residuals(training_y_.size());
-    for (std::size_t i = 0; i < training_y_.size(); ++i) residuals[i] = training_y_[i] - fitted_values_[i];
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_values_, {.title = "Residuals vs Fitted", .x_label = "Fitted values", .y_label = "Residuals"});
+}
 
-    auto plot = graphics::RPlot::create();
-    plot.points(fitted_values_, residuals, "residuals");
-    plot.title("Residuals vs Fitted").x_label("Fitted values").y_label("Residuals");
-    return plot;
+
+graphics::RPlot RandomForestRegressor::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout RandomForestRegressor::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_feature_importance()};
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

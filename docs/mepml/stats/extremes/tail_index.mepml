@@ -189,6 +189,99 @@ The simulation explains this pattern. For an exact Pareto tail, Hill is unbiased
 
 The lognormal case is the cautionary one. Its true \(\xi\) is 0, but Hill returns 0.38–0.56, with intervals that never cover zero. The Hill plot of lognormal data can look as stable as the Secura plot. Hill estimates assume a power-law tail rather than testing for one. The moment estimator is also biased upward (+0.18 to +0.34), but less so. Its intervals cover at \(k=25\) and degrade quickly after that.
 
+>> Tail-index plots with bands
+
+`plot_tail_index` draws the Hill, moment and Pickands paths with
+pointwise 95% bands, so that the stable region can be read against the
+sampling error. The first figure shows the Secura claims. Bands are
+clipped at the plot edges.
+
+```{cpp, id=tail-index-plots, file="figures/tail-index-plots.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/tail_index_plots.hpp>
+
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+std::vector<double> read_series(const std::string& path) {
+    std::ifstream in(path);
+    std::vector<double> v;
+    for (std::string line; std::getline(in, line);)
+        if (!line.empty() && line[0] != '#') v.push_back(std::stod(line));
+    return v;
+}
+
+int main() {
+    const auto claims = read_series("data/secura.txt");
+    std::filesystem::create_directories("build");
+    dm::stats::plot_tail_index(claims, 10, 300).save_svg("build/tail-index-plots.svg");
+}
+```
+// result_begin: markdown
+\image(figures/tail-index-plots.svg)
+// result_end
+\caption(Extreme value index of the 371 Secura claims against the number k of upper order statistics, k = 10 to 300: Hill (blue), moment (red) and Pickands (grey, up to k = 92) estimates with 95% pointwise bands.)
+\alttext(The blue Hill path is nearly flat between 0.27 and 0.32 from k = 20 to 150 with a narrow band, then rises steadily to 0.43 at k = 300. The red moment path swings between −0.7 and 0.3 for k below 40, settles near 0.25 to 0.28 around k = 80 to 95 with a band roughly ±0.2 wide, and falls to about 0.07 at k = 300. The grey Pickands path jumps between 0.8 and −0.7 with a band that spans most of the plot and is clipped at the top edge.)
+
+The bands make the stability judgement in the table above concrete.
+Hill's estimate varies only from 0.265 to 0.321 between \(k=20\) and
+150, within its own band, and its upward drift after that is larger
+than the band. That drift is bias, which the band ignores. The moment
+estimator agrees with Hill only near \(k\approx90\) (0.276 against
+0.267) and is too noisy for small \(k\). Pickands is unusable at this
+sample size: its interval at \(k=50\) is [−0.82, 0.16].
+
+
+
+The second shows 1000 simulated absolute \(t_3\) values, with Hill and
+moment paths only and the true index \(\xi=1/3\) dashed.
+
+```{cpp, id=tail-index-t3, file="figures/tail-index-t3.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/tail_index.hpp>
+#include <datamunge/stats/tail_index_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // 1000 draws with an absolute t3 tail (xi = 1/3), for comparison with a known answer.
+    std::mt19937_64 rng(5);
+    std::student_t_distribution<double> t3(3.0);
+    std::vector<double> x(1000);
+    for (auto& v : x)
+        v = std::abs(t3(rng));
+    const auto h = dm::stats::tail_index(x, 200, dm::stats::TailIndexMethod::hill);
+    std::println("abs t3, Hill at k = 200: {:.3f} [{:.3f}, {:.3f}].", h.estimate, h.lower, h.upper);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_tail_index(x, 10, 400, {dm::stats::TailIndexMethod::hill, dm::stats::TailIndexMethod::moment},
+                               0.95, 1.0 / 3).save_svg("build/tail-index-t3.svg");
+}
+```
+// result_begin: markdown
+abs t3, Hill at k = 200: 0.462 [0.398, 0.526].
+\image(figures/tail-index-t3.svg)
+// result_end
+\caption(Hill (blue) and moment (red) estimates with 95% pointwise bands for 1000 simulated absolute t3 values, whose true index is ξ = 1/3 (dashed), for k = 10 to 400.)
+\alttext(The blue Hill path sits slightly above the dashed line at 1/3 for small k, near 0.38 to 0.39 between k = 50 and 100, and climbs steadily to 0.60 at k = 400; its narrowing band leaves the dashed line from about k = 140. The red moment path starts noisily below the line, stays near 0.25 to 0.32 from k = 100 onwards and ends at 0.24, with a wide band that contains the dashed line throughout.)
+
+This is the failure the bands cannot show. Hill's band narrows as
+\(k\) grows while its bias grows, so from \(k=139\) the 95% band
+excludes the true value. At \(k=200\) the estimate is 0.462 with band
+[0.398, 0.526]. A path that looks smooth and precise is not therefore
+correct. The moment estimator is less biased here (0.254 at \(k=200\))
+but its band is about twice as wide. Choose \(k\) where the paths are
+flat and agree, here below about 100, not where the band is
+narrowest.
+
+
 >> Practical guidance
 
 - Plot the estimates against \(k\), or \(\log k\), and report a value from a stable region together with the region itself. A single \(k\) with a Hill standard error understates the uncertainty, because bias dominates at large \(k\).

@@ -453,6 +453,26 @@ BARTPrediction BART::predict_interval(const linalg::DenseMatrix<double>& x, doub
 
 const std::vector<double>& BART::noise_sd_draws() const noexcept { return state_->noise_sd; }
 
+std::vector<std::vector<std::size_t>> BART::tree_leaf_counts() const {
+    std::vector<std::vector<std::size_t>> out;
+    out.reserve(state_->forests.size());
+    for (const auto& forest : state_->forests) {
+        auto& row = out.emplace_back();
+        for (const auto& tree : forest)
+            row.push_back(static_cast<std::size_t>(std::ranges::count_if(tree, [](const DrawNode& n) { return n.left == 0; })));
+    }
+    return out;
+}
+
+linalg::DenseMatrix<double> BART::variable_split_counts() const {
+    linalg::DenseMatrix<double> out(state_->forests.size(), state_->features, 0.0);
+    for (std::size_t d = 0; d < state_->forests.size(); ++d)
+        for (const auto& tree : state_->forests[d])
+            for (const auto& node : tree)
+                if (node.left != 0) out(d, node.feature) += 1;
+    return out;
+}
+
 double BART::structure_acceptance_rate() const noexcept { return state_->acceptance; }
 
 } // namespace datamunge::stats

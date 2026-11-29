@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/stats/kernel_regression.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -636,32 +638,10 @@ graphics::RPlot KernelRegression::plot_fit(const dstruct::DataFrame& data, std::
   return plot.title("Kernel Regression Fit").x_label(name).y_label(design_.response_name);
 }
 graphics::RPlot KernelRegression::plot_predicted_vs_actual() const {
-  std::vector<double> actual, prediction;
-  for (std::size_t i = 0; i < observations_; ++i)
-    if (std::isfinite(fitted_[i])) {
-      actual.push_back(training_y_[i]);
-      prediction.push_back(fitted_[i]);
-    }
-  if (actual.empty())
-    throw std::invalid_argument("KernelRegression: no finite deletion predictions to plot");
-  auto plot = graphics::RPlot::create();
-  plot.points(actual, prediction, "LOO predictions").abline(0, 1);
-  return plot.title("Predicted vs Actual (leave-one-out)").x_label("Actual").y_label("Predicted");
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Predicted vs Actual (leave-one-out)", .x_label = "Actual", .y_label = "Predicted", .series_label = "LOO predictions"});
 }
 graphics::RPlot KernelRegression::plot_residuals_vs_fitted() const {
-  std::vector<double> prediction, residual;
-  for (std::size_t i = 0; i < observations_; ++i)
-    if (std::isfinite(fitted_[i])) {
-      prediction.push_back(fitted_[i]);
-      residual.push_back(training_y_[i] - fitted_[i]);
-    }
-  if (prediction.empty())
-    throw std::invalid_argument("KernelRegression: no finite deletion predictions to plot");
-  auto plot = graphics::RPlot::create();
-  plot.points(prediction, residual, "LOO residuals").abline_h(0);
-  return plot.title("Residuals vs Fitted (leave-one-out)")
-      .x_label("LOO prediction")
-      .y_label("Residual");
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Residuals vs Fitted (leave-one-out)", .x_label = "LOO prediction", .y_label = "Residual", .series_label = "LOO residuals"});
 }
 graphics::RPlot KernelRegression::plot_cv_curve() const {
   if (!bandwidth_was_selected_)
@@ -695,3 +675,13 @@ graphics::RPlot KernelRegression::plot_cv_curve() const {
       .y_label("complete LOO MSE");
 }
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout KernelRegression::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual()};
+  graphics::optional_panel(panels, [&] { return plot_cv_curve(); });
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

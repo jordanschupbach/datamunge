@@ -1,4 +1,7 @@
 #include <datamunge/stats/xgboost_regressor.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 
 #include <datamunge/random/random.hpp>
 
@@ -70,6 +73,24 @@ void XGBoostRegressor::fit(const dstruct::DataFrame& data) {
     tree_options.min_child_weight = options_.min_child_weight;
     tree_options.min_samples_leaf = options_.min_samples_leaf;
     tree_options.colsample_bytree = options_.colsample_bytree;
+    if (!options_.monotone_constraints.empty()) {
+        tree_options.monotone.assign(predictor_names_.size(), 0);
+        for (const auto& [name, direction] : options_.monotone_constraints) {
+            const auto it = std::find(predictor_names_.begin(), predictor_names_.end(), name);
+            if (it == predictor_names_.end()) throw std::invalid_argument("monotone constraint on unknown predictor '" + name + "'");
+            if (direction < -1 || direction > 1) throw std::invalid_argument("monotone constraint must be -1, 0 or +1");
+            tree_options.monotone[static_cast<std::size_t>(it - predictor_names_.begin())] = direction;
+        }
+    }
+    for (const auto& group : options_.interaction_constraints) {
+        std::vector<std::size_t> columns;
+        for (const auto& name : group) {
+            const auto it = std::find(predictor_names_.begin(), predictor_names_.end(), name);
+            if (it == predictor_names_.end()) throw std::invalid_argument("interaction constraint on unknown predictor '" + name + "'");
+            columns.push_back(static_cast<std::size_t>(it - predictor_names_.begin()));
+        }
+        tree_options.interaction_groups.push_back(std::move(columns));
+    }
 
     std::vector<double> scores(n, base_score_);
     const auto           sample_size = static_cast<std::size_t>(
@@ -114,6 +135,26 @@ void XGBoostRegressor::fit(const dstruct::DataFrame& data) {
     }
 
     fitted_ = scores;
+}
+
+dstruct::DataFrame XGBoostRegressor::importance_table() const {
+    const std::size_t p = predictor_names_.size();
+    std::vector<double> total(p, 0.0), cover(p, 0.0), splits(p, 0.0);
+    const auto add = [&](const detail::XGBoostTree& tree) {
+        const auto g = tree.feature_gain(p), c = tree.feature_cover(p), s = tree.feature_splits(p);
+        for (std::size_t j = 0; j < p; ++j) total[j] += g[j], cover[j] += c[j], splits[j] += s[j];
+    };
+    for (const auto& tree : trees_) add(tree);
+    std::vector<double> mean_gain(p, 0.0), mean_cover(p, 0.0);
+    for (std::size_t j = 0; j < p; ++j)
+        if (splits[j] > 0) mean_gain[j] = total[j] / splits[j], mean_cover[j] = cover[j] / splits[j];
+    dstruct::DataFrame out;
+    out.add_column("predictor", predictor_names_);
+    out.add_column("total_gain", total);
+    out.add_column("gain", mean_gain);
+    out.add_column("cover", mean_cover);
+    out.add_column("splits", splits);
+    return out;
 }
 
 std::vector<double> XGBoostRegressor::feature_importance() const {
@@ -191,21 +232,34 @@ std::vector<double> XGBoostRegressor::predict(const dstruct::DataFrame& newdata)
     return result;
 }
 
+std::vector<std::vector<double>> XGBoostRegressor::staged_predict(const dstruct::DataFrame& newdata, const std::vector<std::size_t>& rounds) const {
+    for (auto r : rounds)
+        if (r > trees_.size()) throw std::invalid_argument("XGBoostRegressor::staged_predict: round count above n_trees()");
+    design_.validate_categorical_levels(newdata, "XGBoostRegressor::staged_predict");
+    const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
+    std::vector<double> compact(dm.X.rows(), base_score_);
+    std::vector<std::vector<double>> out(rounds.size(), std::vector<double>(newdata.nrows(), std::numeric_limits<double>::quiet_NaN()));
+    const auto emit = [&](std::size_t done) {
+        for (std::size_t s = 0; s < rounds.size(); ++s)
+            if (rounds[s] == done)
+                for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) out[s][dm.used_row_indices[i]] = compact[i];
+    };
+    emit(0);
+    for (std::size_t t = 0; t < trees_.size(); ++t) {
+        const auto& tree = trees_[t];
+        const auto contribution = tree.predict(dm.X);
+        for (std::size_t i = 0; i < compact.size(); ++i) compact[i] += options_.learning_rate * contribution[i];
+        emit(t + 1);
+    }
+    return out;
+}
+
 graphics::RPlot XGBoostRegressor::plot_predicted_vs_actual() const {
-    auto plot = graphics::RPlot::create();
-    plot.points(training_y_, fitted_, "predictions");
-    plot.title("Predicted vs Actual").x_label("Actual").y_label("Predicted");
-    return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Predicted vs Actual", .x_label = "Actual", .y_label = "Predicted"});
 }
 
 graphics::RPlot XGBoostRegressor::plot_residuals_vs_fitted() const {
-    std::vector<double> residuals(training_y_.size());
-    for (std::size_t i = 0; i < training_y_.size(); ++i) residuals[i] = training_y_[i] - fitted_[i];
-
-    auto plot = graphics::RPlot::create();
-    plot.points(fitted_, residuals, "residuals");
-    plot.title("Residuals vs Fitted").x_label("Fitted values").y_label("Residuals");
-    return plot;
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Residuals vs Fitted", .x_label = "Fitted values", .y_label = "Residuals"});
 }
 
 graphics::RPlot XGBoostRegressor::plot_training_deviance() const {
@@ -218,4 +272,18 @@ graphics::RPlot XGBoostRegressor::plot_training_deviance() const {
     return plot;
 }
 
+
+graphics::RPlot XGBoostRegressor::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
+}
+
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout XGBoostRegressor::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_feature_importance(), plot_training_deviance()};
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

@@ -160,7 +160,7 @@ All model inputs,replacements,masks,score subtraction and overlap averaging
 use tensors. RawFloat32scores subtract inDouble. Identity replacement has
 ideal zero drop;small nonzero Float32differences from different prediction
 batch sizes are reported with1e-5tolerance. Full replacement must match the
-actual replacement-image prediction. The actual primary experiment gives276positive,154negative and60zero drops.
+actual replacement-image prediction. The actual primary experiment gives 254 positive, 55 negative and 181 zero drops (of 490).
 Identity maximum2.86102295e-6and single/batch maximum3.81469727e-6remain
 within the stated numerical tolerance;full replacement agrees exactly with
 its actual baseline prediction.
@@ -337,6 +337,98 @@ Actual source IDs int32[10] [66921, 63380, 68936, 62280, 62094, 65222, 61209, 61
 \image(figures/occlusion_sensitivity_coverage.svg)
 \caption(All28x28primary coverage counts,including appended bottom/right edge anchors. Minimum1and maximum9are actual measured counts;the overlap denominator is never silently assumed constant.)
 \alttext(Every original pixel's number of covering primary finite patches.)
+
+>> The sliding patch, position by position
+
+`plot_occlusion` draws the primary experiment with every patch position
+visible. For each digit the middle row is a 7×7 grid with one cell per
+patch position: its colour is how much the predicted class's raw score
+falls when that 7×7 square is blacked out. The bottom row spreads the same
+drops back over the pixels, averaging every patch that covers a pixel.
+Both rows share one signed scale, so a cell is comparable across digits.
+
+```{cpp, id=occlusion_sensitivity_sheet, file="figures/occlusion_sensitivity_sheet.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/occlusion_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace m = n::models;
+  n::set_num_threads(2);
+  std::filesystem::path cache;
+  if (const auto* p = std::getenv("DATAMUNGE_DATA_DIR"))
+    cache = p;
+  else if (const auto* p = std::getenv("XDG_CACHE_HOME"))
+    cache = std::filesystem::path(p) / "datamunge/datasets";
+  else
+    cache = std::filesystem::path(std::getenv("HOME")) / ".cache/datamunge/datasets";
+  dm::datasets::prepare_example_data("mnist-assets", cache.string());
+  const auto test = m::LoadSaliency(cache / "saliency")[2];
+  n::ParameterStore p(1103);
+  { n::NoGradGuard guard; m::SaliencyCnn(p, n::zeros({1, 28, 28, 1})); }
+  for (const auto& [key, value] : n::load_npz("build/vanilla_saliency_best.npz")) p.set(key, value.clone());
+  const auto predict = [&](const n::Tensor& x) { n::NoGradGuard guard; return m::SaliencyCnn(p, x).logits; };
+
+  std::vector<std::int64_t> chosen;
+  const auto labels = test.labels.to_vector<int>();
+  for (int digit = 0; digit < 10; ++digit) chosen.push_back(std::find(labels.begin(), labels.end(), digit) - labels.begin());
+  const auto x = m::SaliencyRows(test, chosen).images;
+  const auto targets = n::argmax(predict(x), 1).to(n::DType::Int32);
+  // The primary experiment: a black 7×7 patch moved in steps of 4 (49 positions).
+  const auto out = m::OcclusionSensitivity(x, n::zeros(x.shape()), targets, {7, 7, 4, 4}, 32, predict);
+  std::vector<std::string> names;
+  for (int i = 0; i < 10; ++i) names.push_back(std::format("{} → {}", labels[chosen[i]], targets.at({i})));
+
+  const auto drops = out.drops.to_vector<double>();  // [49, 10]
+  std::println("| case | original score | largest drop | at patch (top, left) | largest rise | positions that lower the score |\n"
+               "| :--- | ---: | ---: | :--- | ---: | ---: |");
+  const auto rect = out.rectangles.to_vector<int>();
+  for (int i = 0; i < 10; ++i) {
+    int best = 0, positive = 0;
+    double rise = 0;
+    for (int q = 0; q < out.patches; ++q) {
+      if (drops[q * 10 + i] > drops[best * 10 + i]) best = q;
+      rise = std::min(rise, drops[q * 10 + i]);
+      positive += drops[q * 10 + i] > 0;
+    }
+    std::println("| {} | {:.2f} | {:.2f} | ({}, {}) | {:.2f} | {} of {} |", names[i], out.original_score.at({i}), drops[best * 10 + i],
+                 rect[4 * best], rect[4 * best + 1], -rise, positive, out.patches);
+  }
+  std::filesystem::create_directories("build");
+  n::plot_occlusion(x, out, names, "Black 7×7 patch, stride 4: drop in the predicted class's score")
+      .save_svg("build/occlusion_sensitivity_sheet.svg");
+}
+```
+// result_begin: markdown
+| case | original score | largest drop | at patch (top, left) | largest rise | positions that lower the score |
+| :--- | ---: | ---: | :--- | ---: | ---: |
+| 0 → 0 | 9.49 | 3.00 | (16, 4) | 0.01 | 39 of 49 |
+| 1 → 1 | 3.42 | 2.52 | (16, 8) | 0.12 | 16 of 49 |
+| 2 → 2 | 8.87 | 4.30 | (16, 4) | 0.26 | 36 of 49 |
+| 3 → 3 | 3.17 | 1.71 | (4, 8) | 0.73 | 26 of 49 |
+| 4 → 9 | 2.53 | 1.56 | (12, 8) | 0.66 | 17 of 49 |
+| 5 → 5 | 5.94 | 2.61 | (4, 20) | 0.42 | 34 of 49 |
+| 6 → 6 | 2.99 | 2.73 | (16, 8) | 0.76 | 20 of 49 |
+| 7 → 7 | 2.03 | 2.02 | (8, 16) | 1.42 | 15 of 49 |
+| 8 → 8 | 5.77 | 2.62 | (12, 8) | 0.30 | 33 of 49 |
+| 9 → 9 | 3.75 | 2.21 | (12, 12) | 0.92 | 18 of 49 |
+\image(figures/occlusion_sensitivity_sheet.svg)
+// result_end
+\caption(Occlusion with a black 7×7 patch at 49 positions (stride 4) on the first held-out example of each digit. Top: the inputs (true → predicted). Middle: one cell per patch position, coloured by the drop in the predicted class's raw score when that square is blacked out (red: the score falls; blue: it rises). Bottom: the drops averaged over the patches covering each pixel. Both drop rows share the scale ±4.3.)
+\alttext(Three rows of ten tiles. The middle row shows 7×7 grids of pale cells with a few orange or red cells: a dark red cell on the left of the 2's lower stroke, and orange clusters on the 0's left and lower side and in the middle of the 1. A few cells are light blue, on the 6, 7, 4 and 9. The bottom row shows the same pattern smoothed over 28×28 pixels.)
+
+Most patch positions change nothing. Of the 490 patch-and-digit pairs,
+181 give exactly zero drop, mostly patches on the black background, where
+blacking out changes no pixel. The largest drop is 4.30, for the 2 when
+the patch covers the left end of its base stroke (patch at row 16, column
+4), almost half of its score of 8.87. For the 7, blacking out the best
+patch removes 2.02 of its 2.03 score, yet another position raises the
+score by 1.42. Occluding part of a digit can make it look more like the
+predicted class. Rises like that are the blue cells, and they are largest
+for the 7, the 9 (0.92) and the 6 (0.76). The patch grid is the direct
+measurement. The per-pixel row is a convenience that blurs it by
+averaging up to nine overlapping patches.
+
 
 > Every case and patch remains inspectable
 

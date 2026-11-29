@@ -191,6 +191,89 @@ Precision depends on the moves. With only five random-walk sweeps per stage in 2
 
 The bimodal example shows why SMC is used even when the evidence is not needed. A random-walk chain started in the larger mode never crosses to the other, and puts no mass on a mode that holds 30% of the posterior. SMC starts from prior draws that cover both modes, and tempering moves the mass between them through the weights rather than through the moves. Its average estimate of 0.296 is within Monte Carlo error of 0.300.
 
+>> Diagnostic plots
+
+`plot_smc` draws the stage-by-stage diagnostics of one run. The run is
+the first of the 20 bimodal SMC runs above: 2,000 particles, seed 500.
+
+```{cpp, id=smc-diagnostics, file="figures/smc-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/bayes/rwm.hpp>
+#include <datamunge/bayes/inference_plots.hpp>
+#include <datamunge/bayes/smc.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Vec = std::vector<double>;
+const double log2pi = std::log(2 * std::numbers::pi);
+
+double log_sum_exp2(double a, double b) {
+    const double m = std::max(a, b);
+    return m + std::log(std::exp(a - m) + std::exp(b - m));
+}
+
+// Bimodal target on R^2: prior N(0, 4^2 I); likelihood mixes bumps at (-3, -3) and (3, 3).
+double bimodal_log_lik(const Vec& t) {
+    const auto bump = [&](double c, double w) {
+        const double a = t[0] - c, b = t[1] - c;
+        return std::log(w) - (a * a + b * b) / (2 * 0.3 * 0.3);
+    };
+    return log_sum_exp2(bump(-3, 0.3), bump(3, 0.7));
+}
+double bimodal_log_prior(const Vec& t) {
+    return -(t[0] * t[0] + t[1] * t[1]) / 32 - log2pi - 2 * std::log(4.0);
+}
+
+struct BimodalPosterior : dm::optim::ArbitraryFunction {
+    double evaluate(const Vec& t) override {
+        return bimodal_log_prior(t) + bimodal_log_lik(t);
+    }
+};
+
+int main() {
+    const auto res = dm::bayes::sequential_monte_carlo(
+        bimodal_log_prior, bimodal_log_lik,
+        [](dm::random::SplitMix64& g) { return Vec{4 * g.normal(), 4 * g.normal()}; },
+        {.particles = 2000, .seed = 500});
+    double small = 0;
+    for (std::size_t i = 0; i < res.particles.size(); ++i)
+        small += std::exp(res.log_weights[i]) * (res.particles[i][0] < 0);
+    std::size_t resampled = 0;
+    for (const auto& s : res.stages) resampled += s.resampled;
+    std::println("{} stages, resampled at {}; first temperature {:.2g}; mass on the smaller mode {:.3f}.",
+                 res.stages.size(), resampled, res.stages.front().temperature, small);
+    std::filesystem::create_directories("build");
+    dm::bayes::plot_smc(res).save_svg("build/smc-diagnostics.svg");
+}
+```
+// result_begin: markdown
+5 stages, resampled at 2; first temperature 0.019; mass on the smaller mode 0.320.
+\image(figures/smc-diagnostics.svg)
+// result_end
+\caption(Diagnostics of one SMC run with 2,000 particles on the bimodal posterior: tempering schedule (top left), ESS fraction after reweighting with resampling events (top right), move-step acceptance rate and proposal scale (bottom left), and particle genealogy (bottom right).)
+\alttext(Top left: log10 inverse temperature rises almost linearly from −1.7 at stage 1 to 0 at stage 5. Top right: ESS/N is 0.5 at stages 1 and 3, drops to about 0.22 and 0.18 at stages 2 and 4, where red points mark resampling, and is 0.96 at stage 5; a red line marks the 0.5 threshold. Bottom left: the acceptance rate falls from 0.36 to below 0.1 by stage 4; the scaled proposal scale falls from 1 to 0.6. Bottom right: horizontal links between particle indices 0 to 2,000 over stages 0 to 5; links converge at the resampling stages 1 to 2 and 3 to 4. Blue lineages of the final particles are sparse at stages 0 to 3 and dense from stage 4. Subtitle: final particles descend from 325 of 2000 initial particles.)
+
+The schedule needs only five temperatures because the likelihood is
+moderately informative; the first step already reaches \(\phi=0.019\).
+The ESS panel shows the adaptive rule at work: at stages 1 and 3 the
+chosen temperature holds the ESS at the 0.5 target exactly, so no
+resampling is needed; at stages 2 and 4 the weights collapse further and
+the particles are resampled. The genealogy shows the cost. The final
+particles descend from only 325 of the 2,000 prior draws, and in the
+final cloud the diversity comes from the move steps, whose acceptance
+falls below 10% at the last two stages. That is still enough here, as
+the run puts 0.320 of its mass on the smaller mode (true 0.3). A run
+where the final cloud descends from a handful of ancestors and the moves
+rarely accept would need more particles or more move steps.
+
+
 >> Practical guidance
 
 - Supply a normalised log prior if the evidence is needed. Only the likelihood is tempered, so the prior's constant enters the estimate.

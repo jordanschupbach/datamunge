@@ -189,6 +189,86 @@ All four weightings recover the nugget and sill without bias in the median. Thei
 
 The figure shows why the variogram from a single realisation needs care. Its plateau is near 0.7, well below the true sill of 1.1, because 200 values in a domain only about twice the practical range carry limited information about the sill. Every shape fits these points about equally well. The four curves differ mainly very close to the origin, where the Gaussian shape is flat and must make up for it with a larger nugget. In the second table, a misspecified shape raises the fitted semivariance at \(h=0.5\) by 0.01–0.02 (Gaussian 0.276 against a true 0.254), and the SSE ratio identifies the exponential as the best fit on average. Errors at this scale feed directly into the kriging weights and the prediction variance near data points. They matter more than the sampling error of the sill.
 
+> One fit, drawn
+
+`plot_variogram` draws the empirical variogram with the number of pairs in
+each bin and a fitted model. Here one field from the simulation above (200
+points, exponential covariance with practical range 9, nugget 0.1, sill 1.1)
+is fitted with an exponential model under the default weights.
+
+```{cpp, id=fit-plot, file="figures/fit-plot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/spatial_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <functional>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// Gaussian field with correlation rho(dx, dy) plus a nugget, by Cholesky.
+std::vector<double> field(dm::random::SplitMix64& rng, const Matrix& xy,
+                          const std::function<double(double, double)>& rho, double nugget) {
+    const std::size_t n = xy.rows();
+    std::vector<double> l(n * n, 0.0), out(n, 0.0);
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j <= i; ++j) {
+            double s = rho(xy(i, 0) - xy(j, 0), xy(i, 1) - xy(j, 1)) + (i == j ? 1e-10 : 0);
+            for (std::size_t k = 0; k < j; ++k) s -= l[i * n + k] * l[j * n + k];
+            l[i * n + j] = i == j ? std::sqrt(s) : s / l[j * n + j];
+        }
+    std::vector<double> z(n);
+    for (double& v : z) v = rng.normal();
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t k = 0; k <= i; ++k) out[i] += l[i * n + k] * z[k];
+        out[i] += std::sqrt(nugget) * rng.normal();
+    }
+    return out;
+}
+
+Matrix uniform_points(dm::random::SplitMix64& rng, std::size_t n, double side) {
+    Matrix xy(n, 2);
+    for (std::size_t i = 0; i < n; ++i) xy(i, 0) = side * rng.uniform01(), xy(i, 1) = side * rng.uniform01();
+    return xy;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(23);
+    const Matrix xy = uniform_points(rng, 200, 20);
+    const auto z = field(rng, xy, [](double dx, double dy) { return std::exp(-std::hypot(dx, dy) / 3); }, 0.1);
+    std::vector<double> bounds;
+    for (int k = 0; k <= 12; ++k) bounds.push_back(0.8 * k);
+    const auto bins = dm::stats::empirical_variogram(xy, z, {.boundaries = bounds});
+    const auto f = dm::stats::fit_variogram(
+        bins, {.kind = dm::stats::VariogramModelKind::exponential, .nugget = 0.1, .partial_sill = 1, .range = 3});
+    std::println("Fitted nugget {:.3f}, sill {:.3f}, practical range {:.2f}; pairs per bin from {} to {}.",
+                 f.model.nugget, f.model.nugget + f.model.partial_sill, 3 * f.model.range, bins.front().pairs,
+                 bins.back().pairs);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_variogram(bins, {f.model}).save_svg("build/fit-plot.svg");
+}
+```
+// result_begin: markdown
+Fitted nugget 0.035, sill 0.986, practical range 4.87; pairs per bin from 87 to 1124.
+\image(figures/fit-plot.svg)
+// result_end
+\caption(Empirical variogram of one simulated field (200 points; exponential covariance, practical range 9, nugget 0.1, sill 1.1) in 12 bins with their pair counts, and the exponential model fitted with N/h² weights; the grey line is the fitted sill.)
+\alttext(Points rise from 0.30 at lag 0.5 to about 1.0 by lag 6 and stay between 1.01 and 1.07 beyond. Pair counts above the points grow from 87 in the first bin to over 1100 in the last. The black fitted curve starts at the nugget 0.035, passes close to the first two points, runs slightly above the points between lags 2.5 and 4.5, and levels off at the sill 0.986, below the last four points.)
+
+The fitted model reaches 95% of its sill by lag 4.9, about half the true
+practical range of 9, and its nugget (0.035) is below the true 0.1. Both
+errors come from this one field, not from the fitting: the empirical points
+themselves level off near lag 6 and sit below the true sill. With a range
+that is a large fraction of the 20 × 20 region, one realisation contains few
+independent patches, which is why the practical ranges in the first table
+vary so much. The pair counts show that the default N/h² weights favour the
+first few bins; the first bin has only 87 pairs but the largest weight.
+
+
 >> Practical guidance
 
 - Fit the variogram to the residuals of any trend, and use lags up to about half the domain size.

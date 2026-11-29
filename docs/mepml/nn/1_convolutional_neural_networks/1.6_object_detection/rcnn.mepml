@@ -603,6 +603,81 @@ Eight official-test-derived scenes contain 23 target digits. Green outlines are 
 \alttext(Two panels compare overall AP and per-class AP50 for unrefined and refined candidate boxes.)
 
 
+>> Matched, false and missed detections
+
+The figure above draws all 96 retained detections, whatever their score.
+`plot_detections` keeps only detections scoring at least 0.5 and matches
+them to the truth as AP50 does. A detection counts as a match if it has the
+same class and IoU of at least 0.5 with a truth box that no
+higher-scoring detection has already taken. Matched detections are blue,
+false ones red, found digits dashed green and missed digits dashed amber.
+Each detection is tagged with its class and score. The printed lines show
+how the counts trade off as the score threshold moves.
+
+```{cpp, id=rcnn_detection_overlay, file="figures/rcnn_detection_overlay.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/vision_overlays.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace m = n::models;
+  namespace g = dm::graphics;
+  std::filesystem::path cache;
+  if (const auto* p = std::getenv("DATAMUNGE_DATA_DIR")) cache = p;
+  else if (const auto* p = std::getenv("XDG_CACHE_HOME")) cache = std::filesystem::path(p) / "datamunge/datasets";
+  else cache = std::filesystem::path(std::getenv("HOME")) / ".cache/datamunge/datasets";
+  // The same eight held-out scenes as above.
+  const auto digits = n::load_mnist((cache / "mnist").string(), "test");
+  m::DetectionSceneConfig cfg;
+  cfg.scenes = 8;
+  cfg.seed = 22;
+  const auto scenes = m::MakeTensorDetectionScenes(n::slice_axis(digits.images, 0, 0, 512), n::slice_axis(digits.labels, 0, 0, 512), cfg);
+  const auto pixels = scenes.images.to_vector<double>();
+  std::vector<g::SheetImage> images;
+  for (std::size_t i = 0; i < 8; ++i) images.push_back({64, 64, 1, std::vector<double>(pixels.begin() + i * 4096, pixels.begin() + (i + 1) * 4096), ""});
+  // Refined detections and truth saved by the evaluation block: (image, label, score, ymin, xmin,
+  // ymax, xmax) and (image, label, ymin, xmin, ymax, xmax, difficult, crowd).
+  std::map<std::string, n::Tensor> saved;
+  for (const auto& [k, v] : n::load_npz("build/rcnn_detections_1.npz")) saved.emplace(k, v);
+  const auto P = saved.at("predictions").to_vector<double>(), T = saved.at("truth").to_vector<double>();
+  std::vector<g::DetectionBox> predictions, truth;
+  for (std::size_t i = 0; i < P.size(); i += 7)
+    predictions.push_back({std::size_t(P[i]), int(P[i + 1]), P[i + 2], P[i + 4], P[i + 3], P[i + 6], P[i + 5]});
+  for (std::size_t i = 0; i < T.size(); i += 8) truth.push_back({std::size_t(T[i]), int(T[i + 1]), 1.0, T[i + 3], T[i + 2], T[i + 5], T[i + 4]});
+  for (double s : {0.05, 0.3, 0.5, 0.7, 0.9}) {
+    const auto r = g::match_detections(predictions, truth, 0.5, s);
+    std::println("score ≥ {:.2f}: {} matched, {} false, {} missed of {}", s, r.true_positives, r.false_positives, r.missed, truth.size());
+  }
+  std::vector<std::string> names;
+  for (int c = 0; c < 10; ++c) names.push_back(std::to_string(c));
+  std::filesystem::create_directories("build");
+  g::plot_detections(images, predictions, truth, {.class_names = names, .score_threshold = 0.5, .title = "R-CNN with box regression on the held-out scenes"})
+      .save_svg("build/rcnn_detection_overlay.svg");
+}
+```
+// result_begin: markdown
+score ≥ 0.05: 19 matched, 77 false, 4 missed of 23
+score ≥ 0.30: 17 matched, 17 false, 6 missed of 23
+score ≥ 0.50: 15 matched, 8 false, 8 missed of 23
+score ≥ 0.70: 13 matched, 4 false, 10 missed of 23
+score ≥ 0.90: 13 matched, 2 false, 10 missed of 23
+\image(figures/rcnn_detection_overlay.svg)
+// result_end
+\caption(Refined R-CNN detections scoring at least 0.5 on the eight held-out scenes, matched to the 23 true digits at IoU ≥ 0.5 with the same class. Solid blue: matched detection; solid red: false detection; dashed green: found digit; dashed amber: missed digit. Tags give class and score; where boxes crowd, some tags overlap.)
+\alttext(Eight black 64-pixel scenes of handwritten digits with coloured boxes. Three scenes are fully correct, with blue boxes on green dashed boxes. The second scene's single 2 has a red box tagged 7 0.91 over an amber dashed box. Crowded scenes with touching or overlapping digits have red boxes and amber dashed boxes.)
+
+At a score threshold of 0.5 the detector finds 15 of the 23 digits and
+makes 8 false detections (precision and recall both 65.2%). The errors
+are of two kinds. Some are class errors with good localisation. The lone
+digit in the second scene is a 2, boxed correctly but called 7 at 0.91,
+which counts as both a false detection and a miss. The others are in
+crowded scenes, where overlapping digits get boxes that span two of them
+or none. The threshold sets the trade-off. Lowering it to 0.05 finds
+19 digits but adds 77 false detections. Raising it to 0.9 cuts the false
+detections to 2 but finds only 13. AP50 summarises this whole curve.
+The picture shows which digits sit behind each point on it.
+
+
 > Regenerate adjacent views from this run
 
 ```{cpp, results="markdown", file="figures/rcnn_comparison.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}

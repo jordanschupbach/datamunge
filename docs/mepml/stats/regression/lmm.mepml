@@ -1041,6 +1041,208 @@ there are only 27 children, and its standard errors are too small by a factor of
 leaves the children's level differences in the residual, and its standard errors
 are 1.5 times too large.
 
+>> Diagnosing the orthodontic fit
+
+The figures below come from `datamunge/stats/mixed_model_plots.hpp`. They show
+the fitted random effects, how strongly they are shrunk, what remains in the
+residuals, and how well the variance parameters are determined.
+
+```{cpp, id=lmm-caterpillar, file="figures/lmm_caterpillar.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM slopes(data, "distance ~ age11 * sex + (1 + age11 | subject)");
+    st::plot_caterpillar(st::random_effect_sets(slopes)).save_svg("build/lmm_caterpillar.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_caterpillar.svg)
+// result_end
+\caption(Caterpillar plots for the random intercept and slope model: each child's conditional mode with a 95% interval of ±1.96 conditional standard deviations, children sorted by their mode. The red line marks zero.)
+\alttext(Two panels with 27 rows each, labelled by subject. Left, intercepts: modes from about −3.7 (F10) to 4.0 (M10), intervals about ±1.2 wide; roughly ten intervals exclude zero. Right, age slopes: modes from about −0.14 (M04) to 0.30 (M13), intervals about ±0.3 wide; all but M13 cross zero, and M13 only just excludes it.)
+
+The conditional modes are the BLUPs of the table above. Their intervals use
+the conditional variances \(\hat\sigma^2(G-GZ_g^\top M_g^{-1}Z_gG)\), which treat
+\(\hat\beta\) and the variance parameters as known. The children's intercepts
+are clearly distinguishable from each other. Their slopes are not: the slope
+intervals (±0.30 mm/year) are wider than the spread of the modes.
+
+```{cpp, id=lmm-re-qq, file="figures/lmm_re_qq.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM slopes(data, "distance ~ age11 * sex + (1 + age11 | subject)");
+    st::plot_random_effects_qq(st::random_effect_sets(slopes)).save_svg("build/lmm_re_qq.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_re_qq.svg)
+// result_end
+\caption(Normal QQ plots of the conditional modes, with a line through the quartiles.)
+\alttext(Two panels. Left, intercepts: 27 points along the red line, curving slightly above it at the upper end, with the top three points (M01, F11, M10) above the line. Right, age slopes: points follow the line closely except the highest, M13 at 0.30, which sits well above it.)
+
+The intercepts look normal. Among the slopes, M13 stands apart, but one
+extreme child among 27 is not strong evidence against normality.
+
+```{cpp, id=lmm-spaghetti, file="figures/lmm_spaghetti.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM slopes(data, "distance ~ age11 * sex + (1 + age11 | subject)");
+    st::plot_spaghetti(slopes, data.get_column<double>("age").values(), "age (years)", 8)
+        .save_svg("build/lmm_spaghetti.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_spaghetti.svg)
+// result_end
+\caption(Eight of the 27 children, chosen evenly through the ranking of their intercept modes: the four measurements (black), the child's fitted line with random effects (blue) and the population line for their sex (grey).)
+\alttext(Eight small panels of distance against age 8 to 14, two rows of four, titled F10, M02, F01, M12, F05, F08, M04 and M10. In F10 the blue line sits about 3.5 mm below the grey one; in F05 and F08 the two nearly coincide; in M10 the blue line sits about 4 mm above the grey. The black points scatter within about 1.5 mm of the blue lines.)
+
+```{cpp, id=lmm-shrinkage, file="figures/lmm_shrinkage.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM slopes(data, "distance ~ age11 * sex + (1 + age11 | subject)");
+    st::plot_shrinkage(slopes).save_svg("build/lmm_shrinkage.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_shrinkage.svg)
+// result_end
+\caption(Shrinkage. Red points are each child's unpooled least-squares deviation from the population line (intercept at age 11 and slope), blue points the conditional modes, and grey segments join the two. The ellipse is the fitted random-effect distribution at 1.5 standard deviations.)
+\alttext(Scatter of age11 deviation (−0.6 to 1.2) against intercept deviation (−4.2 to 4.5). Red points spread widely in the vertical direction; their blue modes lie in a narrow band between about −0.15 and 0.3. The segments are mostly vertical: slopes are pulled strongly towards zero while intercepts move little. The largest move is M13, from a slope of 1.17 down to 0.30. A flat grey ellipse spans intercepts from −2.7 to 2.7 and slopes from −0.25 to 0.3.)
+
+Shrinkage is the most important difference between BLUPs and separate
+regressions. With four measurements per child, an unpooled slope is poorly
+determined, and the model pulls it most of the way to zero: the absolute slope
+deviations shrink to 32% of their unpooled size on average. The intercepts
+shrink only to 89%, because the children really differ in size, relative to
+the residual noise. M13, whose four points give a slope 1.17 mm/year above
+the boys' average, ends up at 0.30.
+
+```{cpp, id=lmm-residuals, file="figures/lmm_residuals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM slopes(data, "distance ~ age11 * sex + (1 + age11 | subject)");
+    st::plot_mixed_residuals(slopes).save_svg("build/lmm_residuals.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_residuals.svg)
+// result_end
+\caption(Residuals of the random intercept and slope model. Left, conditional residuals against conditional fitted values. Middle, marginal residuals (no random effects) against the population fitted values. Right, the conditional residuals of each child: range (line), quartiles (box) and median (black tick), children sorted by median.)
+\alttext(Three panels. Left: an even band of residuals mostly within ±2 mm across fitted values 18 to 31, with outliers at +5.0 and −4.1. Middle: points in eight vertical stacks at the population fitted values between 21 and 27.4, spread from −5.6 to 5.3. Right: 27 horizontal boxes from M09 at the bottom to M13 at the top; most ranges lie within ±1.5 mm, but M09 spans from −3.8 to 5.0 and M13 from −4.2 to 1.8.)
+
+The conditional residuals show no trend or change in spread, but two children
+stand out: M09 and M13 each have one measurement about 4–5 mm off their line.
+These are the observations Pinheiro and Bates (2000) also flag in this data
+set. The marginal residuals are much more spread out, since they still contain
+the differences between children.
+
+```{cpp, id=lmm-variance, file="figures/lmm_variance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM intercepts(data, "distance ~ age11 * sex + (1 | subject)");
+    st::plot_variance_components(st::variance_shares(intercepts)).save_svg("build/lmm_variance.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_variance.svg)
+// result_end
+\caption(Share of the total variance attributable to children and to the residual, in the random intercept model, with 95% profile likelihood intervals.)
+\alttext(Two horizontal bars. Subject intercept: 63%, interval from 0.45 to 0.78. Residual: 37%, interval from 0.22 to 0.55. The subtitle reads intraclass correlation 0.632 [0.451, 0.784]; profile likelihood.)
+
+In the random intercept model, 63% of the variance in distance (after the fixed
+effects) is between children. The intraclass correlation \(\rho=\theta^2/(1+\theta^2)\)
+is a monotone function of \(\theta=\sigma_b/\sigma\), so the profile interval for
+\(\theta\) gives an exact profile interval for \(\rho\): 0.45 to 0.78.
+
+```{cpp, id=lmm-zeta, file="figures/lmm_zeta.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/mixed_model_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    auto data = dm::datasets::load("orthodont");
+    std::vector<double> age11;
+    for (const double a : data.get_column<double>("age").values())
+        age11.push_back(a - 11.0);
+    data.add_column("age11", age11);
+    std::filesystem::create_directories("build");
+    const st::LMM slopes(data, "distance ~ age11 * sex + (1 + age11 | subject)");
+    st::plot_zeta(st::profile_lmm(slopes, 21, 17)).save_svg("build/lmm_zeta.svg");
+}
+```
+// result_begin: markdown
+\image(figures/lmm_zeta.svg)
+// result_end
+\caption(Profile zeta plots for the three entries of the relative covariance factor Λ of the random intercept and slope model (top), and pairwise profile regions (bottom). A straight zeta line (grey) would mean a quadratic log-likelihood; the red lines mark ±1.96.)
+\alttext(Top: three panels of zeta. theta[1,1] (relative intercept SD) is concave, crossing −1.96 near 0.96 and +1.96 near 2.05, with the estimate at 1.40. theta[2,1] is nearly straight, crossing at about −0.09 and 0.15. theta[2,2] starts at −0.92 at zero and crosses +1.96 near 0.30, so its lower 95% limit is the boundary. Bottom: three contour plots of nested regions around a red estimate; regions involving theta[2,2] are open at the zero boundary and skewed to the right.)
+
+The profile of the relative intercept SD is curved: its likelihood is skewed
+to the right, so a symmetric Wald interval would be misleading. The profile
+of \(\theta_{2,2}\), the part of the slope SD not explained by the intercept, reaches
+zero within the 95% limits. Like the likelihood-ratio test above, it shows
+that the data cannot rule out a common slope for all children.
+
 > Conclusion
 
 A linear mixed model accounts for grouping by giving the group effects a

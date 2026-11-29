@@ -36,3 +36,12 @@ representative symbol-help checks; build logic needs its actual configure/build
 path; binding changes need regeneration and affected native tests. Report
 remaining coverage and environment limitations precisely. Keep unrelated working
 tree changes intact.
+
+Model figures follow one name per figure: `plot_tree`, `plot_decision_regions`,
+`plot_importance`, `plot_roc`, `plot_calibration`, `plot_residuals` and
+`plot_coefficients`, plus `plot_diagnostics()` for a family's standard panel.
+Older names (`plot_feature_importance`, `plot_residuals_vs_fitted`,
+`plot_decision_tree`, `plot_discriminant_regions`, `plot_multinomial_regions`)
+remain as the implementations; the uniform names forward to them. Take class
+colours from `graphics::class_color()` (`plot/palette.hpp`) and continuous
+scales from `ColorScale::sequential()`/`diverging()` rather than local palettes.

@@ -136,4 +136,56 @@ Leaving out the mediator is not a harmless simplification. In the bivariate VAR,
 
 The power curve shows how strong a direct effect must be before it can be detected next to the indirect route: about \(c=0.17\) at \(n=300\) and just over 0.3 at \(n=100\) for 80% power. The joint test of \((x,y)\to z\) restricts \(p\times1\times2=4\) coefficients and rejects decisively. The F version divides the Wald statistic by 4 and uses \(K(T-Kp-1)=3\times191=573\) denominator degrees of freedom, as statsmodels does. Statistics and p-values match `VARResults.test_causality`, including p-values near \(10^{-14}\), which are computed from the upper incomplete beta and gamma functions directly instead of as one minus the CDF.
 
+> Cross-correlations before and after prewhitening
+
+A cross-correlation plot is the informal companion of the test. In the
+chain with no direct effect (\(c=0\)), \(x\) reaches \(z\) only through
+\(y\), two steps later. Both series are autocorrelated, though, so their raw
+cross-correlations are smeared over many lags and the ±1.96/√n bounds do not
+apply. Prewhitening filters both series with the AR(1) fitted to \(x\). This
+makes \(x\) white noise, so the bounds hold and the CCF traces the lagged
+effect of \(x\) on \(z\).
+
+```{cpp, id=granger-ccf, file="figures/granger-ccf.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    std::mt19937_64 random(4);
+    std::normal_distribution<double> e;
+    std::vector<double> x{0}, y{0}, z{0};
+    for (int t = 1; t < 450; ++t) {
+        x.push_back(.5 * x[t - 1] + e(random));
+        y.push_back(.6 * x[t - 1] + .3 * y[t - 1] + e(random));
+        z.push_back(.6 * y[t - 1] + .3 * z[t - 1] + e(random));
+    }
+    // Drop 50 values of burn-in.
+    x.erase(x.begin(), x.begin() + 50);
+    z.erase(z.begin(), z.begin() + 50);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_cross_correlation(x, z, 12, {"x", "z"}, 1).save_svg("build/granger-ccf.svg");
+}
+```
+// result_begin: markdown
+\image(figures/granger-ccf.svg)
+// result_end
+\caption(Cross-correlations of x(t + k) and z(t) for 400 values of the chain with c = 0: raw (left) and after filtering both series with the AR(1) fitted to x (right), with ±1.96/√n bounds.)
+\alttext(Two stem plots over lags −12 to 12 with red bounds at ±0.098. Left: a broad hump of positive correlations from lag −7 to 0, peaking at 0.34 at lag −2, plus negative values near −0.14 at lags −12 to −10. Right: small values except 0.23 at lag −2, 0.15 at lag −3 and 0.11 at lag −4; lag −12 sits just at the lower bound (−0.099).)
+
+Raw, the correlations spread over eight lags because the AR(1) memory of
+\(x\) (fitted \(\hat\phi=0.52\)) and of \(y\) and \(z\) carries each shock
+forward. The negative values near lag −12 are just the noise of two
+autocorrelated series. After prewhitening, the CCF is proportional to the
+transfer weights from \(x\) to \(z\), \(0.36B^2/(1-0.3B)^2\): 0.36, 0.22 and
+0.10 at lags 2, 3 and 4, falling in the ratios 1 : 0.6 : 0.27. The observed
+0.23, 0.15 and 0.11 follow that pattern within noise. Nothing at lag 0 or
+positive lags clears the bounds, so there is no sign that \(z\) leads \(x\).
+Lag −12 touching the bound is the one-in-twenty chance hit expected among
+25 lags.
+
+
 [Granger (1969)|https://doi.org/10.2307/1912791] · [Lütkepohl (2005)|https://doi.org/10.1007/978-3-540-27752-1] · [Sims (1972)|https://www.jstor.org/stable/1806097]

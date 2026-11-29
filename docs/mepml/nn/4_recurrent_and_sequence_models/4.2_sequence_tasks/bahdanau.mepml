@@ -707,7 +707,7 @@ int main(int argc, char** argv) {
 // addition epoch=3 validationTokenCE=1.69775
 // addition testTokenCE=1.69509 teacherTokenAccuracy=0.444444 greedyExact=0/32; padding/empty/restore/labelFree/immutable PASS
 // (TF recorded: reversal testTokenCE=2.06084 teacherTokenAccuracy=0.27044 greedyExact=0/32; addition 1.98821 / 0.40566 / 0)
-// wall 0.583182 s
+// wall 0.115374 s
 // result_end
 
 > Inspect the actual saved results
@@ -739,3 +739,163 @@ int main(){auto load=[](const std::string&path){auto a=dm::nn::load_npz(path);re
 Native saved attention last axes: 6 by 6; showing first sample/head/chunk and up to64 positions. Colour range: zero to the maximum in these rows, 0.3631434440612793.
 \image(figures/bahdanau_attention.svg)
 // result_end
+
+>> Predicted against target tokens
+
+The history shows the loss falling, and the summary line reports greedyExact=0/32 for
+reversal. `plot_token_comparison` shows what greedy decoding actually
+produces. For each test row it draws the input, the reversed target and
+the decoded tokens, green where a token matches the target at its position
+and red otherwise. EOS marks the end of a sequence. The ids are the
+reconstructed task's symbols, shown as numbers.
+
+```{cpp, id=bahdanau_tokens, file="figures/bahdanau_tokens.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/sequence_plots.hpp>
+
+// Token ids: 0 padding, 2 end of sequence; other ids are symbols, shown as numbers.
+std::string Name(int id) { return id == 2 ? "EOS" : std::to_string(id); }
+// Tokens up to (and including) the first EOS, without padding.
+std::vector<std::string> Trim(const std::string& field, bool stop_at_eos) {
+  std::vector<std::string> out;
+  std::stringstream in(field);
+  for (std::string cell; std::getline(in, cell, ',');) {
+    if (cell.empty()) continue;
+    const int id = std::stoi(cell);
+    if (id == 0) break;
+    out.push_back(Name(id));
+    if (stop_at_eos && id == 2) break;
+  }
+  return out;
+}
+
+int main() {
+  std::ifstream file("build/nn-completion/models/bahdanau/reversal/predictions.tsv");
+  std::string line;
+  std::getline(file, line);  // header
+  std::vector<dm::graphics::TokenSequences> all;
+  while (std::getline(file, line)) {
+    std::stringstream row(line);
+    std::string id, input, gold, greedy;
+    std::getline(row, id, '\t'), std::getline(row, input, '\t'), std::getline(row, gold, '\t'), std::getline(row, greedy, '\t');
+    all.push_back({Trim(input, false), Trim(gold, true), Trim(greedy, true), "test " + id});
+  }
+  // Over all 32 test rows: how often greedy decoding stops after at most two symbols.
+  std::size_t short_outputs = 0;
+  std::map<std::string, int> first;
+  for (const auto& e : all) short_outputs += e.predicted.size() <= 3, ++first[e.predicted.front()];
+  std::print("{} test rows; {} greedy outputs have at most two symbols before EOS. First greedy token:", all.size(), short_outputs);
+  for (const auto& [t, c] : first) std::print(" {} ×{}", t, c);
+  std::println(".");
+  const std::vector<dm::graphics::TokenSequences> shown(all.begin(), all.begin() + 8);
+  std::filesystem::create_directories("build");
+  dm::graphics::plot_token_comparison(shown, "Reversal: greedy decoding on the first eight test rows").save_svg("build/bahdanau_tokens.svg");
+}
+```
+// result_begin: markdown
+32 test rows; 32 greedy outputs have at most two symbols before EOS. First greedy token: 11 ×3 9 ×21 EOS ×8.
+\image(figures/bahdanau_tokens.svg)
+// result_end
+\caption(Input, reversed target and greedy decoding for the first eight reversal test rows. Predicted tokens are green where they equal the target at that position and red otherwise; the note gives the tokens right per row.)
+\alttext(Eight groups of three token rows. Inputs of two to five numbers, targets that reverse them and end in EOS, and predictions that are much shorter: EOS alone, or one or two 9s followed by EOS. Only two predicted tokens are green, both a leading 9 where the target also starts with 9.)
+
+Greedy decoding has not learned to reverse. Every one of the 32 test
+outputs has at most two symbols before EOS, however long the input. The
+first token is 9 in 21 rows, EOS in 8 and 11 in 3. On the eight rows shown,
+2 of 35 target tokens are right, both leading 9s that happen to match.
+The model has learned the frequent first symbol and to stop early, not
+the input. This explains greedyExact=0/32 in the summary line, which a
+falling validation loss alone does not reveal.
+
+
+>> Alignment and per-token loss
+
+Reversal has a known correct alignment: output position t should attend to
+input position L − 1 − t, and the final EOS has no source. `plot_alignment_and_loss`
+draws the teacher-forced attention of one test row with that alignment
+ringed, next to the cross-entropy of each target token. The printed line
+averages the attention on the expected input over all 32 test rows.
+
+```{cpp, id=bahdanau_alignment_loss, file="figures/bahdanau_alignment_loss.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/sequence_plots.hpp>
+
+// Token ids: 0 padding, 2 end of sequence; other ids are symbols, shown as numbers.
+std::string Name(int id) { return id == 2 ? "EOS" : std::to_string(id); }
+// Tokens up to (and including) the first EOS, without padding.
+std::vector<std::string> Trim(const std::string& field, bool stop_at_eos) {
+  std::vector<std::string> out;
+  std::stringstream in(field);
+  for (std::string cell; std::getline(in, cell, ',');) {
+    if (cell.empty()) continue;
+    const int id = std::stoi(cell);
+    if (id == 0) break;
+    out.push_back(Name(id));
+    if (stop_at_eos && id == 2) break;
+  }
+  return out;
+}
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  std::map<std::string, n::Tensor> out, data;
+  for (const auto& [k, v] : n::load_npz("build/nn-completion/models/bahdanau/reversal/outputs.npz")) out.emplace(k, v);
+  for (const auto& [k, v] : n::load_npz("build/nn-completion/models/bahdanau/reversal/data.npz")) data.emplace(k, v);
+  const auto attention = out.at("attention").to_vector<double>(), logits = out.at("logits").to_vector<double>();  // [32,6,6], [32,6,14]
+  const auto input = data.at("test_input").to_vector<int>(), target = data.at("test_target").to_vector<int>(),
+             in_len = data.at("test_input_lengths").to_vector<int>(), out_len = data.at("test_output_lengths").to_vector<int>();
+  // Teacher-forced view of one test row; reversal expects output t to attend to input L − 1 − t.
+  auto example = [&](int b) {
+    const int L = in_len[b], T = out_len[b];
+    std::vector<std::vector<double>> w(T), z(T);
+    std::vector<int> y(T), expected(T, -1);
+    std::vector<std::string> xi, yo;
+    for (int s = 0; s < L; ++s) xi.push_back(Name(input[b * 6 + s]));
+    for (int t = 0; t < T; ++t) {
+      for (int s = 0; s < L; ++s) w[t].push_back(attention[(b * 6 + t) * 6 + s]);
+      z[t].assign(logits.begin() + (b * 6 + t) * 14, logits.begin() + (b * 6 + t + 1) * 14);
+      y[t] = target[b * 6 + t], yo.push_back(Name(y[t]));
+      if (t < L) expected[t] = L - 1 - t;
+    }
+    return std::tuple{w, z, y, expected, xi, yo};
+  };
+  double on = 0;
+  int n_rows = 0;
+  for (int b = 0; b < 32; ++b) {
+    const auto [w, z, y, expected, xi, yo] = example(b);
+    on += g::alignment_on_expected(w, expected), ++n_rows;
+  }
+  std::println("Mean attention on the expected (reversed) input over the 32 test rows: {:.3f}; uniform attention over the input would give {:.3f} for these lengths.",
+               on / n_rows, [&] { double u = 0; for (int b = 0; b < 32; ++b) u += 1.0 / in_len[b]; return u / 32; }());
+  const auto [w, z, y, expected, xi, yo] = example(1);
+  const auto losses = g::token_losses(z, y);
+  std::vector<bool> right;
+  for (std::size_t t = 0; t < z.size(); ++t) right.push_back(std::max_element(z[t].begin(), z[t].end()) - z[t].begin() == y[t]);
+  auto layout = g::plot_alignment_and_loss(w, xi, yo, losses, right, expected, "Reversal, test row 20001, teacher forced");
+  std::println("Row 20001: {}; {}.", layout.panel(0).subtitle_text(), layout.panel(1).subtitle_text());
+  std::print("Per-token loss (nats):");
+  for (std::size_t t = 0; t < losses.size(); ++t) std::print(" {} {:.3f}", yo[t], losses[t]);
+  std::println("; ln 14 = {:.3f} for a uniform guess over the 14 ids.", std::log(14.0));
+  std::filesystem::create_directories("build");
+  layout.size(1200, 480).fit_panels().save_svg("build/bahdanau_alignment_loss.svg");
+}
+```
+// result_begin: markdown
+Mean attention on the expected (reversed) input over the 32 test rows: 0.307; uniform attention over the input would give 0.307 for these lengths.
+Row 20001: 20.0% of attention on the expected input; 1/6 right; mean loss 2.218 nats.
+Per-token loss (nats): 10 2.490 10 2.503 8 2.574 3 2.439 3 2.618 EOS 0.682; ln 14 = 2.639 for a uniform guess over the 14 ids.
+\image(figures/bahdanau_alignment_loss.svg)
+// result_end
+\caption(Left: teacher-forced attention of test row 20001 (input 3 3 8 10 10), target positions down and input positions across, with the correct reversal alignment ringed in red. Right: cross-entropy of each target token, green where the arg-max prediction is right.)
+\alttext(Left: a 6 by 5 grid in which every cell reads 0.2 on the same pale blue, with red rings on the anti-diagonal. Right: five red bars near 2.5 nats and one short green bar for EOS near 0.7.)
+
+The attention is uniform. Every cell of this row shows 0.2, so the ringed
+correct positions get 20.0%, no more than any other input. Over all 32
+test rows the attention on the expected input averages 0.307, exactly
+what uniform attention gives for these input lengths. With no
+information about which input to copy, the symbol losses are 2.439 to
+2.618 nats. That is close to ln 14 = 2.639 for a uniform guess over the 14
+ids, so the decoder knows little more than the symbol frequencies. Only EOS is predicted well, at 0.682 nats. After three epochs the attention has not begun to align.
+
+

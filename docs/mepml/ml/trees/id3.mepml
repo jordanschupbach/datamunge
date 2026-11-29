@@ -145,8 +145,7 @@ int main() {
                                      {"parent", "after A", "gain"}, "bits",
                                      {50, 100, 190}).title(
         "One question's entropy accounting").x_label("entropy quantity").y_label("bits").y_limits(0, 1);
-    dm::graphics::RLayout::create(1, 2).add(entropy).add(
-        a::plot_id3_tree(tree, {"A", "B"})).size(1100, 490).fit_panels().save_svg("build/id3_four_rows.svg");
+    entropy.size(640, 420).save_svg("build/id3_four_rows.svg");
     std::print("Candidate questions\n\n{}\n\nBranches of A\n\n{}\n\nTraining evaluation\n\n{}\n",
                splits.to_md(), a::id3_branch_table(x, y, 0).to_md(),
                a::id3_evaluate(tree, x, y).to_md());
@@ -177,8 +176,39 @@ Training evaluation
 
 \image(figures/id3_four_rows.svg)
 // result_end
-\caption(The equal-gain tie selects A; the mixed child asks B. Both leaves and the remaining internal test are visible.)
-\alttext(Left: parent entropy 0.811278, conditional entropy 0.5 and gain 0.311278 bits. Right: a five-node tree splits A, sends A zero to class zero, and asks B under A one.)
+\caption(Entropy accounting for the first question: parent entropy, the weighted entropy after asking A, and their difference, the information gain.)
+\alttext(Bars show parent entropy 0.811278, conditional entropy 0.5 and gain 0.311278 bits.)
+
+The fitted tree itself is drawn by `plot_decision_tree`, which routes the four
+training rows down the tree to count them at every node. Each internal node asks
+its question; the branches carry the answers; the leaves give the prediction,
+with the class mix of the rows that reach them.
+
+```{cpp, results="markdown", file="figures/id3_four_rows_tree.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+int main() {
+    namespace a = dm::algorithms;
+    const std::vector<std::vector<int>> x{{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    const std::vector<int> y{0, 0, 1, 0};
+    const auto tree = a::id3_train(x, y);
+    std::vector<std::vector<double>> rows;
+    for (const auto& r : x) rows.emplace_back(r.begin(), r.end());
+    std::filesystem::create_directories("build");
+    a::plot_decision_tree(tree, {.feature_names = {"A", "B"},
+                                 .class_names = {"no", "yes"},
+                                 .value_names = {{"0", "1"}, {"0", "1"}},
+                                 .rows = rows,
+                                 .labels = y})
+        .save_svg("build/id3_four_rows_tree.svg");
+    std::print("Fitted tree: {} nodes.\n", tree.nodes.size());
+}
+```
+// result_begin: markdown
+Fitted tree: 5 nodes.
+\image(figures/id3_four_rows_tree.svg)
+// result_end
+\caption(The fitted four-row tree. The equal-gain tie selects A; the A = 0 branch is already pure, while the mixed A = 1 branch asks B.)
+\alttext(A root asking A has two branches. A = 0 leads to a leaf predicting no for two rows. A = 1 leads to a node asking B, whose B = 0 leaf predicts yes and whose B = 1 leaf predicts no, one row each.)
 
 >> Play Tennis: a multiway root and different questions below it
 
@@ -216,8 +246,7 @@ int main() {
                                      {50, 100, 190}).title(
         "Root candidate gains").x_label("candidate attribute").y_label(
         "gain (bits)").y_limits(0, .3);
-    dm::graphics::RLayout::create(1, 2).add(gains).add(a::plot_id3_tree(
-                                                       tree, d.feature_names)).size(1100, 490).fit_panels().save_svg("build/id3_tennis.svg");
+    gains.size(640, 420).save_svg("build/id3_tennis.svg");
     std::print("Root candidates\n\n{}\n\nOutlook branches\n\n{}\n\nTree nodes\n\n{}\n\nTraining fit\n\n{}\n",
                s.to_md(), a::id3_branch_table(d.features, d.labels, 0).to_md(),
                a::id3_node_table(tree).to_md(),
@@ -266,8 +295,39 @@ Training fit
 
 \image(figures/id3_tennis.svg)
 // result_end
-\caption(The eight-node tennis tree uses a three-way outlook root. The 14/14 fit describes these teaching rows only.)
-\alttext(Left: root gains rank outlook, humidity, wind and temperature. Right: outlook zero asks humidity, outlook one predicts yes, and outlook two asks wind, producing five leaves.)
+\caption(Root information gains of the four candidate questions. Outlook gains most, so it becomes the root.)
+\alttext(Bars rank the root gains: outlook 0.247, humidity 0.152, windy 0.048 and temperature 0.029 bits.)
+
+Drawing the fitted tree with the category names restored makes the learned rule
+readable at a glance:
+
+```{cpp, results="markdown", file="figures/id3_tennis_tree.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+int main() {
+    namespace a = dm::algorithms;
+    const auto d = a::id3_tennis();
+    const auto tree = a::id3_train(d.features, d.labels);
+    std::vector<std::vector<double>> rows;
+    for (const auto& r : d.features) rows.emplace_back(r.begin(), r.end());
+    std::filesystem::create_directories("build");
+    a::plot_decision_tree(tree, {.feature_names = d.feature_names,
+                                 .class_names = {"no", "yes"},
+                                 .value_names = {{"sunny", "overcast", "rain"},
+                                                 {"hot", "mild", "cool"},
+                                                 {"high", "normal"},
+                                                 {"false", "true"}},
+                                 .rows = rows,
+                                 .labels = d.labels})
+        .save_svg("build/id3_tennis_tree.svg");
+    std::print("Fitted tree: {} nodes.\n", tree.nodes.size());
+}
+```
+// result_begin: markdown
+Fitted tree: 8 nodes.
+\image(figures/id3_tennis_tree.svg)
+// result_end
+\caption(The eight-node tennis tree has a three-way outlook root. The 14/14 fit describes these teaching rows only.)
+\alttext(Outlook sunny asks humidity: high predicts no for 3 rows and normal predicts yes for 2. Overcast predicts yes for 4 rows. Rain asks windy: false predicts yes for 3 rows and true predicts no for 2.)
 
 > Checking the theory
 
@@ -555,6 +615,36 @@ Fitted nodes
 // result_end
 \caption(The Titanic tree uses only fitting-row dictionaries and gains. Both accuracy baselines predict the fitted root majority; the holdout never selects a depth or predictor.)
 \alttext(Left: fitting-row information gains for Sex, Pclass and Embarked. Right: tree and fitted-majority accuracy for 711 fitting rows and 178 holdout rows, with a fixed maximum depth of two.)
+
+`ID3FrameClassifier::plot_tree` draws the same fitted model with its learned
+category names on the branches. Here the fitting rows are routed through it, so
+each node shows how many fitting passengers reach it and how they divide between
+died and survived.
+
+```{cpp, results="markdown", file="figures/id3_titanic_tree.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+int main() {
+    namespace a = dm::algorithms;
+    const auto complete = dm::datasets::titanic()
+                              .select({"Sex", "Pclass", "Embarked", "Survived"})
+                              .drop_nulls();
+    std::vector<std::size_t> fit_rows;
+    for (std::size_t i = 0; i < complete.nrows(); ++i)
+        if (i % 5 != 0) fit_rows.push_back(i);
+    const auto fit = complete.take_rows(fit_rows);
+    const a::ID3FrameClassifier model(fit, {"Sex", "Pclass", "Embarked"}, "Survived", 2);
+    std::filesystem::create_directories("build");
+    model.plot_tree(fit, {"died", "survived"}).save_svg("build/id3_titanic_tree.svg");
+    std::print("Fitted tree: {} nodes on {} fitting rows.\n", model.tree().nodes.size(),
+               fit.nrows());
+}
+```
+// result_begin: markdown
+Fitted tree: 9 nodes on 711 fitting rows.
+\image(figures/id3_titanic_tree.svg)
+// result_end
+\caption(The depth-two Titanic tree on the 711 fitting rows. Every female leaf predicts survival and every male leaf predicts death, so the Pclass questions sharpen the class mix without changing a prediction. The third-class female leaf is close to an even split, with entropy 1.000 bit.)
+\alttext(The root asks Sex, and both branches then ask Pclass, with branches 1, 3 and 2. The female leaves predict survived for 69, 117 and 57 fitting passengers; the third-class female leaf has an almost even mix. The male leaves predict died for 102, 273 and 93 passengers.)
 
 The fitted tree classifies 550/711 fitting passengers and 149/178 holdout
 passengers correctly; the fitted-majority baseline classifies 108/178 holdout

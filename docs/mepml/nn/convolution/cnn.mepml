@@ -569,6 +569,85 @@ is not a guarantee for other seeds, image transformations or tasks where
 spatial arrangement contains the label. It also does not make global pooling
 perfectly invariant to the finite noisy image transformations used here.
 
+> Decision regions in image space
+
+A classifier of 144-pixel images has no plane to shade. The closest view is
+the plane spanned by the first two principal components of the images. Each
+point \((s_1,s_2)\) of that plane is the image
+\(\bar x+s_1v_1+s_2v_2\): the mean image plus multiples of the two leading
+eigen-images. `plot_decision_regions_pca` shades each such image by the class
+the classifier gives it and draws the held-out images at their scores. Here
+the classifier is the formula-free `dm::stats::CNNClassifier` (8 filters of
+3×3, 2×2 pooling, 32 hidden units, 40 epochs of minibatch SGD). It is fitted
+to the same 420 images as the tensor network above.
+
+```{cpp, id=cnn-regions, file="figures/cnn-regions.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/stats/cnn_classifier.hpp>
+
+int main() {
+    namespace n = dm::nn;
+    std::filesystem::create_directories("build");
+    const auto data = n::make_bar_images(300);
+    const auto pixels = data.images.to_vector<float>();
+    const auto label = data.labels.to_vector<std::int64_t>();
+    const auto image = [&](std::int64_t row) {
+        dm::linalg::DenseMatrix<double> m(12, 12);
+        for (int i = 0; i < 144; ++i) m(i / 12, i % 12) = pixels[row * 144 + i];
+        return m;
+    };
+    // The same 420 fitting / 180 held-out split as above.
+    std::vector<dm::linalg::DenseMatrix<double>> fit_x, test_x;
+    std::vector<std::string> fit_y, test_y;
+    std::vector<std::vector<double>> test_flat;
+    std::vector<std::size_t> test_truth;
+    for (std::size_t k = 0; k < data.shuffled_rows.size(); ++k) {
+        const auto row = data.shuffled_rows[k];
+        const std::string name = label[row] ? "vertical" : "horizontal";
+        if (k < 420) {
+            fit_x.push_back(image(row)), fit_y.push_back(name);
+        } else {
+            test_x.push_back(image(row)), test_y.push_back(name), test_truth.push_back(label[row] ? 1 : 0);
+            test_flat.emplace_back(pixels.begin() + row * 144, pixels.begin() + (row + 1) * 144);
+        }
+    }
+    const dm::stats::CNNClassifier cnn(fit_x, fit_y);
+    const auto classify = [&](const std::vector<double>& flat) {
+        dm::linalg::DenseMatrix<double> m(12, 12);
+        for (int i = 0; i < 144; ++i) m(i / 12, i % 12) = flat[i];
+        return static_cast<std::size_t>(cnn.predict({m})[0] == "vertical");
+    };
+    auto plot = dm::stats::plot_decision_regions_pca(test_flat, test_truth, classify, {"horizontal", "vertical"}, 90);
+    plot.title("Stats CNNClassifier on the 180 held-out bar images");
+    std::println("CNNClassifier ({} parameters): training accuracy {:.3f}, held-out accuracy {:.3f}.\n", cnn.n_parameters(),
+                 cnn.training_accuracy(), cnn.accuracy(test_x, test_y));
+    std::println("{}; {}. {}.", plot.x_label_text(), plot.y_label_text(), plot.subtitle_text());
+    plot.save_svg("build/cnn-regions.svg");
+}
+```
+// result_begin: markdown
+CNNClassifier (6578 parameters): training accuracy 1.000, held-out accuracy 1.000.
+
+PC1 (12.4% of variance); PC2 (11.0% of variance). 29 of 180 points lie in another class's region; 0 are misclassified.
+\image(figures/cnn-regions.svg)
+// result_end
+\caption(Decision regions of `dm::stats::CNNClassifier` in the plane of the first two principal components of the 180 held-out bar images. Each cell is shaded by the class the network gives the image \(\bar x+s_1v_1+s_2v_2\); points are the held-out images at their scores, coloured by true orientation.)
+\alttext(A plane split into a blue horizontal region, which forms an upward-opening wedge at the top and a smaller wedge at the bottom, and a red vertical region that fills a horizontal band through the middle and the right side. Red points form tight clusters along PC2 near 0, spread from PC1 of minus 2 to 3.5. Blue points form clusters in a vertical column near PC1 of minus 0.5 to 0, from PC2 of minus 1.8 to 3.3; several blue clusters near PC2 of minus 0.5 to minus 1.5 lie inside the red band.)
+
+The two components explain only 12.4% and 11.0% of the pixel variance.
+The plane mostly separates bar positions: the vertical bars spread along
+PC1 and the horizontal bars along PC2, in tight clusters, one per bar
+position. The network classifies all 180 held-out images correctly. Still,
+29 images sit in the other class's region (in the figure, horizontal bars inside the red band). The map
+shades each point by the class of its two-component reconstruction, a
+blurred mixture of eigen-images, not by the class of the image itself.
+These reconstructions retain too little of a bar for the network to read
+its orientation. For an image classifier, this map shows how the network
+treats the dominant directions of variation in the data. It is not a
+picture of the classifier's errors; the subtitle reports those separately.
+
+
 > Original MNIST digits with verified native acquisition
 
 The final experiment uses original 28×28 MNIST grayscale digits. Native

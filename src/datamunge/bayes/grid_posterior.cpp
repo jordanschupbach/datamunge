@@ -52,6 +52,7 @@ GridPosterior grid_posterior(optim::ArbitraryFunction& log_density, const std::v
     std::vector<double> m1(d, 0.0);
     std::vector<std::vector<double>> m2(d, std::vector<double>(d, 0.0));
     out.marginal_density.assign(d, std::vector<double>(points, 0.0));
+    if (d >= 2) out.joint_density.assign(points, std::vector<double>(points, 0.0));
     std::fill(idx.begin(), idx.end(), 0);
     for (std::size_t c = 0; c < total; ++c) {
         const double w = std::exp(values[c] - top);
@@ -62,6 +63,7 @@ GridPosterior grid_posterior(optim::ArbitraryFunction& log_density, const std::v
             on_edge = on_edge || idx[j] == 0 || idx[j] + 1 == points;
             out.marginal_density[j][idx[j]] += w;
         }
+        if (d >= 2) out.joint_density[idx[0]][idx[1]] += w;
         if (on_edge) edge += w;
         for (std::size_t i = 0; i < d; ++i) {
             m1[i] += w * theta[i];
@@ -78,6 +80,8 @@ GridPosterior grid_posterior(optim::ArbitraryFunction& log_density, const std::v
     for (std::size_t i = 0; i < d; ++i) out.sd.push_back(std::sqrt(std::max(0.0, out.covariance[i][i])));
     for (std::size_t j = 0; j < d; ++j)
         for (double& v : out.marginal_density[j]) v /= z * h[j];
+    for (auto& row : out.joint_density)
+        for (double& v : row) v /= z * h[0] * h[1];
     return out;
 }
 

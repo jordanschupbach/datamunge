@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/algorithms/hungarian.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/linalg/eigen.hpp>
 #include <datamunge/random/random.hpp>
 #include <datamunge/stats/ica.hpp>
@@ -16,8 +17,7 @@ namespace datamunge::stats {
 /// @brief Private finite arithmetic, contrast and deflation helpers.
 namespace {
 /// @brief Recycled colours for lexically ordered external plot groups.
-const graphics::RGB kSeriesColors[] =
-    {{37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178}};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 /// @brief Copies sorted distinct group labels.
 /// @param labels Borrowed external labels.
 /// @return Owned lexically ordered unique labels.
@@ -631,7 +631,7 @@ graphics::RPlot ICA::plot_sources(
       ys.push_back(sources_(i, component_y));
     }
     plot.points(
-        xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        xs, ys, groups[g], graphics::class_color(g));
   }
   plot.title("Independent Component Analysis")
       .x_label("IC" + std::to_string(component_x + 1))

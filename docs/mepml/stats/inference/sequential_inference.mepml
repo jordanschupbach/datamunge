@@ -49,3 +49,81 @@ After 7 successes, the log likelihood ratio is 2.838 and the test accepts p = 0.
 | 32 | 0.500 | 0.232 | 0.768 |
 | 128 | 0.500 | 0.362 | 0.638 |
 // result_end
+
+> Draw the sequential paths
+
+`plot_sprt` draws the cumulative log likelihood ratio against the number
+of observations, with Wald's two boundaries. Each path stops at the
+first boundary it reaches. The program first estimates the operating
+characteristics of the test above from 20,000 trials under each
+hypothesis, then draws 300 trials in which p = 0.75.
+
+```{cpp, id=sprt-paths, file="figures/sprt-paths.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/sequential.hpp>
+#include <datamunge/stats/sprt_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::stats::SequentialDecision;
+
+int main() {
+    // H0: p = 0.5 against H1: p = 0.75, alpha = 0.05, beta = 0.2.
+    const double up = std::log(.75 / .5), down = std::log(.25 / .5);
+    const auto path = [&](double p, std::mt19937_64& rng) {
+        std::bernoulli_distribution success(p);
+        std::vector<double> inc(200);
+        for (auto& v : inc)
+            v = success(rng) ? up : down;
+        return inc;
+    };
+    // Operating characteristics from 20,000 trials under each hypothesis.
+    std::mt19937_64 rng(3);
+    for (double p : {0.5, 0.75}) {
+        int h1 = 0;
+        double n = 0;
+        for (int r = 0; r < 20000; ++r) {
+            dm::stats::SequentialProbabilityRatioTest test(.05, .2);
+            int i = 0;
+            for (double v : path(p, rng)) {
+                ++i;
+                if (test.observe(v) != SequentialDecision::Continue)
+                    break;
+            }
+            h1 += test.decision() == SequentialDecision::AcceptAlternative;
+            n += i;
+        }
+        std::println("True p = {}: accepts H1 in {:.4f} of trials, mean {:.1f} observations.", p, h1 / 20000.0,
+                     n / 20000);
+    }
+    // Figure: 300 trials with true p = 0.75; the first is highlighted.
+    std::vector<std::vector<double>> paths;
+    for (int r = 0; r < 300; ++r)
+        paths.push_back(path(0.75, rng));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_sprt(.05, .2, paths).save_svg("build/sprt-paths.svg");
+}
+```
+// result_begin: markdown
+True p = 0.5: accepts H1 in 0.0457 of trials, mean 11.5 observations.
+True p = 0.75: accepts H1 in 0.8495 of trials, mean 17.0 observations.
+\image(figures/sprt-paths.svg)
+// result_end
+\caption(Cumulative log likelihood ratio paths of 300 simulated Bernoulli trials with true p = 0.75, testing p = 0.5 against p = 0.75 with α = 0.05 and β = 0.2; Wald's boundaries at 2.77 (accept H1) and −1.56 (accept H0).)
+\alttext(A lattice of grey zig-zag paths starts at 0; each step goes up by 0.41 after a success or down by 0.69 after a failure. Paths end with a red dot above the red line at 2.77, mostly within 10 to 40 observations, or with a blue dot below the blue line at −1.56, all within about 40 observations. One black path wanders between −1.2 and 1.7 for 40 observations and then climbs to accept H1 at observation 45. Subtitle: 256 of 300 accept H1 (mean 17.5 observations), 44 accept H0 (mean 11.2 observations), 0 undecided.)
+
+Wald's boundaries are approximations that ignore overshoot, where a
+path jumps past a boundary instead of landing on it. Here each step is
+0.41 or −0.69, so the overshoot is large and the realized error rates
+fall below the nominal ones. Under p = 0.5 the test accepts H1 in 4.6% of
+trials, against α = 5%; under p = 0.75 it accepts H0 in 15.1%, against
+β = 20%. The test is fast on average, 11.5 observations under H0 and
+17.0 under H1. A fixed-sample binomial test with these error rates
+needs about 23 observations. The stopping time is very variable,
+though: the black trial took 45 observations to decide.
+
+

@@ -190,6 +190,97 @@ The simulation shows what each model buys:
 - **Model choice.** The likelihood-ratio test rejects the Rasch model for these unequal discriminations in 76% of samples at n = 200 and always at n = 1000. It holds its level when the Rasch model is true (5–6%). Fitting the Rasch model to 2PL data biases the difficulties of items with extreme discriminations: the median error stays at 0.13 even at n = 1000. When the Rasch model is true, it estimates difficulties more precisely than the 2PL (0.12 vs 0.16 at n = 200).
 - **Ability.** With eight items, EAP abilities have an error of about 0.6 SD. The posterior SD reports that correctly, so EAP uncertainty is well calibrated. The test information curve in the figure peaks near \(\theta=0.4\), at about 2.6 (SE 0.62), and falls off quickly at the extremes. A short test measures well only where its difficulties are.
 
+>> The LSAT items and the people who took them
+
+The 2PL fit to the LSAT data can be drawn three ways: the item characteristic
+curves, the information each item and the whole test give at each ability,
+and a person–item map that puts both on one scale.
+
+```{cpp, id=irt-curves, file="figures/irt_lsat_curves.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/psychometric_plots.hpp>
+#include <filesystem>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// LSAT section 7: response pattern and its frequency, as above.
+const std::vector<std::pair<std::string, int>> lsat{
+    {"00000", 3}, {"00001", 6}, {"00010", 2}, {"00011", 11}, {"00100", 1},
+    {"00101", 1}, {"00110", 3}, {"00111", 4}, {"01000", 1}, {"01001", 8},
+    {"01011", 16}, {"01101", 3}, {"01110", 2}, {"01111", 15}, {"10000", 10},
+    {"10001", 29}, {"10010", 14}, {"10011", 81}, {"10100", 3}, {"10101", 28},
+    {"10110", 15}, {"10111", 80}, {"11000", 16}, {"11001", 56}, {"11010", 21},
+    {"11011", 173}, {"11100", 11}, {"11101", 61}, {"11110", 28}, {"11111", 298}};
+
+int main() {
+    Matrix x(1000, 5, 0.0);
+    std::size_t row = 0;
+    for (const auto& [pattern, count] : lsat)
+        for (int c = 0; c < count; ++c, ++row)
+            for (std::size_t j = 0; j < 5; ++j) x(row, j) = pattern[j] == '1';
+    const auto fit = dm::stats::fit_irt(x);  // 2PL
+    const std::vector<std::string> items{"Item 1", "Item 2", "Item 3", "Item 4", "Item 5"};
+    std::filesystem::create_directories("build");
+    dm::stats::plot_item_curves(fit, items).save_svg("build/irt_lsat_curves.svg");
+}
+```
+// result_begin: markdown
+\image(figures/irt_lsat_curves.svg)
+// result_end
+\caption(The 2PL fit to the LSAT data: item characteristic curves, item information curves, and the test information with the standard error of measurement 1/√I(θ).)
+\alttext(Left: five rising curves, all above 0.5 at θ = 0; item 3 (green) is the hardest, crossing 0.5 near −0.3, and items 1 and 5 are easiest. Middle: low, broad information curves with peaks between 0.11 and 0.2, at −3.4 for item 1 up to −0.3 for item 3. Right: the test information is a low hump with a peak of 0.58 at θ = −1.75; the standard error is at least 1.31 everywhere and rises steeply above θ = 1.)
+
+Every item is easy and only weakly discriminating, so the test measures
+little anywhere: even at its best, near θ = −1.75, the standard error of an
+ability estimate is 1.31, more than the spread of abilities in the
+population. Above average ability, the test can hardly tell people apart.
+
+```{cpp, id=irt-map, file="figures/irt_lsat_map.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/psychometric_plots.hpp>
+#include <filesystem>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// LSAT section 7: response pattern and its frequency, as above.
+const std::vector<std::pair<std::string, int>> lsat{
+    {"00000", 3}, {"00001", 6}, {"00010", 2}, {"00011", 11}, {"00100", 1},
+    {"00101", 1}, {"00110", 3}, {"00111", 4}, {"01000", 1}, {"01001", 8},
+    {"01011", 16}, {"01101", 3}, {"01110", 2}, {"01111", 15}, {"10000", 10},
+    {"10001", 29}, {"10010", 14}, {"10011", 81}, {"10100", 3}, {"10101", 28},
+    {"10110", 15}, {"10111", 80}, {"11000", 16}, {"11001", 56}, {"11010", 21},
+    {"11011", 173}, {"11100", 11}, {"11101", 61}, {"11110", 28}, {"11111", 298}};
+
+int main() {
+    Matrix x(1000, 5, 0.0);
+    std::size_t row = 0;
+    for (const auto& [pattern, count] : lsat)
+        for (int c = 0; c < count; ++c, ++row)
+            for (std::size_t j = 0; j < 5; ++j) x(row, j) = pattern[j] == '1';
+    const auto fit = dm::stats::fit_irt(x);  // 2PL
+    const std::vector<std::string> items{"Item 1", "Item 2", "Item 3", "Item 4", "Item 5"};
+    std::filesystem::create_directories("build");
+    dm::stats::plot_person_item_map(fit, x, items).save_svg("build/irt_lsat_map.svg");
+}
+```
+// result_begin: markdown
+\image(figures/irt_lsat_map.svg)
+// result_end
+\caption(Person–item map of the LSAT data: a histogram of the 1000 examinees' EAP abilities above the axis, and the five items at their 2PL difficulties below it.)
+\alttext(Above the axis, the abilities pile up between −0.5 and 0.75, with smaller bars down to −1.9. Below, the item difficulties are −3.36 (item 1), −3.13 (item 5), −1.87 (item 4), −1.37 (item 2) and −0.28 (item 3). All items lie to the left of almost all examinees.)
+
+The map shows the mismatch directly: the items sit well below the
+examinees, so most people answer most items correctly. Only 32 response
+patterns are possible, so the EAP abilities take few distinct values and the
+histogram is gappy. Harder items, near θ = 0 and above, would be needed to
+measure the upper half of this population.
+
 >> Practical guidance
 
 - Start with the 2PL unless the Rasch model's measurement properties (sum-score sufficiency, invariant item ordering) are required. Test the Rasch restriction by likelihood ratio and inspect items whose discriminations differ sharply.

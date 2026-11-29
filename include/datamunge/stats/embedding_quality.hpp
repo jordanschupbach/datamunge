@@ -117,4 +117,52 @@ namespace datamunge::stats {
 [[nodiscard]] double continuity(const dstruct::DataFrame& data, const std::vector<std::string>& columns,
                                 const linalg::DenseMatrix<double>& embedding, std::size_t k);
 
+/// @brief Co-ranking matrix of an embedding (Lee and Verleysen 2009): Q[a][b] counts the ordered
+///        pairs (i, j) for which j is the (a + 1)-th nearest neighbour of i in the data and the
+///        (b + 1)-th nearest in the embedding.
+///
+/// Ranks use the same Euclidean distances and row-order tie-breaking as trustworthiness(). Each row
+/// and column of Q sums to n.
+/// @param data  Original points, one per row.
+/// @param embedding  Embedded points, one per row, in the same order.
+/// @return An (n − 1) × (n − 1) count matrix.
+/// @throws std::invalid_argument  If the row counts differ or there are fewer than two rows.
+/// @par Example
+/// @code
+/// const dm::linalg::DenseMatrix<double> X(3, 1, {0.0, 1.0, 3.0});
+/// const auto Q = dm::stats::co_ranking_matrix(X, X);
+/// std::println("{} {}", Q(0, 0), Q(0, 1)); // 3 0
+/// @endcode
+/// @par References
+/// - J. A. Lee and M. Verleysen (2009). Quality assessment of dimensionality reduction: rank-based
+///   criteria. Neurocomputing 72(7–9), 1431–1443. doi:10.1016/j.neucom.2008.12.017
+/// @see neighbourhood_quality(), trustworthiness()
+[[nodiscard]] linalg::DenseMatrix<double> co_ranking_matrix(const linalg::DenseMatrix<double>& data, const linalg::DenseMatrix<double>& embedding);
+
+/// @brief Trustworthiness, continuity and Q_NX for every neighbourhood size from one co-ranking matrix.
+struct NeighbourhoodQuality {
+  std::vector<std::size_t> k;         ///< Neighbourhood sizes 1, 2, ….
+  std::vector<double> trustworthiness;///< T(k), equal to trustworthiness() at each k.
+  std::vector<double> continuity;     ///< C(k), equal to continuity() at each k.
+  std::vector<double> q_nx;           ///< Q_NX(k): mean share of each point's k data neighbours that are also among its k embedding neighbours.
+};
+
+/// @brief Computes trustworthiness, continuity and Q_NX for k = 1 … @p max_k.
+/// @param data  Original points, one per row.
+/// @param embedding  Embedded points, one per row, in the same order.
+/// @param max_k  Largest neighbourhood size; 1 <= max_k < n/2.
+/// @return The curves.
+/// @throws std::invalid_argument  As co_ranking_matrix(), or if @p max_k is out of range.
+/// @par Example
+/// @code
+/// const dm::linalg::DenseMatrix<double> X(4, 1, {0.0, 1.0, 2.0, 10.0});
+/// const dm::linalg::DenseMatrix<double> Y(4, 1, {0.0, 2.0, 1.0, 10.0});
+/// std::println("{:.3f}", dm::stats::neighbourhood_quality(X, Y, 1).trustworthiness[0]); // 0.500
+/// @endcode
+/// @par References
+/// - J. A. Lee and M. Verleysen (2009). doi:10.1016/j.neucom.2008.12.017
+/// @see co_ranking_matrix(), plot_neighbourhood_quality()
+[[nodiscard]] NeighbourhoodQuality neighbourhood_quality(const linalg::DenseMatrix<double>& data, const linalg::DenseMatrix<double>& embedding,
+                                                         std::size_t max_k);
+
 } // namespace datamunge::stats

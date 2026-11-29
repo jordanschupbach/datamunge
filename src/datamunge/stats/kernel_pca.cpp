@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/linalg/eigen.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/stats/kernel_pca.hpp>
 #include <iomanip>
 #include <iostream>
@@ -15,8 +16,7 @@ namespace datamunge::stats {
 /// @brief Private plotting colours and checked numeric conversions.
 namespace {
 /// @brief Six recycled external-label colours, in lexical group order.
-constexpr graphics::RGB series_colors[] =
-    {{37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178}};
+const std::vector<graphics::RGBA>& series_colors = graphics::class_palette();
 /// @brief Missing query coordinates/norms.
 constexpr double missing = std::numeric_limits<double>::quiet_NaN();
 /// @brief Converts extended arithmetic while rejecting overflow or invalid geometry.
@@ -366,7 +366,7 @@ graphics::RPlot KernelPCA::plot_embedding(
         xx.push_back(embedding_(i, x));
         yy.push_back(embedding_(i, y));
       }
-    plot.points(xx, yy, group, series_colors[c++ % 6]);
+    plot.points(xx, yy, group, graphics::class_color(c++));
   }
   return plot.title("Kernel Principal Component Analysis")
       .x_label("KPC" + std::to_string(x + 1))

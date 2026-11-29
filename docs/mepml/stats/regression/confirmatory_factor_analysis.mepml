@@ -98,4 +98,60 @@ model underestimates the observed association. Reversing the signs of
 all five loadings gives the same implied covariance, so the displayed
 factor is oriented to make the X1 loading positive.
 
+> Draw a two-factor standardized solution
+
+Two correlated factors each load on three measurements. The fixed zeros in
+the loading mask rule out cross-loadings. The diagram shows the completely
+standardized solution: loadings and factor correlations on the correlation
+scale, and the share of each measurement's variance left unexplained.
+
+```{cpp, id=cfa-two-factor, file="figures/cfa_two_factor.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/multivariate_plots.hpp>
+
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    using dm::linalg::DenseMatrix;
+    using Mask = DenseMatrix<std::uint8_t>;
+
+    // Population covariance: loadings in original units, factor correlation 0.45.
+    const DenseMatrix<double> lambda(6, 2, {1.2, 0, .9, 0, .7, 0, 0, .8, 0, 1.1, 0, .6});
+    const DenseMatrix<double> phi(2, 2, {1, .45, .45, 1});
+    auto observed = lambda * phi * lambda.transpose();
+    const double unique[]{.5, .6, .7, .4, .5, .8};
+    for (std::size_t i = 0; i < 6; ++i) observed(i, i) += unique[i];
+    observed(2, 3) = observed(3, 2) += .06;  // a little misfit
+
+    Mask free(6, 2, 0);
+    for (std::size_t i = 0; i < 3; ++i) free(i, 0) = 1, free(i + 3, 1) = 1;
+    Mask factor_free(2, 2, 0);
+    factor_free(0, 1) = factor_free(1, 0) = 1;
+    const dm::stats::CFASpecification model{
+        {DenseMatrix<double>(6, 2, std::vector<double>{.8, 0, .8, 0, .8, 0, 0, .8, 0, .8, 0, .8}), free},
+        {DenseMatrix<double>(2, 2, std::vector<double>{1, 0, 0, 1}), factor_free},
+        {.5 * DenseMatrix<double>::identity(6), Mask::identity(6)}};
+    const auto fit = dm::stats::fit_confirmatory_factor_analysis(observed, model);
+    std::println("Discrepancy {:.4f} on {} degrees of freedom.", fit.discrepancy, fit.degrees_of_freedom);
+    const auto solution = dm::stats::factor_solution(fit, model, {"A1", "A2", "A3", "B1", "B2", "B3"},
+                                                     {"Verbal", "Spatial"});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_factor_diagram(solution).save_svg("build/cfa_two_factor.svg");
+}
+```
+// result_begin: markdown
+Discrepancy 0.0081 on 8 degrees of freedom.
+\image(figures/cfa_two_factor.svg)
+// result_end
+\caption(Completely standardized two-factor solution. Arrows from each factor carry its standardized loadings, the arc gives the factor correlation, and the numbers below the measurements are the unexplained share of their variance.)
+\alttext(Two circles, Verbal and Spatial, joined by an arc labelled 0.46. Verbal points to A1, A2 and A3 with loadings 0.86, 0.76 and 0.65; Spatial points to B1, B2 and B3 with loadings 0.79, 0.84 and 0.56. Below the boxes the unique shares are 0.26, 0.42, 0.58, 0.38, 0.30 and 0.69.)
+
+The population model has a factor correlation of 0.45. The fit recovers
+0.46, despite the small extra covariance between A3 and B1 that the model
+cannot represent. Each standardized loading squared plus the unique share
+equals one: the loading is the correlation of the measurement with its
+factor.
+
+
 [Jöreskog (1969)|https://doi.org/10.1007/BF02289343]

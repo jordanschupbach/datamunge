@@ -1032,13 +1032,18 @@ splits, depth at most 10.
 
 ```{cpp, results="markdown", file="figures/rf_iris_oob.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
 
 int main() {
     std::filesystem::create_directories("build");
     const auto iris = dm::datasets::iris();
     const dm::stats::RandomForestClassifier forest(iris, "Species ~ .",
                                                    {.n_trees = 500});
-    std::print("```\n{}```\n\n", forest.summary());
+    // An indented code block: a fenced one in the output would be read back as a new block.
+    for (const auto line : std::views::split(forest.summary(), '\n'))
+        std::print("    {}\n", std::string_view(line));
+    std::print("\n");
     const auto sc = forest.strength_correlation();
     std::print("Strength {:.4f}, correlation {:.4f}, bound {:.4f}.\n\n",
                sc.strength, sc.correlation, sc.error_bound);
@@ -1067,15 +1072,17 @@ int main() {
     md.column_digits = {{"row", 0}};
     std::print("{}\n\n", table.to_md(md));
 
-    const auto path = forest.oob_accuracy_path();
-    std::vector<double> t(path.size());
-    std::iota(t.begin(), t.end(), 1.0);
-    auto left = dm::graphics::RPlot::create();
-    left.lines(t, path, "out-of-bag accuracy", dm::RGB{37, 99, 235}, 2.0);
-    left.x_limits(0.0, 500.0).y_limits(0.9, 1.0).title("Out-of-bag accuracy").x_label("trees").y_label("accuracy");
+    std::vector<std::vector<double>> curves{forest.oob_accuracy_path()};
+    for (double& a : curves[0]) a = 1.0 - a;
+    for (const auto& c : forest.oob_class_error_paths()) curves.push_back(c);
+    std::vector<std::string> names{"all flowers"};
+    for (const auto& c : forest.classes()) names.push_back(c);
+    std::print("Out-of-bag error after 10, 25, 100 and 500 trees: {:.4f}, {:.4f}, {:.4f}, {:.4f}.\n\n",
+               curves[0][9], curves[0][24], curves[0][99], curves[0][499]);
+    auto left = dm::stats::plot_error_path(curves, names, {.y_label = "out-of-bag error rate", .tolerance = 0.01});
     // Margins sorted within species.
     auto right = dm::graphics::RPlot::create();
-    const dm::RGB colours[3] = {{37, 99, 235}, {22, 163, 74}, {220, 38, 38}};
+    const auto& colours = dm::graphics::class_palette(); // the same species colours as the left panel
     double offset = 0.0;
     for (std::size_t c = 0; c < 3; ++c) {
         std::vector<double> ys;
@@ -1098,229 +1105,56 @@ int main() {
 }
 ```
 // result_begin: markdown
-```
-Call:
-randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
-
-Number of Classes: 3
-Levels: setosa versicolor virginica 
-
-Trees: 500  (max_features per split: 2 of 4)
-
-Feature importance:
-  Sepal.Length: 0.0977
-  Sepal.Width: 0.0246
-  Petal.Length: 0.4563
-  Petal.Width: 0.4215
-
-Training accuracy: 100.00%
-Out-of-bag accuracy: 95.33%  (150 observations)
-```
-
-Strength 0.8710, correlation 0.5930, bound 0.1886.
-
-| row | species    | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
-| --: | :--------- | :------------- | -----------: | ---------------: | --------------: | -----: |
-|  71 | versicolor | virginica      |            0 |            0.078 |           0.922 | -0.844 |
-|  73 | versicolor | versicolor     |            0 |            0.580 |           0.420 |  0.160 |
-|  78 | versicolor | virginica      |            0 |            0.195 |           0.805 | -0.609 |
-|  84 | versicolor | virginica      |            0 |            0.133 |           0.867 | -0.734 |
-| 107 | virginica  | versicolor     |            0 |            0.984 |           0.016 | -0.968 |
-| 120 | virginica  | versicolor     |            0 |            0.797 |           0.203 | -0.593 |
-| 130 | virginica  | virginica      |            0 |            0.455 |           0.545 |  0.091 |
-| 134 | virginica  | versicolor     |            0 |            0.617 |           0.383 | -0.235 |
-| 135 | virginica  | versicolor     |            0 |            0.500 |           0.500 |  0.000 |
-| 139 | virginica  | virginica      |            0 |            0.460 |           0.540 |  0.080 |
-
-\image(figures/rf_iris_oob.svg)
-// result_end
-```
-Call:
-randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
-
-Number of Classes: 3
-Levels: setosa versicolor virginica 
-
-Trees: 500  (max_features per split: 2 of 4)
-
-Feature importance:
-  Sepal.Length: 0.0977
-  Sepal.Width: 0.0246
-  Petal.Length: 0.4563
-  Petal.Width: 0.4215
-
-Training accuracy: 100.00%
-Out-of-bag accuracy: 95.33%  (150 observations)
-```
+    Call:
+    randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
+    
+    Number of Classes: 3
+    Levels: setosa versicolor virginica 
+    
+    Trees: 500  (max_features per split: 2 of 4)
+    
+    Feature importance:
+      Sepal.Length: 0.0977
+      Sepal.Width: 0.0246
+      Petal.Length: 0.4563
+      Petal.Width: 0.4215
+    
+    Training accuracy: 100.00%
+    Out-of-bag accuracy: 95.33%  (150 observations)
+    
 
 Strength 0.8710, correlation 0.5930, bound 0.1886.
 
-| row | species    | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
-| --: | :--------- | :------------- | -----------: | ---------------: | --------------: | -----: |
-|  71 | versicolor | virginica      |            0 |            0.078 |           0.922 | -0.844 |
-|  73 | versicolor | versicolor     |            0 |            0.580 |           0.420 |  0.160 |
-|  78 | versicolor | virginica      |            0 |            0.195 |           0.805 | -0.609 |
-|  84 | versicolor | virginica      |            0 |            0.133 |           0.867 | -0.734 |
-| 107 | virginica  | versicolor     |            0 |            0.984 |           0.016 | -0.968 |
-| 120 | virginica  | versicolor     |            0 |            0.797 |           0.203 | -0.593 |
-| 130 | virginica  | virginica      |            0 |            0.455 |           0.545 |  0.091 |
-| 134 | virginica  | versicolor     |            0 |            0.617 |           0.383 | -0.235 |
-| 135 | virginica  | versicolor     |            0 |            0.500 |           0.500 |  0.000 |
-| 139 | virginica  | virginica      |            0 |            0.460 |           0.540 |  0.080 |
+| row | species | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
+| ---: | :--- | :--- | ---: | ---: | ---: | ---: |
+| 71 | versicolor | virginica | 0 | 0.078 | 0.922 | -0.844 |
+| 73 | versicolor | versicolor | 0 | 0.580 | 0.420 | 0.160 |
+| 78 | versicolor | virginica | 0 | 0.195 | 0.805 | -0.609 |
+| 84 | versicolor | virginica | 0 | 0.133 | 0.867 | -0.734 |
+| 107 | virginica | versicolor | 0 | 0.984 | 0.016 | -0.968 |
+| 120 | virginica | versicolor | 0 | 0.797 | 0.203 | -0.593 |
+| 130 | virginica | virginica | 0 | 0.455 | 0.545 | 0.091 |
+| 134 | virginica | versicolor | 0 | 0.617 | 0.383 | -0.235 |
+| 135 | virginica | versicolor | 0 | 0.500 | 0.500 | 0.000 |
+| 139 | virginica | virginica | 0 | 0.460 | 0.540 | 0.080 |
+
+
+Out-of-bag error after 10, 25, 100 and 500 trees: 0.0676, 0.0400, 0.0467, 0.0467.
 
 \image(figures/rf_iris_oob.svg)
 // result_end
-```
-Call:
-randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
 
-Number of Classes: 3
-Levels: setosa versicolor virginica 
-
-Trees: 500  (max_features per split: 2 of 4)
-
-Feature importance:
-  Sepal.Length: 0.0977
-  Sepal.Width: 0.0246
-  Petal.Length: 0.4563
-  Petal.Width: 0.4215
-
-Training accuracy: 100.00%
-Out-of-bag accuracy: 95.33%  (150 observations)
-```
-
-Strength 0.8710, correlation 0.5930, bound 0.1886.
-
-| row | species    | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
-| --: | :--------- | :------------- | -----------: | ---------------: | --------------: | -----: |
-|  71 | versicolor | virginica      |            0 |            0.078 |           0.922 | -0.844 |
-|  73 | versicolor | versicolor     |            0 |            0.580 |           0.420 |  0.160 |
-|  78 | versicolor | virginica      |            0 |            0.195 |           0.805 | -0.609 |
-|  84 | versicolor | virginica      |            0 |            0.133 |           0.867 | -0.734 |
-| 107 | virginica  | versicolor     |            0 |            0.984 |           0.016 | -0.968 |
-| 120 | virginica  | versicolor     |            0 |            0.797 |           0.203 | -0.593 |
-| 130 | virginica  | virginica      |            0 |            0.455 |           0.545 |  0.091 |
-| 134 | virginica  | versicolor     |            0 |            0.617 |           0.383 | -0.235 |
-| 135 | virginica  | versicolor     |            0 |            0.500 |           0.500 |  0.000 |
-| 139 | virginica  | virginica      |            0 |            0.460 |           0.540 |  0.080 |
-
-\image(figures/rf_iris_oob.svg)
-// result_end
-```
-Call:
-randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
-
-Number of Classes: 3
-Levels: setosa versicolor virginica 
-
-Trees: 500  (max_features per split: 2 of 4)
-
-Feature importance:
-  Sepal.Length: 0.0977
-  Sepal.Width: 0.0246
-  Petal.Length: 0.4563
-  Petal.Width: 0.4215
-
-Training accuracy: 100.00%
-Out-of-bag accuracy: 95.33%  (150 observations)
-```
-
-Strength 0.8710, correlation 0.5930, bound 0.1886.
-
-| row | species    | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
-| --: | :--------- | :------------- | -----------: | ---------------: | --------------: | -----: |
-|  71 | versicolor | virginica      |            0 |            0.078 |           0.922 | -0.844 |
-|  73 | versicolor | versicolor     |            0 |            0.580 |           0.420 |  0.160 |
-|  78 | versicolor | virginica      |            0 |            0.195 |           0.805 | -0.609 |
-|  84 | versicolor | virginica      |            0 |            0.133 |           0.867 | -0.734 |
-| 107 | virginica  | versicolor     |            0 |            0.984 |           0.016 | -0.968 |
-| 120 | virginica  | versicolor     |            0 |            0.797 |           0.203 | -0.593 |
-| 130 | virginica  | virginica      |            0 |            0.455 |           0.545 |  0.091 |
-| 134 | virginica  | versicolor     |            0 |            0.617 |           0.383 | -0.235 |
-| 135 | virginica  | versicolor     |            0 |            0.500 |           0.500 |  0.000 |
-| 139 | virginica  | virginica      |            0 |            0.460 |           0.540 |  0.080 |
-
-\image(figures/rf_iris_oob.svg)
-// result_end
-```
-Call:
-randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
-
-Number of Classes: 3
-Levels: setosa versicolor virginica 
-
-Trees: 500  (max_features per split: 2 of 4)
-
-Feature importance:
-  Sepal.Length: 0.0977
-  Sepal.Width: 0.0246
-  Petal.Length: 0.4563
-  Petal.Width: 0.4215
-
-Training accuracy: 100.00%
-Out-of-bag accuracy: 95.33%  (150 observations)
-```
-
-Strength 0.8710, correlation 0.5930, bound 0.1886.
-
-| row | species    | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
-| --: | :--------- | :------------- | -----------: | ---------------: | --------------: | -----: |
-|  71 | versicolor | virginica      |            0 |            0.078 |           0.922 | -0.844 |
-|  73 | versicolor | versicolor     |            0 |            0.580 |           0.420 |  0.160 |
-|  78 | versicolor | virginica      |            0 |            0.195 |           0.805 | -0.609 |
-|  84 | versicolor | virginica      |            0 |            0.133 |           0.867 | -0.734 |
-| 107 | virginica  | versicolor     |            0 |            0.984 |           0.016 | -0.968 |
-| 120 | virginica  | versicolor     |            0 |            0.797 |           0.203 | -0.593 |
-| 130 | virginica  | virginica      |            0 |            0.455 |           0.545 |  0.091 |
-| 134 | virginica  | versicolor     |            0 |            0.617 |           0.383 | -0.235 |
-| 135 | virginica  | versicolor     |            0 |            0.500 |           0.500 |  0.000 |
-| 139 | virginica  | virginica      |            0 |            0.460 |           0.540 |  0.080 |
-
-\image(figures/rf_iris_oob.svg)
-// result_end
-```
-Call:
-randomForest(formula = Species ~ ., n_trees = 500, max_features = 2, criterion = gini, max_depth = 10)
-
-Number of Classes: 3
-Levels: setosa versicolor virginica 
-
-Trees: 500  (max_features per split: 2 of 4)
-
-Feature importance:
-  Sepal.Length: 0.0977
-  Sepal.Width: 0.0246
-  Petal.Length: 0.4563
-  Petal.Width: 0.4215
-
-Training accuracy: 100.00%
-Out-of-bag accuracy: 95.33%  (150 observations)
-```
-
-Strength 0.8710, correlation 0.5930, bound 0.1886.
-
-| row | species    | OOB prediction | votes setosa | votes versicolor | votes virginica | margin |
-| --: | :--------- | :------------- | -----------: | ---------------: | --------------: | -----: |
-|  71 | versicolor | virginica      |            0 |            0.078 |           0.922 | -0.844 |
-|  73 | versicolor | versicolor     |            0 |            0.580 |           0.420 |  0.160 |
-|  78 | versicolor | virginica      |            0 |            0.195 |           0.805 | -0.609 |
-|  84 | versicolor | virginica      |            0 |            0.133 |           0.867 | -0.734 |
-| 107 | virginica  | versicolor     |            0 |            0.984 |           0.016 | -0.968 |
-| 120 | virginica  | versicolor     |            0 |            0.797 |           0.203 | -0.593 |
-| 130 | virginica  | virginica      |            0 |            0.455 |           0.545 |  0.091 |
-| 134 | virginica  | versicolor     |            0 |            0.617 |           0.383 | -0.235 |
-| 135 | virginica  | versicolor     |            0 |            0.500 |           0.500 |  0.000 |
-| 139 | virginica  | virginica      |            0 |            0.460 |           0.540 |  0.080 |
-\image(figures/rf_iris_oob.svg)
-// result_end
-
-\caption(Left: out-of-bag accuracy of the iris forest after each of its 500 trees. Right: the out-of-bag margin of every flower, sorted within species (*setosa* blue, *versicolor* green, *virginica* red); a flower below the grey line is misclassified out of bag.)
-\alttext(Left: out-of-bag accuracy against trees from 1 to 500, between 0.93 and 0.96 in the first 20 trees, then stepping between 0.947 and 0.96, ending at 0.953. Right: margins of 150 flowers sorted within species. The 50 setosa margins are all between 0.86 and 1. The versicolor margins rise from three values near minus 0.8 to minus 0.6, one at 0.16, then 0.56 up to 1. The virginica margins rise from minus 0.97 and minus 0.59, through minus 0.24, 0, 0.08 and 0.09, to 1.)
+\caption(Left: out-of-bag error rate of the iris forest after each of its 500 trees, for all flowers (black) and within each species (`plot_error_path`); the grey line is the final error and the blue line marks where the overall error stays within 0.01 of it. Right: the out-of-bag margin of every flower, sorted within species (*setosa* blue, *versicolor* red, *virginica* green); a flower below the grey line is misclassified out of bag.)
+\alttext(Left: out-of-bag error rates against trees from 1 to 500. The overall error stays between 0.04 and 0.06 from tree 25 on and ends at 0.0467, with a marker at tree 136. Setosa's error is zero throughout; versicolor's ends at 0.06 and virginica's, which starts at 0.15 and reaches 0.12 after tree 25, ends at 0.08. Right: margins of 150 flowers sorted within species. The 50 setosa margins are all between 0.86 and 1. The versicolor margins rise from three values near minus 0.8 to minus 0.6, one at 0.16, then 0.56 up to 1. The virginica margins rise from minus 0.97 and minus 0.59, through minus 0.24, 0, 0.08 and 0.09, to 1.)
 
 The training accuracy is 100%, which says nothing: every deep tree fits its own
 sample, and each training flower was in the sample of about 63% of the trees.
-The out-of-bag accuracy, 95.33%, is 143 of 150 flowers. It settles after about
-25 trees and then moves by one flower (0.0067) at a time. Every *setosa* has a
+The out-of-bag accuracy, 95.33%, is 143 of 150 flowers. From 25 trees on, the
+error stays between 0.040 and 0.060 (6 to 9 flowers) and moves by one flower
+(0.0067) at a time; it is within 0.01 of its final value from tree 136 on. All
+of the error is in the two overlapping species: no *setosa* is ever
+misclassified out of bag, while *versicolor* ends at 0.06 (3 of 50) and
+*virginica* at 0.08 (4 of 50). Every *setosa* has a
 margin of at least 0.86. Seven flowers have a margin of zero or below. Three
 *versicolor* (rows 71, 78, 84) get 80% to 92% of their out-of-bag votes for
 *virginica*, and three *virginica* (107, 120, 134) are voted *versicolor*. Row
@@ -1341,6 +1175,121 @@ the same importances to \(10^{-12}\) as scikit-learn's `DecisionTreeClassifier`
 for some of its random orders of trying the predictors (which break ties between
 equally good splits). It also has the same number of nodes on iris, wine and
 breast cancer (17, 23 and 43).
+
+>> Individual trees of the forest
+
+Each tree is grown on its own bootstrap sample, and each split chooses
+from two random predictors. `tree(t)` returns one member as an ordinary
+`DecisionTreeClassifier`, so its diagram is drawn the same way as a
+single tree's. The table shows how the first six trees differ.
+
+```{cpp, id=rf-member, file="figures/rf-member.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const dm::stats::RandomForestClassifier forest(iris, "Species ~ .", {.n_trees = 500});
+    std::println("| Tree | Root question | Leaves | Depth |");
+    std::println("| ---: | :--- | ---: | ---: |");
+    for (std::size_t t = 0; t < 6; ++t) {
+        const auto& tree = forest.tree(t);
+        const auto root = tree.tree_nodes()[0];
+        std::println("| {} | {} ≤ {:.3g} | {} | {} |", t + 1, tree.predictor_names()[root.feature], root.threshold,
+                     tree.leaf_count(), tree.depth());
+    }
+    forest.tree(0).plot_tree().save_svg("build/rf-member.svg");
+}
+```
+// result_begin: markdown
+| Tree | Root question | Leaves | Depth |
+| ---: | :--- | ---: | ---: |
+| 1 | Petal.Length ≤ 2.45 | 8 | 5 |
+| 2 | Petal.Width ≤ 1.75 | 11 | 8 |
+| 3 | Petal.Length ≤ 2.45 | 12 | 5 |
+| 4 | Petal.Length ≤ 2.6 | 7 | 6 |
+| 5 | Petal.Width ≤ 0.8 | 15 | 7 |
+| 6 | Petal.Length ≤ 4.75 | 5 | 3 |
+\image(figures/rf-member.svg)
+// result_end
+\caption(The first tree of the 500-tree forest, grown on one bootstrap sample of the 150 rows.)
+\alttext(A tree diagram with 8 leaves and depth 5. The root splits Petal.Length at 2.45, sending 47 rows to a pure setosa leaf. The other branch splits Petal.Length at 5.05, then on Petal.Width, Sepal.Width and Petal.Length, ending in versicolor and virginica leaves of between 1 and 52 rows.)
+
+The first six trees have between 5 and 15 leaves and depths from 3 to
+8, and their root questions differ: four split on Petal.Length (at
+2.45, 2.6 or 4.75) and two on Petal.Width. Below its root, tree 1 also
+splits on Petal.Width and Sepal.Width, and several of its leaves hold only one
+to three rows. A single tree like this overfits its bootstrap sample;
+the forest's vote averages over 500 such trees.
+
+
+>> Proximities and outliers
+
+Two flowers are close for the forest if they often land in the same leaf.
+The proximity of rows \(i\) and \(j\) is the share of trees in which
+they do. Counting only trees for which both rows are out of bag avoids
+inflating the proximities of rows that trained the same leaf.
+`forest_proximity` builds the matrix from `training_leaves()` and the
+in-bag counts. `plot_forest_proximity` draws a classical MDS of
+\(1-P\) and Breiman's outlier measure: \(n/\sum_j P_{ij}^2\) over the
+flowers of the same species, standardised within species by the median
+and MAD.
+
+```{cpp, id=rf-proximity, file="figures/rf-proximity.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const dm::stats::RandomForestClassifier forest(iris, "Species ~ .", {.n_trees = 500});
+    std::vector<std::vector<int>> in_bag;
+    for (std::size_t t = 0; t < forest.n_trees(); ++t) in_bag.push_back(forest.in_bag_counts(t));
+    const auto prox = dm::stats::forest_proximity(forest.training_leaves(), in_bag, true);
+    const auto species = iris.get_column<std::string>("Species").values();
+    const auto outl = dm::stats::forest_outlyingness(prox, species);
+    std::vector<std::size_t> order(outl.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::ranges::sort(order, [&](auto a, auto b) { return outl[a] > outl[b]; });
+    const auto oob = forest.oob_predictions();
+    std::println("| row | species | OOB prediction | outlyingness |");
+    std::println("| ---: | :--- | :--- | ---: |");
+    for (std::size_t r = 0; r < 6; ++r)
+        std::println("| {} | {} | {} | {:.1f} |", order[r] + 1, species[order[r]], oob[order[r]], outl[order[r]]);
+    std::size_t above = 0;
+    for (double v : outl) above += v > 10;
+    std::println("\n{} of 150 flowers have outlyingness above 10.", above);
+    dm::stats::plot_forest_proximity(prox, species, {}, 6).save_svg("build/rf-proximity.svg");
+}
+```
+// result_begin: markdown
+| row | species | OOB prediction | outlyingness |
+| ---: | :--- | :--- | ---: |
+| 107 | virginica | versicolor | 1315.3 |
+| 71 | versicolor | virginica | 686.7 |
+| 120 | virginica | versicolor | 296.4 |
+| 84 | versicolor | virginica | 215.6 |
+| 135 | virginica | versicolor | 210.2 |
+| 78 | versicolor | virginica | 206.6 |
+
+26 of 150 flowers have outlyingness above 10.
+\image(figures/rf-proximity.svg)
+// result_end
+\caption(Out-of-bag proximities of the 500-tree iris forest. Left: classical MDS of \(1-P\), with the share of the positive eigenvalues on each axis. Right: Breiman's outlier measure for each flower, coloured by species, with the six largest labelled by row number.)
+\alttext(Left: setosa forms a tight cluster near (0.55, 0.03), far to the right. Versicolor clusters near (−0.32, 0.46) and virginica near (−0.27, −0.52), joined by a vertical trail of mixed points. Dimension 1 carries 42% and dimension 2 36%. Right: most flowers have outlyingness near zero. Labelled outliers are rows 107 (about 1315), 71 (687), 120 (296), 84 (216), 135 (210) and 78 (207). The largest setosa value is about 60.)
+
+Flowers of the same species have a mean proximity of 0.735, against
+0.025 for flowers of different species, so the map separates *setosa*
+completely and places most *versicolor* and *virginica* in two tight
+groups. The trail between those groups holds the flowers the trees
+disagree on. The six most outlying flowers, rows 107, 71, 120, 84, 135
+and 78, are six of the seven misclassified out of bag; the seventh, row
+134, ranks eighth (114.4), behind row 130 (171.6). The scale is large
+because most proximities within a species are nearly equal, which makes
+the within-species MAD small. Twenty-six flowers exceed the usual
+cut-off of 10 (6 *setosa*, 6 *versicolor* and 14 *virginica*), so here
+the measure is better used to rank flowers than with a fixed cut-off.
+
 
 >> Which measurements matter
 
@@ -1435,6 +1384,68 @@ length goes from 0.098 without them to 0.127 with them. With six predictors and
 \(\binom42/\binom62=0.4\), against \(1/\binom42=0.17\) with four, so the trees
 split on sepal measurements and noise more often. The out-of-bag accuracy is
 unchanged at 95.33%.
+
+>> How early and how often each predictor is used
+
+Both importances above are averages. The structure of the trees gives
+two more direct measures. One is the *minimal depth*: how close to the
+root a tree first splits on a predictor (Ishwaran et al., 2010). The
+other is how many splits use it. A tree that never uses a predictor
+contributes its own depth, so rarely used predictors rank low.
+`tree_usage` computes both from the trees' nodes, and `plot_tree_usage`
+draws them, for the same forest with `noise` and `coin`.
+
+```{cpp, id=rf-usage, file="figures/rf-usage.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    auto iris = dm::datasets::iris();
+    dm::random::Xoshiro256StarStar rng(4);
+    std::vector<double> noise(150), coin(150);
+    for (int i = 0; i < 150; ++i)
+        noise[i] = rng.normal(0.0, 1.0), coin[i] = rng.uniform(0.0, 1.0) < 0.5;
+    iris.add_column("noise", noise);
+    iris.add_column("coin", coin);
+    const dm::stats::RandomForestClassifier forest(iris, "Species ~ .", {.n_trees = 500});
+    std::vector<std::vector<dm::stats::BinaryTreeNode>> trees;
+    std::vector<std::vector<std::string>> names;
+    for (std::size_t t = 0; t < forest.n_trees(); ++t)
+        trees.push_back(forest.tree(t).tree_nodes()), names.push_back(forest.tree(t).predictor_names());
+    const auto usage = dm::stats::tree_usage(trees, names);
+    std::println("| predictor | mean minimal depth | trees using it | root splits | splits |");
+    std::println("| :--- | ---: | ---: | ---: | ---: |");
+    for (const auto& u : usage)
+        std::println("| {} | {:.2f} | {} | {} | {} |", u.name, u.mean_min_depth, u.trees_used, u.root_splits, u.splits);
+    dm::stats::plot_tree_usage(usage).save_svg("build/rf-usage.svg");
+}
+```
+// result_begin: markdown
+| predictor | mean minimal depth | trees using it | root splits | splits |
+| :--- | ---: | ---: | ---: | ---: |
+| Petal.Length | 1.43 | 490 | 160 | 1309 |
+| Petal.Width | 1.43 | 483 | 145 | 1242 |
+| Sepal.Length | 2.38 | 418 | 90 | 912 |
+| Sepal.Width | 2.95 | 384 | 68 | 720 |
+| noise | 3.17 | 384 | 35 | 763 |
+| coin | 5.14 | 163 | 2 | 190 |
+\image(figures/rf-usage.svg)
+// result_end
+\caption(How the 500 trees of the iris forest with two added noise predictors use each predictor. Left: the trees that split on it, divided by the depth of their first split on it (darkest: the root), with the mean minimal depth. Right: total splits, with the root splits as the dark inner bar.)
+\alttext(Left: stacked horizontal bars ordered by mean minimal depth: Petal.Length 1.43 (490 trees), Petal.Width 1.43 (483), Sepal.Length 2.38 (418), Sepal.Width 2.95 (384), noise 3.17 (384) and coin 5.14 (163). The two petal bars have the longest darkest segments. Right: split counts of 1309, 1242, 912, 720, 763 and 190, with 160, 145, 90, 68, 35 and 2 root splits.)
+
+The petal measurements are used first: each is the root of about 150
+of the 500 trees and is split on in almost every tree, with a mean
+minimal depth of 1.43. Split counts alone would rank `noise` (763
+splits) above Sepal.Width (720). A continuous noise column offers many
+thresholds, and deep in a tree, where few flowers remain, one of them
+can always separate a few rows. Minimal depth ranks `noise` below both
+sepal measurements, because it seldom appears near the root (35 root
+splits, against 68 for Sepal.Width). The 0/1 `coin` can be split only
+one way. It appears in 163 trees, is the root of 2, and has by far the
+largest mean minimal depth (5.14).
+
 
 >> A forest against a single tree
 
@@ -1577,6 +1588,11 @@ beats a single tree by less than one point.
 
 > References
 
+- H. Ishwaran, U. B. Kogalur, E. Z. Gorodeski, A. J. Minn and M. S. Lauer (2010).
+  "High-dimensional variable selection for survival data". *Journal of the
+  American Statistical Association* 105, 205–217. doi:10.1198/jasa.2009.tm08622
+- A. Liaw and M. Wiener (2002). "Classification and regression by
+  randomForest". *R News* 2(3), 18–22.
 - L. Breiman (1996). "Bagging predictors". *Machine Learning* 24(2), 123–140.
   doi:10.1007/BF00058655
 - L. Breiman (1996). "Bias, variance and arcing classifiers". Technical report

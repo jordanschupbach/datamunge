@@ -1207,6 +1207,7 @@ interval.
 
 ```{cpp, results="markdown", file="figures/qr_ozone_process.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
 
 int main() {
     std::filesystem::create_directories("build");
@@ -1238,40 +1239,8 @@ int main() {
                ols.coefficients()[2], ci[2].lower, ci[2].upper,
                ols.coefficients()[3], ci[3].lower, ci[3].upper);
 
-    auto fig = dm::graphics::RLayout::create(1, 2);
-    const std::vector<std::pair<std::size_t, std::string>> panels{
-        {1, "Temperature (ppb per degree F)"}, {2, "Wind (ppb per mph)"}
-    };
-    for (const auto & [j, title] : panels) {
-        std::vector<double> est, band_x, band_y;
-        for (std::size_t k = 0; k < taus.size(); ++k)
-            est.push_back(process.coefficients[k][j]);
-        for (std::size_t k = 0; k < taus.size(); ++k)
-            band_x.push_back(taus[k]), band_y.push_back(process.upper[k][j]);
-        for (std::size_t k = taus.size(); k-- > 0;)
-            band_x.push_back(taus[k]), band_y.push_back(process.lower[k][j]);
-        auto p = dm::graphics::RPlot::create();
-        p.polygon(band_x, band_y, dm::RGB{191, 219, 254}).lines(
-            {0.0, 1.0}, {ci[j].lower, ci[j].lower}, "", dm::RGB{134, 239, 172},
-            1.5).lines({0.0, 1.0}, {ci[j].upper, ci[j].upper}, "",
-                       dm::RGB{134, 239, 172}, 1.5).lines(
-            {0.0, 1.0}, {ols.coefficients()[j], ols.coefficients()[j]},
-            "least squares", dm::RGB{22, 163, 74}, 2.0).lines(
-            {0.0, 1.0}, {0.0, 0.0}, "", dm::RGB{148, 163, 184}, 1.0).lines(
-            taus, est, "quantile regression", dm::RGB{37, 99, 235}, 2.5).points(
-            taus, est, dm::RGB{37, 99, 235}, 6.0);
-        double lo =
-            std::min({0.0, ci[j].lower,
-                      *std::min_element(band_y.begin(), band_y.end())});
-        double hi =
-            std::max({0.0, ci[j].upper,
-                      *std::max_element(band_y.begin(), band_y.end())});
-        p.x_limits(0.0, 1.0).y_limits(lo - 0.05 * (hi - lo),
-                                      hi + 0.35 * (hi - lo)).title(title).x_label("quantile level tau").y_label("coefficient");
-        fig.add(p);
-    }
-    fig.size(1100, 460).fit_panels();
-    fig.save_svg("build/qr_ozone_process.svg");
+    dm::stats::plot_quantile_process(process, &ols).size(1100, 760).fit_panels()
+        .save_svg("build/qr_ozone_process.svg");
 }
 ```
 // result_begin: markdown
@@ -1288,8 +1257,8 @@ Least squares: Temp 1.652 [1.149, 2.155], Wind -3.334 [-4.631, -2.036], Solar.R 
 \image(figures/qr_ozone_process.svg)
 // result_end
 
-\caption(The quantile process of the temperature (left) and wind (right) coefficients in the model with temperature, wind and solar radiation, with NID 95% bands, against the least-squares coefficient (dark green) and its 95% interval (light green).)
-\alttext(Left: blue points for the temperature coefficient against tau from 0.1 to 0.9, rising from 1.23 at 0.1 to 2.12 at 0.75, then falling to 1.36 at 0.9, inside a light blue band that widens sharply above 0.8, from about 0.2 to 2.6 at tau 0.9. The least-squares coefficient 1.65 is a horizontal green line, with its interval from 1.15 to 2.16. Right: the wind coefficient, from -1.72 at tau 0.1 to about -3 from tau 0.35 on, inside a band that stays below zero; the least-squares line is at -3.33 with interval -4.63 to -2.04.)
+\caption(`stats::plot_quantile_process()` draws all four coefficients of the model with temperature, wind and solar radiation against τ, with NID 95% bands (blue), the least-squares coefficient (red) and its 95% interval (light red).)
+\alttext(Four panels: intercept, Temp, Wind and Solar.R. The Temp panel has blue points for the temperature coefficient against tau from 0.1 to 0.9, rising from 1.23 at 0.1 to 2.12 at 0.75, then falling to 1.36 at 0.9, inside a light blue band that widens sharply above 0.8, from about 0.2 to 2.6 at tau 0.9. The least-squares coefficient 1.65 is a horizontal red line, with its interval from 1.15 to 2.16. The wind panel shows the wind coefficient, from -1.72 at tau 0.1 to about -3 from tau 0.35 on, inside a band that stays below zero; the least-squares line is at -3.33 with interval -4.63 to -2.04. The intercept and Solar.R panels vary less clearly with tau.)
 
 With all three predictors, the temperature coefficient rises from 1.230 at
 \(\tau=0.1\) to 2.116 at \(\tau=0.75\). The lower quantiles respond to heat less

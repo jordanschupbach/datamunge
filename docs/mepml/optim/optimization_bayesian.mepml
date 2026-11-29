@@ -242,9 +242,12 @@ however small the gain.
 The function \(f(x)=\sin 3x+x^2-0.7x\) on \([-1,2]\) has a local minimum near
 \(x=1.37\) and a lower one near \(x=-0.36\). Bayesian optimization starts from
 three random points, fits \(\ell\) by marginal likelihood and uses EI.
+The panels are drawn by `plot_bayesian_optimization`, which takes any
+surrogate's posterior mean and standard deviation and any acquisition function.
 
 ```{cpp, results="markdown", file="figures/bo_1d.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
 
 struct Wiggle : dm::optim::ArbitraryFunction {
     double evaluate(const std::vector<double> &x) override{
@@ -296,54 +299,25 @@ int main() {
     md.column_digits = {{"evaluation", 0}};
     std::print("{}\n", table.to_md(md));
 
-    // Panels: the surrogate and EI after 3 and after 6 evaluations.
-    const auto blue =
-        dm::RGB{37, 99, 235}, red =
-        dm::RGB{220, 38, 38}, grey =
-        dm::RGB{148, 163, 184}, ink = dm::RGB{17, 24, 39};
+    // Panels: the surrogate and EI after 4 and after 6 evaluations, drawn by the core
+    // plot_bayesian_optimization() (surrogate on the left, acquisition on the right).
     auto fig = dm::graphics::RLayout::create(2, 2);
     for (const std::size_t n : {4u, 6u}) {
         dm::optim::RBFGaussianProcessSurrogate g(gp_options);
-        const std::vector<std::vector<double>> px(r.points.begin(),
-                                                  r.points.begin() + long(n));
-        const std::vector<double> pv(r.values.begin(),
-                                     r.values.begin() + long(n));
+        const std::vector<std::vector<double>> px(r.points.begin(), r.points.begin() + long(n));
+        const std::vector<double> pv(r.values.begin(), r.values.begin() + long(n));
         g.fit(px, pv);
         const double incumbent = *std::min_element(pv.begin(), pv.end());
-        std::vector<double> grid, truth, mu, lo, hi, ei;
-        for (int i = 0; i <= 300; ++i) {
-            const double x = -1.0 + 3.0 * i / 300.0;
-            const auto p = g.predict({x});
-            grid.push_back(x), truth.push_back(f.evaluate({x})), mu.push_back(
-                p.mean);
-            lo.push_back(p.mean - 2.0 * p.sd), hi.push_back(p.mean + 2.0 * p.sd);
-            ei.push_back(dm::optim::expected_improvement(p.mean, p.sd, incumbent));
-        }
-        std::vector<double> band_x = grid, band_y = hi;
-        band_x.insert(band_x.end(), grid.rbegin(), grid.rend());
-        band_y.insert(band_y.end(), lo.rbegin(), lo.rend());
         std::vector<double> obs_x;
         for (const auto &q : px) obs_x.push_back(q[0]);
-        const double next = r.points[n][0];
-
-        auto surface = dm::graphics::RPlot::create();
-        surface.polygon(band_x, band_y, dm::graphics::tint(blue, 0.8), true);
-        surface.lines(grid, truth, "f", ink, 1.5).lines(grid, mu,
-                                                        "GP mean +/- 2 sd",
-                                                        blue, 2.0);
-        surface.points(obs_x, pv, red, 7.0);
-        surface.segments({next}, {-3.0}, {next}, {5.0}, grey, 1.5);
-        surface.x_limits(-1.0, 2.0).y_limits(-3.0, 5.0).title(
-            std::format("After {} evaluations", n)).x_label("x").y_label(
-            "f(x)");
-
-        double ei_max = *std::max_element(ei.begin(), ei.end());
-        auto acq = dm::graphics::RPlot::create();
-        acq.lines(grid, ei, red, 2.0).segments({next}, {0.0}, {next},
-                                               {1.1 * ei_max}, grey, 1.5);
-        acq.x_limits(-1.0, 2.0).y_limits(0.0, 1.1 * ei_max).title(
-            std::format("Expected improvement, n = {}", n)).x_label("x").y_label("EI");
-        fig.add(surface).add(acq);
+        const auto step = dm::optim::plot_bayesian_optimization(
+            [&](double x) { const auto p = g.predict({x}); return std::array<double, 2>{p.mean, p.sd}; },
+            [&](double x) { const auto p = g.predict({x}); return dm::optim::expected_improvement(p.mean, p.sd, incumbent); },
+            obs_x, pv,
+            {.x_range = {-1.0, 2.0}, .truth = [&](double x) { return f.evaluate({x}); }, .next = r.points[n][0],
+             .y_range = {-3.0, 6.5}, .title = std::format("After {} evaluations", n)});
+        std::print("After {} evaluations: {}; EI {}.\n\n", n, step.panel(0).subtitle_text(), step.panel(1).subtitle_text());
+        fig.add(step.panel(0)).add(step.panel(1));
     }
     fig.size(1100, 820).fit_panels();
     fig.save_svg("build/bo_1d.svg");
@@ -366,6 +340,10 @@ True minimum: f(-0.3594) = -0.500360
 | 10 | -0.3604 | -0.5004 | -0.5004 | 0.9815 | 0.0001 |
 | 11 | -0.3600 | -0.5004 | -0.5004 | 0.9481 | 0.0001 |
 | 12 | -0.3587 | -0.5004 | -0.5004 | 0.5762 | 0.0000 |
+
+After 4 evaluations: 4 evaluations; best -0.498 at x = -0.338; next query x = 2; EI maximum 0.044 at x = 2; at the next query 0.044.
+
+After 6 evaluations: 6 evaluations; best -0.498 at x = -0.338; next query x = 1.378; EI maximum 0.005 at x = 1.38; at the next query 0.005.
 
 \image(figures/bo_1d.svg)
 // result_end

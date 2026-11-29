@@ -2,6 +2,8 @@
 /// @brief KNNRegressor: fitting, exact leave-one-out evaluation, prediction and plots.
 
 #include <datamunge/stats/knn_regressor.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -165,20 +167,20 @@ std::vector<double> KNNRegressor::predict(const dstruct::DataFrame& newdata) con
 }
 
 graphics::RPlot KNNRegressor::plot_predicted_vs_actual() const {
-    auto plot = graphics::RPlot::create();
-    plot.points(training_y_, fitted_, "predictions");
-    plot.title("Predicted vs Actual (leave-one-out)").x_label("Actual").y_label("Predicted");
-    return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Predicted vs Actual (leave-one-out)", .x_label = "Actual", .y_label = "Predicted"});
 }
 
 graphics::RPlot KNNRegressor::plot_residuals_vs_fitted() const {
-    std::vector<double> residuals(training_y_.size());
-    for (std::size_t i = 0; i < training_y_.size(); ++i) residuals[i] = training_y_[i] - fitted_[i];
-
-    auto plot = graphics::RPlot::create();
-    plot.points(fitted_, residuals, "residuals");
-    plot.title("Residuals vs Fitted (leave-one-out)").x_label("Fitted values").y_label("Residuals");
-    return plot;
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Residuals vs Fitted (leave-one-out)", .x_label = "Fitted values", .y_label = "Residuals"});
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout KNNRegressor::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual()};
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

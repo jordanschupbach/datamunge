@@ -160,4 +160,67 @@ Testing whether there is any switching at all is non-standard, because under one
 
 Transition probabilities, regression coefficients, regime variances (switching or shared), log likelihood, AIC and BIC, filtered and smoothed probabilities, expected durations and Hessian standard errors all match statsmodels' `MarkovRegression`, for two regimes with a regressor, two regimes with shared variance, and three regimes. Parameters and probabilities agree within \(2\times10^{-6}\) and standard errors within 0.05%.
 
+> Regimes under the series
+
+`plot_regimes` stacks the smoothed regime probabilities under the series and
+shades the series by its most probable regime. It accepts the probabilities
+of any regime model; overloads take a Markov-switching fit or a Gaussian
+hidden Markov model. Here it shows the fit above with the true recession
+quarters marked.
+
+```{cpp, id=ms-regimes, file="figures/ms-regimes.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    // The simulation above (seed 2024).
+    std::mt19937_64 random(2024);
+    std::normal_distribution<double> z;
+    std::uniform_real_distribution<double> u(0, 1);
+    const double mean[] = {0.9, -0.6}, sd[] = {0.6, 1.1}, stay[] = {.95, .80};
+    std::vector<double> y;
+    std::vector<int> state;
+    for (int t = 0, s = 0; t < 300; ++t) {
+        if (t > 0 && u(random) > stay[s]) s = 1 - s;
+        state.push_back(s);
+        y.push_back(mean[s] + sd[s] * z(random));
+    }
+    const auto fit = dm::stats::fit_markov_switching(y, dm::linalg::DenseMatrix<double>(300, 0));
+    const std::size_t rec = fit.coefficients(0, 0) < fit.coefficients(1, 0) ? 0 : 1;
+    std::vector<std::string> names(2);
+    names[rec] = "recession";
+    names[1 - rec] = "expansion";
+    // Smoothed probabilities as rows, and the true regime of each quarter in the fit's labels.
+    std::vector<std::vector<double>> p(y.size(), std::vector<double>(2));
+    std::vector<std::size_t> truth;
+    for (std::size_t t = 0; t < y.size(); ++t) {
+        for (std::size_t k = 0; k < 2; ++k) p[t][k] = fit.smoothed_probabilities(t, k);
+        truth.push_back(state[t] == 1 ? rec : 1 - rec);
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_regimes(y, p, names, "Smoothed regime probabilities", truth)
+        .save_svg("build/ms-regimes.svg");
+}
+```
+// result_begin: markdown
+\image(figures/ms-regimes.svg)
+// result_end
+\caption(The simulated quarterly growth series shaded by its most probable regime (top), and the smoothed probabilities of expansion (blue) and recession (red) stacked to one, under a strip showing the true regime of each quarter (bottom).)
+\alttext(Top: 300 quarters of growth mostly between 0 and 2, with dips below −1, on a blue background except for about a dozen pink bands where recession is most probable, 45 quarters in all. Bottom: blue columns near 1 for long stretches, with red columns rising to near 1 in the same places; the true-regime strip above has red runs at nearly the same quarters. The subtitle reports that the most probable regime is correct in 93.3% of quarters.)
+
+The smoothed probabilities find every long recession in the strip, and the
+background bands line up with its red runs. The errors are at the edges of
+recessions and in brief one-quarter spells. A single bad expansion quarter
+(near quarters 160 and 175) or a mild recession quarter does not shift the
+probability past one half, because the fitted persistence makes isolated
+switches unlikely. Note that a smoothed probability uses the whole sample,
+including quarters after \(t\); the filtered probabilities in the table
+above are what a forecaster would see in real time.
+
+
 [Hamilton (1989)|https://doi.org/10.2307/1912559] · [Kim (1994)|https://doi.org/10.1016/0304-4076(94)90036-1]

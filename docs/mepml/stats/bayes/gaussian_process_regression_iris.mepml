@@ -492,6 +492,67 @@ fitted log density is 4.1835 on the standardized scale and -80.5628 on the
 original response scale; the change is the stated Jacobian, not a different
 fitted kernel.
 
+>> Prior and posterior paths, the kernel and the likelihood surface
+
+The band shows only pointwise uncertainty. Sample paths show what whole
+functions the model considers plausible. Prior paths vary at the fitted length
+scale around the response mean. Posterior paths are pinned down by 150 flowers: they
+stay close together everywhere, even across the gap between setosa and the
+other species, and separate slightly only beyond the data. The kernel figure shows the covariance in centimetres of petal width,
+and the grid search shows how well the data determine the two hyperparameters.
+
+```{cpp, id=gpr-iris-samples, file="figures/gpr_iris_samples.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+int main() {
+    const auto data = dm::datasets::iris();
+    const dm::stats::GaussianProcessRegression gp(data, "Petal.Length ~ Petal.Width");
+    std::filesystem::create_directories("build");
+    dm::stats::plot_gp_samples(gp, data, "Petal.Width", "Petal.Length", 5, 11)
+        .save_svg("build/gpr_iris_samples.svg");
+}
+```
+// result_begin: markdown
+\image(figures/gpr_iris_samples.svg)
+// result_end
+\caption(Five sample paths from the fitted prior (left) and posterior (right) of the latent petal-length function, with means and 95% pointwise bands; red points are the flowers.)
+\alttext(Left: five smooth prior paths wander between about 0.7 and 5 centimetres around a flat mean near 3.8, inside a wide band from 1 to 6.5. Right: the posterior paths are tightly bundled through the flowers, rising from about 1.5 at small petal widths to about 5.7 at the largest, and separate slightly only beyond the last flowers.)
+
+```{cpp, id=gpr-iris-kernel, file="figures/gpr_iris_kernel.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+int main() {
+    const auto data = dm::datasets::iris();
+    const dm::stats::GaussianProcessRegression gp(data, "Petal.Length ~ Petal.Width");
+    std::filesystem::create_directories("build");
+    dm::stats::plot_gp_kernel(gp, data, "Petal.Width").save_svg("build/gpr_iris_kernel.svg");
+    std::println("Length scale {:.3f} cm of petal width ({:.3f} standardized units).",
+                 gp.length_scale() * gp.feature_scales()[0], gp.length_scale());
+}
+```
+// result_begin: markdown
+Length scale 0.779 cm of petal width (1.025 standardized units).
+\image(figures/gpr_iris_kernel.svg)
+// result_end
+\caption(The fitted squared-exponential covariance against distance in petal width, with the noise variance added at distance zero (left), and the prior covariance of the 150 flowers sorted by petal width (right).)
+\alttext(Left: a bell-shaped covariance curve starting at 2.03 that falls to near zero by about 2 centimetres, with the length scale 0.78 marked and a red point at 2.17 showing the added noise variance. Right: a 150 by 150 heatmap with a bright block for the 50 setosa flowers with small petals, a broad bright band along the diagonal for the others, and low covariance between setosa and the largest flowers.)
+
+```{cpp, id=gpr-iris-likelihood, file="figures/gpr_iris_likelihood.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+int main() {
+    const auto data = dm::datasets::iris();
+    const dm::stats::GaussianProcessRegression gp(data, "Petal.Length ~ Petal.Width");
+    std::filesystem::create_directories("build");
+    dm::stats::plot_gp_likelihood(gp).save_svg("build/gpr_iris_likelihood.svg");
+}
+```
+// result_begin: markdown
+\image(figures/gpr_iris_likelihood.svg)
+// result_end
+\caption(Log marginal likelihood over the length-scale and noise-ratio grid, relative to its maximum. The red point is the selected pair.)
+\alttext(A filled contour plot over log10 length scale and log10 noise ratio. An elongated bright peak tilts down to the right, and the red selected point lies inside it near log10 length scale 0 and log10 noise ratio −1.1. The likelihood falls by more than 20 units towards short length scales.)
+
 >> Hold out flowers before preprocessing and tuning
 
 A seeded split holds out 30 percent within each species: 105 training flowers

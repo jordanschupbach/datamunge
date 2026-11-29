@@ -101,4 +101,50 @@ struct ChangepointResult {
 ///   22-32. doi:10.1111/j.1541-0420.2006.00662.x
 [[nodiscard]] ChangepointResult pelt_changepoints(const std::vector<double>& x, const PeltOptions& options = {});
 
+/// @brief One optimal segmentation on a penalty path.
+/// @par Example
+/// @code
+/// const dm::stats::ChangepointPathStep s;
+/// std::println("{}", s.changes); // 0
+/// @endcode
+struct ChangepointPathStep {
+    double penalty_low{};   ///< Smallest penalty in the searched range for which this segmentation is optimal.
+    double penalty_high{};  ///< Largest such penalty.
+    std::size_t changes{};  ///< Number of changepoints m.
+    double cost{};          ///< Unpenalized cost Q (sum of the segment costs).
+    std::vector<std::size_t> changepoints; ///< The changepoints, as in ChangepointResult.
+};
+
+/// @brief Finds every optimal segmentation for penalties in a range, by CROPS.
+///
+/// For a penalty \f$\beta\f$ PELT minimizes \f$Q_m+m\beta\f$ over segmentations with m changes,
+/// so the optimal m is a decreasing step function of \f$\beta\f$ and each segmentation is optimal on
+/// an interval. CROPS (changepoints for a range of penalties) finds them all with few PELT runs:
+/// given optimal segmentations at \f$\beta_0<\beta_1\f$ with \f$m_0>m_1+1\f$, it runs PELT at the
+/// crossing \f$\beta=(Q_{m_1}-Q_{m_0})/(m_0-m_1)\f$; if that run gives \f$m_1\f$ changes, no other
+/// segmentation is optimal in between, and otherwise it recurses on both halves. Plotting
+/// \f$Q_m\f$ against m shows the "elbow" beyond which extra changes buy little.
+/// @param x The series.
+/// @param options Cost and minimum segment length; the penalty rule is ignored (manual penalties
+///        are used).
+/// @param min_penalty Smallest penalty (nonnegative).
+/// @param max_penalty Largest penalty (above min_penalty).
+/// @return The optimal segmentations, most changes (smallest penalties) first.
+/// @throws std::invalid_argument For an invalid range, or as pelt_changepoints().
+/// @par Example
+/// @code
+/// std::vector<double> x;
+/// for (int i = 0; i < 300; ++i) x.push_back((i >= 100) + (i >= 200) * 2.0 + 0.3 * std::sin(1.7 * i));
+/// const auto path = dm::stats::changepoint_penalty_path(x, {}, 1, 1000);
+/// std::println("{} {} {:.1f}", path.size(), path[0].changes, path[0].penalty_high); // 3 2 50.0
+/// @endcode
+/// @par References
+/// - K. Haynes, I. A. Eckley and P. Fearnhead (2017). "Computationally efficient changepoint
+///   detection for a range of penalties". *Journal of Computational and Graphical Statistics*
+///   26(1), 134-143. doi:10.1080/10618600.2015.1116445
+/// @see pelt_changepoints()
+[[nodiscard]] std::vector<ChangepointPathStep> changepoint_penalty_path(const std::vector<double>& x,
+                                                                        const PeltOptions& options,
+                                                                        double min_penalty, double max_penalty);
+
 } // namespace datamunge::stats

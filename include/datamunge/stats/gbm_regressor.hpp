@@ -59,9 +59,37 @@ class GBMRegressor {
     [[nodiscard]] const std::vector<std::string>& predictor_names() const { return predictor_names_; }
     [[nodiscard]] std::size_t                     observations() const { return observations_; }
     [[nodiscard]] std::size_t                     n_trees() const { return trees_.size(); }
+    /// @brief The residual tree fitted in one boosting round (its leaf means are added to the
+    /// prediction after scaling by the learning rate).
+    ///
+    /// The tree's own predictors are named x0, x1, ... in predictor_names() order, so call
+    /// its tree_nodes() (whose feature indices follow predictor_names()) rather than its predict().
+    /// @param round Round index, below n_trees().
+    /// @return The tree.
+    /// @throws std::out_of_range For a round out of range.
+    /// @par Example
+    /// @code
+    /// const dm::stats::GBMRegressor m(dm::datasets::mtcars(), "mpg ~ wt + hp", {.n_trees = 3, .max_depth = 2});
+    /// std::println("{}", m.tree(0).leaf_count() <= 4); // true
+    /// @endcode
+    /// @see DecisionTreeRegressor::tree_nodes()
+    [[nodiscard]] const DecisionTreeRegressor& tree(std::size_t round) const { return trees_.at(round); }
 
     // SSE-decrease importance averaged across all trees, normalized to sum to 1.
     [[nodiscard]] std::vector<double> feature_importance() const;
+    /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+    /// @param top Show at most this many predictors (0 shows all).
+    /// @return The plot.
+    /// @see stats::plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+    /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+    /// @param top Draw only the @p top most important predictors; 0 draws all.
+    /// @return The importance bar chart.
+    /// @par Example
+    /// See plot_feature_importance().
+    /// @see plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
 
     [[nodiscard]] const std::vector<double>& fitted_values() const { return fitted_; }
     [[nodiscard]] double                     r_squared() const;
@@ -74,9 +102,45 @@ class GBMRegressor {
     void                      print_summary() const;
 
     [[nodiscard]] std::vector<double> predict(const dstruct::DataFrame& newdata) const;
+    /// @brief Predictions of the ensemble truncated after each requested number of rounds, in one pass.
+    ///
+    /// Round count 0 gives the initial constant; n_trees() gives predict().
+    /// @param newdata Frame with the predictor columns.
+    /// @param rounds Round counts, each at most n_trees(), in any order.
+    /// @return Predictions, [stage][row], in the order of @p rounds (NaN for rows with a null predictor).
+    /// @throws std::invalid_argument For a round count above n_trees().
+    /// @par Example
+    /// @code
+    /// const dm::stats::GBMRegressor m(dm::datasets::mtcars(), "mpg ~ wt", {.n_trees = 20, .max_depth = 1});
+    /// const auto s = m.staged_predict(dm::datasets::mtcars(), {0, 20});
+    /// std::println("{}", s[1] == m.predict(dm::datasets::mtcars())); // true
+    /// @endcode
+    /// @see stats::plot_staged_fit()
+    [[nodiscard]] std::vector<std::vector<double>> staged_predict(const dstruct::DataFrame& newdata,
+                                                                  const std::vector<std::size_t>& rounds) const;
 
+    /// @brief Fitted values against the training responses with the identity line, R² and RMSE.
+    /// @return The plot (see stats::plot_predicted_vs_actual()).
+    /// @see stats::plot_predicted_vs_actual()
     [[nodiscard]] graphics::RPlot plot_predicted_vs_actual() const;
+    /// @brief Training residuals against the fitted values with a lowess smooth and a zero line.
+    /// @return The plot (see stats::plot_residuals_vs_fitted()).
+    /// @see stats::plot_residuals_vs_fitted()
     [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+    /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+    /// @return Residuals against fitted values.
+    /// @par Example
+    /// See plot_residuals_vs_fitted().
+    /// @see plot_residuals_vs_fitted()
+    [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+    /// @brief The standard diagnostic panel: residuals against fitted values, predicted against actual, predictor importance and the training deviance by stage.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+    /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_feature_importance(), plot_training_deviance()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
     [[nodiscard]] graphics::RPlot plot_training_deviance() const;
 
  private:

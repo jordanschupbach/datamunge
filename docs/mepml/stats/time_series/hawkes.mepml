@@ -180,6 +180,95 @@ When the model is correct, maximum likelihood behaves as expected. The branching
 
 The second table shows the main risk in applying Hawkes models. A Poisson process with a slowly varying rate, with no excitation at all, receives a fitted branching ratio of 0.84 and a long memory \(1/\hat\beta\approx4.4\). Events cluster in the high-rate half of each cycle, and the Hawkes likelihood can only explain that clustering as self-excitation. The usual residual checks do not detect the misspecification. The KS test of the time-rescaled residuals rejects 2.5% of fits and the dispersion test 3%, no more often than for correctly specified data. The long-memory kernel lets the compensator track the slow rate changes. This is a known identification problem. The excitation estimate is only as good as the model for the background rate.
 
+>> Intensity and residuals
+
+`plot_hawkes` draws the fitted conditional intensity over a window, with a
+tick for each event, and a QQ plot of the time-rescaling residuals against
+the unit exponential with a Kolmogorov–Smirnov band. The first example fits
+the model to a simulated Hawkes process (\(T=1000\)); the window shows the
+first 150 time units.
+
+```{cpp, id=hawkes-fit, file="figures/hawkes-fit.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <filesystem>
+#include <print>
+
+namespace dm = datamunge;
+
+int main() {
+    const auto t = dm::stats::hawkes_simulate({.mu = 0.5, .alpha = 0.8, .beta = 1.5}, 1000, 11);
+    const auto fit = dm::stats::hawkes_fit(t, {.end_time = 1000});
+    std::println("{} events; fitted μ = {:.3f}, α = {:.3f}, β = {:.3f}, branching ratio {:.3f}.", t.size(),
+                 fit.parameters.mu, fit.parameters.alpha, fit.parameters.beta, fit.branching_ratio);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_hawkes(t, fit.parameters, 0, 150).save_svg("build/hawkes-fit.svg");
+}
+```
+// result_begin: markdown
+1030 events; fitted μ = 0.449, α = 0.740, β = 1.311, branching ratio 0.565.
+\image(figures/hawkes-fit.svg)
+// result_end
+\caption(Fitted conditional intensity of a simulated Hawkes process (μ = 0.5, α = 0.8, β = 1.5) over the first 150 of 1000 time units, with event ticks, and the QQ plot of all 1030 time-rescaling residuals against the unit exponential with a 95% Kolmogorov–Smirnov band.)
+\alttext(Top: an intensity that rests at the grey baseline 0.45 and jumps at each event, decaying within about two time units; dense clusters of event ticks, near times 40, 60, 110 and 135, drive it to 3 or more, peaking near 4.8 at time 110. A red line marks the stationary mean rate 1.03. Bottom: residual quantiles on the red identity line from 0 to about 4, inside the grey band, with the largest few residuals slightly below the line; KS p = 0.925.)
+
+The intensity shows the clustering that self-excitation produces. Each event
+raises the rate by \(\hat\alpha=0.74\), which decays with half-life
+\(\ln2/\hat\beta=0.53\) time units, so a few events in quick succession
+trigger a burst. The residuals follow the exponential line closely, as they
+should when the model generated the data. The fitted branching ratio, 0.565,
+is near the true 0.533.
+
+
+>> A misspecified fit
+
+The second example fits the same model to the inhomogeneous Poisson process
+above, whose rate \(1+0.9\sin(2\pi t/100)\) varies slowly with no
+self-excitation, over \(T=2000\). The window spans two cycles.
+
+```{cpp, id=hawkes-misfit, file="figures/hawkes-misfit.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+
+namespace dm = datamunge;
+
+int main() {
+    dm::random::SplitMix64 rng(12);
+    std::vector<double> t;
+    for (double s = 0;;) {
+        s += -std::log(1 - rng.uniform01()) / 1.9;
+        if (s > 2000) break;
+        if (rng.uniform01() * 1.9 <= 1 + 0.9 * std::sin(2 * std::numbers::pi * s / 100)) t.push_back(s);
+    }
+    const auto fit = dm::stats::hawkes_fit(t, {.end_time = 2000});
+    std::println("{} events; fitted μ = {:.3f}, α = {:.3f}, β = {:.3f}, branching ratio {:.3f}.", t.size(),
+                 fit.parameters.mu, fit.parameters.alpha, fit.parameters.beta, fit.branching_ratio);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_hawkes(t, fit.parameters, 0, 200).save_svg("build/hawkes-misfit.svg");
+}
+```
+// result_begin: markdown
+2024 events; fitted μ = 0.160, α = 0.204, β = 0.241, branching ratio 0.843.
+\image(figures/hawkes-misfit.svg)
+// result_end
+\caption(The same plots for a Hawkes model fitted to an inhomogeneous Poisson process with rate 1 + 0.9 sin(2πt/100) (T = 2000): intensity over the first 200 time units and the QQ plot of the 2024 residuals.)
+\alttext(Top: an intensity that rises from 0.2 to about 2.5 and falls back in two broad waves, near times 15 to 50 and 115 to 150, built from many small overlapping jumps that decay slowly; the baseline μ is 0.16. Bottom: residual quantiles close to the identity line throughout, within the KS band; KS p = 0.567.)
+
+The model has found a way to imitate a slowly varying rate. With a low
+baseline (0.16), a small jump (0.20) and slow decay (half-life 2.9 time
+units), events keep the intensity high during the busy half of each cycle.
+The fitted branching ratio, 0.84, describes self-excitation that does not
+exist. The residual QQ plot does not detect this, because the fitted
+intensity tracks the rate well enough. This is the practical guidance below
+in a picture: the residual check passes, so model the background rate
+before reading the branching ratio as contagion.
+
+
 >> Practical guidance
 
 - Model the background rate explicitly, with trends, seasonality or covariates, before interpreting \(\alpha/\beta\) as contagion. A fitted memory \(1/\beta\) that is long relative to the plausible trigger mechanism signals unmodelled background variation.

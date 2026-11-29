@@ -200,6 +200,346 @@ On clean data and with an outlier at an ordinary \(x\), all three estimates agre
 
 The second table isolates what the smoothing does. For a fixed dataset, the outlier's term is estimated from 300 independent posterior samples. Both estimators are biased upwards, because a finite sample rarely contains the draws that the leave-one-out posterior favours. Smoothing the tail halves the Monte Carlo SD (0.42 against 0.77) at the cost of a little more bias. The variance reduction makes estimates reproducible across reruns, and the bias that remains is flagged by \(\hat k\). PSIS does not make a bad proposal good. It makes the estimate stable and reports when the proposal is bad.
 
+>> Pareto k by observation
+
+`plot_pareto_k` draws \(\hat k\) for each observation against the
+reliability threshold. The dataset is one draw of the leverage scenario:
+39 points with \(x\sim U(-2,2)\) and an outlier at \(x=6\), fitted by
+the straight line with 4,000 exact posterior draws.
+
+```{cpp, id=loo-pareto-k, file="figures/loo-pareto-k.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/bayes/predictive_plots.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = std::vector<std::vector<double>>;
+
+// Polynomial regression of the given degree with N(0, sigma^2) errors and a flat prior: the
+// posterior of the coefficients is N(bhat, sigma^2 (X'X)^{-1}), sampled exactly.
+struct Fit {
+    Matrix log_lik, cdf;  // draws by observations
+};
+
+Fit fit(const std::vector<double>& x, const std::vector<double>& y, std::size_t degree, double sigma,
+        std::size_t draws, std::uint64_t seed) {
+    const std::size_t n = x.size(), p = degree + 1;
+    Matrix a(p, std::vector<double>(p + 1, 0.0));  // [X'X | X'y]
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t r = 0; r < p; ++r) {
+            for (std::size_t c = 0; c < p; ++c) a[r][c] += std::pow(x[i], double(r + c));
+            a[r][p] += std::pow(x[i], double(r)) * y[i];
+        }
+    Matrix l(p, std::vector<double>(p, 0.0));  // X'X = L L'
+    for (std::size_t r = 0; r < p; ++r)
+        for (std::size_t c = 0; c <= r; ++c) {
+            double s = a[r][c];
+            for (std::size_t k = 0; k < c; ++k) s -= l[r][k] * l[c][k];
+            l[r][c] = r == c ? std::sqrt(s) : s / l[c][c];
+        }
+    std::vector<double> z(p), bhat(p);  // solve L L' bhat = X'y
+    for (std::size_t r = 0; r < p; ++r) {
+        double s = a[r][p];
+        for (std::size_t k = 0; k < r; ++k) s -= l[r][k] * z[k];
+        z[r] = s / l[r][r];
+    }
+    for (std::size_t r = p; r-- > 0;) {
+        double s = z[r];
+        for (std::size_t k = r + 1; k < p; ++k) s -= l[k][r] * bhat[k];
+        bhat[r] = s / l[r][r];
+    }
+    dm::random::SplitMix64 rng(seed);
+    Fit out{Matrix(draws, std::vector<double>(n)), Matrix(draws, std::vector<double>(n))};
+    for (std::size_t s = 0; s < draws; ++s) {
+        std::vector<double> e(p), b = bhat;  // b = bhat + sigma L'^{-1} e
+        for (double& v : e) v = rng.normal();
+        for (std::size_t r = p; r-- > 0;) {
+            double t = e[r];
+            for (std::size_t k = r + 1; k < p; ++k) t -= l[k][r] * e[k];
+            e[r] = t / l[r][r];
+            b[r] += sigma * e[r];
+        }
+        for (std::size_t i = 0; i < n; ++i) {
+            double mean = 0;
+            for (std::size_t r = 0; r < p; ++r) mean += b[r] * std::pow(x[i], double(r));
+            const double u = (y[i] - mean) / sigma;
+            out.log_lik[s][i] = -0.5 * std::log(2 * std::numbers::pi) - std::log(sigma) - 0.5 * u * u;
+            out.cdf[s][i] = 0.5 * std::erfc(-u / std::numbers::sqrt2);
+        }
+    }
+    return out;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(5);
+    std::vector<double> x(40), y(40);
+    for (std::size_t i = 0; i < 40; ++i) x[i] = -2 + 4 * rng.uniform01(), y[i] = 0.5 + 1.2 * x[i] + rng.normal();
+    x[39] = 6, y[39] = 0.5 + 1.2 * 6 + 5;
+    const auto loo = dm::bayes::psis_loo(fit(x, y, 1, 1.0, 4000, 1).log_lik);
+    const auto plot = dm::bayes::plot_pareto_k(loo, x, "x");
+    double second = 0;
+    for (std::size_t i = 0; i + 1 < 40; ++i) second = std::max(second, loo.pointwise[i].pareto_k);
+    std::println("{}. Outlier k = {:.2f}; largest other k = {:.2f}.", plot.subtitle_text(),
+                 loo.pointwise[39].pareto_k, second);
+    std::filesystem::create_directories("build");
+    plot.save_svg("build/loo-pareto-k.svg");
+}
+```
+// result_begin: markdown
+1 of 40 above 0.7 (red); 0 above 1. Outlier k = 0.88; largest other k = 0.21.
+\image(figures/loo-pareto-k.svg)
+// result_end
+\caption(Estimated Pareto shape k of each observation's leave-one-out importance ratios against x, for a straight-line fit to 39 ordinary points and an outlier at x = 6; red line: threshold 0.7, black line: k = 1.)
+\alttext(Thirty-nine blue points between −0.24 and 0.21 form a U shape over x from −2 to 2, lowest near x = 0 and highest at the ends. One red point at x = 6 has k = 0.88, between the threshold of 0.7 and the line at 1. Subtitle: 1 of 40 above 0.7; 0 above 1.)
+
+Only the outlier is flagged, and its \(\hat k\) of 0.88 is far above
+those of the other points, whose largest value is 0.21. Among the ordinary points, \(\hat k\) grows with
+distance from the centre of the data, because points at the ends of the
+range have more leverage on the slope. Plotting \(\hat k\) against a
+predictor, rather than by index, shows that the problem is leverage, which
+is what the scenario table above found on average. The flagged term should
+be computed by refitting without the outlier.
+
+
+>> LOO-PIT calibration
+
+`loo_pit` weights each draw's predictive CDF at \(y_i\) by its
+Pareto-smoothed leave-one-out weight, and `plot_loo_pit` compares the
+values with the uniform distribution. Here 200 points come from the line
+with error SD 1, and the model assumes an error SD of 0.6, so its
+predictive distributions are too narrow. The program also reports the
+correctly specified model, with SD 1, for comparison.
+
+```{cpp, id=loo-pit, file="figures/loo-pit.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/bayes/predictive_plots.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = std::vector<std::vector<double>>;
+
+// Polynomial regression of the given degree with N(0, sigma^2) errors and a flat prior: the
+// posterior of the coefficients is N(bhat, sigma^2 (X'X)^{-1}), sampled exactly.
+struct Fit {
+    Matrix log_lik, cdf;  // draws by observations
+};
+
+Fit fit(const std::vector<double>& x, const std::vector<double>& y, std::size_t degree, double sigma,
+        std::size_t draws, std::uint64_t seed) {
+    const std::size_t n = x.size(), p = degree + 1;
+    Matrix a(p, std::vector<double>(p + 1, 0.0));  // [X'X | X'y]
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t r = 0; r < p; ++r) {
+            for (std::size_t c = 0; c < p; ++c) a[r][c] += std::pow(x[i], double(r + c));
+            a[r][p] += std::pow(x[i], double(r)) * y[i];
+        }
+    Matrix l(p, std::vector<double>(p, 0.0));  // X'X = L L'
+    for (std::size_t r = 0; r < p; ++r)
+        for (std::size_t c = 0; c <= r; ++c) {
+            double s = a[r][c];
+            for (std::size_t k = 0; k < c; ++k) s -= l[r][k] * l[c][k];
+            l[r][c] = r == c ? std::sqrt(s) : s / l[c][c];
+        }
+    std::vector<double> z(p), bhat(p);  // solve L L' bhat = X'y
+    for (std::size_t r = 0; r < p; ++r) {
+        double s = a[r][p];
+        for (std::size_t k = 0; k < r; ++k) s -= l[r][k] * z[k];
+        z[r] = s / l[r][r];
+    }
+    for (std::size_t r = p; r-- > 0;) {
+        double s = z[r];
+        for (std::size_t k = r + 1; k < p; ++k) s -= l[k][r] * bhat[k];
+        bhat[r] = s / l[r][r];
+    }
+    dm::random::SplitMix64 rng(seed);
+    Fit out{Matrix(draws, std::vector<double>(n)), Matrix(draws, std::vector<double>(n))};
+    for (std::size_t s = 0; s < draws; ++s) {
+        std::vector<double> e(p), b = bhat;  // b = bhat + sigma L'^{-1} e
+        for (double& v : e) v = rng.normal();
+        for (std::size_t r = p; r-- > 0;) {
+            double t = e[r];
+            for (std::size_t k = r + 1; k < p; ++k) t -= l[k][r] * e[k];
+            e[r] = t / l[r][r];
+            b[r] += sigma * e[r];
+        }
+        for (std::size_t i = 0; i < n; ++i) {
+            double mean = 0;
+            for (std::size_t r = 0; r < p; ++r) mean += b[r] * std::pow(x[i], double(r));
+            const double u = (y[i] - mean) / sigma;
+            out.log_lik[s][i] = -0.5 * std::log(2 * std::numbers::pi) - std::log(sigma) - 0.5 * u * u;
+            out.cdf[s][i] = 0.5 * std::erfc(-u / std::numbers::sqrt2);
+        }
+    }
+    return out;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(11);
+    std::vector<double> x(200), y(200);
+    for (std::size_t i = 0; i < 200; ++i) x[i] = -2 + 4 * rng.uniform01(), y[i] = 0.5 + 1.2 * x[i] + rng.normal();
+    for (double sigma : {1.0, 0.6}) {
+        const auto f = fit(x, y, 1, sigma, 4000, 2);
+        const auto pit = dm::bayes::loo_pit(f.log_lik, f.cdf);
+        const double tails = std::ranges::count_if(pit, [](double u) { return u < 0.05 || u > 0.95; }) / 200.0;
+        std::println("Assumed SD {}: share of LOO-PIT values below 0.05 or above 0.95 = {:.3f}.\n", sigma, tails);
+        if (sigma == 0.6) {
+            std::filesystem::create_directories("build");
+            dm::bayes::plot_loo_pit(pit).save_svg("build/loo-pit.svg");
+        }
+    }
+}
+```
+// result_begin: markdown
+Assumed SD 1: share of LOO-PIT values below 0.05 or above 0.95 = 0.085.
+
+Assumed SD 0.6: share of LOO-PIT values below 0.05 or above 0.95 = 0.300.
+
+\image(figures/loo-pit.svg)
+// result_end
+\caption(LOO-PIT values of a straight-line model that assumes an error SD of 0.6 when the true SD is 1, for 200 points: histogram in 20 bins (left) and ECDF minus the uniform CDF with a simultaneous 95% band (right).)
+\alttext(Left: the first and last bins have densities of about 3.1 and 2.9, well above the grey 99% range, which tops out near 1.9; the inner bins are between 0.5 and 1.1, mostly below the uniform line at 1. Right: the ECDF difference rises steeply to about 0.12 near 0.1, falls through zero near 0.5, and reaches about −0.1 near 0.95, leaving the grey band on both sides. Subtitle: outside at 35 of 100 points.)
+
+The U shape means too many observations fall in the tails of their
+leave-one-out predictive distributions, which is what predictive
+distributions that are too narrow produce. 30% of the values fall below
+0.05 or above 0.95, against 10% expected. With the correct SD of 1, the
+same share is 8.5%. The ECDF plot turns the histogram into a test: the
+curve leaves the simultaneous band, so calibration is rejected at the 5%
+level without choosing a bin width. Because the PIT is computed from
+leave-one-out predictions, it does not reward a model for fitting each point
+with that point included.
+
+
+>> Comparing models
+
+`plot_model_comparison` draws each model's \(\mathrm{elpd}_{\mathrm{loo}}\)
+and its paired difference from the best model. Sixty points come from the
+quadratic \(y=0.5+1.2x+0.4x^2+\varepsilon\), and polynomials of degree 0 to
+3 are fitted.
+
+```{cpp, id=loo-compare, file="figures/loo-compare.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/bayes/predictive_plots.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = std::vector<std::vector<double>>;
+
+// Polynomial regression of the given degree with N(0, sigma^2) errors and a flat prior: the
+// posterior of the coefficients is N(bhat, sigma^2 (X'X)^{-1}), sampled exactly.
+struct Fit {
+    Matrix log_lik, cdf;  // draws by observations
+};
+
+Fit fit(const std::vector<double>& x, const std::vector<double>& y, std::size_t degree, double sigma,
+        std::size_t draws, std::uint64_t seed) {
+    const std::size_t n = x.size(), p = degree + 1;
+    Matrix a(p, std::vector<double>(p + 1, 0.0));  // [X'X | X'y]
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t r = 0; r < p; ++r) {
+            for (std::size_t c = 0; c < p; ++c) a[r][c] += std::pow(x[i], double(r + c));
+            a[r][p] += std::pow(x[i], double(r)) * y[i];
+        }
+    Matrix l(p, std::vector<double>(p, 0.0));  // X'X = L L'
+    for (std::size_t r = 0; r < p; ++r)
+        for (std::size_t c = 0; c <= r; ++c) {
+            double s = a[r][c];
+            for (std::size_t k = 0; k < c; ++k) s -= l[r][k] * l[c][k];
+            l[r][c] = r == c ? std::sqrt(s) : s / l[c][c];
+        }
+    std::vector<double> z(p), bhat(p);  // solve L L' bhat = X'y
+    for (std::size_t r = 0; r < p; ++r) {
+        double s = a[r][p];
+        for (std::size_t k = 0; k < r; ++k) s -= l[r][k] * z[k];
+        z[r] = s / l[r][r];
+    }
+    for (std::size_t r = p; r-- > 0;) {
+        double s = z[r];
+        for (std::size_t k = r + 1; k < p; ++k) s -= l[k][r] * bhat[k];
+        bhat[r] = s / l[r][r];
+    }
+    dm::random::SplitMix64 rng(seed);
+    Fit out{Matrix(draws, std::vector<double>(n)), Matrix(draws, std::vector<double>(n))};
+    for (std::size_t s = 0; s < draws; ++s) {
+        std::vector<double> e(p), b = bhat;  // b = bhat + sigma L'^{-1} e
+        for (double& v : e) v = rng.normal();
+        for (std::size_t r = p; r-- > 0;) {
+            double t = e[r];
+            for (std::size_t k = r + 1; k < p; ++k) t -= l[k][r] * e[k];
+            e[r] = t / l[r][r];
+            b[r] += sigma * e[r];
+        }
+        for (std::size_t i = 0; i < n; ++i) {
+            double mean = 0;
+            for (std::size_t r = 0; r < p; ++r) mean += b[r] * std::pow(x[i], double(r));
+            const double u = (y[i] - mean) / sigma;
+            out.log_lik[s][i] = -0.5 * std::log(2 * std::numbers::pi) - std::log(sigma) - 0.5 * u * u;
+            out.cdf[s][i] = 0.5 * std::erfc(-u / std::numbers::sqrt2);
+        }
+    }
+    return out;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(3);
+    std::vector<double> x(60), y(60);
+    for (std::size_t i = 0; i < 60; ++i)
+        x[i] = -2 + 4 * rng.uniform01(), y[i] = 0.5 + 1.2 * x[i] + 0.4 * x[i] * x[i] + rng.normal();
+    std::vector<dm::bayes::PsisLooResult> loo;
+    const std::vector<std::string> names{"constant", "linear", "quadratic", "cubic"};
+    std::println("| Model | elpd_loo | SE | Difference from quadratic | SE of difference |");
+    std::println("| --- | ---: | ---: | ---: | ---: |");
+    for (std::size_t d = 0; d < 4; ++d) loo.push_back(dm::bayes::psis_loo(fit(x, y, d, 1.0, 4000, 4).log_lik));
+    for (std::size_t d = 0; d < 4; ++d) {
+        const auto c = dm::bayes::loo_compare(loo[2], loo[d]);
+        std::println("| {} | {:.1f} | {:.1f} | {:.1f} | {:.1f} |", names[d], loo[d].elpd_loo, loo[d].se_elpd_loo,
+                     c.elpd_diff, c.se_diff);
+    }
+    std::filesystem::create_directories("build");
+    dm::bayes::plot_model_comparison(loo, names).save_svg("build/loo-compare.svg");
+}
+```
+// result_begin: markdown
+| Model | elpd_loo | SE | Difference from quadratic | SE of difference |
+| --- | ---: | ---: | ---: | ---: |
+| constant | -134.7 | 11.9 | -48.2 | 11.3 |
+| linear | -91.5 | 4.9 | -5.0 | 3.3 |
+| quadratic | -86.6 | 4.2 | 0.0 | 0.0 |
+| cubic | -87.8 | 4.3 | -1.3 | 0.4 |
+\image(figures/loo-compare.svg)
+// result_end
+\caption(Expected log predictive density from PSIS-LOO of polynomial models of degree 0 to 3, fitted to 60 points from a quadratic: elpd_loo ± SE (black), and the best model's elpd plus each model's paired difference ± SE of the difference (red).)
+\alttext(Four rows, best at the top: quadratic −86.6, cubic −87.8, linear −91.5 and constant −134.7, each with a black horizontal bar of about ±4 to ±12. Red points below the cubic, linear and constant rows show the same values with shorter bars: ±0.4 for cubic, ±3.3 for linear and ±11.3 for constant. A grey vertical line marks the quadratic's elpd.)
+
+The separate standard errors of the quadratic, cubic and linear models
+overlap, which would suggest that the data cannot separate them. The
+paired standard errors show otherwise: the linear model is worse by 5.0
+with an SE of 3.3, and the cubic by 1.3 with an SE of 0.4. Pointwise
+differences between similar models are strongly correlated, so most of
+the uncertainty in each total cancels. By the rule of thumb above, both
+differences are small. The cubic term costs a little predictive accuracy
+without improving the fit, and the linear model misses the curvature.
+The constant model is clearly worse.
+
+
 >> Practical guidance
 
 - Pass the matrix of pointwise log likelihoods, with draws in rows and the units to be predicted in columns. For grouped data, sum the columns within a group to get leave-one-group-out.

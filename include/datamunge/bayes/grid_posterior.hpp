@@ -26,6 +26,9 @@ struct GridPosterior {
     std::vector<std::vector<double>> marginal_grid;
     /// @brief Marginal posterior density of each coordinate at its cell centres.
     std::vector<std::vector<double>> marginal_density;
+    /// @brief Joint posterior density of the first two coordinates, [i][j] at
+    ///        (marginal_grid[0][i], marginal_grid[1][j]); empty for one coordinate.
+    std::vector<std::vector<double>> joint_density;
     /// @brief Posterior mass in the outermost layer of cells; it should be negligible, otherwise
     ///        the box cuts off part of the posterior.
     double edge_mass{0.0};

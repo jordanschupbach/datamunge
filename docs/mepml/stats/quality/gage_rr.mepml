@@ -165,6 +165,75 @@ In the example the interaction is not significant, so it is pooled into repeatab
 
 The simulation shows how noisy that verdict is. The usual design has 10 parts, 3 operators and 2 replicates. With a true %GRR of 20%, comfortably inside the "marginal" band, one study in ten still reports more than 30% and calls the gage unacceptable; the middle 80% of estimates span 14–30%. A third replicate barely helps (14.6–29.9) because repeatability is already well estimated. What limits precision is the few operators and parts. With 20 parts the range narrows to 15–26%, and with 6 operators the operator variance is no longer estimated as zero 12% of the time. The small 5 × 2 × 2 design is nearly useless: its estimates range from 12% to 39%, and their distribution is right-skewed (mean 23.7% against a median near 20%).
 
+>> Plot the example study
+
+`plot_gage_rr` draws the standard graphical summary of one study: the
+components of variation, the measurements by part and by operator, and
+the operator-by-part means.
+
+```{cpp, id=gage-sixpack, file="figures/gage-sixpack.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/gage_plots.hpp>
+#include <datamunge/stats/gage_rr.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <format>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+
+struct Truth {
+    double part, op, inter, rep;
+};
+
+std::vector<double> simulate(dm::random::SplitMix64& rng, std::size_t p, std::size_t o,
+                             std::size_t r, Truth t, double mean, double scale) {
+    std::vector<double> part(p), op(o), y;
+    for (auto& v : part) v = std::sqrt(t.part) * rng.normal();
+    for (auto& v : op) v = std::sqrt(t.op) * rng.normal();
+    for (std::size_t i = 0; i < p; ++i)
+        for (std::size_t j = 0; j < o; ++j) {
+            const double inter = std::sqrt(t.inter) * rng.normal();
+            for (std::size_t k = 0; k < r; ++k)
+                y.push_back(mean + scale * (part[i] + op[j] + inter +
+                                            std::sqrt(t.rep) * rng.normal()));
+        }
+    return y;
+}
+
+int main() {
+    // The example study above: 10 parts, 3 operators, 3 replicates, tolerance 0.30 mm.
+    dm::random::SplitMix64 rng(3);
+    const auto y = simulate(rng, 10, 3, 3, {1.0, 0.03, 0.01, 0.06}, 25.0, 0.04);
+    std::filesystem::create_directories("build");
+    auto layout = dm::stats::plot_gage_rr(y, 10, 3, 3, {.tolerance = 0.30}, {}, "Diameter (mm)");
+    layout.size(1200, 900).fit_panels().save_svg("build/gage-sixpack.svg");
+    std::println("{}", layout.panel(0).subtitle_text());
+}
+```
+// result_begin: markdown
+Gage R&R 21.3% of study variation, 20.0% of tolerance; 6 distinct categories
+\image(figures/gage-sixpack.svg)
+// result_end
+\caption(Graphical summary of the example study (10 parts, 3 operators, 3 replicates, tolerance 0.30 mm). Top left: components of variation as % contribution, % study variation and % tolerance, with reference lines at 10% and 30%. Top right: all measurements by part with the part means. Bottom left: measurements by operator with operator means. Bottom right: mean of the replicates for each operator and part.)
+\alttext(Top left: grouped bars for Gage R&R, Repeatability, Reproducibility and Part-to-part. The Gage R&R bars reach about 4.5% (contribution), 21% (study variation) and 20% (tolerance), between the 10% and 30% lines; repeatability bars are almost as tall; reproducibility bars are below 7%; part-to-part bars are above 90%. Top right: part means range from about 24.92 (part 2) to 25.06 (part 7), and the nine measurements of each part form a tight cluster around its mean. Bottom left: three columns of points spread from 24.90 to 25.08, with operator means at about 24.989, 24.981 and 24.984. Bottom right: three nearly overlapping zigzag lines that follow the part means. Subtitle: interaction pooled into repeatability (p > 0.25).)
+
+Each panel shows one part of the verdict. The part-to-part variation
+is large compared with the scatter within each part (top right), so the
+gauge separates parts; that is the 6 distinct categories. The operators'
+lines nearly coincide and are parallel (bottom right), so there is
+neither an operator effect worth worrying about nor an interaction. The
+operator means differ by under 0.01 mm, which the ANOVA found
+significant (p = 0.02) but which contributes only 0.4% of the variance.
+What remains is repeatability. The gauge's own scatter makes up almost
+all of the 21% study variation, so improving the instrument, not
+retraining operators, would improve the measurement system.
+
+
 >> Practical guidance
 
 - Choose parts that span the real process range, not hand-picked good parts. %study variation and the number of distinct categories depend on the part variation in the study. Use %tolerance when the gage is for conformance decisions rather than process control.

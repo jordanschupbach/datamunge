@@ -575,6 +575,73 @@ int main(){namespace e=dm::rl::environments;e::MountainCar env;auto observation=
 \image(figures/mountain_car_trajectory.svg)
 // result_end
 
+>> Every state variable over time
+
+The diagnostic above follows one coordinate under one action.
+`dm::rl::plot_state_traces` draws every state variable of several
+rollouts against time, one panel per variable. Here it shows three fixed
+policies from the same start: always push right, always coast, and push
+in the direction the car is already moving.
+
+```{cpp, id=mountain_car_state_traces, file="figures/mountain_car_state_traces.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace e = dm::rl::environments;
+
+// One rollout from reset(1) under `policy` (action 0 push left, 1 coast, 2 push right), until the
+// episode ends: [step][position, velocity].
+template <class Policy>
+std::vector<std::vector<double>> Rollout(Policy policy, double& ret) {
+  e::MountainCar env;
+  auto obs = env.reset(1);
+  std::vector<std::vector<double>> states{{obs[0], obs[1]}};
+  ret = 0;
+  while (true) {
+    const auto r = env.step(e::Action(policy(states.back()[0], states.back()[1])));
+    states.push_back({r.obs[0], r.obs[1]});
+    ret += r.reward;
+    if (r.done()) {
+      std::println("{} steps, return {:.0f}, {}; position range {:.3f} to {:.3f}.", states.size() - 1, ret, r.terminated ? "goal reached" : "time limit",
+                   std::ranges::min(states, {}, [](const auto& s) { return s[0]; })[0], std::ranges::max(states, {}, [](const auto& s) { return s[0]; })[0]);
+      return states;
+    }
+  }
+}
+
+int main() {
+  double ret;
+  std::print("Push right: ");
+  const auto right = Rollout([](double, double) { return 2; }, ret);
+  std::print("Coast: ");
+  const auto coast = Rollout([](double, double) { return 1; }, ret);
+  std::print("Push along the velocity: ");
+  const auto pump = Rollout([](double, double v) { return v < 0 ? 0 : 2; }, ret);
+  std::filesystem::create_directories("build");
+  auto layout = dm::rl::plot_state_traces({right, coast, pump}, {"position", "velocity"}, 1.0, "Mountain car from reset(1) under three fixed policies",
+                                              {"push right", "coast", "push along velocity"});
+  layout.size(1100, 420).save("build/mountain_car_state_traces.svg");
+}
+```
+// result_begin: markdown
+Push right: 200 steps, return -200, time limit; position range -0.573 to -0.182.
+Coast: 200 steps, return -200, time limit; position range -0.573 to -0.474.
+Push along the velocity: 114 steps, return -114, goal reached; position range -1.200 to 0.537.
+\image(figures/mountain_car_state_traces.svg)
+// result_end
+\caption(Position (left) and velocity (right) of the mountain car from reset(1) under three fixed policies, step by step until the episode ends: always push right (blue), always coast (orange) and push in the direction of the current velocity (green).)
+\alttext(Left: the blue and orange position curves oscillate around −0.5 for all 200 steps, blue between about −0.57 and −0.18, orange between about −0.57 and −0.47. The green curve follows blue for 40 steps, then swings down to −1.2 at about step 75 and climbs steeply past 0.5, ending at step 114. Right: the blue and orange velocities oscillate around 0; green dips to about −0.04, jumps up to 0 at about step 75, rises to about 0.06 and ends near 0.05.)
+
+The engine alone cannot climb the hill. Pushing right only moves the
+oscillation's centre: the car rocks between −0.573 and −0.182 and the
+episode times out at 200 steps with return −200. Coasting rocks it
+between −0.573 and −0.474. Pushing along the velocity adds energy on
+every swing. The car falls back to the left wall at −1.2, where the
+environment sets the velocity to zero, the jump in the green velocity
+curve. It then climbs to 0.537 and reaches the goal at step 114, with
+return −114.
+
+
 > Interpretation
 
 The source checks report reproducibility and the stated control comparisons. Distinguish the displayed fixed-action diagnostics from the original policies, MDP terminality from time-limit truncation, expected reward from sampled return, and a legal game move from an arbitrary action index. All policies and episode loops remain editable here.

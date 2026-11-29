@@ -59,6 +59,128 @@ Site-adjusted common odds ratio 2.059.
 \caption(Observed success proportions for the three conditions in the matched experiment.)
 \alttext(Observed success proportions for the three conditions in the matched experiment.)
 
+> Displaying contingency tables
+
+A test of independence gives one number; mosaic and association plots
+show which cells produce it. `plot_mosaic` draws each cell with area
+proportional to its count and shades it by its Pearson residual.
+`plot_association` draws the residuals themselves.
+
+```{cpp, id=hair-eye, file="figures/hair-eye.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/chi_squared_test.hpp>
+#include <datamunge/stats/contingency_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // Hair and eye colour of 592 statistics students (Snee 1974), summed over sex.
+    const std::vector<std::string> hair{"Black", "Brown", "Red", "Blond"}, eye{"Brown", "Blue", "Hazel", "Green"};
+    const std::vector<double> table{68, 20, 15, 5,     //
+                                    119, 84, 54, 29,   //
+                                    26, 17, 14, 14,    //
+                                    7, 94, 10, 16};
+    const auto test = dm::stats::chi_squared_test_independence(table, 4, 4, false);
+    const auto r = dm::stats::pearson_residuals(table, 4, 4);
+    std::println("Pearson X2 = {:.1f} on {:g} df.\n", test.statistic, test.parameter1);
+    std::println("| Hair | Brown eyes | Blue | Hazel | Green |");
+    std::println("| --- | ---: | ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < 4; ++i)
+        std::println("| {} | {:.2f} | {:.2f} | {:.2f} | {:.2f} |", hair[i], r[i * 4], r[i * 4 + 1], r[i * 4 + 2],
+                     r[i * 4 + 3]);
+    std::filesystem::create_directories("build");
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    layout.add(dm::stats::plot_mosaic(table, 4, 4, hair, eye, "Hair colour", "Eye colour"))
+        .add(dm::stats::plot_association(table, 4, 4, hair, eye, "Hair colour", "Eye colour"))
+        .size(1400, 600)
+        .fit_panels();
+    layout.save_svg("build/hair-eye.svg");
+}
+```
+// result_begin: markdown
+Pearson X2 = 138.3 on 9 df.
+
+| Hair | Brown eyes | Blue | Hazel | Green |
+| --- | ---: | ---: | ---: | ---: |
+| Black | 4.40 | -3.07 | -0.48 | -1.95 |
+| Brown | 1.23 | -1.95 | 1.35 | -0.35 |
+| Red | -0.07 | -1.73 | 0.85 | 2.28 |
+| Blond | -5.85 | 7.05 | -2.23 | 0.61 |
+\image(figures/hair-eye.svg)
+// result_end
+\caption(Hair and eye colour of 592 students. Left: mosaic plot, with widths giving the hair-colour proportions and heights the eye-colour proportions within each hair colour. Right: association plot of the Pearson residuals. Blue cells have more students than independence predicts and red cells fewer; pale shading marks residuals of 2 to 4 in absolute value and strong shading 4 or more.)
+\alttext(Left: four columns of tiles for Black, Brown, Red and Blond hair, with Brown hair the widest. In the Black column the Brown-eye tile is strong blue and the Blue-eye tile pale red. In the Blond column the Blue-eye tile is strong blue and very tall, the Brown-eye tile is a thin strong red strip and the Hazel tile pale red. In the Red column the Green tile is pale blue. All other tiles are grey. Subtitle: X² = 138.3 on 9 df, p < 0.0001. Right: one baseline per hair colour with bars for the four eye colours. The largest bars are Blond–Blue (up, about 7) and Blond–Brown (down, about −6), followed by Black–Brown (up, 4.4) and Black–Blue (down, −3.1).)
+
+Two cells carry most of the association: blond hair with blue eyes
+(residual 7.05) and blond hair without brown eyes (−5.85). Together they
+make up 61% of X² = 138.3. Black hair with brown eyes (4.40) is the next
+largest contribution. Red hair with green eyes (2.28) is the only other
+excess beyond 2. The brown-haired majority, the widest column of the
+mosaic, is close to independence in every cell, so the association
+comes from the minority hair colours.
+
+
+
+
+`plot_fourfold` shows a stratified 2 × 2 table, the setting of
+Mantel–Haenszel, as one fourfold display per stratum.
+
+```{cpp, id=berkeley-fourfold, file="figures/berkeley-fourfold.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/contingency_plots.hpp>
+
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // UC Berkeley graduate admissions, fall 1973, six largest departments:
+    // {men admitted, men rejected, women admitted, women rejected}.
+    const std::vector<std::array<double, 4>> dept{{512, 313, 89, 19},  {353, 207, 17, 8},   {120, 205, 202, 391},
+                                                  {138, 279, 131, 244}, {53, 138, 94, 299}, {22, 351, 24, 317}};
+    const std::vector<std::string> names{"Department A", "Department B", "Department C",
+                                         "Department D", "Department E", "Department F"};
+    std::array<double, 4> all{};
+    for (const auto& t : dept)
+        for (int k = 0; k < 4; ++k) all[k] += t[k];
+    const auto rate = [](double a, double r) { return a / (a + r); };
+    std::println("Aggregated: men {:.1f}% admitted, women {:.1f}%; odds ratio (men vs women) {:.2f}.",
+                 100 * rate(all[0], all[1]), 100 * rate(all[2], all[3]), all[0] * all[3] / (all[1] * all[2]));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_fourfold(dept, names, {"Men", "Women"}, {"Admitted", "Rejected"})
+        .size(1200, 820)
+        .fit_panels()
+        .save_svg("build/berkeley-fourfold.svg");
+}
+```
+// result_begin: markdown
+Aggregated: men 44.5% admitted, women 30.4%; odds ratio (men vs women) 1.84.
+\image(figures/berkeley-fourfold.svg)
+// result_end
+\caption(Fourfold displays of the 1973 UC Berkeley admissions in the six largest departments, men (top) against women (bottom). Each quadrant's area is the cell proportion after standardizing both margins, and the rings mark the 95% limits for the odds ratio of admission (men versus women). Strong colour means the interval excludes 1.)
+\alttext(Six panels, each a circle split into quadrants: Men-Admitted top left, Men-Rejected top right, Women-Admitted bottom left, Women-Rejected bottom right, with raw counts in the corners. Department A is in strong colour: the red off-diagonal quadrants are clearly larger than the blue diagonal ones (odds ratio 0.35 [0.21, 0.58]). Departments B to F are pale and nearly circular, with odds ratios 0.80, 1.13, 0.92, 1.22 and 0.83 and intervals that all include 1; their rings lie on both sides of the quadrant edges.)
+
+Aggregated over departments, 44.5% of men and 30.4% of women were
+admitted (odds ratio 1.84), which suggests bias against women. The
+fourfold displays show that the disadvantage does not hold within
+departments. In five of the six, the quadrants are nearly a circle and
+the rings straddle it. In department A, women had higher odds of
+admission (0.35 for men against women). The Mantel–Haenszel odds ratio
+is 0.90. The aggregate result is Simpson's paradox: women applied mostly
+to departments C to F, which admitted 6–37% of applicants, while men
+applied mostly to A and B, which admitted 62–63%.
+
+
 > Interpretation
 
 Cochran Q compares all three conditions. The specified McNemar contrast

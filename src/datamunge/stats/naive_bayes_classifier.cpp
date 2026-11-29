@@ -3,6 +3,9 @@
 ///        tables and plots.
 
 #include <datamunge/stats/naive_bayes_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
 
 #include <datamunge/plot/class_regions.hpp>
 
@@ -36,14 +39,12 @@ std::string format_stat(double v, int precision = 4) {
 }
 
 /// @brief Class colours, cycled.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Colour of class @p c.
 /// @param c  Class index.
 /// @return Its colour.
-graphics::RGB class_color(std::size_t c) { return kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]; }
+graphics::RGB class_color(std::size_t c) { return graphics::class_color(c); }
 
 /// @brief Log density of \f$N(\text{mean},\text{variance})\f$ at @p x.
 /// @param x         Point.
@@ -489,7 +490,7 @@ graphics::RPlot NaiveBayesClassifier::plot_classification(const dstruct::DataFra
             xs.push_back(*x);
             ys.push_back(*y);
         }
-        plot.points(xs, ys, classes_[c], class_color(c));
+        plot.points(xs, ys, classes_[c], class_color(c)).marker(graphics::class_marker(c));
     }
 
     std::vector<double> mis_x, mis_y;
@@ -545,10 +546,20 @@ graphics::RPlot NaiveBayesClassifier::plot_decision_regions(const std::string& x
         std::vector<double> xs, ys;
         for (std::size_t i = 0; i < observations_; ++i)
             if (training_class_[i] == c) xs.push_back(training_x_[i][xi]), ys.push_back(training_x_[i][yi]);
-        plot.points(xs, ys, classes_[c], class_color(c));
+        plot.points(xs, ys, classes_[c], class_color(c)).marker(graphics::class_marker(c));
     }
     plot.title("Naive Bayes decision regions").x_label(x_feature).y_label(y_feature);
     return plot;
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout NaiveBayesClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion});
+}
+
+}  // namespace datamunge::stats

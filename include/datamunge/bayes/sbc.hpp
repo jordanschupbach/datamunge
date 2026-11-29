@@ -102,4 +102,39 @@ struct SbcResult {
 SbcResult simulation_based_calibration(const SbcPriorDraw& prior, const SbcSimulator& simulate, const SbcFit& fit,
                                        const SbcOptions& options = {});
 
+/// @brief A simultaneous band for an ECDF difference; see uniform_ecdf_band().
+struct EcdfBand {
+    std::vector<double> z;     ///< Evaluation points k / (K + 1), k = 1, ..., K.
+    std::vector<double> lower; ///< Lower bound of ECDF − z at each point.
+    std::vector<double> upper; ///< Upper bound of ECDF − z at each point.
+    double gamma{};            ///< Pointwise level giving the simultaneous coverage.
+};
+
+/// @brief Simultaneous confidence band for the ECDF of n uniform values, as ECDF minus z.
+///
+/// At points \f$z_1,\dots,z_K\f$ the ECDF count of n uniform values is Binomial(n, z_k). The band uses
+/// pointwise binomial intervals at level \f$1-\gamma\f$, with \f$\gamma\f$ chosen by simulation so that
+/// a whole uniform ECDF stays inside all K intervals with probability \f$1-\alpha\f$ (Säilynoja,
+/// Bürkner and Vehtari 2022). An ECDF difference that leaves the band anywhere rejects uniformity
+/// at level alpha, which a pointwise band cannot claim.
+/// @param n Number of values (at least 1).
+/// @param points Number of evaluation points K (0: min(n, 100)).
+/// @param alpha Simultaneous level in (0, 1).
+/// @param simulations Uniform samples used to calibrate gamma (at least 10).
+/// @param seed Random seed.
+/// @return z, lower and upper bounds of ECDF − z, and gamma.
+/// @throws std::invalid_argument For n = 0, alpha outside (0, 1) or fewer than 10 simulations.
+/// @par Example
+/// @code
+/// const auto b = dm::bayes::uniform_ecdf_band(100, 20);
+/// std::println("{} {}", b.z.size(), b.lower[9] < 0 && b.upper[9] > 0); // 20 true
+/// @endcode
+/// @par References
+/// - T. Säilynoja, P.-C. Bürkner and A. Vehtari (2022). "Graphical test for discrete uniformity
+///   and its applications in goodness-of-fit evaluation and multiple sample comparison".
+///   *Statistics and Computing* 32, 32. doi:10.1007/s11222-022-10090-6
+/// @see simulation_based_calibration(), loo_pit()
+EcdfBand uniform_ecdf_band(std::size_t n, std::size_t points = 0, double alpha = 0.05, std::size_t simulations = 1000,
+                           std::uint64_t seed = 1);
+
 } // namespace datamunge::bayes

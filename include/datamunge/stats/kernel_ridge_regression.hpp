@@ -512,6 +512,20 @@ class KernelRidgeRegression {
   /// @see KernelRidgeRegression
   graphics::RPlot plot_residuals_vs_fitted() const;
 
+  /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+  /// @return Residuals against fitted values.
+  /// @par Example
+  /// See plot_residuals_vs_fitted().
+  /// @see plot_residuals_vs_fitted()
+  [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+  /// @brief The standard diagnostic panel: residuals against fitted values, predicted against actual and, when the penalty was selected, the cross-validation curve.
+  /// @return A layout of those figures (see graphics::diagnostic_panels()).
+  /// @par Example
+  /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+  /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_cv_curve()
+  [[nodiscard]] graphics::RLayout plot_diagnostics() const;
+
   /// @brief Plot the selected-gamma conditional-LOO loss against log10 lambda.
   /// @return Owned curve with chosen lambda marked; zero candidate displayed one log decade below
   /// positives.

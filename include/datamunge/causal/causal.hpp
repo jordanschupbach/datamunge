@@ -7,6 +7,8 @@
 #include <datamunge/causal/dag.hpp>
 #include <datamunge/causal/discovery.hpp>
 #include <datamunge/causal/effects.hpp>
+#include <datamunge/causal/heterogeneity.hpp>
+#include <datamunge/causal/evalue.hpp>
 #include <datamunge/causal/matching.hpp>
 #include <datamunge/causal/mediation.hpp>
 #include <datamunge/causal/msm.hpp>

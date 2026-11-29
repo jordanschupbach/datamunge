@@ -194,6 +194,117 @@ public:
     /// See fit_gamm().
     [[nodiscard]] std::vector<double> random_intercepts() const;
 
+    /// @brief Returns the response family.
+    /// @return The family given in GAMOptions.
+    [[nodiscard]] GLMFamily family() const noexcept { return family_; }
+
+    /// @brief Number of univariate terms (one per predictor column).
+    /// @return Term count.
+    [[nodiscard]] std::size_t term_count() const noexcept { return terms_.size(); }
+
+    /// @brief Number of tensor-product interactions.
+    /// @return Tensor term count.
+    [[nodiscard]] std::size_t tensor_count() const noexcept { return tensor_terms_.size(); }
+
+    /// @brief Whether a univariate term is a spline (rather than a linear term).
+    /// @param term Zero-based predictor index.
+    /// @return True for a cubic spline.
+    /// @throws std::out_of_range If @p term is invalid.
+    [[nodiscard]] bool term_is_spline(std::size_t term) const { return terms_.at(term).spline; }
+
+    /// @brief Borrows the training values of one predictor column.
+    /// @param column Zero-based predictor index.
+    /// @return The column as passed to fit_gam().
+    /// @throws std::invalid_argument If @p column is invalid.
+    [[nodiscard]] const std::vector<double>& predictor(std::size_t column) const;
+
+    /// @brief Predictor columns of a tensor interaction, in margin order.
+    /// @param tensor Zero-based tensor index.
+    /// @return Predictor indices.
+    /// @throws std::invalid_argument If @p tensor is invalid.
+    [[nodiscard]] std::vector<std::size_t> tensor_predictors(std::size_t tensor) const;
+
+    /// @brief Borrows the training response.
+    /// @return Responses in training order.
+    [[nodiscard]] const std::vector<double>& response() const noexcept { return response_; }
+
+    /// @brief Borrows the fitted linear predictor.
+    /// @return Link-scale fitted values in training order.
+    [[nodiscard]] const std::vector<double>& linear_predictor() const noexcept { return eta_; }
+
+    /// @brief Bayesian posterior covariance of the coefficients, \f$(X^\top WX+S)^{-1}\phi\f$.
+    ///
+    /// Intervals built from it have close to nominal coverage averaged across the function
+    /// (Nychka 1988; Marra and Wood 2012), because they include the smoothing bias.
+    /// @return p × p matrix in coefficient order (intercept, terms, tensors, group effects).
+    /// @par Example
+    /// @code
+    /// const auto m = dm::stats::fit_gam({1, 2.5, 2.9, 4.2, 5}, {{0, 1, 2, 3, 4}}, {.smooths = {{.basis_size = 0}}});
+    /// std::println("{}", m.coefficient_covariance().rows()); // 2
+    /// @endcode
+    /// @par References
+    /// - S. N. Wood (2017). Generalized Additive Models: An Introduction with R, 2nd ed. CRC. Section 6.10.
+    ///   doi:10.1201/9781315370279
+    /// - G. Marra and S. N. Wood (2012). "Coverage properties of confidence intervals for generalized
+    ///   additive model components". Scandinavian Journal of Statistics 39(1), 53–74.
+    ///   doi:10.1111/j.1467-9469.2011.00760.x
+    /// @see smooth_se()
+    [[nodiscard]] const linalg::DenseMatrix<double>& coefficient_covariance() const noexcept { return covariance_; }
+
+    /// @brief Dispersion used by coefficient_covariance(): Pearson χ² / (n − edf) for Gaussian and
+    ///        Gamma fits, one for Poisson and binomial fits.
+    /// @return Dispersion.
+    [[nodiscard]] double dispersion() const noexcept { return dispersion_; }
+
+    /// @brief Total effective degrees of freedom, \f$\operatorname{tr}((X^\top WX+S)^{-1}X^\top WX)\f$.
+    /// @return The trace, counting the intercept.
+    /// @par Example
+    /// @code
+    /// const auto m = dm::stats::fit_gam({1, 2.5, 2.9, 4.2, 5}, {{0, 1, 2, 3, 4}}, {.smooths = {{.basis_size = 0}}});
+    /// std::println("{:.1f}", m.effective_degrees_of_freedom()); // 2.0
+    /// @endcode
+    /// @see term_edf()
+    [[nodiscard]] double effective_degrees_of_freedom() const;
+
+    /// @brief Effective degrees of freedom of one univariate term.
+    /// @param term Zero-based predictor index.
+    /// @return Sum of the term's coefficient edfs (one for a linear term).
+    /// @throws std::invalid_argument If @p term is invalid.
+    /// @par Example
+    /// @code
+    /// const auto m = dm::stats::fit_gam({1, 2.5, 2.9, 4.2, 5}, {{0, 1, 2, 3, 4}}, {.smooths = {{.basis_size = 0}}});
+    /// std::println("{:.1f}", m.term_edf(0)); // 1.0
+    /// @endcode
+    [[nodiscard]] double term_edf(std::size_t term) const;
+
+    /// @brief Effective degrees of freedom of one tensor interaction.
+    /// @param tensor Zero-based tensor index.
+    /// @return Sum of its coefficient edfs.
+    /// @throws std::invalid_argument If @p tensor is invalid.
+    [[nodiscard]] double tensor_edf(std::size_t tensor) const;
+
+    /// @brief Pointwise standard errors of a univariate term's centered smooth.
+    /// @param term Zero-based predictor index.
+    /// @param x Evaluation points.
+    /// @return \f$\sqrt{x_j^\top V_j x_j}\f$ for each point, using coefficient_covariance().
+    /// @throws std::invalid_argument If @p term is invalid.
+    /// @par Example
+    /// @code
+    /// const auto m = dm::stats::fit_gam({1, 2.5, 2.9, 4.2, 5}, {{0, 1, 2, 3, 4}}, {.smooths = {{.basis_size = 0}}});
+    /// const auto se = m.smooth_se(0, {2});
+    /// std::println("{:.3f}", se[0]); // 0.000
+    /// @endcode
+    /// @see smooth(), coefficient_covariance()
+    [[nodiscard]] std::vector<double> smooth_se(std::size_t term, const std::vector<double>& x) const;
+
+    /// @brief Working residuals \f$(y-\hat\mu)g'(\hat\mu)\f$, used for partial residuals.
+    /// @return One per training row.
+    [[nodiscard]] std::vector<double> working_residuals() const;
+
+    /// @brief Signed square roots of the unit deviances.
+    /// @return One per training row.
+    [[nodiscard]] std::vector<double> deviance_residuals() const;
+
 private:
     /// @brief Owns one training basis and the column means removed from its evaluations.
     struct Term {
@@ -260,6 +371,12 @@ private:
     bool converged_{false}; ///< Whether the configured stopping tolerance was met.
     std::size_t iterations_{0}; ///< Accepted update count.
     double deviance_{0}; ///< Unpenalized fitted deviance.
+    linalg::DenseMatrix<double> covariance_; ///< Bayesian coefficient covariance.
+    std::vector<double> edf_; ///< Effective degrees of freedom per coefficient.
+    double dispersion_{1}; ///< Dispersion scaling covariance_.
+    std::vector<double> response_; ///< Training response.
+    std::vector<std::vector<double>> predictors_; ///< Training predictor columns.
+    std::vector<double> eta_; ///< Fitted linear predictor.
 
     friend AdditiveModel fit_gam(const std::vector<double>&, const std::vector<std::vector<double>>&, const GAMOptions&);
     friend AdditiveModel fit_gamm(const std::vector<double>&, const std::vector<std::vector<double>>&,

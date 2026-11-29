@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/algorithms/realtime_scheduling.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <limits>
 #include <map>
 #include <numeric>
@@ -320,8 +321,7 @@ graphics::RPlot plot_rt_schedule(
       throw std::invalid_argument("invalid real-time timeline interval or task id");
     end = s.end;
   }
-  const std::array<graphics::RGB, 5> palette{
-      {{37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {202, 138, 4}, {147, 51, 234}}};
+  const auto& palette = graphics::class_palette();
   auto plot = graphics::RPlot::create();
   for (const auto& s : schedule.timeline)
     if (s.id != rt_idle) {

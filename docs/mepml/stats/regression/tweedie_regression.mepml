@@ -11,7 +11,7 @@ amounts. Its variance is $\phi\mu^p$, where $\mu$ is the predicted
 mean cost, $\phi$ is dispersion, and $p$ is the variance power.
 
 ```{cpp, id=tweedie-repair-cost, file="figures/tweedie_repair_cost.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
-#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/glm_plots.hpp>
 #include <datamunge/stats/tweedie_regression.hpp>
 #include <filesystem>
 #include <print>
@@ -35,18 +35,8 @@ int main() {
     std::println("| ---: | ---: | ---: | ---: |");
     std::println("| {:.2f} | {:.2f} | {:.3f} | {:.3f} |", mean[0], mean[1], fit.dispersion, fit.power);
 
-    std::vector<double> power, relative_log_likelihood;
-    for (const auto& point : fit.profile) {
-        power.push_back(point.power);
-        relative_log_likelihood.push_back(point.log_likelihood - fit.log_likelihood);
-    }
     std::filesystem::create_directories("build");
-    graphics::RPlot::create()
-        .line(power, relative_log_likelihood, "Profile", {29, 78, 216}, 2.5)
-        .points({fit.power}, {0}, "Maximum", {180, 83, 9}, 6)
-        .title("Variance power and the log likelihood")
-        .x_label("Variance power").y_label("Log likelihood relative to maximum")
-        .size(740, 420).save_svg("build/tweedie_repair_cost.svg");
+    stats::plot_tweedie_profile(fit).size(740, 440).save_svg("build/tweedie_repair_cost.svg");
 }
 ```
 // result_begin: markdown
@@ -55,7 +45,7 @@ int main() {
 | 1.15 | 3.85 | 2.059 | 1.525 |
 \image(figures/tweedie_repair_cost.svg)
 // result_end
-\caption(The profile peaks at a variance power of about 1.53.)
+\caption(Profile log likelihood of the variance power. The grey vertical line marks the estimate, the red line the 95% likelihood-ratio cut-off, and the light vertical lines the interval limits where the profile crosses it.)
 \alttext(The log likelihood rises steeply near power 1.1, peaks at 1.53, and then declines toward 1.85.)
 
 Each point on the profile refits the mean coefficients and dispersion

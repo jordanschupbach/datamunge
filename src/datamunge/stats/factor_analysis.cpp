@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/linalg/eigen.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/linalg/lu.hpp>
 #include <datamunge/linalg/svd.hpp>
 #include <datamunge/stats/factor_analysis.hpp>
@@ -23,14 +24,7 @@ namespace datamunge::stats {
 namespace {
 
 /// @brief Recycled categorical colours for fitted score groups.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235},
-    {220, 38, 38},
-    {22, 163, 74},
-    {217, 119, 6},
-    {124, 58, 237},
-    {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Copies distinct group labels in lexical order.
 /// @param labels Borrowed group names.
@@ -324,6 +318,20 @@ std::pair<RotationMatrix,long double> projected_gradient(const RotationMatrix& a
 }
 
 } // namespace
+
+linalg::DenseMatrix<double> varimax_rotation(const linalg::DenseMatrix<double>& loadings, std::size_t max_iter,
+                                             double tolerance) {
+  if (loadings.rows() == 0 || loadings.cols() == 0)
+    throw std::invalid_argument("varimax_rotation: loadings must be nonempty");
+  if (max_iter == 0 || !(tolerance > 0) || !std::isfinite(tolerance))
+    throw std::invalid_argument("varimax_rotation: max_iter and tolerance must be positive");
+  for (std::size_t i = 0; i < loadings.rows(); ++i)
+    for (std::size_t j = 0; j < loadings.cols(); ++j)
+      if (!std::isfinite(loadings(i, j))) throw std::invalid_argument("varimax_rotation: loadings must be finite");
+  auto rotated = loadings;
+  varimax(rotated, max_iter, tolerance);
+  return rotated;
+}
 
 ObliqueRotation oblimin(const linalg::DenseMatrix<double>& loadings,
     double gamma, std::size_t max_iter, double tolerance) {
@@ -725,7 +733,7 @@ graphics::RPlot FactorAnalysis::plot_scores(
       ys.push_back(scores_(i, factor_y));
     }
     plot.points(
-        xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        xs, ys, groups[g], graphics::class_color(g));
   }
   plot.title("Factor Analysis Scores")
       .x_label("Factor " + std::to_string(factor_x + 1))

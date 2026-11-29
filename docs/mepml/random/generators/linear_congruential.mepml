@@ -264,6 +264,163 @@ Actual width20 prefix: performed steps 32; complete false; period placeholder 0.
 \caption(Actual closed low-bit cycles and honest bounded-prefix controls.)
 \alttext(All plotted periods are from real repeated reduced residues; the incomplete width20 run and constructor-invalid controls are printed separately.)
 
+> Lag plots: low bits against high bits
+
+The short periods of the low bits show directly in a lag plot, which
+draws each pair (u(t), u(t+1)) as a point. `plot_lag` reports the lag
+correlation and how many of the pairs are distinct. The same 4000
+outputs of the default 64-bit generator are reduced two ways: to the
+lowest byte, and to the top 53 bits.
+
+```{cpp, id=lcg_lag, file="figures/lcg_lag.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+  namespace r = dm::random;
+  r::LinearCongruential64 rng(1);
+  std::vector<double> low, high;
+  for (int i = 0; i < 4000; ++i) {
+    const auto x = rng.next_u64();
+    low.push_back(double(x & 255) / 256);   // lowest byte
+    high.push_back(double(x >> 11) * 0x1p-53);  // top 53 bits
+  }
+  auto a = r::plot_lag(low, {.title = "Lowest byte"});
+  auto b = r::plot_lag(high, {.title = "Top 53 bits"});
+  std::println("{}.", a.subtitle_text());
+  std::println("{}.", b.subtitle_text());
+  std::filesystem::create_directories("build");
+  dm::graphics::RLayout::create(1, 2).add(a).add(b).title("Lag-1 plots of the same 4000 LCG outputs").size(1100, 560).fit_panels().save("build/lcg_lag.svg");
+}
+```
+// result_begin: markdown
+lag-1 correlation 0.015; 256 distinct of 3999 pairs; 3999 drawn.
+lag-1 correlation -0.006; 3999 distinct of 3999 pairs; 3999 drawn.
+\image(figures/lcg_lag.svg)
+// result_end
+\caption(Lag-1 plots of 4000 consecutive outputs of the default 64-bit LCG from seed 1. Left: the lowest byte scaled to [0, 1). Right: the top 53 bits.)
+\alttext(Left: a few hundred points on a regular slanted grid, many empty gaps between them. Right: about four thousand points scattered evenly over the unit square.)
+
+Both panels show the same outputs. The lowest byte follows its own
+recurrence modulo 256, with period 256 at most, so its 3999 pairs take
+only 256 distinct values, and those lie on a lattice. The top 53 bits
+give 3999 distinct pairs with no visible structure. The lag-1
+correlations, 0.015 and −0.006, do not separate the two: a correlation measures only linear
+dependence, not lattice structure.
+
+
+> Spectral-test lattice: RANDU
+
+Every LCG has lattice structure: consecutive d-tuples lie on a family
+of parallel hyperplanes, and the spectral test measures how far apart
+they are. RANDU, the multiplier 65539 modulo 2³¹ used widely in the
+1960s, is the classic failure. Because 65539 = 2¹⁶ + 3, its outputs
+satisfy x(t+2) = 6x(t+1) − 9x(t) mod 2³¹, so 9u(t) − 6u(t+1) + u(t+2)
+is always an integer. `plot_lattice` takes such a coefficient vector,
+projects the triples so that the planes become lines, and counts the
+distinct values of the combination.
+
+```{cpp, id=lcg_randu_lattice, file="figures/lcg_randu_lattice.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+  namespace r = dm::random;
+  // RANDU: x(n+1) = 65539 x(n) mod 2^31 (seed 1). Since 65539 = 2^16 + 3, x(n+2) = 6 x(n+1) - 9 x(n) mod 2^31.
+  std::uint64_t x = 1;
+  std::vector<double> randu, lcg;
+  for (int i = 0; i < 20000; ++i) {
+    x = (65539 * x) % (1ULL << 31);
+    randu.push_back(double(x) * 0x1p-31);
+  }
+  r::LinearCongruential64 rng(1);
+  for (int i = 0; i < 20000; ++i) lcg.push_back(double(rng.next_u64() >> 11) * 0x1p-53);
+  const std::vector<int> c{9, -6, 1};
+  const auto l = r::plot_lattice(randu, c, "RANDU triples lie on planes 9u(t) − 6u(t+1) + u(t+2) = k");
+  std::println("RANDU: {}.", l.panel(1).subtitle_text());
+  std::println("64-bit LCG, top bits, same c: {}.", r::plot_lattice(lcg, c).panel(1).subtitle_text());
+  std::println("RANDU lag-1 plot: {}.", r::plot_lag(randu).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/lcg_randu_lattice.svg");
+}
+```
+// result_begin: markdown
+RANDU: 19998 tuples; 15 distinct values; 100.0% at integers.
+64-bit LCG, top bits, same c: 19998 tuples; 19985 distinct values; 0.0% at integers.
+RANDU lag-1 plot: lag-1 correlation 0.005; 19999 distinct of 19999 pairs; 4000 drawn.
+\image(figures/lcg_randu_lattice.svg)
+// result_end
+\caption(RANDU (x ← 65539x mod 2³¹, seed 1), 20000 outputs as u = x/2³¹. Left: for 4000 consecutive triples, 9u(t) − 6u(t+1) against u(t+2); every triple lies on a line 9u(t) − 6u(t+1) + u(t+2) = k. Right: histogram of s = 9u(t) − 6u(t+1) + u(t+2) over all 19998 triples.)
+\alttext(Left: points arranged on 15 parallel, slightly falling lines from about −5 to 9, with no points between the lines. Right: 15 thin spikes at the integers from −5 to 9, tallest near 1 to 3 at about 2200, smallest at the ends at under 200.)
+
+All 19998 triples give an integer s, with 15 distinct values; in the
+unit cube the triples therefore fall on 15 planes. The same combination
+on the top bits of the 64-bit LCG takes 19985 distinct values, none of
+them integers. RANDU's flaw is invisible in two dimensions: its lag-1
+plot has 19999 distinct pairs and lag-1 correlation 0.005. Any test of
+pairs passes; a test of triples aligned with these planes fails
+completely. The spectral test finds such a short dual vector, here
+(9, −6, 1), directly from the multiplier and modulus.
+
+
+> p-values over seeds
+
+One run of a test battery says little; a generator should give
+uniformly distributed p-values over many seeds. `quality_p_values`
+keeps every p-value of the seven-test battery for 40 seeds of the
+default 64-bit generator, here with 20000 draws per test, and
+`plot_p_value_uniformity` compares them with Uniform(0, 1).
+
+```{cpp, id=lcg_p_values, file="figures/lcg_p_values.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+  namespace r = dm::random;
+  const auto p = r::quality_p_values([](std::uint64_t seed) { return std::make_unique<r::LinearCongruential64>(seed); }, 40, 20000);
+  std::println("| test | mean p | smallest p | largest p | KS p |\n| --- | ---: | ---: | ---: | ---: |");
+  for (const auto& t : p) {
+    const auto [lo, hi] = std::ranges::minmax(t.p);
+    std::println("| {} | {:.3f} | {:.3g} | {:.3g} | {:.3g} |", t.test, std::accumulate(t.p.begin(), t.p.end(), 0.0) / t.p.size(), lo, hi,
+                 dm::stats::ks_test_one_sample_uniform(t.p).p_value);
+  }
+  std::size_t top = 0, ones = 0;
+  for (const auto& t : p)
+    for (double v : t.p) top += v >= 0.9, ones += v == 1.0;
+  std::println("\n{} of the 280 p-values are at least 0.9; {} equal 1 exactly.", top, ones);
+  const auto l = r::plot_p_value_uniformity(p, 10, "64-bit LCG battery p-values over 40 seeds");
+  std::println("\n{}. {}.", l.panel(0).subtitle_text(), l.panel(1).subtitle_text());  // subtitles of both panels
+  std::filesystem::create_directories("build");
+  l.save("build/lcg_p_values.svg");
+}
+```
+// result_begin: markdown
+| test | mean p | smallest p | largest p | KS p |
+| --- | ---: | ---: | ---: | ---: |
+| Uniformity, chi-square (100 cells) | 0.531 | 0.00361 | 0.974 | 0.773 |
+| Uniformity, Kolmogorov-Smirnov | 0.453 | 0.0735 | 0.949 | 0.183 |
+| Serial pairs, chi-square (10 x 10 cells) | 0.496 | 0.0122 | 0.942 | 0.89 |
+| Lag-1 correlation, z = r sqrt(n) | 0.540 | 0.00655 | 0.933 | 0.469 |
+| Monobit, lowest bit (z) | 1.000 | 1 | 1 | 1.08e-36 |
+| Monobit, highest bit (z) | 0.528 | 0.0175 | 1 | 0.739 |
+| Lowest byte, chi-square (256 cells) | 1.000 | 1 | 1 | 1.08e-36 |
+
+96 of the 280 p-values are at least 0.9; 81 equal 1 exactly.
+
+280 p-values; pooled KS p = 4.36e-21. smallest per-test KS p = 1.08e-36 (Monobit, lowest bit (z)).
+\image(figures/lcg_p_values.svg)
+// result_end
+\caption(The seven battery tests run on the default 64-bit LCG for seeds 1 to 40, 20000 draws per test. Left: all 280 p-values in ten bins, with the count expected under uniformity and a ±2 sd band. Right: each test's sorted p-values against uniform quantiles; the diagonal is perfect uniformity.)
+\alttext(Left: nine bins between about 14 and 30 near the expected 28; the last bin, 0.9 to 1, reaches 96. Right: five lines follow the diagonal; a horizontal line at 1 runs across the whole width.)
+
+Five tests behave as they should: their p-values spread over [0, 1],
+and the per-test Kolmogorov–Smirnov p-values range from 0.183 to 0.89.
+The lowest-bit monobit test and the lowest-byte chi-square give p = 1
+(to three digits) for every seed. Their outputs are too regular, not
+too irregular. The lowest bit alternates, so it always has the same
+number of ones and zeros, and the lowest byte cycles through its 256
+values, so the cell counts are as equal as possible. A single run looks like a clear pass. Only over seeds does the pile-up at 1 show:
+the last bin holds 96 of the 280 p-values against 28 expected, and the
+pooled KS p-value is 4.36 × 10⁻²¹.
+
+
 > Contracts and verification
 
 The engine requires multiplier1 modulo4 and an odd increment, owns its raw word

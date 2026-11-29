@@ -3,14 +3,17 @@
 
 #include <datamunge/stats/var.hpp>
 
+#include <datamunge/linalg/cholesky.hpp>
 #include <datamunge/linalg/eigen.hpp>
 #include <datamunge/nn/linalg.hpp>
 #include <datamunge/random/distributions.hpp>
+#include <datamunge/random/random.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <stdexcept>
+#include <string>
 
 namespace datamunge::stats {
 /// @brief Design construction and symmetric-matrix helpers.
@@ -311,6 +314,153 @@ VarForecast forecast_var(const VarModel& model, std::size_t horizon) {
         f.covariance.push_back(mse);
     }
     return f;
+}
+
+namespace {
+
+/// @brief Moving-average matrices Phi_0..Phi_H for lag matrices A.
+std::vector<Matrix> ma_matrices(const std::vector<Matrix>& a, std::size_t K, std::size_t horizon) {
+    std::vector<Matrix> phi;
+    Matrix identity(K,K);
+    for (std::size_t i = 0; i < K; ++i)
+        identity(i,i) = 1;
+    phi.push_back(identity);
+    for (std::size_t h = 1; h <= horizon; ++h) {
+        Matrix next(K,K);
+        for (std::size_t l = 1; l <= std::min(h,a.size()); ++l)
+            for (std::size_t i = 0; i < K; ++i)
+                for (std::size_t r = 0; r < K; ++r) {
+                    const double v = phi[h-l](i,r);
+                    if (v == 0)
+                        continue;
+                    for (std::size_t j = 0; j < K; ++j)
+                        next(i,j) += v*a[l-1](r,j);
+                }
+        phi.push_back(std::move(next));
+    }
+    return phi;
+}
+
+/// @brief Responses Phi_h P (or Phi_h when P is empty).
+std::vector<Matrix> responses(const std::vector<Matrix>& a, const Matrix& chol, std::size_t K, std::size_t horizon) {
+    auto phi = ma_matrices(a, K, horizon);
+    if (chol.rows() == 0)
+        return phi;
+    for (auto& m : phi) {
+        Matrix out(K,K);
+        for (std::size_t i = 0; i < K; ++i)
+            for (std::size_t r = 0; r < K; ++r)
+                for (std::size_t j = 0; j <= r; ++j)
+                    out(i,j) += m(i,r)*chol(r,j);
+        m = std::move(out);
+    }
+    return phi;
+}
+
+/// @brief Lower Cholesky factor of the residual covariance.
+Matrix sigma_factor(const VarModel& model, const char* who) {
+    const auto c = linalg::cholesky(model.sigma);
+    if (!c.ok)
+        throw std::invalid_argument(std::string(who) + ": residual covariance is not positive definite");
+    return c.L;
+}
+
+} // namespace
+
+/// @brief Orthogonalized impulse responses with simulated pointwise bands.
+VarImpulseResponse var_impulse_response(const VarModel& model, std::size_t horizon, const VarIrfOptions& options) {
+    if (horizon == 0)
+        throw std::invalid_argument("var_impulse_response: horizon must be positive");
+    if (!(options.coverage > 0 && options.coverage < 1))
+        throw std::invalid_argument("var_impulse_response: coverage must be in (0, 1)");
+    const std::size_t K = model.variables, p = model.lags, d = deterministic_count(model.trend);
+    const Matrix chol_sigma = sigma_factor(model, "var_impulse_response");
+    const Matrix shock = options.orthogonalized ? chol_sigma : Matrix(0,0);
+    VarImpulseResponse r;
+    r.orthogonalized = options.orthogonalized;
+    r.coverage = options.coverage;
+    r.responses = responses(model.lag_coefficients, shock, K, horizon);
+    if (options.draws == 0)
+        return r;
+    const auto cz = linalg::cholesky(model.design_inverse);
+    if (!cz.ok)
+        throw std::invalid_argument("var_impulse_response: design inverse is not positive definite");
+    const std::size_t m = model.parameters.rows();
+    random::SplitMix64 rng(options.seed);
+    // draws[h][i*K+j] holds the draws of response (i, j) at horizon h.
+    std::vector<std::vector<std::vector<double>>> draws(horizon+1, std::vector<std::vector<double>>(K*K));
+    Matrix e(m,K), left(m,K);
+    for (std::size_t b = 0; b < options.draws; ++b) {
+        for (std::size_t a = 0; a < m; ++a)
+            for (std::size_t k = 0; k < K; ++k)
+                e(a,k) = rng.normal();
+        // B* = B + L_Z E L_Sigma^T has covariance (Z'Z)^{-1} (x) Sigma.
+        for (std::size_t a = 0; a < m; ++a)
+            for (std::size_t k = 0; k < K; ++k) {
+                double s = 0;
+                for (std::size_t c = 0; c <= a; ++c)
+                    s += cz.L(a,c)*e(c,k);
+                left(a,k) = s;
+            }
+        std::vector<Matrix> a(p, Matrix(K,K));
+        for (std::size_t l = 0; l < p; ++l)
+            for (std::size_t k = 0; k < K; ++k)
+                for (std::size_t j = 0; j < K; ++j) {
+                    const std::size_t row = d + l*K + j;
+                    double s = model.parameters(row,k);
+                    for (std::size_t q = 0; q <= k; ++q)
+                        s += left(row,q)*chol_sigma(k,q);
+                    a[l](k,j) = s;
+                }
+        const auto resp = responses(a, shock, K, horizon);
+        for (std::size_t h = 0; h <= horizon; ++h)
+            for (std::size_t i = 0; i < K; ++i)
+                for (std::size_t j = 0; j < K; ++j)
+                    draws[h][i*K+j].push_back(resp[h](i,j));
+    }
+    const auto quantile = [](std::vector<double>& v, double q) {
+        std::ranges::sort(v);
+        const double pos = q*static_cast<double>(v.size()-1);
+        const auto lo = static_cast<std::size_t>(std::floor(pos));
+        const std::size_t hi = std::min(lo+1, v.size()-1);
+        return v[lo] + (pos-static_cast<double>(lo))*(v[hi]-v[lo]);
+    };
+    const double tail = (1-options.coverage)/2;
+    for (std::size_t h = 0; h <= horizon; ++h) {
+        Matrix lo(K,K), hi(K,K);
+        for (std::size_t i = 0; i < K; ++i)
+            for (std::size_t j = 0; j < K; ++j) {
+                auto& v = draws[h][i*K+j];
+                lo(i,j) = quantile(v, tail);
+                hi(i,j) = quantile(v, 1-tail);
+            }
+        r.lower.push_back(std::move(lo));
+        r.upper.push_back(std::move(hi));
+    }
+    return r;
+}
+
+std::vector<Matrix> var_variance_decomposition(const VarModel& model, std::size_t horizon) {
+    if (horizon == 0)
+        throw std::invalid_argument("var_variance_decomposition: horizon must be positive");
+    const std::size_t K = model.variables;
+    const auto theta = responses(model.lag_coefficients, sigma_factor(model, "var_variance_decomposition"), K, horizon-1);
+    std::vector<Matrix> out;
+    Matrix cumulative(K,K);
+    for (std::size_t h = 0; h < horizon; ++h) {
+        Matrix share(K,K);
+        for (std::size_t i = 0; i < K; ++i) {
+            double total = 0;
+            for (std::size_t j = 0; j < K; ++j) {
+                cumulative(i,j) += theta[h](i,j)*theta[h](i,j);
+                total += cumulative(i,j);
+            }
+            for (std::size_t j = 0; j < K; ++j)
+                share(i,j) = cumulative(i,j)/total;
+        }
+        out.push_back(std::move(share));
+    }
+    return out;
 }
 
 } // namespace datamunge::stats

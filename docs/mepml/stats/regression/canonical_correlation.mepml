@@ -65,4 +65,47 @@ remaining after the first pair. The loadings returned by the fit measure
 how strongly each original variable correlates with its own set's
 canonical scores.
 
+> Read the loadings
+
+The canonical loadings say which variables each canonical variate measures.
+The helio plot draws the first pair's loadings as bars around a circle: the
+vibration variables on the left and the response variables on the right,
+outward for positive loadings and inward for negative ones.
+
+```{cpp, id=canonical-loadings, file="figures/canonical_loadings.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/multivariate_plots.hpp>
+#include <cmath>
+#include <filesystem>
+
+int main() {
+    using namespace datamunge;
+    linalg::DenseMatrix<double> vibration(24,3), response(24,2);
+    for (std::size_t row = 0; row < vibration.rows(); ++row) {
+        const double i = row + 1;
+        const auto u = std::sin(.3*i), v = std::cos(.61*i);
+        vibration(row,0) = 1+u+.4*std::cos(1.1*i);
+        vibration(row,1) = 3+.7*v+.5*std::sin(1.23*i);
+        vibration(row,2) = 8+.5*u-.3*v+.6*std::cos(2.2*i);
+        response(row,0) = 5+.8*u-.4*v+.25*std::cos(2.1*i);
+        response(row,1) = 2+.75*v+.43*std::sin(1.9*i);
+    }
+    const auto fit = stats::canonical_correlation(vibration,response);
+    std::filesystem::create_directories("build");
+    stats::plot_canonical_correlation(fit, {"axial", "lateral", "torsion"}, {"noise", "wear"}, 2)
+        .save_svg("build/canonical_loadings.svg");
+}
+```
+// result_begin: markdown
+\image(figures/canonical_loadings.svg)
+// result_end
+\caption(Top: the scores of the two canonical pairs against each other, with a least-squares line. Bottom: the canonical loadings (correlations of each variable with its own set's canonical variate) as a heatmap, and the first pair's loadings as a helio plot.)
+\alttext(Top left: pair 1 scores rise tightly along the red line, correlation 0.938, Wilks p below 0.0001. Top right: pair 2 scores are more scattered, correlation 0.644, p = 0.005. Bottom left: heatmap of loadings for pairs 1 and 2: axial 0.85 and 0.52, lateral −0.44 and 0.89, torsion 0.74 and −0.10, noise 1.00 and 0.02, wear −0.42 and 0.91. Bottom right: a circle with outward blue bars for axial, torsion and noise and inward red bars for lateral and wear.)
+
+The first pair links axial and torsional vibration with noise. Its response
+variate is almost exactly the noise measurement (loading 1.00). The second
+pair links lateral vibration with wear. The helio plot shows the first
+column of the heatmap around a circle, so variables that move together have
+bars pointing the same way.
+
+
 [Hotelling, Relations Between Two Sets of Variates|https://doi.org/10.1093/biomet/28.3-4.321] · [Bartlett, The Statistical Significance of Canonical Correlations|https://doi.org/10.1093/biomet/32.1.29]

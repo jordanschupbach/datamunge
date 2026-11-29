@@ -1061,6 +1061,7 @@ Current inventory: 1382 sources, excluding this navigation page.
 > Documentation source: ml/trees
 
 - [ID3: Categorical Questions and Information Gain|../ml/trees/id3.mepml] — `docs/mepml/ml/trees/id3.mepml`.
+- [Regression Trees: Ozone, Temperature and Wind|../ml/trees/regression_tree.mepml] — `docs/mepml/ml/trees/regression_tree.mepml`.
 
 > Documentation source: nn/0_foundations/0.1_tensors_graphs_sessions
 

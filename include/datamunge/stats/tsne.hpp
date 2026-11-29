@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/stats/optimization_trace.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/knn_classifier.hpp>
 #include <iosfwd>
@@ -24,6 +25,8 @@ struct TSNEOptions {
   std::size_t    momentum_switch_iteration{250};
   DistanceMetric metric{DistanceMetric::Euclidean};
   std::uint64_t  seed{42};
+  std::size_t    trace_every{0};                     ///< Record KL(P||Q) every this many steps (and after the last); 0 records nothing.
+  std::vector<std::size_t> snapshot_iterations;      ///< Store the embedding after these step counts (0 = the random start).
 };
 
 /// @brief t-distributed Stochastic Neighbor Embedding (van der Maaten & Hinton, 2008): converts
@@ -107,6 +110,21 @@ class TSNE {
 
   /// @brief n x n_components matrix of embedded coordinates.
   [[nodiscard]] const linalg::DenseMatrix<double>& embedding() const { return embedding_; }
+  /// @brief The optimisation record requested by TSNEOptions::trace_every and
+  ///        TSNEOptions::snapshot_iterations.
+  ///
+  /// The loss is the unexaggerated KL(P||Q) = Σ p_ij log(p_ij / q_ij) of the current embedding, also
+  /// during early exaggeration; phase_change is early_exaggeration_iterations.
+  /// @return The trace; empty vectors when nothing was requested.
+  /// @par Example
+  /// @code
+  /// dm::dstruct::DataFrame d; d.add_column("x", std::vector<double>{0, 1, 3, 7, 8, 9});
+  /// dm::stats::TSNEOptions o; o.perplexity = 2; o.max_iterations = 100; o.trace_every = 50; o.snapshot_iterations = {0, 100};
+  /// const dm::stats::TSNE m(d, {"x"}, o);
+  /// std::println("{} {}", m.optimization_trace().iteration.size(), m.optimization_trace().snapshots.size()); // 3 2
+  /// @endcode
+  /// @see plot_optimization_trace()
+  [[nodiscard]] const OptimizationTrace& optimization_trace() const { return trace_; }
   [[nodiscard]] std::vector<double>                dimension(std::size_t index) const;
 
   [[nodiscard]] std::string summary() const;
@@ -134,6 +152,7 @@ class TSNE {
   std::vector<double>         achieved_perplexity_;
   linalg::DenseMatrix<double> embedding_;
   std::size_t                 observations_{0};
+  OptimizationTrace           trace_;
 };
 
 } // namespace datamunge::stats

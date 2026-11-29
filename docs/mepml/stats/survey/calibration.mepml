@@ -167,6 +167,91 @@ Bounds are a constraint on the problem, not just a cap on the weights. Some targ
 
 The solver matters too. Undamped Newton, as used by R's `survey::calibrate`, can overshoot into the flat tails of the logit function, where every factor sits at a bound and the Newton matrix becomes singular. On the same samples, `survey`'s `grake` failed to converge on 214 of the 995 feasible problems at bounds (0.3, 6). `calibrate_weights` minimizes the convex dual \(\sum_iw_i\Phi(x_i^\top\lambda)-\lambda^\top T\) with an Armijo line search and Levenberg damping, so it converged on every feasible sample. On problems where both solvers converge, it reproduces `survey::calibrate` weights to \(10^{-9}\) for all three distances, with and without bounds. `rake_weights` reproduces `survey::rake` to \(10^{-8}\).
 
+>> Look at the weight changes
+
+`plot_calibration_weights` shows how far calibration moved each weight,
+here for one sample under the bounded logit distance.
+
+```{cpp, id=calibration-weights, file="figures/calibration-weights.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/survey_calibration.hpp>
+#include <datamunge/stats/survey_plots.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::stats::CalibrationDistance;
+
+int main() {
+    // The population and nonresponse model of the simulation above; one sample.
+    std::mt19937_64 random(30);
+    std::uniform_real_distribution<double> u(0, 1);
+    std::normal_distribution<double> z;
+    const std::size_t N = 20000, n = 400;
+    std::vector<int> age(N), sex(N);
+    std::vector<double> income(N);
+    double age_count[4]{}, male = 0, income_total = 0;
+    for (std::size_t i = 0; i < N; ++i) {
+        age[i] = int(4 * u(random)), sex[i] = u(random) < .5;
+        income[i] = std::exp(10 + .15 * age[i] + .6 * z(random));
+        age_count[age[i]] += 1, male += sex[i], income_total += income[i];
+    }
+    std::vector<std::size_t> ids(N);
+    for (std::size_t i = 0; i < N; ++i) ids[i] = i;
+    std::ranges::shuffle(ids, random);
+    std::vector<double> w, inc;
+    std::vector<std::vector<double>> rows;
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::size_t i = ids[k];
+        if (u(random) < 1 / (1 + std::exp(-(-.9 + .6 * age[i] + .2 * sex[i])))) {
+            w.push_back(double(N) / n), inc.push_back(income[i] / 1000);
+            rows.push_back({1, double(age[i] == 1), double(age[i] == 2), double(age[i] == 3), double(sex[i]), income[i]});
+        }
+    }
+    dm::linalg::DenseMatrix<double> x(w.size(), 6);
+    for (std::size_t i = 0; i < w.size(); ++i)
+        for (std::size_t a = 0; a < 6; ++a) x(i, a) = rows[i][a];
+    const std::vector<double> targets{double(N), age_count[1], age_count[2], age_count[3], male, income_total};
+    const auto cal = dm::stats::calibrate_weights(
+        w, x, targets, {.distance = CalibrationDistance::logit, .lower = .5, .upper = 3.5});
+    std::size_t at_bound = 0, youngest = 0;
+    for (std::size_t i = 0; i < w.size(); ++i)
+        if (cal.g[i] > 3.4) ++at_bound, youngest += rows[i][1] + rows[i][2] + rows[i][3] == 0;
+    std::println("{} respondents of {} sampled; logit calibration with g in (0.5, 3.5). {} respondents have g "
+                 "above 3.4, {} of them in the youngest age group.",
+                 w.size(), n, at_bound, youngest);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_calibration_weights(w, cal, .5, 3.5, inc, "Income (thousands)")
+        .size(1200, 480)
+        .fit_panels()
+        .save_svg("build/calibration-weights.svg");
+}
+```
+// result_begin: markdown
+235 respondents of 400 sampled; logit calibration with g in (0.5, 3.5). 27 respondents have g above 3.4, 27 of them in the youngest age group.
+\image(figures/calibration-weights.svg)
+// result_end
+\caption(Calibration of one sample of 235 respondents to population totals for age group, sex and income, with the logit distance and g bounded to (0.5, 3.5). Left: histogram of the adjustment factors g, with 1 (no change) in black and the bounds in red. Right: g against income.)
+\alttext(Left: most factors lie between 0.87 and 2.2, peaking just above 1, with a separate bar of 27 respondents at the upper bound 3.5. Subtitle: g from 0.87 to 3.5; effective n 235.0 → 193.5. Right: points form several rising straight bands, one per combination of age group and sex, each increasing with income; a horizontal row of points at g = 3.5 contains incomes up to about 37 thousand.)
+
+The weights were equal before calibration, so all variation in the
+final weights comes from g. Two features stand out. First, the bands in
+the right panel are straight lines in income, because the logit distance
+is nearly linear away from its bounds and income enters as a calibration
+total: each age-by-sex group gets its own line. Second, 27 respondents,
+all from the youngest age group, are pressed against the upper bound.
+That group responded least (response probability 0.29 for women and
+0.33 for men), so calibration has to more than triple its weights to
+reproduce the population's age distribution. The bound limits this, but the cost is visible in the
+effective sample size, which falls from 235 to 194. The bias reduction
+that calibration buys in the simulation is paid for in variance.
+
+
 >> Practical guidance
 
 - Use linear calibration (GREG) when the weights are only used for totals and means, and check for negative weights.

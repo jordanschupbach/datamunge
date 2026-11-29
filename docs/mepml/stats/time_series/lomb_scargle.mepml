@@ -5,7 +5,64 @@
 > Fit a sinusoid at every trial frequency and ask how often noise does as well
 
 When observations arrive at irregular times, for example at night, in good weather or between instrument gaps, the FFT periodogram no longer applies. The Lomb–Scargle periodogram fits \(y=c+a\sin2\pi ft+b\cos2\pi ft\) by weighted least squares at each trial frequency \(f\). It reports the share of the weighted variance that the sinusoid explains:
-\[P(f)=1-\chi^2_{\text{sin}}(f)/\chi^2_0 .\]
+\> Periodogram, false-alarm levels and the folded light curve
+
+`plot_lomb_scargle` draws the periodogram with Baluev false-alarm levels
+and folds the observations at the highest peak. The folded panel is the
+check that a peak is a real periodic signal. If the period is right, the
+points trace the fitted sinusoid; at a wrong period they scatter evenly
+over phase.
+
+```{cpp, id=ls-folded, file="figures/ls-folded.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    // The night-time observations above (seed 12).
+    std::mt19937_64 random(12);
+    std::normal_distribution<double> z;
+    std::uniform_real_distribution<double> u(0, 1);
+    const double period = 0.62, two_pi = 2 * std::numbers::pi;
+    std::vector<int> nights(200);
+    for (int d = 0; d < 200; ++d) nights[d] = d;
+    std::ranges::shuffle(nights, random);
+    nights.resize(120);
+    std::ranges::sort(nights);
+    std::vector<double> t, y;
+    for (const int d : nights) {
+        t.push_back(d + (u(random) - .5) / 6);
+        y.push_back(10 + .7 * std::sin(two_pi * t.back() / period) + z(random));
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_lomb_scargle(t, y, {}, {.maximum_frequency = 3.0}, {0.1, 0.01})
+        .save_svg("build/ls-folded.svg");
+}
+```
+// result_begin: markdown
+\image(figures/ls-folded.svg)
+// result_end
+\caption(Lomb–Scargle periodogram of the 120 night-time observations with 10% and 1% Baluev false-alarm levels (left), and the observations folded at the best period of 0.6201 days with the fitted sinusoid (right).)
+\alttext(Left: power from 0 to 3 cycles per day, mostly below 0.1, with peaks at about 0.61 (0.25), 1.61 (0.25, marked red, the highest), 2.61 (0.21) and 0.39 (0.20); a grey line at 0.155 and a red line at 0.19 mark the 10% and 1% levels. Right: 120 points between about 7 and 13 over phase 0 to 1, with a red sinusoid of semi-amplitude 0.78 around 9.88 peaking near phase 0.2 and bottoming near 0.7.)
+
+The folded panel confirms the period. The points follow the fitted
+sinusoid, which is low next to a noise standard deviation of 1 but clear
+across 120 points. The periodogram shows why folding is needed: the aliases
+at \(1.61\pm1\) cycles per day come from observing once per night, and
+they are almost as high as the true peak. Each also clears the 1% level,
+since aliases of a real signal are not noise. A period chosen from an alias
+would fold the data almost as smoothly, because the night-time times cannot
+tell \(f\) from \(f\pm1\). Telling them apart needs observations at other
+times of day.
+
+
+[P(f)=1-\chi^2_{\text{sin}}(f)/\chi^2_0 .\]
 The generalized form of Zechmeister and Kürster fits the offset \(c\) at every frequency (a "floating mean") instead of subtracting the sample mean once. This matters when the sampling covers some phases more than others.
 
 Searching thousands of frequencies makes a large peak likely even from noise, so a peak's single-frequency p-value is far too optimistic. Baluev's approximation corrects for the search using an effective number of independent frequencies. It is derived from the expected number of upcrossings of the periodogram and depends on the band searched and on the spread of the observation times.

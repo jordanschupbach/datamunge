@@ -219,6 +219,84 @@ The figure shows the standard convergence check: the mean of the imputed values 
 
 The pooling step matches `mice::pool` exactly, as do the D1 multiparameter tests of `mice::D1` and `mitml`. Imputations cannot match R draw for draw because the random-number generators differ. Instead, unit tests check that observed values are kept, that PMM imputes only observed values, that runs with the same seed are reproducible, and that the pooled estimates are unbiased under MAR.
 
+>> Inspect the patterns and the imputations
+
+Two further checks belong in every imputation analysis.
+`plot_missing_pattern` shows which combinations of variables are missing
+together. `plot_imputed_distributions` compares the imputed values with
+the observed ones, imputation by imputation. The dataset is one sample
+from the simulation above.
+
+```{cpp, id=mice-diagnostics, file="figures/mice-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/missing_data_plots.hpp>
+#include <datamunge/stats/multiple_imputation.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <limits>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::stats::ImputationMethod;
+
+int main() {
+    // One dataset from the simulation above: y skewed and missing more often when x is high,
+    // w missing completely at random.
+    dm::random::SplitMix64 rng(2024);
+    const double na = std::numeric_limits<double>::quiet_NaN();
+    const std::size_t n = 400;
+    dm::linalg::DenseMatrix<double> d(n, 3);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double x = rng.normal(), log_y = 0.5 + 0.6 * x + 0.5 * rng.normal();
+        const double w = log_y + 0.4 * rng.normal();
+        d(i, 0) = x;
+        d(i, 1) = rng.uniform01() < 1 / (1 + std::exp(-(-0.8 + 1.2 * x))) ? na : std::exp(log_y);
+        d(i, 2) = rng.uniform01() < 0.2 ? na : w;
+    }
+    dm::random::SplitMix64 r1(7), r2(7);
+    const auto normal = dm::stats::mice_impute(
+        d, r1, {.methods = {ImputationMethod::norm, ImputationMethod::norm, ImputationMethod::norm}});
+    const auto pmm = dm::stats::mice_impute(d, r2);
+    std::filesystem::create_directories("build");
+    auto layout = dm::graphics::RLayout::create(1, 3);
+    auto a = dm::stats::plot_imputed_distributions(d, normal, 1, "y");
+    auto b = dm::stats::plot_imputed_distributions(d, pmm, 1, "y");
+    a.title("Observed and imputed y: normal model");
+    b.title("Observed and imputed y: PMM");
+    std::println("Normal model, {}.\n\nPMM, {}.", a.subtitle_text(), b.subtitle_text());
+    layout.add(dm::stats::plot_missing_pattern(d, {"x", "y", "w"}))
+        .add(a)
+        .add(b)
+        .size(1700, 560)
+        .fit_panels();
+    layout.save_svg("build/mice-diagnostics.svg");
+}
+```
+// result_begin: markdown
+Normal model, means: observed 1.8, imputed 2.68 (124 × 5); 16 below observed min.
+
+PMM, means: observed 1.8, imputed 2.79 (124 × 5).
+\image(figures/mice-diagnostics.svg)
+// result_end
+\caption(Diagnostics for one simulated dataset of 400 rows. Left: missingness patterns (blue observed, red missing), most frequent first, with each variable's missing count. Middle and right: kernel densities of the 276 observed y values (blue) and of the 124 imputed values in each of five completed datasets (red), under the normal imputation model and under predictive mean matching; strips below show the observed values and the first dataset's imputations.)
+\alttext(Left: four rows of tiles: 230 complete rows, 99 rows missing only y, 46 missing only w and 25 missing both; columns x (0 missing), w (71) and y (124). Middle: the observed density peaks sharply near y = 1 and has a long right tail to 10. The five red curves are symmetric humps centred near 2.7, extending below 0 on the left; subtitle: imputed mean 2.68, 16 below observed min. Right: the five red curves are right-skewed like the observed one, start at 0, peak near 2 and have a heavier right shoulder than the observed curve; subtitle: imputed mean 2.79.)
+
+The pattern matrix confirms what the study design implies: y and w are
+missing separately and together, and y is missing in 31% of rows. The
+imputed values are supposed to differ from the observed ones, because y
+is missing mostly when x, and therefore y, is high. Both imputation
+models shift the imputed distribution to the right of the observed one.
+The shape is the diagnostic. The normal model imputes symmetric values,
+16 of them below the smallest observed y and some negative, for an
+outcome that is positive and skewed. PMM imputes observed values, so its
+curves keep the skewness and the lower bound. This is the failure the
+simulation measured as the normal model's bias and negative values, and
+here it is visible in a single dataset without knowing the truth.
+
+
 >> Practical guidance
 
 - Include in each imputation model every variable of the analysis model (including the outcome), plus auxiliary variables that predict missingness or the incomplete variables.

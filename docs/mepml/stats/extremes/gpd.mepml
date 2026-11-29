@@ -171,6 +171,116 @@ At \(u=30\) the shape is positive (\(\hat\xi=0.18\)), and the LR test rejects th
 
 The simulation shows the trade-off directly. With a 90% threshold, about 1460 exceedances give the smallest RMSE, but the absolute \(t_3\) tail is not yet generalized Pareto there. \(\hat\xi\) is biased downward (0.285 against 1/3), the 100-year level is underestimated (median 37.6 against 43.1), and profile coverage is 88%. At the 95% and 98% quantiles the bias is smaller and coverage is close to nominal (94%), at the cost of more variance. With the 99.5% quantile, only 73 exceedances remain, the RMSE grows by 80%, and coverage falls to 91%.
 
+>> Threshold and fit diagnostics
+
+`plot_threshold_choice` draws the rows of `threshold_diagnostics` as the
+mean residual life plot and the two parameter-stability plots, here on a
+finer grid of thresholds for the rainfall series.
+
+```{cpp, id=gpd-threshold, file="figures/gpd-threshold.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/extreme_plots.hpp>
+#include <datamunge/stats/gpd.hpp>
+
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+std::vector<double> read_series(const std::string& path) {
+    std::ifstream in(path);
+    std::vector<double> v;
+    for (std::string line; std::getline(in, line);)
+        if (!line.empty() && line[0] != '#') v.push_back(std::stod(line));
+    return v;
+}
+
+int main() {
+    const auto rain = read_series("data/rain.txt");
+    std::vector<double> grid;
+    for (double u = 5; u <= 60; u += 2.5)
+        grid.push_back(u);
+    const auto d = dm::stats::threshold_diagnostics(rain, grid);
+    std::println("Shape at u = 30: {:.3f} [{:.3f}, {:.3f}]; at u = 50: {:.3f} [{:.3f}, {:.3f}] with {} exceedances.",
+                 d[10].shape, d[10].shape_lower, d[10].shape_upper, d[18].shape, d[18].shape_lower, d[18].shape_upper,
+                 d[18].exceedances);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_threshold_choice(d).save_svg("build/gpd-threshold.svg");
+}
+```
+// result_begin: markdown
+Shape at u = 30: 0.184 [-0.014, 0.383]; at u = 50: -0.391 [-1.419, 0.637] with 17 exceedances.
+\image(figures/gpd-threshold.svg)
+// result_end
+\caption(Threshold choice for the daily rainfall series: mean residual life with 95% intervals (left), and GPD shape (centre) and modified scale σ* (right) fitted above thresholds from 5 to 60 mm with 95% intervals.)
+\alttext(Left: the mean excess rises gently from 7.4 at 5 mm to about 8 at 20 mm, then more steeply to about 13.5 at 50 mm and 18.6 at 60 mm, with an interval that widens from about ±0.3 to several millimetres. Centre: the shape stays between about 0.02 and 0.18 from 5 to 45 mm, then drops to −0.39 at 50 mm; its band widens from about ±0.05 to −1.4 to 0.6. Right: σ* stays between about 2 and 7 up to 45 mm and jumps to 39 at 50 mm, where its band spans about −33 to 112.)
+
+No threshold is clearly right, which is typical of real data. Up to
+about 25 mm the shape is small and precisely estimated, but the mean
+excess curves upwards, so the GPD does not yet describe the tail. Above
+about 30 mm the estimates are consistent with constant values (shape
+around 0.15, σ* around 3 to 5) within their intervals. Above 45 mm too
+few exceedances remain (17 at 50 mm) for the estimates to mean anything.
+A threshold of about 30 mm, with 152 exceedances, balances bias at lower
+thresholds against variance at higher ones. It is the choice of Coles
+(2001) and of the fits above.
+
+
+
+`plot_gpd_diagnostics` then checks the fit at the chosen threshold of
+30 mm, with return periods in years.
+
+```{cpp, id=gpd-diagnostics, file="figures/gpd-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/extreme_plots.hpp>
+#include <datamunge/stats/gpd.hpp>
+
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+std::vector<double> read_series(const std::string& path) {
+    std::ifstream in(path);
+    std::vector<double> v;
+    for (std::string line; std::getline(in, line);)
+        if (!line.empty() && line[0] != '#') v.push_back(std::stod(line));
+    return v;
+}
+
+int main() {
+    const auto rain = read_series("data/rain.txt");
+    const double per_year = static_cast<double>(rain.size()) / 48;
+    const auto fit = dm::stats::fit_gpd(rain, 30);
+    const auto r100 = dm::stats::gpd_return_level(fit, rain, 100, per_year);
+    std::println("u = 30: {} exceedances, scale {:.3f}, shape {:.3f}; 100-year level {:.1f} mm, profile [{:.1f}, {:.1f}].",
+                 fit.exceedances, fit.scale, fit.shape, r100.level, r100.profile_lower, r100.profile_upper);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_gpd_diagnostics(fit, rain, per_year).save_svg("build/gpd-diagnostics.svg");
+}
+```
+// result_begin: markdown
+u = 30: 152 exceedances, scale 7.440, shape 0.184; 100-year level 106.3 mm, profile [80.9, 185.0].
+\image(figures/gpd-diagnostics.svg)
+// result_end
+\caption(Diagnostics of the GPD fit to the 152 daily rainfall excesses over 30 mm: probability plot, quantile plot, return-level plot in years with 95% profile-likelihood intervals, and fitted density over a histogram of the excesses.)
+\alttext(Top left: points along the diagonal in small horizontal steps. Top right: points along the diagonal up to excesses of about 30 mm; above that the points scatter on both sides of the line, from 37 to 56.6 mm at model quantiles 33 to 61.6. Bottom left: a blue return-level curve rising from about 35 mm at 0.5 years to 106 mm at 100 years, convex on the log10 period axis, inside a band that widens to about 81 to 185 mm; black data points follow it, with the largest daily totals at 84 to 87 mm slightly above it. Subtitle: u = 30, ξ = 0.184; 95% profile intervals. Bottom right: a histogram of excesses dropping from 0.09 near 0 with a GPD density falling from 0.13.)
+
+The fit is adequate. The steps in the probability plot come from the
+rainfall being recorded to 0.1 mm, so many excesses are tied. The
+quantile plot shows the expected scatter of the few largest values,
+partly above and partly below the line. The positive shape, 0.18, makes
+the return-level curve convex: return levels grow faster than
+logarithmically with the period. With 48 years of data, the 100-year
+level of 106 mm has a profile interval of 81 to 185 mm, skewed strongly
+upwards. The upper limit depends almost entirely on how heavy the tail
+might be, which the 152 exceedances can only weakly constrain.
+
+
 >> Practical guidance
 
 - Choose the threshold from mean residual life and stability plots: the lowest threshold above which \(\hat\xi\) and \(\sigma^*\) are constant within their intervals. Then report how key return levels change over a range of nearby thresholds.

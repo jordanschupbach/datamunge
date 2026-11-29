@@ -86,4 +86,85 @@ left group persists to higher density thresholds and has greater
 stability. The three isolated points leave the hierarchy before
 either selected cluster is born and receive the noise label.
 
+> Read the condensed tree and the reachability walk
+
+The condensed tree shows how the selection was made. Each cluster is a
+band whose width is the number of points it still holds. Density
+λ = 1 / distance increases downward, and points that leave a cluster make
+its band narrower. Excess of mass compares each band's area (its
+stability) with the area of its selected descendants.
+
+The reachability plot shows the same hierarchy as a sequence. It walks the
+spanning tree from point 0, always taking the lightest edge to an unvisited
+point, and draws the edge weight that reached each point. Clusters appear
+as runs of short bars, and each tall bar marks a jump to a separate region.
+
+```{cpp, id=hdbscan-condensed, file="figures/hdbscan-condensed.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/density_cluster_plots.hpp>
+
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    const dm::linalg::DenseMatrix<double> points(15, 2, {
+        -3.03, .01, -3.10, -.10, -2.92, .04, -3.12, .03, -2.96, -.08, -3.02, .13,
+         2.72, .16,  3.23, -.21,  3.18, .31,  2.83, -.28,  2.94, .23,  3.22, .05,
+         0., 5.3,   -8., -3.,   10., 2.,
+    });
+    const auto fit = dm::stats::fit_hdbscan(points, {.min_cluster_size = 3});
+    auto tree = dm::stats::plot_condensed_tree(fit);
+    auto reach = dm::stats::plot_mst_reachability(fit);
+    std::println("Condensed tree: {}.\n\nReachability: {}.\n", tree.subtitle_text(), reach.subtitle_text());
+    const auto walk = dm::stats::mst_reachability(fit);
+    std::println("| Step | Point | Label | Reached at |\n| ---: | ---: | ---: | ---: |");
+    for (std::size_t q = 0; q < walk.order.size(); ++q)
+        std::println("| {} | {} | {} | {} |", q, walk.order[q], fit.labels[walk.order[q]],
+                     q == 0 ? std::string("start") : std::format("{:.3f}", walk.distance[q]));
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(tree).add(reach).size(1200, 440).fit_panels()
+        .save_svg("build/hdbscan-condensed.svg");
+}
+```
+// result_begin: markdown
+Condensed tree: 2 of 3 condensed clusters selected; stability 45.292, 17.213.
+
+Reachability: 2 clusters, 3 noise; tallest bar 7.0548.
+
+| Step | Point | Label | Reached at |
+| ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | start |
+| 1 | 2 | 0 | 0.126 |
+| 2 | 4 | 0 | 0.126 |
+| 3 | 1 | 0 | 0.132 |
+| 4 | 3 | 0 | 0.132 |
+| 5 | 5 | 0 | 0.135 |
+| 6 | 6 | 1 | 5.641 |
+| 7 | 9 | 1 | 0.454 |
+| 8 | 7 | 1 | 0.454 |
+| 9 | 11 | 1 | 0.406 |
+| 10 | 8 | 1 | 0.263 |
+| 11 | 10 | 1 | 0.263 |
+| 12 | 13 | -1 | 5.744 |
+| 13 | 12 | -1 | 5.861 |
+| 14 | 14 | -1 | 7.055 |
+\image(figures/hdbscan-condensed.svg)
+// result_end
+\caption(Left: the condensed tree. Bands are condensed clusters, with width equal to the number of points remaining and density λ increasing downward; the two selected clusters are coloured, outlined and labelled with their stability. Right: mutual-reachability distance at which each point is reached in a lightest-edge walk of the spanning tree, coloured by fitted label.)
+\alttext(Left: a thin grey root band at the top splits at λ 0.18 into two coloured bands of six points. The blue left band reaches down to λ 7.9 before its points leave and is labelled 45.292. The red right band loses points between λ 2.2 and 3.8 and is labelled 17.213. Right: a pale first bar, five near-zero blue bars, a red bar of 5.6 followed by five short red bars between 0.26 and 0.45, then three grey noise bars of 5.7, 5.9 and 7.1.)
+
+The left group's band reaches much further down the tree. Its points
+stay together until λ between 7.4 and 7.9, which are distances of about
+0.13. The right group starts losing points at λ 2.2 (distance 0.45) and
+has lost all of them by λ 3.8 (distance 0.26). This difference in depth is
+why the left group's stability is 45.3 and the right group's is 17.2. The
+three isolated points leave the root at λ between 0.14 and 0.17, before
+the root splits at 0.18, so they never join a selected cluster.
+
+In the walk, the left group's points are reached at distances 0.126 to
+0.135. A bar of 5.64 then crosses to the right group, whose points are
+reached at 0.26 to 0.45. The three noise points come last, at 5.74, 5.86
+and 7.05.
+
+
 [Campello, Moulavi, Zimek, and Sander (2015)|https://doi.org/10.1145/2733381]

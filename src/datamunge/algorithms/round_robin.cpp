@@ -2,6 +2,7 @@
 /// @brief One validated actual FIFO execution stream and native sparse-id Gantt renderer.
 #include <algorithm>
 #include <datamunge/algorithms/round_robin.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <deque>
 #include <limits>
 #include <stdexcept>
@@ -167,8 +168,7 @@ graphics::RPlot plot_round_robin_schedule(
   }
   auto                             plot = graphics::RPlot::create();
   int                              end  = 0;
-  const std::vector<graphics::RGB> palette{
-      {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {202, 138, 4}, {147, 51, 234}};
+  const auto& palette = graphics::class_palette();
   for (const auto& s : schedule.gantt) {
     const auto found = rows.find(s.id);
     if (found == rows.end() || s.start < end || s.start < 0 || s.end <= s.start)

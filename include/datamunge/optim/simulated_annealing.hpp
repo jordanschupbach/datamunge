@@ -4,6 +4,7 @@
 #include <datamunge/optim/function_types.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 namespace datamunge::optim {
 /// @brief Configuration for SimulatedAnnealing; fields retain their documented native defaults.
 /// Supply finite values in the supported ranges. Controls are copied at construction;
@@ -20,6 +21,19 @@ struct SimulatedAnnealingOptions {
   std::size_t max_iterations{10000}; ///< Maximum native iterations/epochs as described by optimize(); zero performs no updates. Default 10000.
   double step_std_dev{1.0}; ///< Gaussian proposal standard deviation. Default 1.0.
   std::uint64_t seed{42}; ///< Local mt19937_64 seed; same-build reproducibility, not guaranteed independent streams. Default 42.
+};
+/// @brief Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+/// @par Example
+/// @code
+/// dm::optim::AnnealingHistory h;
+/// std::print("{}\n",h.temperature.size()); // 0
+/// @endcode
+struct AnnealingHistory {
+  std::vector<double> temperature;    ///< Temperature used for each proposal.
+  std::vector<double> proposal_value; ///< Objective at each proposal.
+  std::vector<double> current_value;  ///< Objective of the current state after each iteration.
+  std::vector<double> best_value;     ///< Best objective seen after each iteration.
+  std::vector<char> accepted;         ///< 1 when the proposal was accepted.
 };
 /// @brief SimulatedAnnealing on the ArbitraryFunction callback interface.
 /// Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
@@ -63,10 +77,29 @@ class SimulatedAnnealing {
   /// @endcode
   /// @see trace_optimize(), SimulatedAnnealingOptions
   double optimize(ArbitraryFunction& function, std::vector<double>& coordinates) const;
+  /// @brief optimize() that also records every iteration. The run is identical to optimize()
+  ///        with the same options (same proposals, decisions and result).
+  /// @param function Borrowed ArbitraryFunction with matching finite output shapes.
+  /// @param coordinates Finite start; overwritten with the best visited point.
+  /// @param history Cleared, then filled with one entry per iteration.
+  /// @return Objective at the returned coordinates.
+  /// @throws std::exception Exceptions from supplied callbacks propagate.
+  /// @par Example
+  /// @code
+  /// dm::optim::QuadraticObjective f({1},{0});
+  /// dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+  /// std::vector<double> x{1};dm::optim::AnnealingHistory h;
+  /// (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+  /// std::print("{}\n",h.accepted.size()); // 5
+  /// @endcode
+  /// @see AnnealingHistory, plot_annealing()
+  double optimize(ArbitraryFunction& function, std::vector<double>& coordinates, AnnealingHistory& history) const;
   /// @brief Borrow this optimizer's stored configuration.
   /// @return Const option reference, valid during this object's lifetime; no mutation.
   [[nodiscard]] const SimulatedAnnealingOptions& options() const noexcept {return options_;}
  private:
+  /// @brief Shared loop; records into @p history when it is not null.
+  double run(ArbitraryFunction& function, std::vector<double>& coordinates, AnnealingHistory* history) const;
   SimulatedAnnealingOptions options_; ///< Owned method configuration, copied at construction.
 };
 } // namespace datamunge::optim

@@ -368,6 +368,223 @@ int main(){auto archive=dm::nn::load_npz("build/bandit_algorithms_source.npz");a
 The single 40-pull replay illustrates the sampling variation of Thompson
 sampling. The aggregate curves summarize performance across independent runs.
 
+>> Regret, pulls and posteriors
+
+The preserved experiment above follows its source. This block compares
+the three selectors on the 10-armed Gaussian testbed of Sutton and Barto
+(2018, §2.3). Each seed draws arm means from N(0, 1), and each pull pays
+the arm's mean plus N(0, 1) noise. The selectors are `BanditEpsilonGreedy`
+with ε 0.1 and sample-average estimates, `UcbArm` with c = 2, and
+`ThompsonGaussianArm`, run for 1000 steps on each of 50 seeds.
+`plot_cumulative_regret` draws the mean cumulative regret, the summed gap
+between the best arm's mean and the pulled arm's mean.
+
+```{cpp, id=bandit_regret, file="figures/bandit_regret.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/bandit_plots.hpp>
+
+namespace f = dm::rl::foundations;
+
+// The 10-armed Gaussian testbed: arm means ~ N(0, 1) per seed, rewards ~ N(mean, 1).
+struct Result {
+  std::vector<double> regret;
+  std::vector<int> n;
+  std::vector<float> sum;
+};
+Result Play(int method, std::uint64_t seed, const std::vector<double>& means, int steps = 1000) {
+  std::mt19937_64 rng(seed * 31 + method);
+  std::normal_distribution<double> noise(0, 1);
+  const double best = *std::ranges::max_element(means);
+  Result r{{}, std::vector<int>(10, 0), std::vector<float>(10, 0.f)};
+  std::vector<float> q(10, 0.f);
+  for (int t = 0; t < steps; ++t) {
+    const int a = method == 0 ? f::BanditEpsilonGreedy(q, 0.1f, rng) : method == 1 ? f::UcbArm(r.n, q, t, 2.f) : f::ThompsonGaussianArm(r.n, r.sum, rng);
+    const float reward = float(means[a] + noise(rng));
+    ++r.n[a], r.sum[a] += reward, q[a] += (reward - q[a]) / r.n[a];
+    r.regret.push_back(best - means[a]);
+  }
+  return r;
+}
+
+int main() {
+  const std::vector<std::string> names{"ε-greedy (0.1)", "UCB (c = 2)", "Thompson (Gaussian)"};
+  std::vector<dm::rl::RegretCurve> curves;
+  for (const auto& n : names) curves.push_back({n});
+  std::vector<Result> seed1;
+  std::vector<double> means1;
+  std::vector<double> best_share(3, 0);
+  for (std::uint64_t seed = 1; seed <= 50; ++seed) {
+    std::mt19937_64 world(seed);
+    std::normal_distribution<double> z(0, 1);
+    std::vector<double> means(10);
+    for (auto& m : means) m = z(world);
+    const auto best = std::size_t(std::ranges::max_element(means) - means.begin());
+    for (int m = 0; m < 3; ++m) {
+      auto r = Play(m, seed, means);
+      best_share[m] += double(r.n[best]) / 1000 / 50;
+      curves[m].regret.push_back(r.regret);
+      if (seed == 1) seed1.push_back(r), means1 = means;
+    }
+  }
+  for (int m = 0; m < 3; ++m) std::println("{}: best arm pulled {:.1f}% of the time on average.", names[m], 100 * best_share[m]);
+  std::filesystem::create_directories("build");
+  auto p = dm::rl::plot_cumulative_regret(curves, "10-armed Gaussian testbed, 50 seeds (band ±1 SE)");
+  std::println("{}.", p.subtitle_text());
+  p.size(900, 520).save("build/bandit_regret.svg");
+
+  // Seed 1 in detail, for the figures below.
+  std::vector<std::pair<std::string, dm::nn::Tensor>> out{{"means", dm::nn::from_vector(means1)}};
+  for (int m = 0; m < 3; ++m) {
+    out.emplace_back(std::format("n{}", m), dm::nn::from_vector(std::vector<double>(seed1[m].n.begin(), seed1[m].n.end())));
+    out.emplace_back(std::format("sum{}", m), dm::nn::from_vector(std::vector<double>(seed1[m].sum.begin(), seed1[m].sum.end())));
+  }
+  dm::nn::save_npz("build/bandit_seed1.npz", out);
+}
+```
+// result_begin: markdown
+ε-greedy (0.1): best arm pulled 72.5% of the time on average.
+UCB (c = 2): best arm pulled 79.3% of the time on average.
+Thompson (Gaussian): best arm pulled 89.4% of the time on average.
+after 1000 steps: ε-greedy (0.1) 248.5, UCB (c = 2) 144.7, Thompson (Gaussian) 62.1.
+\image(figures/bandit_regret.svg)
+// result_end
+\caption(Mean cumulative regret of ε-greedy, UCB and Gaussian Thompson sampling over 50 seeds of the 10-armed Gaussian testbed, with a band of ±1 standard error across seeds.)
+\alttext(Three rising curves from 0 at step 0. The blue ε-greedy curve grows almost linearly to about 250 at step 1000 with a wide band. The orange UCB curve bends over and reaches about 145. The green Thompson curve flattens early, after about 100 steps, and ends near 62. All three overlap for the first 50 or so steps.)
+
+The three curves show the textbook ordering of growth rates. ε-greedy
+keeps exploring a tenth of the time forever. Each exploratory pull costs
+the average gap, so its regret grows linearly and reaches 248.5 after
+1000 steps. UCB's exploration bonus shrinks as arms are pulled, so its
+regret bends over, ending at 144.7. Thompson sampling explores only as
+much as its posterior uncertainty requires and ends at 62.1, a quarter
+of ε-greedy's. Averaged over the seeds, the three methods pull the best
+arm 72.5%, 79.3% and 89.4% of the time.
+
+
+>>> Where the pulls went
+
+`plot_arm_pulls` shows how each method spread its 1000 pulls over the arms
+on seed 1. The best arm is starred.
+
+```{cpp, id=bandit_pulls, file="figures/bandit_pulls.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/bandit_plots.hpp>
+
+// Seed 1 of the testbed above: true means, and per method (0 ε-greedy, 1 UCB, 2 Thompson) the pulls
+// and reward sums per arm after 1000 steps.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/bandit_seed1.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::string> Arms() {
+  std::vector<std::string> a;
+  for (int k = 0; k < 10; ++k) a.push_back(std::to_string(k));
+  return a;
+}
+
+int main() {
+  const auto d = Load();
+  const auto& means = d.at("means");
+  const auto best = std::size_t(std::ranges::max_element(means) - means.begin());
+  std::println("True means: {::.2f}; best arm {}.", means, best);
+  for (int m = 0; m < 3; ++m) std::println("Method {}: pulls {::.0f}.", m, d.at(std::format("n{}", m)));
+  std::filesystem::create_directories("build");
+  dm::rl::plot_arm_pulls(Arms(), {{"ε-greedy (0.1)", d.at("n0")}, {"UCB (c = 2)", d.at("n1")}, {"Thompson (Gaussian)", d.at("n2")}}, best,
+                         "Seed 1: share of the 1000 pulls per arm")
+      .size(900, 480).save("build/bandit_pulls.svg");
+}
+```
+// result_begin: markdown
+True means: [-0.39, -0.04, 0.69, -0.25, -0.80, -0.05, 1.94, 1.00, 0.12, -0.86]; best arm 6.
+Method 0: pulls [14, 8, 49, 19, 11, 13, 858, 8, 8, 12].
+Method 1: pulls [9, 6, 14, 4, 4, 7, 928, 13, 12, 3].
+Method 2: pulls [1, 4, 7, 1, 4, 3, 976, 1, 2, 1].
+\image(figures/bandit_pulls.svg)
+// result_end
+\caption(Share of the 1000 pulls each method gave each arm on seed 1, where arm 6 (true mean 1.94) is best.)
+\alttext(Grouped bars for arms 0 to 9. Arm 6 has tall bars for all three methods, about 0.86 for ε-greedy, 0.93 for UCB and 0.98 for Thompson. Every other arm has bars below 0.05; ε-greedy's are the tallest of these, especially for arm 2.)
+
+All three methods find arm 6 on seed 1. They differ in what they spend
+elsewhere. ε-greedy pulls it 858 times, and its uniform exploration
+puts at least 8 pulls on every other arm, 49 on arm 2, the third best.
+UCB pulls arm 6 928 times, and Thompson sampling 976 times. Thompson pulls four arms only once.
+
+
+>>> What Thompson sampling believes
+
+`plot_arm_estimates` draws Thompson sampling's posterior on seed 1, the
+mean and 95% interval of each arm's Gaussian posterior, with the true mean
+as a red tick and the pull count above each interval.
+
+```{cpp, id=bandit_estimates, file="figures/bandit_estimates.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/bandit_plots.hpp>
+
+// Seed 1 of the testbed above: true means, and per method (0 ε-greedy, 1 UCB, 2 Thompson) the pulls
+// and reward sums per arm after 1000 steps.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/bandit_seed1.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::string> Arms() {
+  std::vector<std::string> a;
+  for (int k = 0; k < 10; ++k) a.push_back(std::to_string(k));
+  return a;
+}
+
+int main() {
+  const auto d = Load();
+  const auto& means = d.at("means");
+  const auto& n = d.at("n2");
+  const auto& sum = d.at("sum2");
+  // The Gaussian Thompson posterior used by f::ThompsonGaussianArm: mean sum/(n+1), SD 1/sqrt(n+1).
+  std::vector<dm::rl::ArmEstimate> arms;
+  int covered = 0;
+  for (int a = 0; a < 10; ++a) {
+    const double mu = sum[a] / (n[a] + 1), sd = 1 / std::sqrt(n[a] + 1);
+    arms.push_back({std::to_string(a), mu, mu - 1.96 * sd, mu + 1.96 * sd, n[a], means[a]});
+    covered += std::abs(means[a] - mu) <= 1.96 * sd;
+    std::println("arm {}: {:.0f} pulls, posterior {:.2f} ± {:.2f}, true {:.2f}.", a, n[a], mu, 1.96 * sd, means[a]);
+  }
+  std::println("{} of 10 intervals contain the true mean.", covered);
+  std::filesystem::create_directories("build");
+  auto p = dm::rl::plot_arm_estimates(arms, "Seed 1: Thompson sampling's posterior after 1000 pulls", "95% posterior interval");
+  std::println("{}.", p.subtitle_text());
+  p.size(900, 500).save("build/bandit_estimates.svg");
+}
+```
+// result_begin: markdown
+arm 0: 1 pulls, posterior -0.56 ± 1.39, true -0.39.
+arm 1: 4 pulls, posterior 0.43 ± 0.88, true -0.04.
+arm 2: 7 pulls, posterior 0.53 ± 0.69, true 0.69.
+arm 3: 1 pulls, posterior -0.05 ± 1.39, true -0.25.
+arm 4: 4 pulls, posterior 0.30 ± 0.88, true -0.80.
+arm 5: 3 pulls, posterior 0.09 ± 0.98, true -0.05.
+arm 6: 976 pulls, posterior 1.92 ± 0.06, true 1.94.
+arm 7: 1 pulls, posterior -0.85 ± 1.39, true 1.00.
+arm 8: 2 pulls, posterior 0.02 ± 1.13, true 0.12.
+arm 9: 1 pulls, posterior -0.38 ± 1.39, true -0.86.
+8 of 10 intervals contain the true mean.
+interval: 95% posterior interval; highest upper bound 6, highest estimate 6.
+\image(figures/bandit_estimates.svg)
+// result_end
+\caption(Thompson sampling's Gaussian posterior for each arm on seed 1 after 1000 pulls: posterior mean (dot), 95% interval (bar), true mean (red tick) and pull count (number above).)
+\alttext(Ten intervals. Arm 6, pulled 976 times, has a tiny interval at about 1.92 sitting on its red true-mean tick at 1.94. The other nine intervals are wide, from about ±0.7 to ±1.4, for arms pulled 1 to 7 times. The true means of arm 7 (1.00) and arm 4 (−0.80) lie outside their intervals; arm 7's single pull gave a posterior mean of −0.85.)
+
+The posterior is precise only where it needs to be. Arm 6's 976 pulls
+pin its mean to 1.92 ± 0.06, against a true value of 1.94. Every other
+arm keeps a wide interval, because once arm 6 looked clearly best, a
+draw from the other posteriors rarely beat it. 8 of the 10 intervals
+contain the true mean. The misses cost nothing. Arm 7, the
+second-best arm with true mean 1.00, was pulled once, paid an unlucky
+reward and was never tried again; its posterior mean is −0.85. Because
+arm 6 is better still, never pulling arm 7 again loses no reward. A
+bandit's posterior has to be right about which arm is best, not about
+every arm.
+
+
 > Interpretation and provenance
 
 Read online reward, greedy evaluation and any auxiliary bonus as separate quantities. The source checks remain part of the executable experiment; success means those particular seeded checks passed. No result here asserts TensorFlow equivalence without its recorded fixtures. Canonical APIs contain reusable state representations and mathematical operations; every fitting, episode and convergence loop is visible in this report.

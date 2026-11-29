@@ -154,3 +154,81 @@ int main() {
 
 \image(figures/parallel_tempering_1.svg)
 \alttext(Mean incumbent loss by evaluation count on the rotated quadratic.)
+
+>> Inside one run: acceptance, exchanges and walkers
+
+A longer recorded run shows how the ladder works.
+`ParallelTempering::optimize` can record every sweep's acceptances,
+every exchange attempt and which walker occupies each slot.
+`plot_tempering` draws per-slot acceptance against temperature,
+exchange acceptance for each adjacent pair, the slot paths of the
+hottest and coldest starting walkers, and the coldest slot's
+objective.
+
+```{cpp, id=parallel_tempering_history, file="figures/parallel_tempering_history.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::SmoothBenchmark f("rastrigin");
+  o::ParallelTemperingOptions p;
+  p.num_replicas = 8, p.initial_temperature = 10, p.final_temperature = 0.1, p.step_std_dev = 0.1;
+  p.swap_interval = 10, p.max_sweeps = 2000, p.seed = 42;
+  std::vector<double> x{3, 3};
+  o::TemperingHistory h;
+  const double best = o::ParallelTempering(p).optimize(f, x, h);
+  std::println("Ladder: {::.3g}.", h.temperatures);
+  std::println("Best {:.3g} at ({:.4f}, {:.4f}); {} exchange attempts.", best, x[0], x[1], h.swaps.size());
+  // How long each walker spends in the coldest slot, and where the coldest slot's walkers come from.
+  std::vector<std::size_t> cold_time(8, 0);
+  std::size_t changes = 0;
+  for (std::size_t s = 0; s < h.replica.size(); ++s) {
+    ++cold_time[h.replica[s][7]];
+    if (s > 0 && h.replica[s][7] != h.replica[s - 1][7]) ++changes;
+  }
+  std::println("Sweeps in the coldest slot by walker: {}; the coldest slot changed walker {} times.", cold_time, changes);
+  const auto first_basin = std::ranges::find_if(h.value, [](const auto& v) { return v[7] < 0.5; }) - h.value.begin() + 1;
+  std::println("Coldest slot first below 0.5 after sweep {}.", first_basin);
+  std::vector<double> tried(7, 0), took(7, 0);
+  for (const auto& sw : h.swaps) tried[sw.slot] += 1, took[sw.slot] += sw.accepted;
+  for (std::size_t k = 0; k < 7; ++k) std::print("{}{}–{} {:.1f}%", k ? ", " : "Exchange acceptance: ", k, k + 1, 100 * took[k] / tried[k]);
+  std::println(".");
+  std::filesystem::create_directories("build");
+  auto l = o::plot_tempering(h, {0, 7}, "Parallel tempering on Rastrigin from (3, 3): 8 slots, T = 10 … 0.1, exchanges every 10 sweeps");
+  for (std::size_t k = 0; k < 4; ++k) std::println("{}.", l.panel(k).subtitle_text());
+  l.save("build/parallel_tempering_history.svg");
+}
+```
+// result_begin: markdown
+Ladder: [10, 5.18, 2.68, 1.39, 0.72, 0.373, 0.193, 0.1].
+Best 0.000641 at (0.0018, 0.0004); 1400 exchange attempts.
+Sweeps in the coldest slot by walker: [1231, 0, 0, 0, 0, 0, 660, 109]; the coldest slot changed walker 89 times.
+Coldest slot first below 0.5 after sweep 22.
+Exchange acceptance: 0–1 46.5%, 1–2 51.5%, 2–3 47.5%, 3–4 52.5%, 4–5 59.0%, 5–6 31.0%, 6–7 44.5%.
+hottest 45.3%, coldest 4.6%.
+1400 attempts; per pair 31% to 59%.
+1 hot→cold→hot round trip by all 8 walkers.
+final coldest 6.41e-04, best 6.41e-04.
+\image(figures/parallel_tempering_history.svg)
+// result_end
+\caption(One recorded parallel-tempering run on two-dimensional Rastrigin from (3, 3): eight slots on a geometric ladder from temperature 10 (slot 0) to 0.1 (slot 7), base proposal σ = 0.1, exchanges attempted every 10 sweeps for 2000 sweeps. Top left: share of proposals accepted in each slot against its temperature. Top right: share of exchange attempts accepted for each adjacent pair. Bottom left: the slot occupied by walker 0 (starting hottest) and walker 7 (starting coldest). Bottom right: objective of the coldest slot's state and the best so far.)
+\alttext(Top left: acceptance is about 0.05 for all slots from temperature 0.1 to about 1.4, then rises to about 0.1, 0.24 and 0.45 at the three hottest slots. Top right: seven bars between about 0.3 and 0.6, lowest for pair 5–6. Bottom left: walker 0 (blue) jumps from slot 0 to slot 7 almost at once and stays in slots 6 and 7 for most of the run, with one excursion down to slot 3 near sweep 1300. Walker 7 (red) drops to the hot slots early, sits in slot 6 from about sweep 200 to 450, wanders through slots 0 to 4 from about 700 to 1600, then returns to slots 6 and 7. Bottom right: both lines drop from about 18 to near zero within the first few dozen sweeps and stay near zero, with small spikes in the grey line.)
+
+The ladder does what it is meant to: hot slots explore and cold slots
+refine. At temperature 10 the slot accepts 45.3% of its proposals, at
+0.1 only 4.6%. Exchanges are accepted for 31.0% (pair 5–6) to 59.0%
+(pair 4–5) of the 200 attempts per pair. There is no gap in the ladder
+that blocks traffic. Reaching the global basin is quick: the coldest
+slot's objective is below 0.5 after sweep 22. The run ends at
+6.41 × 10⁻⁴ at (0.0018, 0.0004). The walker paths tell a less tidy
+story. The coldest slot changes occupant 89 times, but only three
+walkers ever hold it: walker 0 for 1231 of the 2000 sweeps, walker 6
+for 660 and walker 7 for 109. In the whole run there is one complete
+round trip from the hottest slot to the coldest and back. On this
+surface that does not matter, because the global basin is found at
+once. On a surface where the cold slots can be trapped, round trips are
+what carry new basins down the ladder, and a count of one would be a
+reason to add slots or raise their exchange rates.
+
+

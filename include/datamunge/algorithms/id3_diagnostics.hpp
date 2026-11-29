@@ -1,8 +1,10 @@
 #pragma once
 /// @file id3_diagnostics.hpp
 /// @brief Categorical ID3 split accounting, traversal diagnostics and frozen DataFrame encoding.
+#include <datamunge/algorithms/decision_tree_diagram.hpp>
 #include <datamunge/algorithms/decision_tree_induction.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
+#include <datamunge/plot/diagram.hpp>
 #include <datamunge/plot/plot.hpp>
 namespace datamunge::algorithms {
 /// @brief Owned integer-coded categorical teaching data and predictor names.
@@ -118,6 +120,8 @@ dstruct::DataFrame id3_evaluate(
     const std::vector<std::vector<int>>& features,
     const std::vector<int>&              labels);
 /// @brief Draw a small categorical tree, labelling tests, category edges and leaf classes.
+/// @deprecated Use plot_decision_tree(), which draws the same tree as a boxed node diagram with
+/// category names, row counts, entropies and class-mix bars, and has no size limit of its own.
 /// Places leaves uniformly and internal nodes at the mean child position. Intended
 /// for teaching trees with at most 31 nodes and eight levels; returns an editable
 /// plot, never inline SVG bytes. O(nodes+edges) work/storage, no input mutation.
@@ -128,9 +132,11 @@ dstruct::DataFrame id3_evaluate(
 /// @par Example
 /// @code
 /// const auto t=dm::algorithms::id3_train({{0},{1}}, {0,1});
-/// dm::algorithms::plot_id3_tree(t,{"category"}).save_svg("id3.svg");
+/// // Preferred replacement:
+/// std::print("{}\n",dm::algorithms::plot_decision_tree(t,{.feature_names={"category"}}).to_svg().find("category")!=std::string::npos); // true
 /// @endcode
-/// @see id3_node_table()
+/// @see plot_decision_tree(), id3_node_table()
+[[deprecated("use plot_decision_tree(), which draws the tree as a node diagram")]]
 graphics::RPlot plot_id3_tree(const DecisionTree& tree, const std::vector<std::string>& names = {});
 /// @brief ID3 with frozen categorical encoding of named numeric or string DataFrame columns.
 /// All predictor values are categories, including numeric columns: no thresholds,
@@ -212,6 +218,34 @@ class ID3FrameClassifier {
   /// @endcode
   /// @see id3_evaluate()
   dstruct::DataFrame evaluate(const dstruct::DataFrame& frame) const;
+  /// @brief Display names of each predictor's learned categories, indexed by code.
+  /// String cells keep their text; numeric cells use compact decimal text (so Pclass 3
+  /// reads "3"). Codes follow first occurrence in the training rows.
+  /// @return level_names()[j][c] names code c of the j-th fitted predictor.
+  /// @par Example
+  /// @code
+  /// const dm::algorithms::ID3FrameClassifier m(dm::datasets::titanic(),{"Sex"},"Survived",1);
+  /// std::print("{}\n",m.level_names()[0][0]); // male
+  /// @endcode
+  /// @see encode(), plot_tree()
+  std::vector<std::vector<std::string>> level_names() const;
+  /// @brief Draw the fitted tree with category names on its branches.
+  /// Rows of `frame` (normally the training rows) are routed down the tree to give
+  /// each node its row count, entropy and class-mix bar; see algorithms::plot_decision_tree().
+  /// @param frame Frame satisfying evaluate()'s contract.
+  /// @param class_names Name of response code k at index k; default the integer codes.
+  /// @param title Optional title.
+  /// @return The diagram.
+  /// @throws std::invalid_argument Invalid predictor/response schema or cells.
+  /// @par Example
+  /// @code
+  /// const auto f=dm::datasets::titanic();
+  /// const dm::algorithms::ID3FrameClassifier m(f,{"Sex"},"Survived",1);
+  /// std::print("{}\n",m.plot_tree(f,{"died","survived"}).to_svg().find("female")!=std::string::npos); // true
+  /// @endcode
+  /// @see plot_decision_tree(), level_names()
+  graphics::Diagram plot_tree(const dstruct::DataFrame& frame, const std::vector<std::string>& class_names = {},
+                              const std::string& title = {}) const;
 
  private:
   DecisionTree                                tree_;     ///< Owned fitted native tree.

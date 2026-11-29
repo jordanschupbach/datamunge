@@ -11,6 +11,15 @@ namespace datamunge::optim {
 SimulatedAnnealing::SimulatedAnnealing(SimulatedAnnealingOptions options) : options_(options) {}
 
 double SimulatedAnnealing::optimize(ArbitraryFunction& function, std::vector<double>& coordinates) const {
+    return run(function, coordinates, nullptr);
+}
+
+double SimulatedAnnealing::optimize(ArbitraryFunction& function, std::vector<double>& coordinates, AnnealingHistory& history) const {
+    history = {};
+    return run(function, coordinates, &history);
+}
+
+double SimulatedAnnealing::run(ArbitraryFunction& function, std::vector<double>& coordinates, AnnealingHistory* history) const {
     std::mt19937_64 rng(options_.seed);
     std::normal_distribution<double> perturb(0.0, 1.0);
     std::uniform_real_distribution<double> uniform01(0.0, 1.0);
@@ -27,13 +36,21 @@ double SimulatedAnnealing::optimize(ArbitraryFunction& function, std::vector<dou
 
         const double candidate_value = function.evaluate(candidate);
         const double delta = candidate_value - current_value;
-        if (delta < 0.0 || uniform01(rng) < std::exp(-delta / std::max(temperature, 1e-12))) {
+        const bool accept = delta < 0.0 || uniform01(rng) < std::exp(-delta / std::max(temperature, 1e-12));
+        if (accept) {
             current = std::move(candidate);
             current_value = candidate_value;
             if (current_value < best_value) {
                 best = current;
                 best_value = current_value;
             }
+        }
+        if (history) {
+            history->temperature.push_back(temperature);
+            history->proposal_value.push_back(candidate_value);
+            history->current_value.push_back(current_value);
+            history->best_value.push_back(best_value);
+            history->accepted.push_back(accept ? 1 : 0);
         }
         temperature *= options_.cooling_rate;
     }

@@ -175,6 +175,61 @@ The permutation test holds its level in every setting. The t test is designed fo
 
 There is a final warning in the power table. At low noise the Pearson t test rejects 11–14% of quadratic samples, although the population correlation is exactly zero. The t test assumes independence, not merely zero correlation, so it is not a valid test of "no linear association" when the data are dependent in other ways.
 
+>> Distance-correlation matrix
+
+`plot_distance_correlation_matrix` puts the distance correlation of
+every pair beside its absolute Pearson correlation. The data are the
+five simulated variables of the partial-correlation report: a linear
+chain X1 → X2 → X3 → X5, and X4 = X1² plus noise.
+
+```{cpp, id=dependence-distance, file="figures/dependence-distance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/dependence_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // A chain X1 -> X2 -> X3 -> X5, and X4 = X1^2 + noise (nonlinear, uncorrelated with X1).
+    dm::random::SplitMix64 rng(21);
+    const std::size_t n = 200;
+    std::vector<std::vector<double>> v(5, std::vector<double>(n));
+    for (std::size_t t = 0; t < n; ++t) {
+        v[0][t] = rng.normal();
+        v[1][t] = 0.7 * v[0][t] + 0.7 * rng.normal();
+        v[2][t] = 0.7 * v[1][t] + 0.7 * rng.normal();
+        v[3][t] = v[0][t] * v[0][t] + 0.5 * rng.normal();
+        v[4][t] = -0.6 * v[2][t] + 0.8 * rng.normal();
+    }
+    const std::vector<std::string> names{"X1", "X2", "X3", "X4", "X5"};
+    std::filesystem::create_directories("build");
+    dm::stats::plot_distance_correlation_matrix(v, names)
+        .size(680, 640)
+        .save_svg("build/dependence-distance.svg");
+    std::println("Simulated n = {}: a chain X1 -> X2 -> X3 -> X5 and X4 = X1^2 + noise.", n);
+}
+```
+// result_begin: markdown
+Simulated n = 200: a chain X1 -> X2 -> X3 -> X5 and X4 = X1^2 + noise.
+\image(figures/dependence-distance.svg)
+// result_end
+\caption(Distance correlations (lower triangle, asterisk for Holm-adjusted t-test p < 0.05) against absolute Pearson correlations (upper triangle) for the five simulated variables (n = 200).)
+\alttext(A 5 by 5 grid with variable names on the diagonal. The upper triangle, in grey, shows absolute Pearson correlations: 0.75 for X1–X2, 0.68 for X2–X3, 0.55 for X3–X5, and 0.07 to 0.13 for every pair involving X4. The lower triangle, in teal, shows distance correlations: 0.73*, 0.63* and 0.51* for the same chain pairs, and 0.50* for X4–X1 and 0.29* for X4–X2. X4–X3 (0.14) and X4–X5 (0.14) have no asterisk. Every pair except those two is starred.)
+
+Comparing the two triangles locates the nonlinear dependence. For the
+linear chain the distance and Pearson correlations nearly agree (0.73
+against 0.75 for X1–X2). For X4 and X1 they disagree: Pearson's r is 0.13
+and its interval includes 0, but the distance correlation is 0.50 and
+highly significant. X4 also depends detectably on X2 (0.29), which
+carries X1's information, but not on X3 or X5 after Holm adjustment,
+where the signal has been diluted by two more noise steps.
+
+
 >> Practical guidance
 
 - Use distance correlation when the form of dependence is unknown, or when x and y are vectors of different dimensions. Report the bias-corrected estimate, and test with the permutation test (at least 999 replicates for p-values near 0.01).

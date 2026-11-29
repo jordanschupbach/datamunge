@@ -4,6 +4,7 @@
 
 #include <datamunge/linalg/cholesky.hpp>
 #include <datamunge/random/distributions.hpp>
+#include <datamunge/random/random.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -326,6 +327,76 @@ NetworkMetaAnalysis network_meta_analysis(const std::vector<NetworkStudy>& studi
     out.tau2 = tau2;
     out.tau = std::sqrt(tau2);
     out.random = pairwise(gls(ptr, st, params, tau2, false), params, t, options);
+    return out;
+}
+
+NetworkRanking network_rankings(const NetworkEstimates& estimates, bool larger_is_better, std::size_t draws,
+                                std::uint64_t seed) {
+    const std::size_t t = estimates.estimate.rows();
+    if (t < 2) throw std::invalid_argument("network_rankings: need at least 2 treatments");
+    if (draws == 0) throw std::invalid_argument("network_rankings: need at least one draw");
+    if (estimates.standard_error.rows() != t || estimates.standard_error.cols() != t)
+        throw std::invalid_argument("network_rankings: standard-error matrix has the wrong shape");
+    // Effects relative to treatment 0 (treatments 1..t-1) and their covariance.
+    const std::size_t m = t - 1;
+    std::vector<double> mean(m);
+    std::vector<double> cov(m * m);
+    const auto var = [&](std::size_t i, std::size_t j) {
+        const double s = estimates.standard_error(i, j);
+        return s * s;
+    };
+    for (std::size_t i = 0; i < m; ++i) {
+        mean[i] = estimates.estimate(i + 1, 0);
+        for (std::size_t j = 0; j < m; ++j)
+            cov[i * m + j] = i == j ? var(i + 1, 0) : (var(i + 1, 0) + var(j + 1, 0) - var(i + 1, j + 1)) / 2;
+    }
+    // Cholesky with a pivot tolerance for semidefinite matrices.
+    std::vector<double> chol(m * m, 0.0);
+    double scale = 0;
+    for (std::size_t i = 0; i < m; ++i) scale = std::max(scale, cov[i * m + i]);
+    for (std::size_t j = 0; j < m; ++j) {
+        double d = cov[j * m + j];
+        for (std::size_t k = 0; k < j; ++k) d -= chol[j * m + k] * chol[j * m + k];
+        if (d < -1e-8 * scale) throw std::invalid_argument("network_rankings: covariance is not positive semidefinite");
+        chol[j * m + j] = d > 0 ? std::sqrt(d) : 0.0;
+        for (std::size_t i = j + 1; i < m; ++i) {
+            double s = cov[i * m + j];
+            for (std::size_t k = 0; k < j; ++k) s -= chol[i * m + k] * chol[j * m + k];
+            chol[i * m + j] = chol[j * m + j] > 0 ? s / chol[j * m + j] : 0.0;
+        }
+    }
+    random::SplitMix64 rng(seed);
+    std::vector<double> counts(t * t, 0.0), z(m), d(t);
+    std::vector<std::size_t> order(t);
+    for (std::size_t b = 0; b < draws; ++b) {
+        for (auto& v : z) v = rng.normal();
+        d[0] = 0;
+        for (std::size_t i = 0; i < m; ++i) {
+            double s = mean[i];
+            for (std::size_t k = 0; k <= i; ++k) s += chol[i * m + k] * z[k];
+            d[i + 1] = s;
+        }
+        for (std::size_t i = 0; i < t; ++i) order[i] = i;
+        std::ranges::sort(order, [&](std::size_t a, std::size_t c) { return larger_is_better ? d[a] > d[c] : d[a] < d[c]; });
+        for (std::size_t r = 0; r < t; ++r) counts[order[r] * t + r] += 1;
+    }
+    NetworkRanking out;
+    out.draws = draws;
+    out.probability = linalg::DenseMatrix<double>(t, t);
+    out.cumulative = linalg::DenseMatrix<double>(t, t);
+    out.sucra.assign(t, 0.0);
+    out.mean_rank.assign(t, 0.0);
+    for (std::size_t i = 0; i < t; ++i) {
+        double c = 0;
+        for (std::size_t r = 0; r < t; ++r) {
+            const double p = counts[i * t + r] / static_cast<double>(draws);
+            out.probability(i, r) = p;
+            c += p;
+            out.cumulative(i, r) = c;
+            out.mean_rank[i] += p * static_cast<double>(r + 1);
+            if (r + 1 < t) out.sucra[i] += c / static_cast<double>(t - 1);
+        }
+    }
     return out;
 }
 

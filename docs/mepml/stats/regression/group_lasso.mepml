@@ -68,5 +68,47 @@ At penalty 0.65, both fits retain the first group. The group-lasso fit
 keeps a small slope for its weaker predictor. The sparse group-lasso
 fit sets that slope to zero.
 
+> Follow every slope along the path
+
+The full path shows each slope against log(penalty), with the lines coloured by group. Vertical lines mark where each group enters, and the numbers along the top count nonzero slopes. Under group lasso, both members of a group enter together.
+
+```{cpp, id=group-lasso-full-path, file="figures/group_lasso_full_path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
+#include <algorithm>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    linalg::DenseMatrix<double> x(8, 4);
+    std::vector<double> y(8);
+    for (std::size_t i = 0; i < y.size(); ++i) {
+        for (std::size_t j = 0; j < 3; ++j)
+            x(i, j) = i & (1u << j) ? 1 : -1;
+        x(i, 3) = x(i, 0) * x(i, 1);
+        y[i] = 10 + 2.6*x(i, 0) + .25*x(i, 1) + 1.2*x(i, 2) + .08*x(i, 3);
+    }
+    const std::vector<std::size_t> groups{10, 10, 20, 20};
+    const auto fits = stats::group_lasso_path(x, y, groups, {.path_length = 40});
+    const auto path = stats::coefficient_path(fits, x, y, groups, {"x1", "x2", "x3", "x1:x2"},
+                                              {"group A (x1, x2)", "group B (x3, x1:x2)"});
+    std::filesystem::create_directories("build");
+    stats::plot_coefficient_path(path).save_svg("build/group_lasso_full_path.svg");
+    const auto entry = [&](std::size_t group) {
+        for (const auto& f : fits)
+            if (std::ranges::contains(f.active_groups, group)) return f.lambda;
+        return 0.0;
+    };
+    std::println("The path starts at penalty {:.3f} with no slopes. Group A enters at {:.3f} and group B at {:.3f}.",
+                 fits.front().lambda, entry(10), entry(20));
+}
+```
+// result_begin: markdown
+The path starts at penalty 1.847 with no slopes. Group A enters at 1.641 and group B at 0.808.
+\image(figures/group_lasso_full_path.svg)
+// result_end
+\caption(Group lasso path of the four slopes, coloured by group. Vertical lines mark group entries and the top numbers count nonzero slopes.)
+\alttext(Four coefficient lines against log penalty. Reading from the strongest penalty on the right, the group A lines, x1 and x2, leave zero first, and the group B lines, x3 and x1:x2, leave zero together further left. At the weakest penalty on the left the slopes approach about 2.6, 0.25, 1.2 and 0.08.)
+
 [Yuan and Lin, Model Selection and Estimation in Regression with Grouped Variables|https://doi.org/10.1111/j.1467-9868.2005.00532.x]
 [Simon et al., A Sparse-Group Lasso|https://doi.org/10.1080/10618600.2012.681250]

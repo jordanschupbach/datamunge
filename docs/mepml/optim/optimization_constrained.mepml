@@ -238,6 +238,81 @@ Inner steps 200
 \caption(Zero inner work is an exact counterexample to using feasibility as the sole optimality test.)
 \alttext(Three post-run objective traces show different amounts of inner work at gradient-requested points. Tables also retain the feasible but suboptimal zero-inner-step run and its stationarity error.)
 
+>> Violation and objective along the runs
+
+The curves above sample the objective only. `constraint_trace` replays
+both the equality violation |x1 + x2 − 1| and the objective at every
+gradient request of the same three runs. `plot_constraint_progress`
+draws them against the constrained optimum value 0.25.
+
+```{cpp, id=opt_constraints_violation, file="figures/opt_constraints_violation.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::EqualityQuadratic f({2, 0}, 1);  // ½‖x − (2, 0)‖² subject to x1 + x2 = 1; optimum (1.5, −0.5), value 0.25
+  const auto violation = [](const std::vector<double>& x) { return std::abs(x[0] + x[1] - 1); };
+  std::vector<o::ConstraintTrace> traces;
+  for (std::size_t inner : {1, 20, 200}) {
+    o::AugmentedLagrangianOptions opt;
+    opt.inner_iterations = inner, opt.max_outer_iterations = 20;
+    const auto run = o::trace_optimize<o::EqualityConstrainedFunction>(f, o::AugmentedLagrangian(opt), {1, 0});
+    auto t = o::constraint_trace(run, std::format("inner {}", inner), violation, &f);
+    const auto worst = std::ranges::max_element(t.violation);
+    // Index after which the violation stays below 1e-6 (the start (1, 0) is itself feasible).
+    std::size_t below = t.violation.size();
+    while (below > 0 && t.violation[below - 1] < 1e-6) --below;
+    const auto least = std::min_element(t.violation.begin() + 1, t.violation.end());  // after the feasible start
+    std::println("  smallest violation after the start {:.3g} at request {}.", *least, least - t.violation.begin() + 1);
+    // Range of violation and objective over the last 200 requests.
+    const auto tail = std::min<std::size_t>(200, t.violation.size());
+    const auto [vlo, vhi] = std::ranges::minmax(std::vector<double>(t.violation.end() - long(tail), t.violation.end()));
+    const auto [flo, fhi] = std::ranges::minmax(std::vector<double>(t.objective.end() - long(tail), t.objective.end()));
+    std::println("  last {} requests: violation {:.3g} to {:.3g}, objective {:.4f} to {:.4f}; returned point ({:.4f}, {:.4f}), violation {:.4f}.", tail, vlo,
+                 vhi, flo, fhi, run.coordinates[0], run.coordinates[1], violation(run.coordinates));
+    std::println("inner {}: {} gradient requests; largest violation {:.4f} at request {}; final violation {:.3g}, objective {:.6f}; below 1e-6 from request {} on.",
+                 inner, t.violation.size(), *worst, worst - t.violation.begin() + 1, t.violation.back(), t.objective.back(),
+                 below < t.violation.size() ? std::to_string(below + 1) : std::string("(never)"));
+    traces.push_back(std::move(t));
+  }
+  std::filesystem::create_directories("build");
+  o::plot_constraint_progress(traces, 0.25, "Augmented Lagrangian from (1, 0): violation |x1 + x2 − 1| and objective at gradient requests")
+      .save("build/opt_constraints_violation.svg");
+}
+```
+// result_begin: markdown
+  smallest violation after the start 0.00292 at request 7.
+  last 20 requests: violation 0 to 1.51, objective 0.2286 to 1.7788; returned point (0.2940, -0.8042), violation 1.5102.
+inner 1: 20 gradient requests; largest violation 1.5102 at request 13; final violation 0.096, objective 0.503617; below 1e-6 from request (never) on.
+  smallest violation after the start 5.92e-08 at request 126.
+  last 200 requests: violation 0.288 to 1.13, objective 0.0104 to 0.4219; returned point (1.2758, -0.5641), violation 0.2883.
+inner 20: 400 gradient requests; largest violation 1.1259 at request 166; final violation 1.13, objective 0.010366; below 1e-6 from request (never) on.
+  smallest violation after the start 1.17e-09 at request 1206.
+  last 200 requests: violation 1.17e-09 to 2.04e-07, objective 0.2500 to 0.2500; returned point (1.5000, -0.5000), violation 0.0000.
+inner 200: 1400 gradient requests; largest violation 0.3326 at request 201; final violation 1.58e-09, objective 0.250000; below 1e-6 from request 1004 on.
+\image(figures/opt_constraints_violation.svg)
+// result_end
+\caption(The equality violation |x1 + x2 − 1| (left, log scale floored at 10⁻¹⁶) and the objective (right, with the constrained optimum 0.25 dashed) at every gradient request of the augmented-Lagrangian runs with 1, 20 and 200 inner steps per outer stage, from the feasible start (1, 0).)
+\alttext(Left: all three curves jump from the floor to about 0.3 to 1.5 within the first requests. Inner 1 (blue, 20 requests) stays near 1. Inner 20 (red) dips to about 1e-8 near request 120, then jumps back near 1 and fills a solid band between about 0.3 and 1.1 until request 400. Inner 200 (green) falls in steps at every 200 requests to about 1e-9 by request 1200. Right: inner 1 spikes to about 1.8, inner 20 fills a band between about 0 and 0.4 from request 166, and inner 200 dips to about 0.12 before settling on 0.25.)
+
+Feasibility is where the three budgets part. All three leave the
+feasible start at once. Only the 200-step run comes back. Its violation
+falls in a staircase, one step per outer stage as the penalty grows,
+and stays below 10⁻⁶ from request 1004 on. It ends at
+1.58 × 10⁻⁹ with objective 0.250000. Its objective first dips to about
+0.12, below the constrained optimum, which an infeasible point can do.
+With one inner step per stage there are only 20 gradient requests. The
+run returns (0.294, −0.804) with violation 1.51 and objective 1.779.
+The 20-step run gets closest early, 5.92 × 10⁻⁸ at request 126, and
+then breaks down. From request 166 its gradient requests jump back and
+forth. Over the last 200 the violation ranges from 0.288 to 1.13 and
+the objective from 0.0104 to 0.4219, and the returned point has
+violation 0.288. The objective panel alone would not reveal this: an
+objective of 0.0104 looks excellent until the violation beside it is
+read.
+
+
 >> The routine named SQP uses linearised row corrections
 
 From the origin, compare the default regularization 1e-6 and a smaller 1e-12,
@@ -441,6 +516,92 @@ Default schedule, retained partial result
 // result_end
 \caption(Fixed-barrier controls separate mathematical path accuracy from a very small-barrier arithmetic failure.)
 \alttext(Fitted coordinates agree with exact positive roots for three fixed barrier weights. Complementarity tracks mu. The default shrinking-barrier exception and its near-boundary partial point remain in the printed evidence.)
+
+>> The central path and the default run
+
+The fixed-barrier minimisers trace the central path. As μ falls, it
+runs from deep inside the feasible quadrant to the optimum (0, 2) on its
+boundary. `plot_feasible_region` greys out the infeasible part of the
+window and draws the constraint boundaries x1 = 0 and x2 = 0 over the
+objective's shading. It also draws the exact central path for μ from 10
+to 10⁻⁴ and the points at which the default `InteriorPoint` schedule
+requested a gradient.
+
+```{cpp, id=opt_constraints_central_path, file="figures/opt_constraints_central_path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::NonnegativeQuadratic f({-1, 2});  // ½‖x − (−1, 2)‖² subject to x ≥ 0
+  // Exact central path for μ from 10 down to 1e-4, five points per decade.
+  std::vector<o::CentralPathPoint> path;
+  for (int k = 0; k <= 25; ++k) {
+    const double mu = std::pow(10.0, 1.0 - k / 5.0);
+    const auto x = f.barrier_optimum(mu);
+    path.push_back({mu, {x[0], x[1]}});
+  }
+  // The default schedule from (0.5, 0.5); its gradient requests are its iterates.
+  const auto run = o::trace_optimize<o::InequalityConstrainedFunction>(f, o::InteriorPoint(), {.5, .5});
+  const auto ip = o::optimizer_path(run, "InteriorPoint (default)");
+  // Distance of each IP point from the central path (nearest of a fine μ grid).
+  double far = 0;
+  for (const auto& q : ip.points) {
+    double near = INFINITY;
+    for (int k = 0; k <= 2000; ++k) {
+      const auto x = f.barrier_optimum(std::pow(10.0, 1.0 - k / 200.0));
+      near = std::min(near, std::hypot(q[0] - x[0], q[1] - x[1]));
+    }
+    far = std::max(far, near);
+  }
+  std::println("Central path: μ = 10 at ({:.3f}, {:.3f}); μ = 1e-4 at ({:.2e}, {:.4f}).", path.front().point[0], path.front().point[1],
+               path.back().point[0], path.back().point[1]);
+  std::println("InteriorPoint: {} gradient requests; farthest any lies from the central path {:.3f}; it stopped with \"{}\".", ip.points.size(), far,
+               run.exception);
+  const auto objective = [](double x, double y) { return 0.5 * ((x + 1) * (x + 1) + (y - 2) * (y - 2)); };
+  auto p = o::plot_feasible_region({[](double x, double) { return -x; }, [](double, double y) { return -y; }},
+                                   {.x_range = {-1.2, 1.8}, .y_range = {-0.4, 4.2}, .objective = objective, .log_shading = false, .paths = {ip}, .central_path = path,
+                                    .optimum = {0, 2}, .title = "Squared distance to (−1, 2), subject to x ≥ 0"});
+  std::println("{}.", p.subtitle_text());
+  // Where the excursion to large x1 happens: the gradient requests with the largest x1.
+  std::size_t at = 0;
+  for (std::size_t i = 0; i < ip.points.size(); ++i)
+    if (ip.points[i][0] > ip.points[at][0]) at = i;
+  std::println("Largest x1 {:.3f} at request {} (x2 {:.3f}); the request before it was at ({:.2e}, {:.3f}).", ip.points[at][0], at + 1, ip.points[at][1],
+               ip.points[at - 1][0], ip.points[at - 1][1]);
+  std::size_t big = 0;
+  for (const auto& q : ip.points) big += q[0] > 0.7;
+  std::println("{} of {} requests have x1 > 0.7.", big, ip.points.size());
+  std::filesystem::create_directories("build");
+  p.size(820, 640).save("build/opt_constraints_central_path.svg");
+}
+```
+// result_begin: markdown
+Central path: μ = 10 at (2.702, 4.317); μ = 1e-4 at (1.00e-04, 2.0000).
+InteriorPoint: 3310 gradient requests; farthest any lies from the central path 1.581; it stopped with "InteriorPoint: unable to find feasible step".
+54.8% of the window feasible; InteriorPoint (default): 3310 points, largest violation 0.
+Largest x1 1.713 at request 3191 (x2 2.000); the request before it was at (5.81e-18, 2.000).
+72 of 3310 requests have x1 > 0.7.
+\image(figures/opt_constraints_central_path.svg)
+// result_end
+\caption(Feasible region of x ≥ 0 for ½‖x − (−1, 2)‖² on [−1.2, 1.8] × [−0.4, 4.2]. Infeasible parts are grey and the boundaries x1 = 0 and x2 = 0 black, over twelve bands of the objective (darker is lower). The dashed white line is the exact central path for μ from 10 to 10⁻⁴, labelled at μ = 1 and 0.1. The red line joins the 3310 points where the default `InteriorPoint` run requested a gradient, from its start (0.5, 0.5). The red cross is the optimum (0, 2).)
+\alttext(The left 40% of the panel and a thin strip at the bottom are grey. In the coloured quadrant, elliptical bands darken toward the left edge near (0, 2). The dashed central path descends from the upper right through a point labelled mu = 1 near (0.62, 2.41) and one labelled mu = 0.1 near (0.09, 2.05) to the cross at (0, 2). The red interior-point route rises from (0.5, 0.5) to about (0.62, 2.3), runs left to the boundary near (0, 2), and also shows a long horizontal excursion along x2 = 2 out to x1 ≈ 1.7.)
+
+The central path approaches the optimum (0, 2) from inside the
+feasible set. Its points, (0.618, 2.414) at μ = 1 and (0.092, 2.049)
+at μ = 0.1, are the fixed-barrier solutions in the table above, and
+the curve ends at (1.00 × 10⁻⁴, 2.0000) at μ = 10⁻⁴. The default run
+first heads up toward the μ = 1 point and then moves to the boundary
+near (0, 2), as the barrier weight decays. Its largest violation is 0:
+every request is strictly feasible, as the backtracking rule
+guarantees. Late in the run it shows the barrier's numerical hazard.
+At request 3190 it is at x1 = 5.8 × 10⁻¹⁸. There the barrier gradient
+−μ/x1 is enormous, so the next fixed-size step throws the iterate to
+x1 = 1.713. That point is feasible, so it is accepted. Of the 3310
+requests, 72 lie beyond x1 = 0.7, up to 1.581 from the central path.
+The run ends with the exception shown above, at a point 9.1 × 10⁻⁷ from the optimum
+(the distance column of the default-schedule table).
+
 
 > Conclusions and references
 

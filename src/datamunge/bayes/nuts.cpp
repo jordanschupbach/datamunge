@@ -162,6 +162,10 @@ NUTSResult NUTS::sample(optim::DifferentiableFunction& log_posterior, const std:
         accept_stat_sum += iter_accept_stat;
 
         if (iter < options_.num_warmup) {
+            result.warmup_samples.push_back(q);
+            result.warmup_step_size.push_back(step_size);
+            result.warmup_accept_stat.push_back(iter_accept_stat);
+            result.warmup_tree_depth.push_back(static_cast<int>(j));
             adaptation.update(iter_accept_stat);
             step_size = adaptation.step_size();
             if (iter + 1 == options_.num_warmup) step_size = adaptation.finalized_step_size();
@@ -171,6 +175,7 @@ NUTSResult NUTS::sample(optim::DifferentiableFunction& log_posterior, const std:
             result.tree_depth.push_back(static_cast<int>(j));
             result.n_leapfrog.push_back(static_cast<int>(n_alpha));
             result.energy.push_back(h0);
+            result.accept_stat.push_back(iter_accept_stat);
         }
     }
 

@@ -33,7 +33,6 @@ interpolation gives 1/16, while the exact quadratic is 3/32: the error is
 
 ```{cpp, results="markdown", file="figures/fem_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto mesh=dm::fem::make_uniform_mesh1d(0,1,2);const auto result=dm::fem::FEM1D::solve_builtin(mesh,{1},{0},"constant",{1},{},{});
@@ -110,7 +109,6 @@ smooth problem, mesh sequence, quadrature and solver accuracy.
 
 ```{cpp, results="markdown", file="figures/fem_interval.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| pure-diffusion elements | actual maximum nodal error |\n| ---: | ---: |\n");for(std::size_t n:{2,5,20}){const auto r=dm::fem::FEM1D::solve_builtin(dm::fem::make_uniform_mesh1d(0,1,n),{1},{0},"constant",{1},{},{});const auto e=dm::algorithms::interpolation_error_scan([&](double x){return dm::algorithms::linear_interpolate(r.nodes,r.u,x);},[](double x){return x*(1-x)/2;},r.nodes);std::print("| {} | {:.10e} |\n",n,e.max_abs_error);}
@@ -156,7 +154,6 @@ and appropriate constraints are relevant to the coercive stability model.
 
 ```{cpp, results="markdown", file="figures/fem_boundaries.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto mesh=dm::fem::make_uniform_mesh1d(0,1,10);const dm::fem::BoundaryCondition1D zero{},neumann{dm::fem::BCType::Neumann,2,0},robin{dm::fem::BCType::Robin,4,3};auto plot=dm::graphics::RPlot::create();std::print("| case | u(0) | u(1) | actual maximum nodal error |\n| :--- | ---: | ---: | ---: |\n");
@@ -209,7 +206,6 @@ h² is a scaling guide rather than a universal numerical step threshold.
 
 ```{cpp, results="markdown", file="figures/fem_transient.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto mesh=dm::fem::make_uniform_mesh1d(0,1,20);const auto steady=dm::fem::FEM1D::solve_builtin(mesh,{1},{.5},"constant",{1},{},{});const auto history=dm::fem::FEM1D::solve_transient_builtin(mesh,{1},{.5},"constant",{1},{},{},std::vector<double>(21,0),5,.02);std::vector<double>times,gaps;auto profiles=dm::graphics::RPlot::create();
@@ -254,7 +250,6 @@ meshes. The final y=0.5 slice is extracted from the actual finest result.
 
 ```{cpp, results="markdown", file="figures/fem_triangles.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const double pi=3.14159265358979323846;auto linear_mesh=dm::fem::make_rectangular_mesh2d(0,0,1,1,6,6);auto boundary=dm::fem::boundary_nodes(linear_mesh);std::vector<double>values;for(int index:boundary){const auto p=linear_mesh.nodes[static_cast<std::size_t>(index)];values.push_back(p.x+2*p.y);}const auto harmonic=dm::fem::FEM2D::solve_builtin(linear_mesh,1,"zero",{},boundary,values);double linear_error=0;for(std::size_t i=0;i<harmonic.size();++i)linear_error=std::max(linear_error,std::abs(harmonic.u[i]-(harmonic.nodes[i].x+2*harmonic.nodes[i].y)));std::print("Original 6x6 harmonic case: nodes {}; maximum nodal error {:.10e}.\n",harmonic.size(),linear_error);if(linear_error>1e-11)throw std::runtime_error("harmonic test failed");
@@ -274,6 +269,92 @@ Original 6x6 harmonic case: nodes 49; maximum nodal error 1.3322676296e-15.
 // result_end
 \caption(Every original triangular mesh executes. The actual finest slice is shown with nodal markers, and the convergence panel compares measured nodal errors with a normalized slope-two guide.)
 \alttext(Two native panels show the actual three-mesh two-dimensional Poisson nodal convergence and exact-versus-computed values along the finest mesh row at y equals one half.)
+
+> Mesh, field and error by element
+
+The refinement study uses structured meshes, where every element looks
+alike. On an unstructured mesh the error depends on where elements are
+large or badly shaped. `plot_fem_2d` draws the mesh with its boundary
+nodes, the P1 field, and each element's L2 error computed by
+`element_l2_errors`. The same manufactured problem, with exact solution
+sin(πx) sin(πy), is solved on a Delaunay mesh of 48 boundary points and
+150 random interior points.
+
+```{cpp, id=fem_unstructured, file="figures/fem_unstructured.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/fem/fem_plots.hpp>
+
+int main() {
+  namespace fem = dm::fem;
+  const double pi = std::numbers::pi;
+  const auto exact = [&](double x, double y) { return std::sin(pi * x) * std::sin(pi * y); };
+  // Unstructured mesh: 12 points per side on the boundary and 150 random interior points.
+  std::vector<dm::geometry::Point2D> pts;
+  for (int i = 0; i < 12; ++i) {
+    const double s = i / 12.0;
+    pts.push_back({s, 0}), pts.push_back({1, s}), pts.push_back({1 - s, 1}), pts.push_back({0, 1 - s});
+  }
+  std::mt19937_64 rng(3);
+  std::uniform_real_distribution<double> u01(0.02, 0.98);
+  for (int i = 0; i < 150; ++i) pts.push_back({u01(rng), u01(rng)});
+  const auto mesh = fem::make_mesh2d_from_points(pts);
+  const auto edge = fem::boundary_nodes(mesh);
+  const auto r = fem::FEM2D::solve_builtin(mesh, 1, "sine", {2 * pi * pi, pi, pi}, edge, std::vector<double>(edge.size(), 0));
+  double nodal = 0;
+  for (std::size_t i = 0; i < r.size(); ++i) nodal = std::max(nodal, std::abs(r.u[i] - exact(r.nodes[i].x, r.nodes[i].y)));
+  const auto err = fem::element_l2_errors(mesh, r.u, exact);
+  // Relation between element size and error: errors of the 10% largest and 10% smallest triangles.
+  std::vector<std::pair<double, double>> by_area;
+  for (std::size_t k = 0; k < mesh.triangles.size(); ++k) {
+    const auto& t = mesh.triangles[k];
+    const auto &a = mesh.nodes[t.a], &b = mesh.nodes[t.b], &c = mesh.nodes[t.c];
+    by_area.push_back({0.5 * std::abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)), err[k]});
+  }
+  std::ranges::sort(by_area);
+  const std::size_t tenth = by_area.size() / 10;
+  double small = 0, large = 0;
+  for (std::size_t k = 0; k < tenth; ++k) small += by_area[k].second / tenth, large += by_area[by_area.size() - 1 - k].second / tenth;
+  std::println("{} boundary nodes; largest nodal error {:.3e}.", edge.size(), nodal);
+  std::println("Mean element error: smallest tenth of triangles by area {:.3e}, largest tenth {:.3e}.", small, large);
+  // The structured mesh with a similar node count, for comparison.
+  const auto grid = fem::make_rectangular_mesh2d(0, 0, 1, 1, 13, 13);
+  const auto ge = fem::boundary_nodes(grid);
+  const auto gr = fem::FEM2D::solve_builtin(grid, 1, "sine", {2 * pi * pi, pi, pi}, ge, std::vector<double>(ge.size(), 0));
+  double gt = 0;
+  for (double e : fem::element_l2_errors(grid, gr.u, exact)) gt += e * e;
+  std::println("Structured 13 × 13 mesh: {} nodes; total L2 error {:.3e}.", grid.num_nodes(), std::sqrt(gt));
+  auto l = fem::plot_fem_2d(mesh, r.u, {.exact = exact, .boundary = edge, .title = "Poisson on an unstructured Delaunay mesh"});
+  for (std::size_t p = 0; p < 3; ++p) std::println("{}.", l.panel(p).subtitle_text());
+  std::filesystem::create_directories("build");
+  l.save("build/fem_unstructured.svg");
+}
+```
+// result_begin: markdown
+48 boundary nodes; largest nodal error 1.675e-02.
+Mean element error: smallest tenth of triangles by area 1.206e-04, largest tenth 1.641e-03.
+Structured 13 × 13 mesh: 196 nodes; total L2 error 8.652e-03.
+198 nodes, 346 triangles; angles 1.3° to 157.4°.
+u from 0 to 0.986.
+total 0.015; largest 0.004 near (0.844, 0.716).
+\image(figures/fem_unstructured.svg)
+// result_end
+\caption(P1 solution of −Δu = 2π² sin(πx) sin(πy) with u = 0 on the boundary of the unit square, on a Delaunay mesh of 48 boundary and 150 random interior points. Left: the mesh, boundary nodes red. Middle: each triangle filled by the mean of its nodal values. Right: each triangle's L2 error against the exact sin(πx) sin(πy), on a log colour scale.)
+\alttext(Left: an irregular triangulation of the unit square with red dots spaced evenly along all four sides; triangles vary widely in size and some are long and thin. Middle: a dome of colour, dark at the edges and yellow in the centre, made of visible flat triangles. Right: a patchwork in which the largest triangles are the brightest, especially a large one near the upper right around (0.85, 0.7), and small triangles are dark.)
+
+The mesh is far from uniform. Its 346 triangles have angles from 1.3°
+to 157.4°, where the structured meshes above have only 45° and 90°. The
+computed field still has the right shape and peaks at 0.986 against the
+exact maximum 1. The error panel shows where accuracy is lost. The P1
+interpolation error on an element grows with its size, and larger triangles carry larger errors: the tenth of triangles with
+the largest area has a mean element error of 1.641 × 10⁻³, against
+1.206 × 10⁻⁴ for the smallest tenth. The worst element, with error
+0.004, lies near (0.844, 0.716). The total L2 error is 0.015 and the largest nodal error
+1.675 × 10⁻². A structured 13 × 13 mesh with a similar node count, 196,
+has a total L2 error of 8.652 × 10⁻³, about half as large. Random
+points waste resolution: some regions are crowded while others are
+left with large elements, which is what mesh generators avoid by
+grading element size.
+
 
 > Actual time levels, named sources and output limits
 
@@ -303,7 +384,6 @@ small-system reference rather than another finite-element implementation.
 
 ```{cpp, results="markdown", file="figures/fem_time_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto mesh=dm::fem::make_uniform_mesh1d(0,1,2);auto history=dm::fem::FEM1D::solve_transient_builtin(mesh,{1},{0},"constant",{1},{},{},{0,0,0},.30000000000000004,.1);std::print("| actual frame | actual time | actual interval | midpoint value | finite |\n| ---: | ---: | ---: | ---: | :--- |\n");for(std::size_t j=0;j<history.times.size();++j){const double interval=j?history.times[j]-history.times[j-1]:0;std::print("| {} | {:.17g} | {:.17g} | {:.10f} | {} |\n",j,history.times[j],interval,history.u[j][1],std::isfinite(history.u[j][1]));if(j&&!(interval>0))throw std::runtime_error("duplicate actual time");}std::print("\nCorrected rounded-end case: frames {}; advances {}; final finite {}.\n",history.num_steps(),history.num_steps()-1,std::isfinite(history.u.back()[1]));

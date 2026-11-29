@@ -305,31 +305,31 @@ int main() {
 // result_begin: markdown
 | call | α (fixed cost per call) | β (cost per row) | half-overhead batch α/β |
 | :--- | ---: | ---: | ---: |
-| direct | 1.18 µs | 5.12 ns | 230 |
-| std::function | 1.14 µs | 5.11 ns | 222 |
-| direct, inside a ProfileScope (profiler on) | 1.24 µs | 5.11 ns | 243 |
+| direct | 1.02 µs | 4.48 ns | 228 |
+| std::function | 1.02 µs | 4.45 ns | 230 |
+| direct, inside a ProfileScope (profiler on) | 1.11 µs | 4.47 ns | 247 |
 
 | batch n | direct | std::function | profiled | fit α + βn | fixed-cost share α / T |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1.12 µs | 1.03 µs | 1.13 µs | 1.18 µs | 105% |
-| 2 | 1.12 µs | 1.12 µs | 1.27 µs | 1.19 µs | 105% |
-| 4 | 1.07 µs | 1.09 µs | 1.17 µs | 1.20 µs | 110% |
-| 8 | 1.19 µs | 1.22 µs | 1.46 µs | 1.22 µs | 99% |
-| 16 | 1.37 µs | 1.29 µs | 1.35 µs | 1.26 µs | 86% |
-| 32 | 1.37 µs | 1.39 µs | 1.63 µs | 1.34 µs | 86% |
-| 64 | 1.67 µs | 1.65 µs | 1.62 µs | 1.50 µs | 70% |
-| 128 | 2.61 µs | 1.76 µs | 1.74 µs | 1.83 µs | 45% |
-| 256 | 2.42 µs | 2.50 µs | 2.59 µs | 2.49 µs | 49% |
-| 512 | 3.93 µs | 3.83 µs | 3.68 µs | 3.80 µs | 30% |
-| 1024 | 5.93 µs | 5.96 µs | 6.36 µs | 6.42 µs | 20% |
-| 2048 | 12.46 µs | 11.51 µs | 12.35 µs | 11.66 µs | 9% |
-| 4096 | 20.41 µs | 21.17 µs | 21.25 µs | 22.14 µs | 6% |
-| 8192 | 42.73 µs | 46.15 µs | 44.87 µs | 43.10 µs | 3% |
-| 16384 | 85.68 µs | 84.55 µs | 86.67 µs | 85.02 µs | 1% |
+| 1 | 1.02 µs | 1.02 µs | 1.11 µs | 1.02 µs | 100% |
+| 2 | 1.02 µs | 1.02 µs | 1.11 µs | 1.03 µs | 100% |
+| 4 | 1.03 µs | 1.04 µs | 1.11 µs | 1.04 µs | 99% |
+| 8 | 1.05 µs | 1.05 µs | 1.13 µs | 1.06 µs | 97% |
+| 16 | 1.10 µs | 1.10 µs | 1.18 µs | 1.09 µs | 93% |
+| 32 | 1.18 µs | 1.18 µs | 1.27 µs | 1.16 µs | 87% |
+| 64 | 1.33 µs | 1.33 µs | 1.41 µs | 1.31 µs | 77% |
+| 128 | 1.56 µs | 1.56 µs | 1.64 µs | 1.59 µs | 65% |
+| 256 | 2.27 µs | 2.24 µs | 2.34 µs | 2.17 µs | 45% |
+| 512 | 3.27 µs | 3.26 µs | 3.34 µs | 3.31 µs | 31% |
+| 1024 | 5.46 µs | 5.43 µs | 5.55 µs | 5.60 µs | 19% |
+| 2048 | 9.91 µs | 9.88 µs | 10.00 µs | 10.19 µs | 10% |
+| 4096 | 19.02 µs | 18.96 µs | 19.30 µs | 19.35 µs | 5% |
+| 8192 | 38.03 µs | 37.93 µs | 38.29 µs | 37.69 µs | 3% |
+| 16384 | 78.22 µs | 77.09 µs | 77.35 µs | 74.36 µs | 1% |
 
-Largest relative misfit of the direct-call line: 42%.
+Largest relative misfit of the direct-call line: 5%.
 
-An empty ProfileScope costs 3.0 ns with no profiler active and 57.8 ns while recording (200000 events in the last block).
+An empty ProfileScope costs 3.3 ns with no profiler active and 57.4 ns while recording (200000 events in the last block).
 \image(figures/sessions_overhead.svg)
 // result_end
 
@@ -481,7 +481,7 @@ After 3000 steps (step counter 3000): training loss 4.609201, least-squares loss
 | gear | 0.4836 | 0.4836 |
 | carb | -0.3221 | -0.3221 |
 
-Step time: median 6.9 µs, 10th to 90th percentile 6.7 to 7.7 µs, longest 404 µs.
+Step time: median 6.3 µs, 10th to 90th percentile 6.3 to 6.8 µs, longest 320 µs.
 \image(figures/sessions_training.svg)
 // result_end
 
@@ -585,22 +585,22 @@ int main() {
 }
 ```
 // result_begin: markdown
-Profile of all 3000 steps (wall time 22.4 ms):
+Profile of all 3000 steps (wall time 20.7 ms):
 
 | name | category | calls | total | self | mean | self share |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| step | region | 3000 | 22.20 ms | 2.47 ms | 7.4 us | 11.1% |
-| grad | region | 3000 | 9.99 ms | 4.69 ms | 3.3 us | 21.0% |
-| loss | region | 3000 | 4.92 ms | 4.92 ms | 1.6 us | 22.0% |
-| update | region | 3000 | 2.62 ms | 2.62 ms | 0.9 us | 11.7% |
-| forward | region | 3000 | 2.20 ms | 2.20 ms | 0.7 us | 9.8% |
-| BatchMatMulV2 | backward | 3000 | 2.07 ms | 2.07 ms | 0.7 us | 9.2% |
-| Sum | backward | 3000 | 1.24 ms | 1.24 ms | 0.4 us | 5.5% |
-| Div | backward | 3000 | 732.2 us | 732.2 us | 0.2 us | 3.3% |
-| Sub | backward | 3000 | 658.3 us | 658.3 us | 0.2 us | 2.9% |
-| Square | backward | 3000 | 596.2 us | 596.2 us | 0.2 us | 2.7% |
+| step | region | 3000 | 20.56 ms | 2.29 ms | 6.9 us | 11.0% |
+| grad | region | 3000 | 9.31 ms | 4.50 ms | 3.1 us | 21.7% |
+| loss | region | 3000 | 4.51 ms | 4.51 ms | 1.5 us | 21.8% |
+| update | region | 3000 | 2.44 ms | 2.44 ms | 0.8 us | 11.7% |
+| forward | region | 3000 | 2.01 ms | 2.01 ms | 0.7 us | 9.7% |
+| BatchMatMulV2 | backward | 3000 | 1.91 ms | 1.91 ms | 0.6 us | 9.2% |
+| Sum | backward | 3000 | 1.08 ms | 1.08 ms | 0.4 us | 5.2% |
+| Div | backward | 3000 | 672.6 us | 672.6 us | 0.2 us | 3.2% |
+| Sub | backward | 3000 | 601.6 us | 601.6 us | 0.2 us | 2.9% |
+| Square | backward | 3000 | 547.9 us | 547.9 us | 0.2 us | 2.6% |
 
-Per step: 5 forward ops on the tape, 5.0 backward nodes executed; step time median 6.8 µs, 10th to 90th percentile 6.6 to 7.6 µs, longest 411 µs.
+Per step: 5 forward ops on the tape, 5.0 backward nodes executed; step time median 6.4 µs, 10th to 90th percentile 6.4 to 6.9 µs, longest 495 µs.
 \image(figures/sessions_timeline.svg)
 // result_end
 
@@ -621,6 +621,224 @@ profiler starting and stopping. Each line of the table can be checked against th
 
 The timeline shows the same structure step by step. This is the per-op view that `RunMetadata` gave a TensorFlow session, and `to_chrome_trace()` writes
 it for interactive viewers.
+
+>> Time and memory by operation
+
+The table and the timeline answer where the time goes. The profiler also
+records, for every event, how many bytes of tensor buffers were
+allocated while it ran. `plot_profile_bars` draws both the self time
+and the self-allocated memory of each operation as sorted bars.
+
+```{cpp, id=sessions_profile_bars, file="figures/sessions_profile_bars.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/profiler_plots.hpp>
+
+namespace nn = dm::nn;
+using nn::Tensor;
+
+int main() {
+  std::filesystem::create_directories("build");
+  const auto F64  = nn::DType::Float64;
+  const auto cars = dm::datasets::mtcars();
+  const std::vector<std::string> names{"cyl", "disp", "hp", "drat", "wt", "qsec", "vs", "am", "gear", "carb"};
+  const std::int64_t n = 32, p = static_cast<std::int64_t>(names.size());
+  // Standardised predictors and centred mpg, so the intercept is the mean and drops out.
+  std::vector<double> xv(n * p), yv = cars.get_column<double>("mpg").values();
+  for (std::int64_t j = 0; j < p; ++j) {
+    const auto c = cars.get_column<double>(names[j]).values();
+    const double mu = std::accumulate(c.begin(), c.end(), 0.0) / n;
+    double ss = 0;
+    for (double v : c) ss += (v - mu) * (v - mu);
+    const double sd = std::sqrt(ss / (n - 1));
+    for (std::int64_t i = 0; i < n; ++i) xv[i * p + j] = (c[i] - mu) / sd;
+  }
+  const double ybar = std::accumulate(yv.begin(), yv.end(), 0.0) / n;
+  for (auto& v : yv) v -= ybar;
+  const Tensor X = nn::from_vector(xv, {n, p}), y = nn::from_vector(yv, {n, 1});
+
+  // The "callable": feeds X and y, fetches the loss, targets the update and the step counter.
+  nn::ParameterStore store(3, F64);
+  const Tensor w = store.get("linear/w", {p, 1}, nn::init::zeros());
+  nn::Optimizer opt(store, 0.05, {.kind = nn::OptimizerKind::Adam});
+  Tensor step = nn::scalar(0, nn::DType::Int64);
+  const std::function<double(const Tensor&, const Tensor&)> train_step = [&](const Tensor& x, const Tensor& t) {
+    nn::ProfileScope s("step");
+    Tensor pred, loss;
+    {
+      nn::ProfileScope f("forward");
+      pred = nn::matmul(x, w);
+    }
+    {
+      nn::ProfileScope l("loss");
+      loss = nn::mean(nn::square(pred - t));
+    }
+    std::vector<Tensor> g;
+    {
+      nn::ProfileScope b("grad");
+      g = nn::grad({loss}, {w});
+    }
+    {
+      nn::ProfileScope u("update");
+      opt.step(g);
+      step.add_(nn::scalar(1, nn::DType::Int64));
+    }
+    return loss.item();
+  };
+
+  const int steps = 3000;
+  nn::Profiler prof;
+  prof.start();
+  for (int k = 0; k < steps; ++k) (void)train_step(X, y);
+  prof.stop();
+
+  // Tensor memory is counted exactly, so these numbers do not change between runs.
+  std::print("| name | category | bytes allocated per step (self) | bytes allocated per step (with nested) |\n| :--- | :--- | ---: | ---: |\n");
+  auto rows = prof.summary();
+  std::ranges::stable_sort(rows, std::greater{}, &nn::ProfileRow::self_allocated_bytes);
+  std::int64_t self_total = 0;
+  for (const auto& r : rows) {
+    self_total += r.self_allocated_bytes;
+    std::print("| {} | {} | {} | {} |\n", r.name, r.category, r.self_allocated_bytes / steps, r.allocated_bytes / steps);
+  }
+  std::print("\nIn all {} bytes of tensor buffers are allocated per step.\n", self_total / steps);
+
+  nn::plot_profile_bars(prof, 10, "3000 steps of the mtcars regression").save("build/sessions_profile_bars.svg");
+}
+```
+// result_begin: markdown
+| name | category | bytes allocated per step (self) | bytes allocated per step (with nested) |
+| :--- | :--- | ---: | ---: |
+| loss | region | 536 | 536 |
+| forward | region | 256 | 256 |
+| Sub | backward | 256 | 256 |
+| Square | backward | 256 | 256 |
+| update | region | 96 | 96 |
+| BatchMatMulV2 | backward | 80 | 80 |
+| grad | region | 8 | 608 |
+| Div | backward | 8 | 8 |
+| step | region | 0 | 1496 |
+| Sum | backward | 0 | 0 |
+
+In all 1496 bytes of tensor buffers are allocated per step.
+\image(figures/sessions_profile_bars.svg)
+// result_end
+\caption(Self time (left) and tensor bytes allocated by each operation itself (right) over the 3000 profiled training steps, sorted with the largest on top; each bar is labelled with its value and share of the total. Times vary from run to run; the byte counts are exact.)
+\alttext(Two horizontal bar charts. Left, self time in milliseconds: loss and grad have the longest bars at about 4.5 ms each, then update, step, forward and BatchMatMulV2 near 2 ms, and Sum, Div, Sub and Square below about 1 ms. Right, megabytes allocated: loss has the longest bar at 1.608, then forward, Sub and Square at 0.768 each, update 0.288, BatchMatMulV2 0.24, grad and Div 0.024, and step and Sum 0.)
+
+The two rankings differ. In time, the loss region and the autograd
+engine's own work in grad each take about a fifth of the loop. In
+memory, the engine allocates almost nothing: 8 bytes per step, one float64 scalar. The byte counts follow from the shapes. Each of
+`forward`, the backward `Sub` and the backward `Square` produces one
+32 by 1 column of float64, 256 bytes. The loss region allocates 536
+bytes for its four ops, two 256-byte columns plus 24 bytes of scalars. The whole step allocates 1496 bytes, 4.488 MB over 3000 steps.
+The backward `Sum` allocates no new tensor buffer at all. A model this small is bound by dispatch,
+not by memory traffic, which is why the time and memory rankings
+disagree.
+
+
+>> A flame chart of the steps
+
+`plot_flame_chart` merges the 3000 steps into one flame chart. Events
+with the same stack of scope names are merged into one box as wide as
+their total time. Nested scopes sit above the scope that contains them,
+ordered by decreasing time. The table lists the same frames.
+
+```{cpp, id=sessions_flame, file="figures/sessions_flame.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/profiler_plots.hpp>
+
+namespace nn = dm::nn;
+using nn::Tensor;
+
+int main() {
+  std::filesystem::create_directories("build");
+  const auto F64  = nn::DType::Float64;
+  const auto cars = dm::datasets::mtcars();
+  const std::vector<std::string> names{"cyl", "disp", "hp", "drat", "wt", "qsec", "vs", "am", "gear", "carb"};
+  const std::int64_t n = 32, p = static_cast<std::int64_t>(names.size());
+  // Standardised predictors and centred mpg, so the intercept is the mean and drops out.
+  std::vector<double> xv(n * p), yv = cars.get_column<double>("mpg").values();
+  for (std::int64_t j = 0; j < p; ++j) {
+    const auto c = cars.get_column<double>(names[j]).values();
+    const double mu = std::accumulate(c.begin(), c.end(), 0.0) / n;
+    double ss = 0;
+    for (double v : c) ss += (v - mu) * (v - mu);
+    const double sd = std::sqrt(ss / (n - 1));
+    for (std::int64_t i = 0; i < n; ++i) xv[i * p + j] = (c[i] - mu) / sd;
+  }
+  const double ybar = std::accumulate(yv.begin(), yv.end(), 0.0) / n;
+  for (auto& v : yv) v -= ybar;
+  const Tensor X = nn::from_vector(xv, {n, p}), y = nn::from_vector(yv, {n, 1});
+
+  // The "callable": feeds X and y, fetches the loss, targets the update and the step counter.
+  nn::ParameterStore store(3, F64);
+  const Tensor w = store.get("linear/w", {p, 1}, nn::init::zeros());
+  nn::Optimizer opt(store, 0.05, {.kind = nn::OptimizerKind::Adam});
+  Tensor step = nn::scalar(0, nn::DType::Int64);
+  const std::function<double(const Tensor&, const Tensor&)> train_step = [&](const Tensor& x, const Tensor& t) {
+    nn::ProfileScope s("step");
+    Tensor pred, loss;
+    {
+      nn::ProfileScope f("forward");
+      pred = nn::matmul(x, w);
+    }
+    {
+      nn::ProfileScope l("loss");
+      loss = nn::mean(nn::square(pred - t));
+    }
+    std::vector<Tensor> g;
+    {
+      nn::ProfileScope b("grad");
+      g = nn::grad({loss}, {w});
+    }
+    {
+      nn::ProfileScope u("update");
+      opt.step(g);
+      step.add_(nn::scalar(1, nn::DType::Int64));
+    }
+    return loss.item();
+  };
+
+  const int steps = 3000;
+  nn::Profiler prof;
+  prof.start();
+  for (int k = 0; k < steps; ++k) (void)train_step(X, y);
+  prof.stop();
+
+  const auto frames = nn::flame_frames(prof);
+  double root = 0;
+  for (const auto& f : frames) root += f.depth == 0 ? f.total_us : 0;
+  std::print("| path | calls | share of step time |\n| :--- | ---: | ---: |\n");
+  for (const auto& f : frames) std::print("| {} | {} | {:.1f}% |\n", f.path, f.calls, 100 * f.total_us / root);
+  nn::plot_flame_chart(prof, 0, "Flame chart of 3000 steps").size(1100, 380).save("build/sessions_flame.svg");
+}
+```
+// result_begin: markdown
+| path | calls | share of step time |
+| :--- | ---: | ---: |
+| step | 3000 | 100.0% |
+| step;grad | 3000 | 44.6% |
+| step;grad;BatchMatMulV2 | 3000 | 9.2% |
+| step;grad;Sum | 3000 | 5.3% |
+| step;grad;Div | 3000 | 3.4% |
+| step;grad;Sub | 3000 | 2.9% |
+| step;grad;Square | 3000 | 2.6% |
+| step;loss | 3000 | 22.3% |
+| step;update | 3000 | 11.8% |
+| step;forward | 3000 | 10.1% |
+\image(figures/sessions_flame.svg)
+// result_end
+\caption(Flame chart of the 3000 profiled steps: the step region at the bottom, its four regions above it, and the backward nodes run inside grad at the top, each box as wide as the total time with that stack of names and labelled with its share of step time where it fits.)
+\alttext(Three rows of coloured boxes over a time axis of about 21 ms. The bottom row is one orange step box across the full width. The middle row holds grad (about 45%), loss (about 22%), update (about 12%) and forward (about 10%) from left to right, leaving a short gap at the right end. The top row, above the left part of grad only, holds BatchMatMulV2, Sum, Div, Sub and a small Square box, together about half the width of grad.)
+
+The flame chart turns the timeline's three steps into a picture of all
+3000. The gap at the right of the middle row is the step's own self
+time, about a tenth. The backward nodes above grad cover only about half
+of its width. The other half is the engine's bookkeeping, the point the
+table made in numbers. The shares change by a percentage point or so
+between runs, but the order of the boxes and the half-and-half split of
+grad were the same in both runs made while writing it.
+
 
 > Conclusion
 

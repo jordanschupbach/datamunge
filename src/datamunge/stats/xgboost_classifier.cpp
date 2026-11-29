@@ -1,6 +1,10 @@
 /// @file xgboost_classifier.cpp
 /// @brief Regularised multiclass boosting, fixed-model evaluation and plotting.
 #include <datamunge/stats/xgboost_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
 
 #include <datamunge/random/random.hpp>
 
@@ -24,9 +28,7 @@ std::string format_stat(double v, int precision = 4) {
     return oss.str();
 }
 
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 linalg::DenseMatrix<double> take_rows(const linalg::DenseMatrix<double>& X, const std::vector<std::size_t>& rows) {
     linalg::DenseMatrix<double> out(rows.size(), X.cols(), 0.0);
@@ -146,6 +148,24 @@ void XGBoostClassifier::fit(const dstruct::DataFrame& data) {
     tree_options.min_child_weight = options_.min_child_weight;
     tree_options.min_samples_leaf = options_.min_samples_leaf;
     tree_options.colsample_bytree = options_.colsample_bytree;
+    if (!options_.monotone_constraints.empty()) {
+        tree_options.monotone.assign(predictor_names_.size(), 0);
+        for (const auto& [name, direction] : options_.monotone_constraints) {
+            const auto it = std::find(predictor_names_.begin(), predictor_names_.end(), name);
+            if (it == predictor_names_.end()) throw std::invalid_argument("monotone constraint on unknown predictor '" + name + "'");
+            if (direction < -1 || direction > 1) throw std::invalid_argument("monotone constraint must be -1, 0 or +1");
+            tree_options.monotone[static_cast<std::size_t>(it - predictor_names_.begin())] = direction;
+        }
+    }
+    for (const auto& group : options_.interaction_constraints) {
+        std::vector<std::size_t> columns;
+        for (const auto& name : group) {
+            const auto it = std::find(predictor_names_.begin(), predictor_names_.end(), name);
+            if (it == predictor_names_.end()) throw std::invalid_argument("interaction constraint on unknown predictor '" + name + "'");
+            columns.push_back(static_cast<std::size_t>(it - predictor_names_.begin()));
+        }
+        tree_options.interaction_groups.push_back(std::move(columns));
+    }
 
     linalg::DenseMatrix<double> scores(n, K, 0.0);
     for (std::size_t i = 0; i < n; ++i)
@@ -233,6 +253,27 @@ linalg::DenseMatrix<double> XGBoostClassifier::score_matrix(const linalg::DenseM
         }
     }
     return scores;
+}
+
+dstruct::DataFrame XGBoostClassifier::importance_table() const {
+    const std::size_t p = predictor_names_.size();
+    std::vector<double> total(p, 0.0), cover(p, 0.0), splits(p, 0.0);
+    const auto add = [&](const detail::XGBoostTree& tree) {
+        const auto g = tree.feature_gain(p), c = tree.feature_cover(p), s = tree.feature_splits(p);
+        for (std::size_t j = 0; j < p; ++j) total[j] += g[j], cover[j] += c[j], splits[j] += s[j];
+    };
+    for (const auto& round : trees_)
+        for (const auto& tree : round) add(tree);
+    std::vector<double> mean_gain(p, 0.0), mean_cover(p, 0.0);
+    for (std::size_t j = 0; j < p; ++j)
+        if (splits[j] > 0) mean_gain[j] = total[j] / splits[j], mean_cover[j] = cover[j] / splits[j];
+    dstruct::DataFrame out;
+    out.add_column("predictor", predictor_names_);
+    out.add_column("total_gain", total);
+    out.add_column("gain", mean_gain);
+    out.add_column("cover", mean_cover);
+    out.add_column("splits", splits);
+    return out;
 }
 
 std::vector<double> XGBoostClassifier::feature_importance() const {
@@ -405,7 +446,7 @@ graphics::RPlot XGBoostClassifier::plot_classification(const dstruct::DataFrame&
             xs.push_back(*x);
             ys.push_back(*y);
         }
-        plot.points(xs, ys, classes_[c], kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
     }
 
     std::vector<double> mis_x, mis_y;
@@ -477,7 +518,7 @@ graphics::RPlot XGBoostClassifier::plot_decision_regions(const std::string& x_fe
 
     auto plot = graphics::RPlot::create();
     for (std::size_t c = 0; c < classes_.size(); ++c) {
-        auto color = kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))];
+        auto color = graphics::class_color(c);
         color.r    = static_cast<std::uint8_t>(std::min(255, color.r + (255 - color.r) * 3 / 4));
         color.g    = static_cast<std::uint8_t>(std::min(255, color.g + (255 - color.g) * 3 / 4));
         color.b    = static_cast<std::uint8_t>(std::min(255, color.b + (255 - color.b) * 3 / 4));
@@ -498,4 +539,19 @@ graphics::RPlot XGBoostClassifier::plot_training_deviance() const {
     return plot;
 }
 
+
+graphics::RPlot XGBoostClassifier::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
+}
+
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout XGBoostClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion, plot_feature_importance(), plot_training_deviance()});
+}
+
+}  // namespace datamunge::stats

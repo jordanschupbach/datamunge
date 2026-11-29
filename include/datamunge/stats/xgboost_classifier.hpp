@@ -10,6 +10,7 @@
 #include <datamunge/stats/formula.hpp>
 
 #include <cstddef>
+#include <map>
 #include <cstdint>
 #include <iosfwd>
 #include <string>
@@ -44,6 +45,10 @@ struct XGBoostClassifierOptions {
     double subsample{1.0}; ///< Finite row fraction in (0,1], without replacement per round.
     double colsample_bytree{1.0}; ///< Finite feature fraction in (0,1], selected per class tree.
     std::uint64_t seed{42}; ///< Deterministic row/column subsampling seed.
+    /// Monotone constraints by predictor name: +1 non-decreasing, -1 non-increasing (others free).
+    std::map<std::string, int> monotone_constraints;
+    /// Groups of predictor names allowed to interact (empty: no constraint); see detail::XGBoostTreeOptions.
+    std::vector<std::vector<std::string>> interaction_constraints;
 };
 
 /// @brief Owned class labels and probabilities aligned with the original prediction rows.
@@ -131,13 +136,63 @@ class XGBoostClassifier {
     [[nodiscard]] const std::vector<std::string>& predictor_names() const { return predictor_names_; }
     [[nodiscard]] std::size_t                     observations() const { return observations_; }
     [[nodiscard]] std::size_t                     n_trees() const { return trees_.size(); }
+    /// @brief The tree one boosting round fitted for one class, as model-independent nodes.
+    ///
+    /// Leaf `value`s are the leaf weights added to that class's raw score (before the learning
+    /// rate); internal nodes carry their split gain in `impurity`.
+    /// @param round Round index, below n_trees().
+    /// @param class_index Class index into classes().
+    /// @return The nodes; node 0 is the root.
+    /// @throws std::out_of_range For an index out of range.
+    /// @par Example
+    /// @code
+    /// dm::stats::XGBoostClassifierOptions o; o.n_trees = 2; o.max_depth = 2;
+    /// const dm::stats::XGBoostClassifier m(dm::datasets::iris(), "Species ~ .", o);
+    /// std::println("{}", m.tree_nodes(0, 0)[0].leaf); // false
+    /// @endcode
+    /// @see stats::plot_tree_nodes()
+    [[nodiscard]] std::vector<BinaryTreeNode> tree_nodes(std::size_t round, std::size_t class_index) const {
+        return trees_.at(round).at(class_index).tree_nodes();
+    }
 
     // Gain-based importance summed across all trees in all rounds, normalized to sum to 1.
     [[nodiscard]] std::vector<double> feature_importance() const;
+    /// @brief XGBoost's importance types per predictor: `total_gain` (summed split gain), `gain`
+    /// (mean gain per split, XGBoost's default "gain"), `cover` (mean hessian sum of the rows at its
+    /// splits) and `splits` (split count, XGBoost's "weight"). Unsplit predictors get zeros.
+    /// @return Columns `predictor`, `total_gain`, `gain`, `cover`, `splits`, one row per predictor.
+    /// @par Example
+    /// @code
+    /// dm::stats::XGBoostClassifierOptions o; o.n_trees = 3; o.max_depth = 2;
+    /// const dm::stats::XGBoostClassifier m(dm::datasets::iris(), "Species ~ .", o);
+    /// std::println("{}", m.importance_table().nrows()); // 4
+    /// @endcode
+    /// @see feature_importance(), stats::plot_importance_comparison()
+    [[nodiscard]] dstruct::DataFrame importance_table() const;
+    /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+    /// @param top Show at most this many predictors (0 shows all).
+    /// @return The plot.
+    /// @see stats::plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+    /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+    /// @param top Draw only the @p top most important predictors; 0 draws all.
+    /// @return The importance bar chart.
+    /// @par Example
+    /// See plot_feature_importance().
+    /// @see plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
 
     [[nodiscard]] const std::vector<std::string>& fitted_classes() const { return fitted_classes_; }
     [[nodiscard]] double                          training_accuracy() const;
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
+
+    /// @brief The standard diagnostic panel: the training confusion matrix, predictor importance and the training loss by round.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix(), plot_feature_importance(), plot_training_deviance()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
     [[nodiscard]] const std::vector<double>&  training_deviance() const { return training_deviance_; }
 
     [[nodiscard]] std::string summary() const;

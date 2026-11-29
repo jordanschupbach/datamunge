@@ -442,6 +442,71 @@ ICA component diagnostics:
 \caption(Known deterministic waveforms are recovered up to supervised sign/scale/order alignment; their construction alone does not prove independence.)
 \alttext(The left panel shows three observed mixture traces offset by four units. The right compares aligned ICA lines with true-source dots for the first 200 samples. Tables compare one-to-one ICA and PCA recovery using all 1000 rows and expose the ICA stopping diagnostics.)
 
+>> Sources, mixtures, recoveries and the separation matrix
+
+Three reusable plots summarise a separation for any method.
+`plot_source_separation` stacks the true sources, the observed mixtures
+and the recovered components, each matched to a source by sign, scale and
+order. `plot_mixing_matrix` writes the estimated mixing matrix into a
+heatmap. `plot_separation_matrix` correlates every true source with every
+component. A perfect separation gives a signed permutation matrix, and
+Amari's index measures how far the matrix is from one (0 is perfect).
+PCA on the same mixtures is shown for contrast.
+
+```{cpp, id=ica_separation, file="figures/ica_separation.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/source_separation_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto d = s::ica_benchmark(1000, 42, "waveforms");  // the fit above
+    const std::vector<std::string> names{"x1", "x2", "x3"};
+    const s::ICA m(d, names, {3, "logcosh", 500, 1e-8, 42});
+    const s::PCA pca(d, names, {true, false});
+    dm::linalg::DenseMatrix<double> truth(d.nrows(), 3), mixed(d.nrows(), 3);
+    std::vector<double> time;
+    for (std::size_t i = 0; i < d.nrows(); ++i) {
+        time.push_back(static_cast<double>(i));
+        for (std::size_t j = 0; j < 3; ++j) truth(i, j) = d.double_at("s" + std::to_string(j + 1), i), mixed(i, j) = d.double_at(names[j], i);
+    }
+    auto signals = s::plot_source_separation(time, truth, mixed, m.sources(), 200);
+    auto mixing = s::plot_mixing_matrix(m.mixing_matrix(), names, {"comp. 1", "comp. 2", "comp. 3"}, "Estimated mixing matrix");
+    auto ica = s::plot_separation_matrix(truth, m.sources(), "ICA: corr(source, component)");
+    auto pc = s::plot_separation_matrix(truth, pca.scores(), "PCA: corr(source, component)");
+    std::println("{}.\n\n{}.\n\nICA: {}.\n\nPCA: {}.", signals.panel(2).subtitle_text(), mixing.subtitle_text(), ica.subtitle_text(), pc.subtitle_text());
+    dm::graphics::RLayout::create(2, 3).add(signals.panel(0)).add(signals.panel(1)).add(signals.panel(2)).add(mixing).add(ica).add(pc)
+        .size(1600, 1000).fit_panels().save_svg("build/ica_separation.svg");
+}
+```
+// result_begin: markdown
+matched |r|: 1, 0.9999, 0.9999.
+
+3 signals from 3 sources; largest |entry| 0.898 (x2, comp. 2).
+
+ICA: Amari index 0.006; matched |r| 1, 1, 1.
+
+PCA: Amari index 0.502; matched |r| 0.726, 0.756, 0.907.
+\image(figures/ica_separation.svg)
+// result_end
+\caption(The waveform benchmark separated by ICA. Top: the first 200 samples of the true sources, the observed mixtures, and the ICA components matched to the sources by sign, scale and order. Bottom: the estimated mixing matrix, and correlations between each true source and each component for ICA and for PCA on the same mixtures.)
+\alttext(Top: the true sources are a sine, a square wave and a sawtooth; the three mixtures are irregular blends of all three; the recovered traces reproduce the sine, square wave and sawtooth. Bottom left: a 3 by 3 heatmap of the estimated mixing matrix, all entries negative, largest in magnitude at x2 and component 2 (−0.90). Bottom middle: the ICA correlation matrix is dark blue on the diagonal (−1) and near zero elsewhere. Bottom right: the PCA correlation matrix has sizeable entries in most cells, with magnitudes from 0.15 to 0.91.)
+
+ICA recovers all three waveforms. After matching, the correlations are
+1, 0.9999 and 0.9999, and the separation matrix is a signed identity with
+Amari index 0.006. PCA on the same mixtures leaves every source spread
+over several components (Amari index 0.502; best |r| 0.726, 0.756 and
+0.907), because uncorrelated directions are not independent ones. The
+estimated mixing matrix agrees with the benchmark's true matrix
+[[0.8, 0.3, 0.2], [0.4, 0.9, 0.5], [0.6, 0.2, 0.7]] up to the two
+ambiguities ICA cannot resolve. Each estimated column is the true column
+times one factor, about −0.70, −1.00 and −0.58, up to the two-decimal
+rounding of the cells. These are the
+sources' standard deviations with a flipped sign (compare the multipliers
+−0.7046, −0.9999 and −0.5772 in the matching table above), because ICA
+fixes each component's variance at 1 and leaves its sign arbitrary.
+
+
 >> Independent-source recovery and a Gaussian control
 
 The independent benchmark draws separate Laplace, uniform and Rademacher source

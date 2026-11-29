@@ -72,4 +72,93 @@ shrinkage change its probability by changing the Gaussian densities
 assigned to each profile. The probability curves follow the same slice
 through the two-dimensional predictor space.
 
+> Compare the decision regions
+
+The decision regions show the same contrast over the whole plane. Quadratic
+discriminant analysis fits each profile's covariance from four to six rows, so
+its boundaries are curved. The regularized fit pulls each covariance toward a
+shared, rounder shape, which straightens the boundaries. With these
+well-separated profiles the two fits classify almost the whole plane the same
+way; they differ in how confident they are, as the probability curve showed.
+
+```{cpp, id=regularized-regions, file="figures/regularized_discriminant_regions.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <filesystem>
+#include <print>
+int main() {
+    using namespace datamunge;
+    const linalg::DenseMatrix<double> observations(15,2,{
+        -3,0,-2,2,-1,-.4,-1.6,1.3,-2.4,-.6,
+        0,2,.6,2.2,2,3,1.8,1.7,
+        2,-2,3,-1.6,3.1,-2.5,4.2,-.5,4.1,-2.8,2.7,-2.1});
+    const std::vector<std::string> label{"Zeta","Zeta","Zeta","Zeta","Zeta",
+        "Alpha","Alpha","Alpha","Alpha","Beta","Beta","Beta","Beta","Beta","Beta"};
+    const auto quadratic = stats::fit_quadratic_discriminant(observations,label);
+    const auto regularized = stats::fit_regularized_discriminant(observations,label,
+        {.pooling=.37,.shrinkage=.22});
+    auto q = stats::plot_discriminant_regions(quadratic, observations, label, 0, 1, {"Measurement A", "Measurement B"}, 120);
+    auto r = stats::plot_discriminant_regions(regularized, observations, label, 0, 1, {"Measurement A", "Measurement B"}, 120);
+    q.title("Quadratic"), r.title("Regularized (pooling 0.37, shrinkage 0.22)");
+    std::filesystem::create_directories("build");
+    graphics::RLayout::create(1, 2).add(q).add(r).size(1200, 520).fit_panels()
+        .save_svg("build/regularized_discriminant_regions.svg");
+    std::size_t differ = 0, cells = 0;
+    for (double a = -3.5; a <= 4.5; a += .1)
+        for (double b = -3; b <= 3.2; b += .1, ++cells)
+            differ += quadratic.predict(linalg::DenseMatrix<double>(1, 2, {a, b})).class_label[0] !=
+                      regularized.predict(linalg::DenseMatrix<double>(1, 2, {a, b})).class_label[0];
+    std::println("The two fits assign different profiles to {:.0f}% of a grid over the plotted region.",
+                 100.0 * differ / cells);
+}
+```
+// result_begin: markdown
+The two fits assign different profiles to 4% of a grid over the plotted region.
+\image(figures/regularized_discriminant_regions.svg)
+// result_end
+
+\caption(Decision regions of the quadratic (left) and regularized (right) discriminant fits over the two measurements, with the training rows coloured by profile. Large markers are the class means, and each ellipse holds 95% of its class's fitted normal distribution.)
+\alttext(Left: gently curved boundaries divide the plane into three regions; the class ellipses differ in shape, from a tilted flat Alpha ellipse to a tall Zeta ellipse. Right: nearly straight boundaries divide it into three similar wedge-shaped regions, and the three ellipses are rounder and more alike. In both panels every training point lies in its own profile's region.)
+
+The ellipses show what regularization does. Pooling pulls each class
+covariance towards the common one, and shrinkage pulls it towards a sphere.
+Both make the ellipses more alike, and the boundaries straighter.
+
+> Choose the regularization by cross-validation
+
+Friedman (1989) chose the pooling and shrinkage by cross-validation. Below,
+the four iris measurements and three species are scored by five-fold
+cross-validation over a grid, from quadratic (pooling 0) to linear (pooling 1)
+discriminant analysis.
+
+```{cpp, id=regularized-grid, file="figures/regularized_discriminant_grid.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+
+int main() {
+    const auto d = dm::datasets::iris();
+    const std::vector<std::string> cols{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::linalg::DenseMatrix<double> x(d.nrows(), 4);
+    std::vector<std::string> species;
+    for (std::size_t i = 0; i < d.nrows(); ++i) {
+        for (std::size_t j = 0; j < 4; ++j) x(i, j) = d.double_at(cols[j], i);
+        species.push_back(d.string_at("Species", i));
+    }
+    const auto grid = dm::stats::discriminant_grid(x, species, {0, .25, .5, .75, 1}, {0, .1, .25, .5, .75}, 5, 3);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_discriminant_grid(grid).save_svg("build/regularized_discriminant_grid.svg");
+}
+```
+// result_begin: markdown
+\image(figures/regularized_discriminant_grid.svg)
+// result_end
+\caption(Five-fold cross-validated misclassification rate (%) of regularized discriminant analysis on the iris data, over pooling (rows) and shrinkage (columns). The bracketed cell is the first minimum found.)
+\alttext(A heatmap with pooling 0, 0.25, 0.5, 0.75 and 1 from bottom to top and shrinkage 0, 0.1, 0.25, 0.5 and 0.75 from left to right. The first two shrinkage columns are 2.0% almost everywhere, except 2.7% for pure QDA at the bottom left. Errors rise with shrinkage, to 4.7–5.3% at 0.75. The bracketed minimum is at pooling 0 and shrinkage 0.1.)
+
+Many settings tie at 2.0%, which is three flowers out of 150. Cross-validation
+cannot separate them, and with ties the simplest model, plain LDA (pooling 1
+and no shrinkage), is a sensible choice. Heavy shrinkage hurts here: it pulls
+the covariances towards a sphere, while the iris measurements are strongly
+correlated within each species.
+
+
 [Friedman, Regularized Discriminant Analysis|https://doi.org/10.1080/01621459.1989.10478752]

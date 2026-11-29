@@ -415,6 +415,104 @@ while every one of the local kernel's first four coordinates stays at or
 below 0.3550. Poor height recovery is therefore specific to that local
 embedding, rather than a universal inability to represent height.
 
+>> Eigenvalue decay and diffusion time
+
+The diffusion time t sets how far the random walk runs. Coordinate k is
+λ_k^t ψ_k, so a mode whose eigenvalue is far below 1 fades as t grows.
+`plot_diffusion_decay` draws λ_k^t for several times and counts the modes
+that stay within a factor δ = 0.1 of the first mode.
+`plot_diffusion_coordinates` draws the first two coordinates at each time
+on shared axes. The fit is the Swiss roll with the local bandwidth
+ε = 5 and α = 1, which removes the effect of sampling density.
+
+```{cpp, id=diffusion_time_scales, file="figures/diffusion_time_scales.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto roll = dm::datasets::swiss_roll(400, 0, 42, dm::datasets::SwissRollEngine::Mt19937);
+    // Time 0 gives the unscaled right eigenvectors psi; epsilon 5 is the local bandwidth above, alpha 1 removes sampling density.
+    const s::DiffusionMaps m(roll, {"x", "y", "z"}, {12, 5.0, 1.0, 0.0});
+    const std::vector<double> nontrivial(m.eigenvalues().begin() + 1, m.eigenvalues().begin() + 13);
+    const std::vector<double> times{1, 100, 1000};
+    auto decay = s::plot_diffusion_decay(nontrivial, times, 0.1);
+    auto coords = s::plot_diffusion_coordinates(m.embedding(), nontrivial, times, {}, roll.get_column<double>("arc_length").values(), "arc length");
+    std::println("{}.\n", decay.subtitle_text());
+    std::println("| Mode | λ | λ^100 | λ^1000 |\n| ---: | ---: | ---: | ---: |");
+    for (std::size_t k = 0; k < 4; ++k)
+        std::println("| {} | {:.5f} | {:.4f} | {:.4f} |", k + 1, nontrivial[k], std::pow(nontrivial[k], 100), std::pow(nontrivial[k], 1000));
+    std::println("\n| Time | Panel subtitle |\n| ---: | --- |");
+    for (std::size_t a = 0; a < times.size(); ++a) std::println("| {} | {} |", times[a], coords.panel(a).subtitle_text());
+    // Which modes carry arc length, its square, and height?
+    const auto& arc = roll.numeric_column("arc_length").values();
+    const auto& height = roll.numeric_column("height").values();
+    const double mean_arc = std::accumulate(arc.begin(), arc.end(), 0.0) / arc.size();
+    std::vector<double> arc2;
+    for (double a : arc) arc2.push_back((a - mean_arc) * (a - mean_arc));
+    const auto r = [](const std::vector<double>& a, const std::vector<double>& b) { return std::abs(s::pearson_correlation_test(a, b).estimate1); };
+    std::println("\n| Mode | abs r with arc length | abs r with squared centred arc length | abs r with height |\n| ---: | ---: | ---: | ---: |");
+    for (std::size_t k = 0; k < 12; ++k) {
+        const auto c = m.dimension(k);
+        std::println("| {} | {:.3f} | {:.3f} | {:.3f} |", k + 1, r(c, arc), r(c, arc2), r(c, height));
+    }
+    dm::graphics::RLayout::create(1, 4).add(decay).add(coords.panel(0)).add(coords.panel(1)).add(coords.panel(2)).size(1800, 470).fit_panels()
+        .save_svg("build/diffusion_time_scales.svg");
+}
+```
+// result_begin: markdown
+δ = 0.1: t = 1 keeps 12; t = 100 keeps 9; t = 1000 keeps 2.
+
+| Mode | λ | λ^100 | λ^1000 |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.99863 | 0.8716 | 0.2531 |
+| 2 | 0.99652 | 0.7057 | 0.0306 |
+| 3 | 0.99274 | 0.4828 | 0.0007 |
+| 4 | 0.99181 | 0.4393 | 0.0003 |
+
+| Time | Panel subtitle |
+| ---: | --- |
+| 1 | axis 2 / axis 1 scale 0.998 |
+| 100 | axis 2 / axis 1 scale 0.81 |
+| 1000 | axis 2 / axis 1 scale 0.121 |
+
+| Mode | abs r with arc length | abs r with squared centred arc length | abs r with height |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.971 | 0.493 | 0.001 |
+| 2 | 0.358 | 0.639 | 0.027 |
+| 3 | 0.167 | 0.421 | 0.018 |
+| 4 | 0.081 | 0.107 | 0.355 |
+| 5 | 0.176 | 0.195 | 0.111 |
+| 6 | 0.029 | 0.020 | 0.845 |
+| 7 | 0.014 | 0.036 | 0.222 |
+| 8 | 0.008 | 0.031 | 0.052 |
+| 9 | 0.006 | 0.087 | 0.105 |
+| 10 | 0.006 | 0.031 | 0.018 |
+| 11 | 0.065 | 0.103 | 0.140 |
+| 12 | 0.045 | 0.059 | 0.019 |
+\image(figures/diffusion_time_scales.svg)
+// result_end
+\caption(Diffusion map of the 400-point Swiss roll (epsilon 5, alpha 1). Left: the first twelve nontrivial eigenvalues raised to the diffusion times 1, 100 and 1,000. Right three panels: the first two diffusion coordinates at those times on shared axes, coloured by the withheld arc length.)
+\alttext(Left: at t = 1 all twelve powers sit near 1; at t = 100 they fall from about 0.87 to below 0.1; at t = 1000 only the first stays clearly above zero, at about 0.25. Right: at t = 1 and t = 100 the points form a U-shaped curve, ordered by arc length from dark purple at the upper right to yellow at the upper left; at t = 1000 the U is squashed into a short, almost flat arc near the origin.)
+
+At ε = 5 the leading eigenvalues are all close to 1 (0.99863, 0.99652,
+0.99274, …), so at t = 1 every one of the twelve modes is kept. Time
+separates them: λ^100 runs from 0.872 down to 0.483 by the third mode,
+nine modes stay within a factor 10 of the first, and at t = 1,000 only
+two do. As t grows the map flattens. The second axis shrinks relative to
+the first by (λ2/λ1)^t: 0.998 at t = 1, 0.81 at t = 100 and 0.121 at
+t = 1,000. The coordinates also show *what* the leading modes describe.
+Mode 1 follows arc length (|r| = 0.971), while mode 2 is a U-shaped
+function of it (|r| = 0.639 with the squared centred arc length, but
+only 0.027 with height). The height of the sheet first appears strongly
+in mode 6 (|r| = 0.845). A two-dimensional diffusion map of this roll
+therefore shows arc length twice rather than the flat (s, h) rectangle,
+because the sheet is about four times longer than it is tall. A long
+diffusion time keeps only the slowest structure, the position along the
+roll.
+
+
 > Compare with PCA and classical MDS on the same raw geometry
 
 Keep the original selected diffusion fit epsilon=5, alpha=1, tau=1.

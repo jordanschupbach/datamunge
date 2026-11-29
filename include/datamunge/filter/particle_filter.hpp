@@ -91,7 +91,51 @@ class ParticleFilter {
         }
         for (double& w : weights_) w /= sum;
 
+        weighted_particles_ = particles_;
+        weighted_weights_ = weights_;
         resample();
+    }
+
+    /// @brief The current particles (after the last resampling, or the initial draw).
+    /// @return One state vector per particle.
+    /// @par Example
+    /// @code
+    /// struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+    /// dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+    /// pf.predict(); pf.update({0.5});
+    /// std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+    /// @endcode
+    /// @see weights(), weighted_particles()
+    [[nodiscard]] const std::vector<std::vector<double>>& particles() const noexcept { return particles_; }
+
+    /// @brief The current normalized weights (uniform after resampling).
+    /// @return One weight per particle.
+    /// @see particles()
+    [[nodiscard]] const std::vector<double>& weights() const noexcept { return weights_; }
+
+    /// @brief The particles of the last update() as they were weighted, before resampling. Empty
+    ///        before the first update().
+    /// @return One state vector per particle.
+    /// @see weighted_weights(), effective_sample_size()
+    [[nodiscard]] const std::vector<std::vector<double>>& weighted_particles() const noexcept { return weighted_particles_; }
+
+    /// @brief The normalized weights of the last update() before resampling. Empty before the
+    ///        first update().
+    /// @return One weight per particle, summing to 1.
+    /// @see weighted_particles(), effective_sample_size()
+    [[nodiscard]] const std::vector<double>& weighted_weights() const noexcept { return weighted_weights_; }
+
+    /// @brief Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+    ///        before the first update).
+    /// @return A value between 1 and the particle count.
+    /// @par References
+    /// - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+    /// @see weighted_weights()
+    [[nodiscard]] double effective_sample_size() const {
+        if (weighted_weights_.empty()) return static_cast<double>(particles_.size());
+        double s = 0;
+        for (double w : weighted_weights_) s += w * w;
+        return 1.0 / s;
     }
 
     [[nodiscard]] std::vector<double> state() const {
@@ -130,6 +174,9 @@ class ParticleFilter {
     static std::vector<double> matvec(const linalg::DenseMatrix<double>& m, const std::vector<double>& v) {
         return detail::to_vector(m * detail::to_column(v));
     }
+
+    std::vector<std::vector<double>> weighted_particles_;  ///< Particles of the last update before resampling.
+    std::vector<double> weighted_weights_;                 ///< Their normalized weights.
 
     void resample() {
         std::discrete_distribution<std::size_t> dist(weights_.begin(), weights_.end());

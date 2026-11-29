@@ -173,6 +173,39 @@ Root candidates: 119; actual candidate row tests: 17850.
 \caption(Full-data training fit and five-fold held-out predictions at each depth cap. The held-out curve need not improve as the tree grows.)
 \alttext(Two curves compare correct training and cross-validation fractions across depth limits one through six, with the numerical values printed in the table.)
 
+`plot_decision_tree` draws the fitted full-data depth-three tree. Routing the
+150 training rows through it gives each node its row count, its class entropy
+in bits and a bar of its species mix. The question at each node is the selected
+gain-ratio threshold; the branches carry the two answers.
+
+```{cpp, results="markdown", file="figures/c45_iris_tree.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+int main() {
+  std::filesystem::create_directories("build");
+  const auto iris=dm::datasets::iris();
+  const std::vector<std::string> names{"Sepal.Length","Sepal.Width","Petal.Length","Petal.Width"};
+  const std::vector<std::string> species{"setosa","versicolor","virginica"};
+  std::vector<std::vector<double>> x(iris.nrows());std::vector<int> y;
+  const auto& labels=iris.string_column("Species").values();
+  for(std::size_t i=0;i<iris.nrows();++i) {
+    for(const auto& name:names) x[i].push_back(iris.double_at(name,i));
+    auto position=std::find(species.begin(),species.end(),labels[i]);
+    if(position==species.end()) return 1;
+    y.push_back(static_cast<int>(position-species.begin()));
+  }
+  const auto tree=dm::algorithms::c45_train(x,y,3,2);
+  dm::algorithms::plot_decision_tree(tree,{.feature_names=names,.class_names=species,
+      .rows=x,.labels=y}).save_svg("build/c45_iris_tree.svg");
+  std::print("Depth-three tree: {} nodes.\n",tree.nodes.size());
+}
+```
+// result_begin: markdown
+Depth-three tree: 9 nodes.
+\image(figures/c45_iris_tree.svg)
+// result_end
+\caption(The fitted depth-three gain-ratio tree for all 150 Iris flowers. Petal length isolates setosa, petal width separates most versicolor from virginica, and two further petal-length thresholds refine the boundary.)
+\alttext(The root asks Petal.Length at 2.45; the left leaf is 50 setosa. The right node asks Petal.Width at 1.75. Below it, Petal.Length at 5.35 separates 52 mostly versicolor from 2 virginica, and Petal.Length at 4.85 separates 3 mixed virginica-predicted flowers from 43 virginica.)
+
 The depth cap is a growth control, not statistical pruning. With a fixed root
 and deterministic search, relaxing it only refines leaves. Child majorities
 cannot have fewer total correct training labels than retaining the parent's
@@ -243,6 +276,29 @@ Actual whole-tree candidates: 596; candidate row tests: 93000.
 // result_end
 \caption(The original well-separated 180-point control reaches perfect training fit with two split levels. This is not a held-out generalization result.)
 \alttext(Training accuracy rises from two thirds at depth one to one at depth two, then remains at one through depth six.)
+
+The full tree for the three clouds has only two questions. The first threshold
+on feature zero separates the cloud centred at the origin; the second, on feature
+one, separates the remaining two.
+
+```{cpp, results="markdown", file="figures/c45_blobs_tree.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+int main() {
+  std::filesystem::create_directories("build");
+  const auto data=dm::datasets::gaussian_blobs({{0,0},{6,0},{3,6}},60,.6,5);
+  const auto tree=dm::algorithms::c45_train(data.features,data.labels);
+  dm::algorithms::plot_decision_tree(tree,{.feature_names={"feature 0","feature 1"},
+      .class_names={"centre (0,0)","centre (6,0)","centre (3,6)"},
+      .rows=data.features,.labels=data.labels}).save_svg("build/c45_blobs_tree.svg");
+  std::print("Full tree: {} nodes.\n",tree.nodes.size());
+}
+```
+// result_begin: markdown
+Full tree: 5 nodes.
+\image(figures/c45_blobs_tree.svg)
+// result_end
+\caption(The full tree for the three Gaussian clouds: two thresholds give three pure leaves of 60 points each.)
+\alttext(The root asks feature 0 at about 1.53; the left leaf holds the 60 points of the cloud at the origin. The right node asks feature 1 at about 3.01, sending 60 points to the cloud at (6,0) and 60 to the cloud at (3,6).)
 
 > Stopping, numeric boundaries and complete-call budgets
 

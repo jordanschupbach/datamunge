@@ -208,6 +208,54 @@ int main() {
 \caption(The histogram uses the same retained replicates as every interval in the table. Rounded measurements and the median statistic create ties; a histogram bin is not a distinct population outcome.)
 \alttext(A histogram of four thousand resampled iris sepal-length medians, centred around the observed median of 5.8 centimetres.)
 
+> All intervals on one distribution, and which observations drive it
+
+`dm::stats::plot_bootstrap()` draws the replicates with every interval as a
+bar above them. The estimate is a vertical line. The example bootstraps the
+standard deviation of the 50 setosa sepal widths. The studentized interval
+uses the normal-theory standard error \(s/\sqrt{2(n-1)}\) inside each
+resample.
+
+`dm::stats::jackknife_after_bootstrap()` asks which observations the spread
+depends on. For each flower it takes the replicates whose resample happened to
+omit it. Those replicates' quantiles are plotted against the flower's
+standardized jackknife influence. A point far to one side, whose curves move
+away from the grey all-replicate quantiles, is an influential observation.
+
+```{cpp, results="markdown", file="figures/bootstrap_intervals_jab.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+  namespace s = dm::stats;
+  const auto iris = dm::datasets::iris();
+  std::vector<double> w;
+  for (std::size_t i = 0; i < iris.nrows(); ++i)
+    if (iris.string_at("Species", i) == "setosa") w.push_back(iris.double_at("Sepal.Width", i));
+  const auto sd = [](const std::vector<double>& x) { return dm::sd(x); };
+  const s::Bootstrap boot({4000, 0.95, 20240915});
+  const auto result = boot.run(w, sd);
+  const auto student = boot.run_studentized(w, sd, [](const std::vector<double>& x) {
+    return dm::sd(x) / std::sqrt(2.0 * (x.size() - 1)); });
+  const auto jab = s::jackknife_after_bootstrap(w, sd, 4000, 7);
+  const auto top = std::ranges::max_element(jab.influence) - jab.influence.begin();
+  std::print("Setosa sepal-width SD {:.4f} cm. Studentized 95% interval [{:.4f}, {:.4f}]. "
+             "Most influential flower: setosa number {} (width {} cm, standardized influence {:.2f}).\n",
+             result.estimate, student.interval.first, student.interval.second, top + 1, w[top], jab.influence[top]);
+  std::filesystem::create_directories("build");
+  dm::graphics::RLayout::create(1, 2).size(1300, 500)
+      .add(s::plot_bootstrap(result, &student, "Bootstrap SD, cm"))
+      .add(s::plot_jackknife_after_bootstrap(jab))
+      .fit_panels().save_svg("build/bootstrap_intervals_jab.svg");
+}
+```
+// result_begin: markdown
+Setosa sepal-width SD 0.3791 cm. Studentized 95% interval [0.3130, 0.4955]. Most influential flower: setosa number 42 (width 2.3 cm, standardized influence 4.87).
+\image(figures/bootstrap_intervals_jab.svg)
+// result_end
+\caption(Left: 4,000 bootstrap replicates of the setosa sepal-width standard deviation, with the estimate and the percentile, basic, normal, BCa and studentized 95% intervals as bars. Right: jackknife-after-bootstrap quantile curves (5, 10, 16, 50, 84, 90 and 95%; the median in red) against each flower's standardized influence, with the all-replicate quantiles in grey.)
+\alttext(Two panels. On the left a right-skewed histogram sits under five horizontal interval bars of slightly different extent. On the right seven roughly flat curves run across the influence axis, except at the far right where one flower's curves drop and narrow, showing that leaving it out reduces the standard deviation.)
+
 > Calibration at increasing resample counts
 
 The mean provides a reference without needing a coverage simulation. Each

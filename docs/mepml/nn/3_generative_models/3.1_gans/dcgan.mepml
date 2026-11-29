@@ -454,6 +454,16 @@ int main() {
   const auto source  = nn::cast(pools[0].source, nn::DType::Int64).to_vector<std::int64_t>();
   int        steps   = 0;
   const auto started = std::chrono::steady_clock::now();
+  // Monitors: every step's training losses, and the generator's saved-BN output on eight fixed
+  // test codes before training and after each epoch. Generating reads but never writes state.
+  std::vector<double> monitor_d, monitor_g;
+  const Tensor        monitor_z = nn::take_rows(test_z, Range(8));
+  std::vector<Tensor> monitor_samples;
+  auto monitor = [&] {
+    nn::NoGradGuard guard;
+    monitor_samples.push_back(nn::reshape((m::DcganGenerate(g, gs, monitor_z).image + 1.) * .5, {-1, 784}));
+  };
+  monitor();
   for (int epoch = 1; epoch <= epochs; ++epoch) {
     const Tensor noise = Gaussian(1000, 16, 4861 + epoch);
     order.begin_epoch();
@@ -492,6 +502,7 @@ int main() {
             group == 1 ? 3 : 2,
             group == 1 ? "D moments" : "G moments",
             !steps);
+        (group == 1 ? monitor_d : monitor_g).push_back(phase.loss.item());
         const auto gradient = nn::grad(phase.loss, stores[group]->parameters());
         optimizers[group]->step(gradient);
         check_owner(after_state, snapshot(), group, group == 1 ? "D Adam" : "G Adam", !steps);
@@ -527,12 +538,15 @@ int main() {
     const auto v = evaluate(pools[1].images, validation_z);
     history << epoch << '\t' << Value(v, "discriminator_loss") << '\t' << Value(v, "generator_loss")
             << '\t' << Value(v, "pixel_mmd") << '\n';
+    monitor();
     std::cout << "epoch " << epoch << ": diagnostic D loss=" << Value(v, "discriminator_loss")
               << ", G loss=" << Value(v, "generator_loss")
               << ", coarse MMD=" << Value(v, "pixel_mmd") << std::endl;
   }
   const double seconds =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+  nn::save_npz((root / "monitor.npz").string(), {{"d_loss", nn::from_vector(monitor_d)}, {"g_loss", nn::from_vector(monitor_g)},
+                                                 {"samples", nn::stack(monitor_samples, 0)}});
 
   // Final probes (training-mode forward and both gradients) must not touch weights or BN states.
   const auto   probe_before = snapshot();
@@ -668,7 +682,7 @@ first batch (training BN): D loss=1.42212, G loss=0.693163
 epoch 1: diagnostic D loss=1.09095, G loss=0.809653, coarse MMD=0.113555
 epoch 2: diagnostic D loss=0.34096, G loss=1.49879, coarse MMD=0.0739498
 epoch 3: diagnostic D loss=0.252443, G loss=1.93104, coarse MMD=0.0544977
-fixed FINAL epoch 3, test D/G=0.252165/1.99433, coarse MMD=0.0548266, mean baseline=0.000135779, D real/fake accuracy=1/0.98, mean pixel=0.323393, pixel variance=0.00169251; D then G/restore/noiseOnly/immutable PASS (training 0.615275 s)
+fixed FINAL epoch 3, test D/G=0.252165/1.99433, coarse MMD=0.0548266, mean baseline=0.000135779, D real/fake accuracy=1/0.98, mean pixel=0.323393, pixel variance=0.00169251; D then G/restore/noiseOnly/immutable PASS (training 0.358033 s)
 Artifacts: build/dcgan
 All dcgan checks passed.
 \image(figures/dcgan_learning.svg)
@@ -702,6 +716,107 @@ First40 fixed test codes, saved BN, no image selection.
 // result_end
 \caption(The preserved source PNG displays unit pixels obtained from signed tanh; gray gaps are padding, not model output.)
 \alttext(Forty fixed-noise generated28x28 grayscale images show weak blurry structures and textures.)
+
+>> Training monitors: losses per step and a quality metric
+
+The validation records above give three points per curve. The training loop
+also stores both players' training loss at every step. `plot_gan_losses`
+draws them with 10-step moving averages and the losses of a balanced game,
+where the discriminator outputs 1/2 everywhere. The coarse-pixel MMD after
+each epoch is drawn beside them, where lower means the generated pixel
+statistics are closer to real digits.
+
+```{cpp, id=dcgan_monitor_losses, file="figures/dcgan_monitor_losses.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/generative_monitors.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> m;
+  for (const auto& [k, v] : n::load_npz("build/dcgan/monitor.npz")) m.emplace(k, v);
+  const auto d = m.at("d_loss").to_vector<double>(), g = m.at("g_loss").to_vector<double>();
+  // Validation coarse-pixel MMD after each epoch, from the saved history (one epoch = d.size() / 3 steps).
+  std::ifstream file("build/dcgan/history.tsv");
+  std::string header;
+  std::getline(file, header);
+  dm::graphics::GanMetric mmd{"validation coarse-pixel MMD", {}, {}};
+  double epoch, dl, gl, value;
+  while (file >> epoch >> dl >> gl >> value) mmd.steps.push_back(epoch * double(d.size()) / 3), mmd.values.push_back(value);
+  std::println("{} steps per player; first step D {:.3f}, G {:.3f}.", d.size(), d.front(), g.front());
+  auto layout = dm::graphics::plot_gan_losses(d, g, 10, mmd);
+  std::println("{}.\n\n{}: {}.", layout.panel(0).subtitle_text(), mmd.name, layout.panel(1).subtitle_text());
+  std::filesystem::create_directories("build");
+  layout.size(1300, 480).fit_panels().save_svg("build/dcgan_monitor_losses.svg");
+}
+```
+// result_begin: markdown
+96 steps per player; first step D 1.422, G 0.693.
+last 10 steps: D 0.162, G 2.222; balanced game D 1.386, G 0.693.
+
+validation coarse-pixel MMD: 0.1136 → 0.0545; lowest at step 96.
+\image(figures/dcgan_monitor_losses.svg)
+// result_end
+\caption(Left: training losses at each of the 96 steps per player (faint) and their 10-step moving averages (bold), with the balanced-game values 2 ln 2 for D and ln 2 for G (grey). Right: validation coarse-pixel MMD after each epoch.)
+\alttext(Left panel: the blue discriminator curve starts near 1.4, on its grey reference, and falls below 0.2. The red generator curve starts on its reference near 0.69 and rises above 2.2. Right panel: three green points fall from about 0.11 to about 0.055.)
+
+Both players start at the balanced game. The first step's D loss is
+1.422 and its G loss 0.693. The discriminator falls below its reference
+within five steps and keeps falling. Over the last 10 steps it averages
+0.162, while G averages 2.222. The discriminator is winning, and nothing
+in this short fit brings the game back towards balance. The MMD falls
+from 0.1136 to 0.0545 over the same epochs, so the coarse pixel
+statistics move towards real digits while the losses diverge. That is
+still far from the constant fitting-mean baseline (0.000136), so the falling
+MMD shows movement, not good samples. The sample sheet below shows what
+the generator actually produces.
+
+
+>> Samples from fixed codes over training
+
+The loop also decodes the same eight test codes with saved batch-norm
+statistics before training and after each epoch. Since the codes are
+fixed, any change between rows comes from training. The row notes give
+the spread across the eight samples and the change from the previous row.
+
+```{cpp, id=dcgan_monitor_samples, file="figures/dcgan_monitor_samples.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/generative_monitors.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::Tensor s;
+  for (const auto& [k, v] : n::load_npz("build/dcgan/monitor.npz"))
+    if (k == "samples") s = v;  // [4 checkpoints, 8 codes, 784]
+  std::vector<std::vector<std::vector<double>>> rows;
+  std::vector<std::string> labels;
+  for (int e = 0; e < 4; ++e) {
+    rows.emplace_back();
+    for (int i = 0; i < 8; ++i) rows.back().push_back(n::select(n::select(s, 0, e), 0, i).to_vector<double>());
+    labels.push_back(std::format("epoch {}", e));
+  }
+  std::filesystem::create_directories("build");
+  dm::graphics::plot_samples_by_epoch(rows, 28, 28, labels, "The same eight test codes after each epoch")
+      .save_svg("build/dcgan_monitor_samples.svg");
+  std::println("Rows: {} checkpoints × {} fixed codes.", s.size(0), s.size(1));
+}
+```
+// result_begin: markdown
+Rows: 4 checkpoints × 8 fixed codes.
+\image(figures/dcgan_monitor_samples.svg)
+// result_end
+\caption(Generated images (saved batch-norm statistics) for the same eight test codes before training and after epochs 1 to 3. Row notes: mean across-sample pixel SD and mean absolute pixel change from the previous row.)
+\alttext(Four rows of eight small grey squares. Epoch 0: identical flat grey with a faint checkerboard. Epoch 1: still grey with sparse dots. Epochs 2 and 3: darker squares with checkerboard texture and some blotches that differ slightly between codes. No digits appear.)
+
+Before training the generator ignores its input. The eight images are
+the same flat grey, mean 0.500, with an across-sample SD of 6.74e-05.
+Training spreads them apart, to SD 0.0283 after epoch 2 and 0.0342 after
+epoch 3. The largest change, 0.101 per pixel, comes in epoch 2, where the
+images also darken (mean pixel 0.384, then 0.330). Even at epoch 3 the
+codes give only checkerboard textures and faint blotches, not digits.
+The sheet thus confirms the warning above about the loss curves. The
+generator has changed, but the discriminator separates its output from
+real digits almost perfectly.
+
 
 > A constant fitting mean is a useful limited baseline
 

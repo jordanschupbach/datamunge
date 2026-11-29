@@ -180,6 +180,71 @@ The zero-acceptance plan (n = 38, c = 0) protects the consumer just as well, wit
 
 The simulation confirms the type B risks: 97.4% of lots from a process at the AQL are accepted (theory 97.5%), and 9.8% at the RQL. When lot quality varies around the same 1% mean, only 90% of lots pass. Sampling preferentially rejects the occasional bad lot, and with rectification the average outgoing quality falls to 0.53%, half the incoming level. Acceptance sampling screens lots; it cannot improve the process that makes them.
 
+>> Compare a double sampling plan
+
+A double sampling plan takes a small first sample. It decides at once
+when that sample is clearly good or clearly bad, and takes a second
+sample otherwise. `double_plan_performance` gives its acceptance
+probability, average sample number (ASN), AOQ and ATI.
+`plot_acceptance_sampling` draws the four curves for the single plan
+above and a double plan designed for the same risk points.
+
+```{cpp, id=acceptance-curves, file="figures/acceptance-curves.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/acceptance_plots.hpp>
+#include <datamunge/stats/acceptance_sampling.hpp>
+
+#include <filesystem>
+#include <print>
+
+namespace dm = datamunge;
+namespace st = dm::stats;
+
+int main() {
+    const st::AttributePlan single{110, 3};
+    // Double plan: 45 items, accept with 0 and reject with 4 or more nonconforming;
+    // otherwise 90 more, accept if the total is at most 3.
+    const st::DoublePlan twice{45, 0, 4, 90, 3};
+    std::println("| p | Single P(accept) | Double P(accept) | Double P(second sample) | Double ASN | Double AOQ | Double ATI |");
+    std::println("| ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (const double p : {0.0, 0.01, 0.03, 0.06, 0.10}) {
+        const auto d = st::double_plan_performance(twice, p, 1000);
+        std::println("| {:.2f} | {:.3f} | {:.3f} | {:.3f} | {:.1f} | {:.4f} | {:.0f} |", p,
+                     st::acceptance_probability(single, p), d.acceptance, d.second_sample, d.asn, d.aoq, d.ati);
+    }
+    std::filesystem::create_directories("build");
+    auto layout = st::plot_acceptance_sampling(
+        single, twice, {.lot_size = 1000, .aql = 0.01, .producer_risk = 0.05, .rql = 0.06, .consumer_risk = 0.10});
+    layout.size(1200, 900).fit_panels().save_svg("build/acceptance-curves.svg");
+}
+```
+// result_begin: markdown
+| p | Single P(accept) | Double P(accept) | Double P(second sample) | Double ASN | Double AOQ | Double ATI |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.00 | 1.000 | 1.000 | 0.000 | 45.0 | 0.0000 | 45 |
+| 0.01 | 0.975 | 0.961 | 0.363 | 77.6 | 0.0089 | 112 |
+| 0.03 | 0.579 | 0.493 | 0.700 | 108.0 | 0.0135 | 551 |
+| 0.06 | 0.098 | 0.085 | 0.654 | 103.9 | 0.0047 | 921 |
+| 0.10 | 0.004 | 0.009 | 0.320 | 73.8 | 0.0009 | 991 |
+\image(figures/acceptance-curves.svg)
+// result_end
+\caption(Performance of the single plan (n = 110, c = 3, blue) and the double plan (45, 0, 4; 90, 3, red) for lots of 1000 under rectifying inspection. Top left: OC curves with the risk points (AQL 0.01, 95%) and (RQL 0.06, 10%). Top right: average outgoing quality with each AOQL as a horizontal line. Bottom left: average total inspection. Bottom right: average sample number.)
+\alttext(Top left: two S-shaped OC curves that fall from 1 to near 0 between p = 0 and 0.1. Both pass just above the AQL point and just below the RQL point; the red curve lies slightly below the blue between them. Top right: both AOQ curves rise, peak and fall; blue peaks at 0.0157 near p = 0.027, red at 0.0142 near 0.024. Bottom left: both ATI curves rise from their sample size toward 1000, red starting lower at 45. Bottom right: blue is flat at 110; red rises from 45 at p = 0 to a maximum of 111.2 near p = 0.04 and falls to about 72 at p = 0.1.)
+
+Both plans meet the risk points; the OC curves nearly coincide, with
+the double plan slightly stricter in between (49% against 58% acceptance
+at p = 0.03). Its advantage is the sample size. At the AQL the double
+plan stops after the first 45 items in 64% of lots, giving an average of
+78 items against 110. Under rectification, with lots of 1000, the
+average total inspection is 112 items instead of 132. The saving goes
+away for marginal lots: near p = 0.04, most first samples are
+inconclusive and the ASN peaks at 111, just above the single plan. The
+double plan's AOQL is also lower, 1.42% against 1.57%, because it
+rejects more of the intermediate lots and sends them to screening. In
+exchange, the second stage is harder to administer and inspectors must
+hold the lot until it is done.
+
+
 >> Practical guidance
 
 - Choose the risk points from consequences: the AQL is the quality you consider acceptable as a process average, and the RQL is quality you must not accept. Then pick the OC model that matches the situation: type A for an isolated lot, type B for a stream of lots from a process.

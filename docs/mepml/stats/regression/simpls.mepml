@@ -11,6 +11,7 @@ The example holds out each supplied fold in turn and selects the
 component count with the lowest pooled prediction error.
 
 ```{cpp, id=simpls-held-out, file="figures/simpls_held_out_error.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/regularization_plots.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/simpls.hpp>
 #include <cmath>
@@ -35,23 +36,18 @@ int main() {
     }
 
     const auto cv = stats::cross_validate_simpls(predictors,quality,fold,5);
-    std::vector<double> count;
     std::println("| Components | Held-out mean squared error |");
     std::println("| ---: | ---: |");
     for (std::size_t k = 0; k < cv.mean_squared_error.size(); ++k) {
         std::println("| {} | {:.4f} |",k,cv.mean_squared_error[k]);
-        count.push_back(k);
     }
 
-    const auto best = cv.selected_components;
     std::filesystem::create_directories("build");
-    auto plot = graphics::RPlot::create();
-    plot.line(count,cv.mean_squared_error,"",graphics::RGBA{24,86,149},2.5)
-        .points({count[best]},{cv.mean_squared_error[best]},graphics::RGBA{167,72,35},6)
-        .title("Held-out prediction error by component count")
-        .x_label("SIMPLS components").y_label("Mean squared error")
-        .x_ticks(count,{"0","1","2","3","4","5"}).size(700,420)
+    stats::plot_pls(cv.fit, {"x1", "x2", "x3", "x4", "x5"}, cv.mean_squared_error)
         .save_svg("build/simpls_held_out_error.svg");
+    const auto vip = stats::vip_scores(cv.fit);
+    std::println("\nVIP scores of the selected model: {:.2f}, {:.2f}, {:.2f}, {:.2f}, {:.2f}.",
+                 vip[0], vip[1], vip[2], vip[3], vip[4]);
 }
 ```
 // result_begin: markdown
@@ -63,15 +59,22 @@ int main() {
 | 3 | 0.1931 |
 | 4 | 0.1990 |
 | 5 | 0.2029 |
+
+VIP scores of the selected model: 0.45, 1.37, 1.71, 0.11, 0.06.
 \image(figures/simpls_held_out_error.svg)
 // result_end
-\caption(The dot marks the two-component model, which has the lowest held-out error.)
-\alttext(The held-out mean squared error falls from 0.425 with zero components to 0.168 with two components, then rises to 0.203 with five.)
+\caption(The selected two-component SIMPLS fit: training scores, predictor loadings, held-out error by component count (the red dot marks the minimum) and VIP scores.)
+\alttext(Top left: scores on the two components scattered without groups. Top right: loading arrows; x2 points far along component 1, x3 up and right, x1 short along component 1, and x4 and x5 near the origin. Bottom left: held-out mean squared error falls from 0.425 with zero components to 0.168 with two, then rises to 0.203 with five. Bottom right: VIP bars above 1 for x2 (1.37) and x3 (1.71) and below 1 for x1, x4 and x5.)
 
 The zero-component model predicts the training mean of each response.
 Components one and two improve held-out predictions. The error rises
 with further components, so the returned model fits two components
 using all 28 runs. Each fold computes its centering and weights from
 its training runs.
+
+The VIP scores weight each predictor's share of the component weights by how much
+response variation the component explains. x2 and x3 carry the two latent
+signals. x1 measures the same signal as x2 on a smaller scale, so it gets a
+small VIP, and the pure-noise columns x4 and x5 are near zero.
 
 [de Jong, SIMPLS: An alternative approach to partial least squares regression|https://doi.org/10.1016/0169-7439(93)85002-X]

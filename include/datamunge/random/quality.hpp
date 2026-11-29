@@ -22,6 +22,7 @@
 #include <memory>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace datamunge::random {
@@ -194,5 +195,99 @@ std::vector<std::uint64_t> bit_periods(Generator generator, int bits, std::size_
   for (auto& v : outputs) v = generator.next_u64();
   return bit_periods_of(outputs, bits);
 }
+
+/// @brief p-values of one battery test over several seeds.
+struct SeedPValues {
+  std::string test;        ///< Test name, as in quality_tests().
+  std::vector<double> p;   ///< One p-value per seed, in seed order.
+};
+
+/// @brief Runs quality_tests() on fresh engines for consecutive seeds and keeps every p-value.
+/// @param factory Returns a fresh owned engine for each seed.
+/// @param seeds Number of engines, at least two.
+/// @param n Draws per first-level test, at least 1000.
+/// @param first_seed First seed; consecutive values wrap modulo 2^64.
+/// @return One entry per battery test, each with @p seeds p-values.
+/// @throws std::invalid_argument If factory is empty, returns null or counts are invalid.
+/// @throws std::runtime_error If a p-value is non-finite or outside [0, 1].
+/// @par Example
+/// @code
+/// const auto p = dm::random::quality_p_values([](std::uint64_t s) {
+///   return std::make_unique<dm::random::Xoshiro256StarStar>(s); }, 3, 1000);
+/// std::println("{} {}", p.size(), p[0].p.size()); // 7 3
+/// @endcode
+/// @see quality_tests_over_seeds(), plot_p_value_uniformity()
+std::vector<SeedPValues> quality_p_values(const GeneratorFactory& factory, std::size_t seeds = 40,
+                                          std::size_t n = 100000, std::uint64_t first_seed = 1);
+
+/// @brief Draws second-level p-values: a histogram of all p-values pooled with the uniform
+///        expectation and a ±2 sd band, and a uniform Q–Q plot of each test's p-values.
+/// @param tests p-values per test (for example from quality_p_values()).
+/// @param bins Histogram bins, at least 2.
+/// @param title Layout title.
+/// @return A 1 × 2 layout. The left subtitle gives the pooled count and the Kolmogorov–Smirnov
+///         p-value of the pooled sample against Uniform(0, 1); the right one the smallest per-test
+///         KS p-value and its test.
+/// @throws std::invalid_argument If @p tests is empty, a test has fewer than two p-values, a value
+///         lies outside [0, 1] or @p bins < 2.
+/// @par Example
+/// @code
+/// const auto l = dm::random::plot_p_value_uniformity({{"a", {0.1, 0.3, 0.5, 0.7, 0.9}}}, 5);
+/// std::println("{}", l.panel(0).subtitle_text()); // 5 p-values; pooled KS p = 1
+/// @endcode
+/// @par References
+/// - D. E. Knuth (1997). The Art of Computer Programming, vol. 2, 3rd ed., §3.3.1 (two-level tests).
+/// - P. L'Ecuyer and R. Simard (2007). TestU01: a C library for empirical testing of random number generators. ACM TOMS 33(4), 22.
+/// @see quality_p_values(), bit_plot()
+graphics::RLayout plot_p_value_uniformity(const std::vector<SeedPValues>& tests, std::size_t bins = 10,
+                                          const std::string& title = "p-values over seeds");
+
+/// @brief Options for plot_lag().
+struct LagPlotOptions {
+  std::size_t lag{1};                 ///< Draw (u_t, u_{t+lag}).
+  std::vector<double> window;         ///< Optional zoom {x0, x1, y0, y1}; only pairs inside are drawn.
+  std::size_t max_points{4000};       ///< Upper bound on drawn points (the first ones inside the window).
+  std::string title{"Lag plot"};      ///< Plot title.
+};
+
+/// @brief Lag plot of a uniform sequence: each pair (u_t, u_{t+lag}) as a point. A good
+///        generator fills the square evenly; a short period or lattice shows as few points or lines.
+/// @param u Values in [0, 1).
+/// @param options Lag, zoom window, point budget and title.
+/// @return The plot; the subtitle gives the lag-k serial correlation over all pairs, the number of
+///         distinct pairs and the number drawn.
+/// @throws std::invalid_argument If there are no pairs, a window is not four increasing bounds or
+///         @p max_points is 0.
+/// @par Example
+/// @code
+/// const auto p = dm::random::plot_lag({0.1, 0.6, 0.1, 0.6});
+/// std::println("{}", p.subtitle_text()); // lag-1 correlation -1; 2 distinct of 3 pairs; 3 drawn
+/// @endcode
+/// @see plot_lattice(), bit_plot()
+graphics::RPlot plot_lag(const std::vector<double>& u, const LagPlotOptions& options = {});
+
+/// @brief Spectral-test view of a linear generator. For a coefficient vector c (the dual lattice
+///        vector of the spectral test), every d-tuple of an LCG satisfies c · (u_t, …, u_{t+d−1})
+///        ≡ 0 (mod 1) up to the increment, so the tuples lie on few parallel hyperplanes.
+/// @param u Values in [0, 1).
+/// @param c Integer coefficients, at least two.
+/// @param title Layout title.
+/// @return A 1 × 2 layout: left, the projection x = u_{t+d−1}, y = Σ_{k<d−1} c_k u_{t+k} on which
+///         the planes become parallel lines; right, a histogram of s_t = c · u_t. Subtitles give the
+///         number of distinct values of s rounded to 10⁻⁶ (the occupied planes when they are few) and
+///         the share of s within 10⁻⁶ of an integer.
+/// @throws std::invalid_argument If @p c has fewer than two entries or @p u is shorter than c.
+/// @par Example
+/// @code
+/// std::vector<double> u{0.25, 0.75, 0.25, 0.5};
+/// const auto l = dm::random::plot_lattice(u, {1, 1});
+/// std::println("{}", l.panel(1).subtitle_text()); // 3 tuples; 2 distinct values; 66.7% at integers
+/// @endcode
+/// @par References
+/// - G. Marsaglia (1968). Random numbers fall mainly in the planes. PNAS 61(1), 25–28.
+/// - D. E. Knuth (1997). The Art of Computer Programming, vol. 2, 3rd ed., §3.3.4 (the spectral test).
+/// @see plot_lag()
+graphics::RLayout plot_lattice(const std::vector<double>& u, const std::vector<int>& c,
+                               const std::string& title = "Lattice structure");
 
 } // namespace datamunge::random

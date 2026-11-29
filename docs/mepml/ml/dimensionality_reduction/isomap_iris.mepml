@@ -523,6 +523,134 @@ raises embedding error from 7.45% to 32.08%. The 500-point case already has that
 shortcut at six neighbours, with 33.16% embedding error. These are fixed-sample
 comparisons, not estimates of an optimal neighbourhood for other samples.
 
+>> Seeing the neighbour graph
+
+Isomap's geodesics are only as good as its neighbour graph.
+`neighbour_graph` builds the same union k-nearest-neighbour graph from the
+observed coordinates. `plot_neighbour_graph` draws it on any
+two-dimensional view of the same points. Edges more than four times
+longer than the median edge in that view are drawn in orange. On the
+withheld flat coordinates, a long edge joins points that are close in
+space but far apart along the sheet, which is a shortcut between layers
+of the roll.
+
+```{cpp, id=isomap_neighbour_graph, file="figures/isomap_neighbour_graph.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto roll = dm::datasets::swiss_roll(1000, 0, 1);
+    const std::size_t n = roll.nrows();
+    dm::linalg::DenseMatrix<double> x(n, 3), side(n, 2), flat(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        x(i, 0) = roll.double_at("x", i), x(i, 1) = roll.double_at("y", i), x(i, 2) = roll.double_at("z", i);
+        side(i, 0) = x(i, 0), side(i, 1) = x(i, 2);  // looking along the roll's axis
+        flat(i, 0) = roll.double_at("arc_length", i), flat(i, 1) = roll.double_at("height", i);
+    }
+    const auto arc = roll.get_column<double>("arc_length").values();
+    auto layout = dm::graphics::RLayout::create(2, 2);
+    for (std::size_t k : {6, 40}) {
+        const auto g = s::neighbour_graph(x, k);  // built from x, y, z only
+        auto on_side = s::plot_neighbour_graph(side, g, {.values = arc, .title = std::format("k = {}: observed view", k), .x_label = "x", .y_label = "z"});
+        auto on_flat = s::plot_neighbour_graph(flat, g, {.values = arc, .title = std::format("k = {}: withheld flat coordinates", k),
+                                                         .x_label = "arc length s", .y_label = "height h"});
+        std::println("k = {}: {}.", k, on_flat.subtitle_text());
+        layout.add(on_side).add(on_flat);
+    }
+    layout.size(1300, 1000).fit_panels().save_svg("build/isomap_neighbour_graph.svg");
+}
+```
+// result_begin: markdown
+k = 6: 3573 edges (k = 6), 1 component(s); 2 long edge(s) (> 4× median).
+k = 40: 22482 edges (k = 40), 1 component(s); 818 long edge(s) (> 4× median).
+\image(figures/isomap_neighbour_graph.svg)
+// result_end
+\caption(Union k-nearest-neighbour graphs of the 1,000-point Swiss roll, built from x, y and z, for k = 6 (top) and k = 40 (bottom). Left: drawn on the observed cross-section (x, z). Right: drawn on the withheld flat coordinates (arc length s, height h). Points are coloured by arc length, and edges longer than four times the median edge in each view are orange.)
+\alttext(Top left: the spiral with edges hugging it, and a few orange edges along the sparse outer turn. Top right: a mesh of short grey edges across the flat rectangle, with two orange edges at the far right. Bottom left: many grey edges cut across between turns of the spiral. Bottom right: a dense fan of translucent orange edges spans the rectangle horizontally, joining the left part of the sheet to the right part.)
+
+With six neighbours the graph stays on the sheet. In the flat
+coordinates only 2 of its 3,573 edges are longer than four times the
+median of 1.41. Both lie at the sparsely sampled outer end (s ≈ 101.5),
+so they are long because points are sparse there, not because they are
+shortcuts. With forty neighbours the graph is still one connected
+component, but 818 of its 22,482 edges are long, and each one spans at
+least 44.1 units of arc length. Every long edge joins a point with
+s ≤ 36.6 to a point with s ≥ 57.2. In other words, it jumps from an inner
+turn of the roll to an outer one, as the observed view shows. Geodesics
+through these edges are too short. This is why the sweep above finds a
+geodesic error of 60.6% at k = 40, against 8.2% at k = 6. The observed view alone cannot show this: it
+flags 16 long edges for k = 6 and none for k = 40.
+
+
+>> How many dimensions does the roll need?
+
+Tenenbaum, de Silva and Langford chose the dimension by fitting
+embeddings of increasing dimension. They plotted the *residual variance*
+1 − R², where R correlates the distances the method tries to keep with
+the distances in the embedding. `dimension_fit` computes it, along with
+Kruskal's stress-1 against an isotonic fit, for any list of embeddings
+and any reference distance matrix. `plot_dimension_selection` then draws
+the curves. Isomap is judged against its graph geodesics and classical
+MDS against Euclidean distances in the three observed coordinates.
+
+```{cpp, id=isomap_dimension, file="figures/isomap_dimension.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto roll = dm::datasets::swiss_roll(1000, 0, 1);
+    const std::vector<std::string> xyz{"x", "y", "z"};
+    dm::linalg::DenseMatrix<double> x(roll.nrows(), 3);
+    for (std::size_t i = 0; i < roll.nrows(); ++i)
+        for (std::size_t j = 0; j < 3; ++j) x(i, j) = roll.double_at(xyz[j], i);
+    const auto euclidean = s::euclidean_distances(x);
+    std::vector<dm::linalg::DenseMatrix<double>> iso, mds;
+    dm::linalg::DenseMatrix<double> geodesic;
+    for (std::size_t d = 1; d <= 3; ++d) {
+        const s::Isomap m(roll, xyz, {d, 6});  // the neighbourhood without shortcuts in the sweep above
+        iso.push_back(m.embedding());
+        if (d == 1) geodesic = m.geodesic_distances();
+        mds.push_back(s::MDS::from_distances(euclidean, d).embedding());
+    }
+    // Each method is judged against the distances it tries to keep (Tenenbaum et al., Fig. 2).
+    const auto fi = s::dimension_fit(geodesic, iso), fm = s::dimension_fit(euclidean, mds);
+    std::println("| d | Isomap residual variance | Isomap stress-1 | MDS residual variance | MDS stress-1 |\n| ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t q = 0; q < 3; ++q)
+        std::println("| {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} |", q + 1, fi.residual_variance[q], fi.stress1[q], fm.residual_variance[q], fm.stress1[q]);
+    auto layout = s::plot_dimension_selection({{"Isomap (k = 6, geodesic)", fi}, {"MDS (Euclidean)", fm}});
+    std::println("\n{}.", layout.panel(0).subtitle_text());
+    layout.size(1200, 440).fit_panels().save_svg("build/isomap_dimension.svg");
+}
+```
+// result_begin: markdown
+| d | Isomap residual variance | Isomap stress-1 | MDS residual variance | MDS stress-1 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.0173 | 0.0728 | 0.6047 | 0.4448 |
+| 2 | 0.0013 | 0.0190 | 0.2899 | 0.2322 |
+| 3 | 0.0011 | 0.0175 | 0.0000 | 0.0000 |
+
+below 0.05: Isomap (k = 6, geodesic): d = 1; MDS (Euclidean): d = 3.
+\image(figures/isomap_dimension.svg)
+// result_end
+\caption(Residual variance (left) and stress-1 (right) of Isomap (k = 6, judged against its graph geodesics) and classical MDS (judged against Euclidean distances) on the 1,000-point Swiss roll, for embedding dimensions 1 to 3. The grey line marks residual variance 0.05.)
+\alttext(Left: the red MDS line falls steadily from about 0.60 at dimension 1 to 0 at dimension 3; the blue Isomap line lies just above zero at every dimension. Right: MDS stress-1 falls from about 0.44 to 0, while Isomap's falls from about 0.07 at dimension 1 to about 0.02 at dimension 2 and then stays flat.)
+
+Isomap with the shortcut-free k = 6 graph has residual variance 0.0173 in
+one dimension. That is already below the 0.05 guide, because the sheet is
+89 units long in arc length but only 21 tall, so one axis carries most of
+the geodesic distance. The second dimension cuts the residual variance
+more than tenfold, to 0.0013, and a third barely helps (0.0011). Stress-1
+falls in the same way, from 0.073 to 0.019 and then 0.018. The elbow is
+at two, the roll's intrinsic dimension, so a fixed threshold alone would
+pick too few dimensions. MDS needs all three observed coordinates (0.605,
+0.290, then 0), because a rolled sheet cannot be flattened by a linear
+map. Its zero at d = 3 is trivial, since the data have three columns.
+
+
 > Iris measurements
 
 >> Data and scaling

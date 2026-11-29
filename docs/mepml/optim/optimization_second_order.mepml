@@ -217,6 +217,160 @@ L-BFGS
 \caption(Final gradients qualify a visually flat loss curve and differing native budgets.)
 \alttext(Newton, the Cauchy-point variant and L-BFGS follow different loss trajectories on Rosenbrock. Native returned values, final gradients and callback counts accompany the curves.)
 
+>> Objective and gradient on one evaluation axis
+
+The plot above samples objective values only. `convergence_series`
+turns each recorded run into one row per value or gradient request.
+Where a request carried only a gradient, it replays the objective at
+that point as a post-run diagnostic. `plot_convergence` then draws the
+objective and the gradient norm against the number of value and
+gradient requests. Hessian requests are not counted.
+
+```{cpp, id=opt_second_order_convergence, file="figures/opt_second_order_convergence.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::SmoothBenchmark f("rosenbrock");
+  const std::vector<double> start{-1.2, 1};
+  std::vector<o::ConvergenceSeries> series{
+      o::convergence_series(o::trace_optimize<o::HessianFunction>(f, o::Newton(), start), "Newton", &f),
+      o::convergence_series(o::trace_optimize<o::HessianFunction>(f, o::TrustRegionNewton(), start), "Cauchy TR", &f),
+      o::convergence_series(o::trace_optimize<o::DifferentiableFunction>(f, o::LBFGS(), start), "L-BFGS", &f)};
+  for (const auto& s : series) {
+    // First request (value or gradient) at which the objective is below 1e-8.
+    std::size_t hit = 0;
+    for (std::size_t i = 0; i < s.objective.size() && !hit; ++i)
+      if (s.objective[i] < 1e-8) hit = i + 1;
+    double peak = 0;
+    for (double v : s.objective) if (std::isfinite(v)) peak = std::max(peak, v);
+    std::println("{}: {} value/gradient requests; largest objective seen {:.4g}; objective < 1e-8 {}.", s.name, s.objective.size(), peak,
+                 hit ? std::format("first at request {} ({} evaluations)", hit, s.evaluations[hit - 1]) : std::string("never"));
+  }
+  std::filesystem::create_directories("build");
+  o::plot_convergence(series, {.axis = o::ConvergenceAxis::Evaluations, .running_best = true, .title = "Rosenbrock from (−1.2, 1): objective and gradient norm"})
+      .save("build/opt_second_order_convergence.svg");
+}
+```
+// result_begin: markdown
+Newton: 8 value/gradient requests; largest objective seen 1412; objective < 1e-8 first at request 6 (6 evaluations).
+Cauchy TR: 401 value/gradient requests; largest objective seen 1.926e+13; objective < 1e-8 never.
+L-BFGS: 105 value/gradient requests; largest objective seen 2.105e+11; objective < 1e-8 first at request 102 (102 evaluations).
+\image(figures/opt_second_order_convergence.svg)
+// result_end
+\caption(Newton, the Cauchy-point trust region and L-BFGS on Rosenbrock from (−1.2, 1), against cumulative value and gradient requests. Left: best objective seen so far, on a log scale floored at 10⁻¹⁶. Right: the norm of each requested gradient, on a log scale. Objective values at gradient-only requests are replayed after the run.)
+\alttext(Two log-scale panels over 0 to 400 evaluations. Left: Newton (blue) drops off the bottom of the scale within the first ten evaluations, L-BFGS (green) stays near 1 to 5 until about 60 evaluations, then falls steeply to about 1e-13 by evaluation 105, and the Cauchy trust region (red) stays near 4 until about evaluation 250, then decreases slowly to 0.074 at 400. Right: gradient norms follow the same order; Newton falls to 1e-8, L-BFGS oscillates between about 0.1 and 20 before falling to 4e-6, and Cauchy TR zigzags between about 0.5 and 10 throughout.)
+
+On one evaluation axis the three methods separate cleanly. Newton is
+below 10⁻⁸ at its 6th request and ends at 3.43 × 10⁻²⁰ after 8 value and
+gradient requests (plus 6 Hessians). Without a safeguard it first
+visits a point with objective 1412, far above the starting 24.2,
+which the running-best curve hides. L-BFGS first goes below 10⁻⁸ at
+request 102 and stops at 105. Along the way it requested a point with objective
+2.1 × 10¹¹, which the running best ignores. The Cauchy-point trust region never goes below
+10⁻⁸ in its 401 requests. Its best objective is 0.074, and the last
+gradient it requested has norm 0.877. The post-run check at its
+returned point reads 0.330, because the returned point is the last accepted step,
+whose gradient was never requested.
+
+
+>> Why the Cauchy-point variant is slow
+
+The Cauchy-point variant takes one steepest-descent trial per
+iteration. It accepts any decrease and then doubles its radius,
+otherwise halves it. `step_records` reads the trials back from the
+value requests, the radius is rebuilt from that rule, and
+`plot_step_sizes` draws step lengths and the acceptance rate.
+
+```{cpp, id=opt_second_order_steps, file="figures/opt_second_order_steps.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::SmoothBenchmark f("rosenbrock");
+  const auto run = o::trace_optimize<o::HessianFunction>(f, o::TrustRegionNewton(), {-1.2, 1});
+  // Every iteration evaluates one trial and accepts it on strict decrease.
+  auto steps = o::step_records(run);
+  // The radius follows the documented rule: start at 1, double on acceptance (at most 1000), halve otherwise.
+  double r = 1;
+  std::size_t at_bound = 0;
+  for (auto& s : steps) {
+    s.radius = r;
+    at_bound += s.length >= r * (1 - 1e-9);  // the Cauchy step was clipped by the radius
+    r = s.accepted ? std::min(1000.0, 2 * r) : r / 2;
+  }
+  std::size_t flips = 0;
+  for (std::size_t i = 1; i < steps.size(); ++i) flips += steps[i].accepted != steps[i - 1].accepted;
+  std::size_t first_run = 0;
+  while (first_run < steps.size() && steps[first_run].accepted) ++first_run;
+  std::println("{} trials; {} accepted; {} clipped by the radius; accepted/rejected alternates {} times; the first {} trials are accepted.", steps.size(),
+               std::ranges::count_if(steps, [](const auto& s) { return s.accepted; }), at_bound, flips, first_run);
+  // Curvature gᵀHg at the point of the first rejected trial: each iteration requests gradient(x),
+  // hessian(x), then value(trial), so the gradient request before the trial is the current point.
+  const auto req = run.trace.requests();
+  std::size_t trial = 0, value_seen = 0;
+  for (std::size_t i = 0; i < req.nrows(); ++i) {
+    if (req.string_at("kind", i) != "value") continue;
+    if (value_seen++ == 0) continue;  // the starting value
+    if (!steps[trial++].accepted) {
+      std::size_t gi = i;
+      while (req.string_at("kind", gi) != "gradient") --gi;
+      const std::vector<double> x{req.double_at("x0", gi), req.double_at("x1", gi)};
+      const auto g = f.gradient(x);
+      const auto h = f.hessian(x);
+      double gg = 0, ghg = 0;
+      for (int a = 0; a < 2; ++a)
+        for (int b = 0; b < 2; ++b) ghg += g[a] * h[a][b] * g[b];
+      for (double v : g) gg += v * v;
+      std::println("First rejected trial ({}): at x = ({:.4f}, {:.4f}), gᵀHg = {:.4g}, |g| = {:.4g}, unclipped Cauchy length {:.4g}.", trial, x[0], x[1], ghg,
+                   std::sqrt(gg), ghg > 0 ? std::sqrt(gg) * gg / ghg : INFINITY);
+      break;
+    }
+  }
+  std::vector<double> late;
+  for (std::size_t i = steps.size() - 50; i < steps.size(); ++i) late.push_back(steps[i].radius);
+  const auto [rlo, rhi] = std::ranges::minmax(late);
+  std::println("Radius over the last 50 trials: {:.3g} to {:.3g}.", rlo, rhi);
+  double longest = 0;
+  for (std::size_t i = steps.size() - 10; i < steps.size(); ++i) longest = std::max(longest, steps[i].length);
+  std::println("Longest of the last ten steps: {:.4f}.", longest);
+  std::filesystem::create_directories("build");
+  auto l = o::plot_step_sizes(steps, 10, "Cauchy-point trust region on Rosenbrock from (−1.2, 1)");
+  std::println("{}; {}.", l.panel(0).subtitle_text(), l.panel(1).subtitle_text());
+  l.save("build/opt_second_order_steps.svg");
+}
+```
+// result_begin: markdown
+200 trials; 175 accepted; 23 clipped by the radius; accepted/rejected alternates 12 times; the first 127 trials are accepted.
+First rejected trial (128): at x = (-0.5638, 0.3257), gᵀHg = -2.092, |g| = 2.075, unclipped Cauchy length inf.
+Radius over the last 50 trials: 0.122 to 1e+03.
+Longest of the last ten steps: 0.0053.
+175 of 200 steps accepted; median accepted length 0.007; overall 87.5%; last 10 steps 100%.
+\image(figures/opt_second_order_steps.svg)
+// result_end
+\caption(The 200 trial steps of the Cauchy-point trust region on Rosenbrock from (−1.2, 1). Left: step length on a log scale, accepted (green) and rejected (red), with the radius rebuilt from the documented rule (grey). Right: share of accepted steps over a trailing ten-step window.)
+\alttext(Left: the grey radius climbs from 1 to 1000 within about ten iterations and stays there until iteration 127. Meanwhile green accepted steps form two interleaved bands between about 0.005 and 0.1. At iteration 128 a red point at 1000 starts a run of red points falling by halves to about 0.3, the radius drops with them, and then accepted and rejected steps mix around 0.1 to 0.3 until about iteration 170. After that the radius climbs back to 1000 while green steps shrink to about 0.002. Right: the acceptance rate is 1 until iteration 127, drops to 0 around 138, recovers through 0.3 to 0.6, and is 1 again from about 173.)
+
+The radius is not what limits progress. It doubles to its cap of 1000
+within the first iterations. Yet 175 of the 200 steps are accepted, and
+the median accepted step is only 0.007 long. With positive curvature
+along the gradient, the Cauchy step gᵀg/gᵀHg is far shorter than the
+radius, and steepest descent zigzags across the curved valley. That is
+the two interleaved bands of accepted lengths. Only 23 trials are
+clipped by the radius. The first 127 trials are all accepted. Trial
+128 is the exception. At (−0.5638, 0.3257) the curvature along the
+gradient is negative (gᵀHg = −2.092), so the rule takes the full radius
+of 1000, and the trial is rejected. Halving the radius brings it back
+over the next rejections, and acceptance and rejection alternate for a
+while: the pattern switches 12 times in all. Over the last 50 trials
+the radius returns from 0.122 to 1000. Every one of the final ten steps
+is accepted, but none is longer than 0.0053. The method spends its
+budget making small, safe steps, which is why it ends at objective
+0.074.
+
+
 >> A singular start separates an exception from a safe step
 
 At (0,.005), Rosenbrock's Hessian is diag(0,200) and its gradient is (-2,1).

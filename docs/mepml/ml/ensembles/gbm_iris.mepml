@@ -590,6 +590,73 @@ Metrics on the ninety fitting flowers, not held-out estimates:
 \caption(Two prefixes share a fitted tree sequence, making the effect of additional rounds directly comparable.)
 \alttext(Pastel predictions cover a regular grid in petal length and width. Dark observed points are ninety fitting flowers coloured by actual species. The panels compare five rounds with the validation-selected prefix, and the table reports fitting metrics for both.)
 
+>> One round's trees
+
+Each boosting round fits one small regression tree per class to that
+class's residuals, the observed indicator minus the current probability.
+The class score moves by the learning rate times the leaf value. `tree(round, class)`
+returns any of these trees; `plot_tree_nodes` draws it.
+
+```{cpp, id=gbm-member, file="figures/gbm-member.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto d = dm::datasets::iris();
+    std::vector<std::size_t> fitting;
+    for (std::size_t i = 0; i < d.nrows(); ++i)
+        if (i % 5 >= 2) fitting.push_back(i);
+    dm::stats::GBMClassifierOptions options{120, .1, 2};
+    options.min_samples_leaf = 2;
+    const dm::stats::GBMClassifier model(d.take_rows(fitting), "Species ~ Petal.Length + Petal.Width", options);
+    std::println("| Round | Class | Root question | Leaves | Largest leaf step × rate |");
+    std::println("| ---: | :--- | :--- | ---: | ---: |");
+    for (const std::size_t round : {0uz, 1uz, 59uz, 119uz})
+        for (std::size_t k = 0; k < model.classes().size(); ++k) {
+            const auto nodes = model.tree(round, k).tree_nodes();
+            double big = 0;
+            for (const auto& n : nodes)
+                if (n.leaf) big = std::max(big, std::abs(n.value));
+            std::println("| {} | {} | {} ≤ {:.3g} | {} | {:.4f} |", round + 1, model.classes()[k],
+                         model.predictor_names()[nodes[0].feature], nodes[0].threshold,
+                         model.tree(round, k).leaf_count(), 0.1 * big);
+        }
+    const auto& first = model.tree(0, 1);
+    dm::stats::plot_tree_nodes(first.tree_nodes(), model.predictor_names(),
+                               {.title = "Round 1, versicolor score", .value_name = "residual"})
+        .save_svg("build/gbm-member.svg");
+}
+```
+// result_begin: markdown
+| Round | Class | Root question | Leaves | Largest leaf step × rate |
+| ---: | :--- | :--- | ---: | ---: |
+| 1 | setosa | Petal.Length ≤ 2.45 | 2 | 0.0667 |
+| 1 | versicolor | Petal.Length ≤ 2.45 | 3 | 0.0667 |
+| 1 | virginica | Petal.Length ≤ 4.75 | 3 | 0.0667 |
+| 2 | setosa | Petal.Length ≤ 2.45 | 3 | 0.0644 |
+| 2 | versicolor | Petal.Length ≤ 2.45 | 3 | 0.0532 |
+| 2 | virginica | Petal.Length ≤ 4.75 | 3 | 0.0645 |
+| 60 | setosa | Petal.Length ≤ 2.45 | 3 | 0.0126 |
+| 60 | versicolor | Petal.Width ≤ 1.75 | 4 | 0.0121 |
+| 60 | virginica | Petal.Width ≤ 1.75 | 4 | 0.0287 |
+| 120 | setosa | Petal.Length ≤ 2.45 | 3 | 0.0061 |
+| 120 | versicolor | Petal.Length ≤ 5.15 | 4 | 0.0124 |
+| 120 | virginica | Petal.Length ≤ 4.95 | 4 | 0.0239 |
+\image(figures/gbm-member.svg)
+// result_end
+\caption(The versicolor tree of the first boosting round, fitted to the residuals \(y_{ik}-p_{ik}\) when every class probability is one third.)
+\alttext(A tree with three leaves. Petal.Length ≤ 2.45 gives a leaf of 30 rows with residual −0.3333. Otherwise Petal.Length ≤ 4.75 gives 26 rows with residual 0.6667, and the remaining 34 rows have residual −0.2157.)
+
+In the first round every probability is \(1/3\), so the setosa leaf
+predicts exactly \(0-1/3\) and the 26 short-petalled non-setosa flowers,
+all versicolor, predict \(1-1/3\). After scaling by the learning rate
+0.1, no round-1 leaf moves a score by more than 0.0667. By round 120 the
+largest steps are 0.0061 (setosa), 0.0124 (versicolor) and 0.0239
+(virginica). Later trees split on Petal.Width as well as Petal.Length
+and correct a few boundary flowers.
+
+
 >> Refit once and evaluate the reserved test rows
 
 Refit on the 120 combined fitting and validation flowers using the selected rate

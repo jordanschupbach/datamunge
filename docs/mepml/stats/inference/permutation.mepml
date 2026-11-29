@@ -202,6 +202,44 @@ int main() {
 \caption(Original fixture output and native numerical figure.)
 \alttext(Original fixture output and native numerical figure.)
 
+> Drawing the null distribution
+
+`dm::stats::plot_permutation_null()` draws the permuted statistics. It shades
+the bins at least as extreme as the observed value and marks the observation.
+Versicolor and virginica sepal lengths overlap far more than setosa and
+versicolor do, so their difference in means gives a null distribution with
+visible tails on both sides of the observation.
+
+```{cpp, results="markdown", file="figures/permutation_null.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/model_selection_plots.hpp>
+
+int main() {
+  namespace s = dm::stats;
+  const auto iris = dm::datasets::iris();
+  std::vector<double> versicolor, virginica;
+  for (std::size_t i = 0; i < iris.nrows(); ++i) {
+    const auto sp = iris.string_at("Species", i);
+    if (sp == "versicolor") versicolor.push_back(iris.double_at("Sepal.Length", i));
+    if (sp == "virginica") virginica.push_back(iris.double_at("Sepal.Length", i));
+  }
+  // Compare the first 12 flowers of each species so that the tails are visible.
+  versicolor.resize(12), virginica.resize(12);
+  const auto r = s::permutation_test_two_sample(versicolor, virginica, {}, {5000, s::Alternative::TwoSided, 20240915});
+  std::print("Difference in mean sepal length (first 12 of each species): {:.4f} cm, permutation p = {:.4f}.\n",
+             r.observed, r.p_value);
+  std::filesystem::create_directories("build");
+  s::plot_permutation_null(r, s::Alternative::TwoSided, "Difference in means, cm").size(860, 440)
+      .save_svg("build/permutation_null.svg");
+}
+```
+// result_begin: markdown
+Difference in mean sepal length (first 12 of each species): -0.5583 cm, permutation p = 0.0754.
+\image(figures/permutation_null.svg)
+// result_end
+\caption(5,000 permuted differences in mean sepal length between the first 12 versicolor and the first 12 virginica flowers. Bins at least as far from the null mean as the observed difference are shaded red. The black line is the observed difference and the faint line is its mirror image.)
+\alttext(A bell-shaped histogram centred near zero. The observed difference is marked by a black vertical line to the left of centre, with its mirror image faint on the right. The bins beyond both lines are shaded red.)
+
 > Controls and boundary cases
 
 ```{cpp, results="markdown", file="figures/permutation_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}

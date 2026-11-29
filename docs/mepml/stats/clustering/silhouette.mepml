@@ -84,4 +84,74 @@ mean distance to its assigned cluster is 4.5, and its mean distance
 to cluster 20 is 2.5. Cluster 20 has the largest mean width among
 the three assigned clusters.
 
+
+> Silhouette plots of three k-means fits
+
+The silhouette plot draws every observation's width as a bar. Bars are
+grouped by cluster and sorted within each cluster, and a grey line marks the
+overall mean. A good cluster shows a block of long bars. Bars that extend
+left of zero belong to observations that are, on average, closer to another
+cluster. Below, k-means with 20 restarts partitions the 150 iris flowers
+into 2, 3 and 4 clusters, using Euclidean distances on the four unscaled
+measurements in centimetres. `plot_silhouette` draws each fit.
+
+```{cpp, id=silhouette-iris, file="figures/silhouette-iris.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> f{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    const std::size_t n = iris.nrows();
+    dm::linalg::DenseMatrix<double> d(n, n);
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j < n; ++j) {
+            double ss = 0;
+            for (const auto& c : f) ss += std::pow(iris.double_at(c, i) - iris.double_at(c, j), 2);
+            d(i, j) = std::sqrt(ss);
+        }
+    auto layout = dm::graphics::RLayout::create(1, 3);
+    std::println("| k | mean width | negative widths | cluster sizes |\n| ---: | ---: | ---: | :--- |");
+    for (std::size_t k : {2, 3, 4}) {
+        s::KMeansOptions o;
+        o.n_clusters = k;
+        o.n_init = 20;
+        const s::KMeans km(iris, f, o);
+        const auto fit = s::silhouette_analysis(d, km.labels());
+        std::size_t negative = 0;
+        std::string sizes;
+        for (const auto& ob : fit.observations) negative += ob.width < 0;
+        for (const auto& c : fit.clusters) sizes += (sizes.empty() ? "" : ", ") + std::to_string(c.count);
+        std::println("| {} | {:.4f} | {} | {} |", k, fit.mean_width, negative, sizes);
+        auto p = s::plot_silhouette(fit);
+        p.title(std::format("k-means, k = {}", k));
+        layout.add(p);
+    }
+    layout.size(1350, 520).fit_panels().save_svg("build/silhouette-iris.svg");
+}
+```
+// result_begin: markdown
+| k | mean width | negative widths | cluster sizes |
+| ---: | ---: | ---: | :--- |
+| 2 | 0.6810 | 0 | 97, 53 |
+| 3 | 0.5528 | 0 | 62, 50, 38 |
+| 4 | 0.4981 | 1 | 32, 50, 28, 40 |
+\image(figures/silhouette-iris.svg)
+// result_end
+\caption(Silhouette plots of k-means partitions of the 150 iris flowers into 2, 3 and 4 clusters (Euclidean distance on the four measurements). Bars are sorted within each cluster; the grey line is the mean width. Tick labels give each cluster's size and mean width.)
+\alttext(Three panels. k = 2: two blocks of long bars, 97 and 53 flowers, mean widths 0.633 and 0.77, overall mean 0.681. k = 3: a block of 50 with long bars (mean 0.798) and blocks of 62 and 38 with shorter, tapering bars (0.417 and 0.451); overall mean 0.553. k = 4: the block of 50 remains (0.763), the other flowers are split into blocks of 32, 28 and 40 with means near 0.32 to 0.42, and one bar in the first block extends slightly left of zero; overall mean 0.498.)
+
+The mean silhouette width falls as k grows: 0.681 for two clusters, 0.553
+for three and 0.498 for four. By this criterion alone, two clusters fit the
+iris measurements best, although there are three species. The plots show
+why. One cluster of 50 flowers has long bars at every k, with mean width
+0.798 at k = 3. The rest of the flowers form one tight cluster at k = 2. At
+k = 3 they split into clusters of 62 and 38 whose bars taper towards zero,
+so many of those flowers are nearly as close to the other cluster. At k = 4
+the other flowers split into three clusters with mean widths from 0.321 to
+0.42, and one flower gets a negative width.
+
+
 [Rousseeuw (1987)|https://doi.org/10.1016/0377-0427(87)90125-7]

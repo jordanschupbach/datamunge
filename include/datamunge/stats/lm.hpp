@@ -285,6 +285,28 @@ class LM {
     /// std::print("{} {}\n", model.observations(), model.fitted_rows()[3]);  // 342 4
     /// @endcode
     [[nodiscard]] const std::vector<std::size_t>& fitted_rows() const { return fitted_rows_; }
+    /// @brief The resolved design: terms, coefficient names, factor levels and contrast coding.
+    ///
+    /// `design().build_matrix(data, true)` rebuilds the model matrix the fit used, with the
+    /// same contrasts, which diagnostics such as stats::influence_measures() need.
+    /// @return The design resolved from the fitting data.
+    /// @par Example
+    /// @code
+    /// const auto mt = dm::datasets::mtcars();
+    /// const dm::stats::LM fit(mt, "mpg ~ wt");
+    /// std::println("{}", fit.design().build_matrix(mt, true).X.cols()); // 2
+    /// @endcode
+    /// @see stats::model_design()
+    [[nodiscard]] const DesignInfo& design() const { return design_; }
+    /// @brief Case weights of a weighted fit, one per fitted row; empty for ordinary least squares.
+    /// @return The weights.
+    /// @par Example
+    /// @code
+    /// const auto mt = dm::datasets::mtcars();
+    /// std::println("{}", dm::stats::LM(mt, "mpg ~ wt").weights().empty()); // true
+    /// @endcode
+    /// @see LmOptions::weights_column
+    [[nodiscard]] const std::vector<double>& weights() const { return weights_; }
 
     /// @brief Estimated coefficients \f$\hat\beta\f$, in the order of coefficient_names().
     /// @return One estimate per design column.
@@ -877,6 +899,13 @@ class LM {
     ///
     /// @see plot_diagnostics(), lowess()
     [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+    /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+    /// @return Residuals against fitted values.
+    /// @par Example
+    /// See plot_residuals_vs_fitted().
+    /// @see plot_residuals_vs_fitted()
+    [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
 
     /// @brief R's `plot(fit, which = 2)`: normal Q-Q plot of the standardized residuals with
     ///        the line through their quartiles.

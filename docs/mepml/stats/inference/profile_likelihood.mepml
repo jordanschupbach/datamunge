@@ -15,7 +15,7 @@ from the maximum log likelihood crosses the 95th percentile of
 chi-square with one degree of freedom.
 
 ```{cpp, id=profile-rate-ratio, file="figures/profile_likelihood_ratio.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
-#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/glm_plots.hpp>
 #include <datamunge/stats/profile_likelihood.hpp>
 #include <cmath>
 #include <filesystem>
@@ -37,33 +37,28 @@ int main() {
     std::println("| ---: | ---: | ---: |");
     std::println("| {:.4f} | {:.4f} | {:.4f} |", estimate, interval.lower.value, interval.upper.value);
 
-    std::vector<double> ratios, likelihood_ratio;
-    for (std::size_t i = 0; i <= 150; ++i) {
-        const double ratio = .04 + static_cast<double>(i) * .006;
-        ratios.push_back(ratio);
-        likelihood_ratio.push_back(2 * (profile(estimate) - profile(ratio)));
-    }
+    // The Wald standard error of the ratio, by the delta method.
+    const double se = estimate * std::sqrt(1 / count_a + 1 / count_b);
+    const auto traced = datamunge::stats::likelihood_profile("Rate ratio", estimate, se, profile, .95, 151, 4, 0);
+    std::println("\nThe Wald interval is [{:.4f}, {:.4f}].", traced.wald_lower, traced.wald_upper);
     std::filesystem::create_directories("build");
-    datamunge::graphics::RPlot::create()
-        .line(ratios, likelihood_ratio, "", {29, 78, 216}, 2.5)
-        .abline_h(interval.likelihood_ratio_cutoff, {180, 83, 9}, 1.8)
-        .abline_v(interval.lower.value, {100, 116, 139}, 1)
-        .abline_v(interval.upper.value, {100, 116, 139}, 1)
-        .title("Profile likelihood for a Poisson rate ratio")
-        .x_label("Rate ratio").y_label("Twice the log likelihood drop")
-        .size(740, 420).save_svg("build/profile_likelihood_ratio.svg");
+    datamunge::stats::plot_likelihood_profile(traced).size(740, 440).save_svg("build/profile_likelihood_ratio.svg");
 }
 ```
 // result_begin: markdown
 | Ratio estimate | Lower 95% limit | Upper 95% limit |
 | ---: | ---: | ---: |
 | 0.2778 | 0.0917 | 0.6961 |
+
+The Wald interval is [0.0026, 0.5530].
 \image(figures/profile_likelihood_ratio.svg)
 // result_end
-\caption(The horizontal cutoff intersects the profile at the two reported limits.)
-\alttext(A blue profile curve descends steeply to its minimum near 0.28 and rises more slowly to the right. Both intersections with the horizontal cutoff are marked by vertical lines.)
+\caption(Twice the drop in profile log likelihood (blue) and its Wald quadratic approximation (grey). The red line is the 95% chi-square cut-off; blue vertical lines mark the likelihood-ratio limits and grey ones the Wald limits.)
+\alttext(A blue profile curve descends steeply to its minimum near 0.28 and rises more slowly to the right. The grey parabola is symmetric about the same minimum. The blue curve crosses the red cut-off at the two reported limits; the grey parabola crosses it further left and less far right, so the Wald interval is shifted toward zero.)
 
 The upper endpoint is further from the estimate than the lower endpoint.
-The interval follows the shape of the refitted likelihood in ratio units.
+The interval follows the shape of the refitted likelihood in ratio units. The
+symmetric Wald interval ignores that skew: it reaches closer to zero and stops
+short on the right.
 
 [Venzon and Moolgavkar (1988)|https://doi.org/10.2307/2347496]

@@ -216,6 +216,207 @@ int main() {
 \caption(Actual moons regions and training objectives under equal SGD budgets.)
 \alttext(Colored observations are training rows; the printed scores use the150 held-out rows after fitting.)
 
+>> Loss landscape around the trained moons network
+
+How sharp is the minimum the 16,16 ReLU network reached? The block
+retrains it with the same schedule and evaluates the loss at θ + α d₁ + β d₂,
+where θ are the trained weights and d₁, d₂ are random directions. Each
+weight matrix of a direction is scaled to the norm of the matching trained
+matrix (filter normalisation), so α = 1 means a change as large as the
+weights themselves. Biases are kept fixed. Slices through a 354-dimensional
+space show two directions out of 354 and cannot map the whole landscape.
+
+```{cpp, id=neural_loss_landscape, file="figures/neural_loss_landscape.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/loss_landscape.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  namespace study = n::study;
+  n::set_num_threads(2);
+  std::filesystem::create_directories("build");
+  // The same data, split, scaling, 16,16 ReLU network and SGD schedule as the moons block above.
+  auto data = study::moon_classification_data();
+  auto split = study::tabular_classification_split(data.features.size(0), .7, 11);
+  auto raw = n::take_rows(data.features, split.training), ty = n::take_rows(data.labels, split.training),
+       vy = n::take_rows(data.labels, split.heldout);
+  auto scaling = study::fit_tabular_standardization(raw);
+  auto tx = study::transform_tabular_features(raw, scaling),
+       vx = study::transform_tabular_features(n::take_rows(data.features, split.heldout), scaling);
+  n::ParameterStore parameters(5);
+  auto logits = [&](const n::Tensor& input) {
+    return n::dense(parameters, "output", n::mlp(parameters, "hidden", input, {16, 16}, n::Activation::Relu), 2);
+  };
+  {
+    n::NoGradGuard guard;
+    logits(n::take_rows(tx, {0}));
+  }
+  n::OptimizerConfig config;
+  config.kind = n::OptimizerKind::Sgd;
+  n::Optimizer optimizer(parameters, .05, config);
+  n::BatchOrder batches(tx.size(0), 32, 5);
+  for (int e = 0; e < 500; ++e) {
+    batches.begin_epoch();
+    for (auto rows = batches.next(); !rows.empty(); rows = batches.next())
+      optimizer.minimize(n::sparse_softmax_cross_entropy(logits(n::take_rows(tx, rows)), n::take_rows(ty, rows)));
+  }
+  parameters.save("build/moons_mlp.params");
+
+  // Flatten the trained weights; weight matrices are perturbed, biases kept fixed (Li et al.).
+  std::vector<double> theta;
+  std::vector<g::ParameterGroup> groups;
+  for (const auto& name : parameters.names()) {
+    const auto t = parameters.at(name);
+    const auto v = t.to_vector<double>();
+    theta.insert(theta.end(), v.begin(), v.end());
+    groups.push_back({v.size(), t.shape().size() >= 2});
+  }
+  auto set = [&](const std::vector<double>& p) {
+    std::size_t at = 0;
+    for (const auto& name : parameters.names()) {
+      const auto shape = parameters.at(name).shape();
+      const std::size_t count = parameters.at(name).numel();
+      parameters.set(name, n::from_vector(std::vector<float>(p.begin() + at, p.begin() + at + count), shape));
+      at += count;
+    }
+  };
+  auto nll = [&](const n::Tensor& x, const n::Tensor& y) {
+    return [&, x, y](const std::vector<double>& p) {
+      set(p);
+      n::NoGradGuard guard;
+      return n::sparse_softmax_cross_entropy(logits(x), y).item();
+    };
+  };
+  const auto train = nll(tx, ty), held = nll(vx, vy);
+  const auto d1 = g::filter_normalized_direction(theta, groups, 1), d2 = g::filter_normalized_direction(theta, groups, 2);
+  std::vector<double> alphas, grid;
+  for (int i = -20; i <= 20; ++i) alphas.push_back(i / 20.0);
+  for (int i = -15; i <= 15; ++i) grid.push_back(i / 15.0);
+  const auto t1 = g::loss_slice(train, theta, d1, alphas), h1 = g::loss_slice(held, theta, d1, alphas),
+             t2 = g::loss_slice(train, theta, d2, alphas);
+  const auto surface = g::loss_surface(train, theta, d1, d2, grid, grid);
+  set(theta);
+  std::println("{} parameters, {} perturbed. Training NLL at the trained weights: {:.5f}; held-out {:.5f}.", theta.size(),
+               std::count_if(d1.begin(), d1.end(), [](double v) { return v != 0; }), t1[20], h1[20]);
+  for (int i : {10, 30, 0, 40}) std::println("α = {:+.2f}: training {:.4f} / {:.4f} (directions 1 / 2), held-out {:.4f}", alphas[i], t1[i], t2[i], h1[i]);
+  const auto hm = std::min_element(h1.begin(), h1.end()) - h1.begin(), tm = std::min_element(t1.begin(), t1.end()) - t1.begin();
+  std::println("Lowest along direction 1: training {:.5f} at α = {:+.2f}; held-out {:.5f} at α = {:+.2f}.", t1[tm], alphas[tm], h1[hm], alphas[hm]);
+  auto layout = g::plot_loss_landscape(alphas, {{"training, direction 1", t1}, {"held-out, direction 1", h1}, {"training, direction 2", t2}},
+                                       grid, grid, surface, {.title = "Moons 16,16 ReLU network: NLL around the trained weights", .loss_label = "NLL"});
+  std::println("\n{}\n\n{}", layout.panel(0).subtitle_text(), layout.panel(1).subtitle_text());
+  layout.size(1300, 540).fit_panels().save_svg("build/neural_loss_landscape.svg");
+}
+```
+// result_begin: markdown
+354 parameters, 320 perturbed. Training NLL at the trained weights: 0.01035; held-out 0.00837.
+α = -0.50: training 0.0305 / 0.1818 (directions 1 / 2), held-out 0.0156
+α = +0.50: training 0.1341 / 1.6612 (directions 1 / 2), held-out 0.2059
+α = -1.00: training 0.8161 / 0.4933 (directions 1 / 2), held-out 0.7406
+α = +1.00: training 0.6369 / 6.5837 (directions 1 / 2), held-out 0.6580
+Lowest along direction 1: training 0.01035 at α = +0.00; held-out 0.00737 at α = -0.20.
+
+at α = 0: 0.0103; rise at |α| = 1: 0.806, 0.732, 6.57
+
+centre 0.0103; grid minimum 0.0103 at (0, 0)
+\image(figures/neural_loss_landscape.svg)
+// result_end
+\caption(Negative log-likelihood of the retrained 16,16 ReLU moons network at θ + α d₁ + β d₂ for two filter-normalised random directions (weight matrices only). Left: 1-D slices on a log scale. Right: training NLL over a 31 × 31 grid, with the trained weights marked; the colour bar is log10 NLL.)
+\alttext(Left: three V-shaped curves on a log axis with their minimum near α = 0 at about 0.01, rising to between about 0.5 and 7 at α = ±1; the green curve rises most steeply for positive α. Right: filled contours with a dark elongated basin around the marked centre, wider along α than along β, and bright high-loss regions at the top.)
+
+Within this grid the trained point is the lowest training NLL, 0.0103.
+It sits in a basin that is narrow on the scale of the weights. Moving
+half a weight-norm along direction 2 (β = 0.5) raises the training NLL
+to 1.66, and a full weight-norm to 6.58. Direction 1 is gentler, at 0.637
+for α = 1 and 0.816 for α = −1. One random direction can therefore look
+much flatter than another, and sharpness read from a single slice depends
+on the draw. The held-out NLL follows the training curve closely. Its
+lowest value along direction 1 is 0.00737 at α = −0.2, slightly off the
+trained point (0.00837). That is a small difference on 150 rows, not
+evidence of a better nearby solution.
+
+
+>> Probability surface and hidden-unit boundaries
+
+The region plot above shows only the predicted class. `plot_network_surface`
+shows the predicted probability of class 1 in bands of 0.1, with the 0.5
+decision boundary in black. It also draws the 16 first-layer ReLU units of
+the same trained network as lines. Each unit switches on along its line
+w·x + b = 0, mapped back from standardised to raw coordinates. Between these
+lines the first layer is linear, and the second layer and the output combine
+the pieces into the curved boundary.
+
+```{cpp, id=neural_moons_surface, file="figures/neural_moons_surface.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/network_surface.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  namespace study = n::study;
+  // The data, split and scaling of the moons block; the weights saved by the loss-landscape block.
+  auto data = study::moon_classification_data();
+  auto split = study::tabular_classification_split(data.features.size(0), .7, 11);
+  auto raw = n::take_rows(data.features, split.training), ty = n::take_rows(data.labels, split.training);
+  auto scaling = study::fit_tabular_standardization(raw);
+  n::ParameterStore parameters(5);
+  auto logits = [&](const n::Tensor& input) {
+    return n::dense(parameters, "output", n::mlp(parameters, "hidden", input, {16, 16}, n::Activation::Relu), 2);
+  };
+  {
+    n::NoGradGuard guard;
+    logits(n::take_rows(study::transform_tabular_features(raw, scaling), {0}));
+  }
+  parameters.load("build/moons_mlp.params");
+  const auto W = parameters.at("hidden/dense0/W").to_vector<double>(), b = parameters.at("hidden/dense0/b").to_vector<double>();
+  const auto mean = scaling.mean.to_vector<double>(), sd = scaling.scale.to_vector<double>();
+  g::FirstLayer layer{.w0 = {}, .w1 = {}, .bias = b, .shift = {mean[0], mean[1]}, .scale = {sd[0], sd[1]}};
+  for (std::size_t k = 0; k < b.size(); ++k) layer.w0.push_back(W[k]), layer.w1.push_back(W[b.size() + k]);  // W is [2, 16]
+  auto probability = [&](double x, double y) {
+    n::NoGradGuard guard;
+    const auto z = logits(study::transform_tabular_features(n::from_vector(std::vector<float>{float(x), float(y)}, {1, 2}), scaling)).to_vector<double>();
+    return 1.0 / (1.0 + std::exp(z[0] - z[1]));  // softmax probability of class 1
+  };
+  const auto xy = raw.to_vector<double>();
+  std::vector<double> x, y;
+  for (std::size_t i = 0; i < xy.size() / 2; ++i) x.push_back(xy[2 * i]), y.push_back(xy[2 * i + 1]);
+  const auto labels = ty.to_vector<int>();
+  // How many first-layer units are active (positive pre-activation) on how many training rows.
+  int never = 0, always = 0;
+  for (std::size_t k = 0; k < b.size(); ++k) {
+    int on = 0;
+    for (std::size_t i = 0; i < x.size(); ++i)
+      on += layer.w0[k] * (x[i] - mean[0]) / sd[0] + layer.w1[k] * (y[i] - mean[1]) / sd[1] + b[k] > 0;
+    never += on == 0, always += on == int(x.size());
+  }
+  auto plot = g::plot_network_surface(x, y, labels, probability, layer,
+                                      {.title = "16,16 ReLU network on the moons: P(class 1) and first-layer units", .class_names = {"class 0", "class 1"}});
+  std::println("{}.\nFirst-layer units active on no training row: {}; on every row: {}.", plot.subtitle_text(), never, always);
+  std::filesystem::create_directories("build");
+  plot.size(900, 640).save_svg("build/neural_moons_surface.svg");
+}
+```
+// result_begin: markdown
+16 hidden units, 16 cross the plot; training accuracy 99.4%.
+First-layer units active on no training row: 0; on every row: 0.
+\image(figures/neural_moons_surface.svg)
+// result_end
+\caption(Predicted probability of class 1 from the trained 16,16 ReLU moons network, in bands of 0.1 from blue (0) through white (0.5) to orange (1), with the 0.5 boundary in black, the 16 first-layer unit boundaries in grey and the 350 training rows.)
+\alttext(Two interleaving crescents of blue and orange points. A black boundary made of straight segments bends around the tip of each crescent, with a thin pale band on either side. Sixteen thin grey lines cross the plot at many angles, several meeting near the boundary's bends.)
+
+The boundary is a chain of straight segments, as expected for a ReLU
+network. Its logits are piecewise linear, so it can bend only where a
+unit of the first or second layer switches on or off. Only the
+first-layer switches are drawn, as the grey lines. All 16 lines cross
+the plot, and every unit is active on some training rows and inactive on
+others, so none is dead or always on. The pale band between probabilities
+0.1 and 0.9 is narrow. The model is confident almost everywhere, including
+far from the data, such as the corners. It misclassifies 2 of the 350
+training rows (accuracy 99.4%).
+Confidence far from the data is a property of the fitted surface, not
+evidence about those regions.
+
+
 > Preserve the architecture sweep, with an explicit selection caveat
 
 The original five architectures are affine,4,16,16+16 and64+64 hidden units, all using ReLU where hidden layers exist. The same350/150 split and500-epoch SGD schedule are retained. Actual ParameterStore counts accompany the freshly computed held-out accuracy. More parameters enlarge the function class but do not guarantee better optimization or held-out performance. Because this sweep repeatedly inspects the same held-out set, using it to choose an architecture would make that set a validation set; a new test set or nested validation would be required for an unbiased final selected-model assessment.
@@ -443,6 +644,405 @@ Held-out accuracy 1; NLL 0.03770553693175316.
 // result_end
 \caption(Raw counts from actual held-out Iris predictions, reproduced with the same explicit fit.)
 \alttext(True classes form rows, predicted classes columns; all45 held-out rows contribute exactly one count.)
+
+> Inside training: gradients, updates and activations
+
+The examples above are shallow. Depth adds a failure that the loss curve
+does not show: gradients can shrink or grow from layer to layer. The
+block trains two networks on the 64-pixel digits, each with five hidden
+layers of 32 units, plain SGD at rate 0.1, minibatches of 64 and 300
+steps. One uses sigmoid units and the other ReLU. Every 10 steps it
+records each weight matrix's gradient norm and the size of its update
+relative to the weights. It also stores the hidden activations on a fixed
+batch of 256 digits at the start and the end. `plot_gradient_flow`,
+`plot_update_ratios` and `plot_layer_histograms` take these plain
+per-layer series, so any training loop can produce them.
+
+```{cpp, id=layer_gradient_flow, file="figures/layer_gradient_flow.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/layer_monitor_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::set_num_threads(2);
+  const auto data = dm::datasets::digits();
+  std::vector<double> values;
+  std::vector<int64_t> ids;
+  const auto labels = data.get_column("digit").values();
+  for (size_t row = 0; row < data.nrows(); ++row) {
+    ids.push_back(int64_t(labels[row]));
+    for (int j = 0; j < 64; ++j) values.push_back(data.get_column("pixel_" + std::to_string(j)).values()[row] / 16.);
+  }
+  const auto x = n::cast(n::from_vector(values, {int64_t(data.nrows()), 64}), n::DType::Float32);
+  const auto y = n::from_vector(ids);
+  std::vector<int64_t> probe_rows(256);
+  std::iota(probe_rows.begin(), probe_rows.end(), 0);
+  const auto probe = n::take_rows(x, probe_rows);  // fixed batch for activation snapshots
+  constexpr int depth = 5, width = 32, steps = 300, every = 10;
+  n::NamedTensors saved;
+  for (const auto activation : {n::Activation::Sigmoid, n::Activation::Relu}) {
+    const std::string tag = activation == n::Activation::Sigmoid ? "sigmoid" : "relu";
+    n::ParameterStore parameters(17);
+    std::vector<n::Tensor> hidden;
+    auto forward = [&](const n::Tensor& input) {
+      hidden.clear();
+      auto h = input;
+      for (int l = 0; l < depth; ++l) hidden.push_back(h = n::dense(parameters, "hidden" + std::to_string(l), h, width, activation));
+      return n::dense(parameters, "output", h, 10);
+    };
+    { n::NoGradGuard guard; forward(probe); }
+    n::Optimizer optimizer(parameters, .1);  // plain SGD
+    n::BatchOrder batches(x.size(0), 64, 17);
+    const auto weights = parameters.parameters();
+    std::vector<std::size_t> kernels;
+    for (std::size_t i = 0; i < weights.size(); ++i)
+      if (weights[i].dim() == 2) kernels.push_back(i);
+    std::vector<double> grad_norms, ratios;
+    const auto snapshot = [&](const std::string& when) {
+      n::NoGradGuard guard;
+      forward(probe);
+      for (int l = 0; l < depth; ++l) saved.emplace_back(tag + "_act" + std::to_string(l) + "_" + when, hidden[l].clone());
+      for (std::size_t q = 0; q < kernels.size(); ++q) saved.emplace_back(tag + "_w" + std::to_string(q) + "_" + when, weights[kernels[q]].clone());
+    };
+    snapshot("start");
+    batches.begin_epoch();
+    for (int s = 0; s < steps; ++s) {
+      auto rows = batches.next();
+      if (rows.empty()) batches.begin_epoch(), rows = batches.next();
+      const auto loss = n::sparse_softmax_cross_entropy(forward(n::take_rows(x, rows)), n::take_rows(y, rows));
+      const auto grads = n::grad(loss, weights);
+      std::vector<n::Tensor> before;
+      for (auto k : kernels) before.push_back(weights[k].clone());
+      optimizer.step(grads);
+      if (s % every == 0 || s + 1 == steps) {
+        n::NoGradGuard guard;
+        for (std::size_t q = 0; q < kernels.size(); ++q) {
+          const auto& w = weights[kernels[q]];
+          grad_norms.push_back(n::sqrt(n::sum(n::square(grads[kernels[q]]))).item());
+          ratios.push_back(n::sqrt(n::sum(n::square(w - before[q]))).item() / n::sqrt(n::sum(n::square(before[q]))).item());
+        }
+      }
+    }
+    snapshot("end");
+    const auto records = int64_t(grad_norms.size() / kernels.size());
+    saved.emplace_back(tag + "_grad", n::from_vector(grad_norms, {records, int64_t(kernels.size())}));
+    saved.emplace_back(tag + "_ratio", n::from_vector(ratios, {records, int64_t(kernels.size())}));
+    n::NoGradGuard guard;
+    std::println("{}: final minibatch-free accuracy on all digits {:.3f}.", tag, n::accuracy(forward(x), y));
+  }
+  std::filesystem::create_directories("build");
+  n::save_npz("build/layer_monitors.npz", saved, true);
+
+  // Gradient flow for both networks.
+  std::map<std::string, n::Tensor> m(saved.begin(), saved.end());
+  std::vector<double> step_axis;
+  for (int s = 0; s < steps; ++s)
+    if (s % every == 0 || s + 1 == steps) step_axis.push_back(s + 1);  // completed steps
+  const std::vector<std::string> layer{"hidden 1", "hidden 2", "hidden 3", "hidden 4", "hidden 5", "output"};
+  auto layout = dm::graphics::RLayout::create(1, 2);
+  for (const std::string tag : {"sigmoid", "relu"}) {
+    std::vector<dm::stats::LayerTrace> traces;
+    for (std::size_t q = 0; q < layer.size(); ++q)
+      traces.push_back({layer[q], n::select(m.at(tag + "_grad"), 1, int64_t(q)).to_vector<double>()});
+    auto p = dm::stats::plot_gradient_flow(step_axis, traces, tag + " network: gradient norm by layer");
+    std::println("\n{}: {}.", tag, p.subtitle_text());
+    layout.add(p);
+  }
+  layout.size(1300, 500).fit_panels().save_svg("build/layer_gradient_flow.svg");
+}
+```
+// result_begin: markdown
+sigmoid: final minibatch-free accuracy on all digits 0.101.
+relu: final minibatch-free accuracy on all digits 0.906.
+
+sigmoid: at step 300: largest output 0.272, smallest hidden 1 0.00072 (ratio 378).
+
+relu: at step 300: largest hidden 1 0.379, smallest output 0.182 (ratio 2.08).
+\image(figures/layer_gradient_flow.svg)
+// result_end
+\caption(Gradient norm of each weight matrix over 300 SGD steps (log scale), from the first hidden layer (dark) to the output layer (yellow). Left: sigmoid network. Right: ReLU network.)
+\alttext(Left: six roughly parallel horizontal bands spaced about half a decade apart, from the output layer near 0.3 down to hidden layer 1 near 0.0007, and they stay separated for all 300 steps. Right: six intertwined curves rising together from about 0.1 to between 0.2 and 5, never more than a factor of a few apart.)
+
+The two networks differ only in their hidden activation, yet they train
+completely differently. In the sigmoid network each layer's gradient is
+about 3.3 times smaller than the next layer's. At step 300 the output
+layer's gradient norm is 0.272 and the first hidden layer's is 0.00072, a
+ratio of 378. The bands stay parallel for all 300 steps. The network ends
+at 10.1% accuracy on the digits, which is chance for ten classes. In the
+ReLU network all six gradient norms move together, within a factor of 2.08
+of each other at step 300, and it reaches 90.6% accuracy. The sigmoid's
+derivative is at most 0.25, and the backward pass multiplies one such
+factor per layer, so the shrinking bands are the textbook vanishing
+gradient.
+
+
+>> Update-to-weight ratios
+
+The ratio ‖Δw‖ / ‖w‖ shows how fast each layer's weights actually change.
+A common rule of thumb puts healthy values near 1e-3 per step. Values far
+below mean that a layer is barely learning, and values far above mean
+that its weights are being overwritten.
+
+```{cpp, id=layer_update_ratios, file="figures/layer_update_ratios.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/layer_monitor_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> m;
+  for (const auto& [k, v] : n::load_npz("build/layer_monitors.npz")) m.emplace(k, v);
+  std::vector<double> step_axis;
+  for (int s = 0; s < 300; ++s)
+    if (s % 10 == 0 || s == 299) step_axis.push_back(s + 1);  // completed steps
+  const std::vector<std::string> layer{"hidden 1", "hidden 2", "hidden 3", "hidden 4", "hidden 5", "output"};
+  auto layout = dm::graphics::RLayout::create(1, 2);
+  for (const std::string tag : {"sigmoid", "relu"}) {
+    std::vector<dm::stats::LayerTrace> traces;
+    for (std::size_t q = 0; q < layer.size(); ++q)
+      traces.push_back({layer[q], n::select(m.at(tag + "_ratio"), 1, int64_t(q)).to_vector<double>()});
+    auto p = dm::stats::plot_update_ratios(step_axis, traces, 1e-3, tag + " network: update-to-weight ratio");
+    std::println("{}: {}.\n", tag, p.subtitle_text());
+    layout.add(p);
+  }
+  std::filesystem::create_directories("build");
+  layout.size(1300, 500).fit_panels().save_svg("build/layer_update_ratios.svg");
+}
+```
+// result_begin: markdown
+sigmoid: at step 300: hidden 1 1.08e-05 to output 0.00708; reference 0.001.
+
+relu: at step 300: hidden 5 0.00312 to hidden 1 0.00486; reference 0.001.
+
+\image(figures/layer_update_ratios.svg)
+// result_end
+\caption(Ratio of each weight matrix's update to its size, |Δw| / |w|, per step (log scale), with the 1e-3 rule-of-thumb reference (grey). Left: sigmoid network. Right: ReLU network.)
+\alttext(Left: six parallel bands. The output layer is near 0.01, the fifth hidden layer just above the reference and the first hidden layer near 1e-5. Right: all six curves sit together above the reference, rising from about 0.002 to between 0.005 and 0.05.)
+
+Gradient size alone does not say whether weights change, because it must
+be compared with the size of the weights. With plain SGD the update is
+the rate times the gradient. In the sigmoid network the first hidden
+layer changes by 1.08e-5 of its size per step at the end, two orders of
+magnitude below the reference, while the output layer changes by 0.00708.
+Only the last layers learn, on features that barely depend on the input
+(next figure). In the ReLU network every layer updates at 0.00312 to
+0.00486 per step at the end, above the reference and within a factor of
+1.6 of each other.
+
+
+>> Activation histograms
+
+Histograms of each hidden layer's outputs on the fixed batch, before and
+after training. Sigmoid units are saturated when they sit near 0 or 1. A
+ReLU unit is dead when it outputs zero on every input, because it then
+passes no gradient.
+
+```{cpp, id=layer_activations, file="figures/layer_activations.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/layer_monitor_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> m;
+  for (const auto& [k, v] : n::load_npz("build/layer_monitors.npz")) m.emplace(k, v);
+  const std::vector<std::string> names{"hidden 1", "hidden 2", "hidden 3", "hidden 4", "hidden 5"};
+  auto layout = dm::graphics::RLayout::create(2, 5);
+  for (const std::string tag : {"sigmoid", "relu"}) {
+    std::vector<dm::stats::LayerSnapshot> snaps;
+    for (const std::string when : {"start", "end"}) {
+      dm::stats::LayerSnapshot s{when == "start" ? "step 0" : "step 300", {}};
+      for (int l = 0; l < 5; ++l) s.layers.push_back(m.at(tag + "_act" + std::to_string(l) + "_" + when).to_vector<double>());
+      snaps.push_back(s);
+    }
+    // Dead units only make sense for ReLU; sigmoid outputs are never exactly zero.
+    const auto units = tag == "relu" ? std::vector<std::size_t>(5, 32) : std::vector<std::size_t>{};
+    auto l = dm::stats::plot_layer_histograms(names, snaps, units, 30, tag + " activation");
+    std::println("| {} layer | step 0 → step 300 | mean per-unit SD at step 300 |\n| :--- | :--- | ---: |", tag);
+    for (int q = 0; q < 5; ++q) {
+      // How much each unit varies across the 256 digits, averaged over the 32 units.
+      const auto& a = snaps[1].layers[q];
+      double sd = 0;
+      for (int u = 0; u < 32; ++u) {
+        double mean = 0, ss = 0;
+        for (int i = 0; i < 256; ++i) mean += a[i * 32 + u] / 256;
+        for (int i = 0; i < 256; ++i) ss += (a[i * 32 + u] - mean) * (a[i * 32 + u] - mean);
+        sd += std::sqrt(ss / 255) / 32;
+      }
+      std::println("| {} | {} | {:.4f} |", names[q], l.panel(q).subtitle_text(), sd);
+      auto p = l.panel(q);
+      p.title(tag + ", " + names[q]);
+      layout.add(p);
+    }
+    std::println("");
+  }
+  std::filesystem::create_directories("build");
+  layout.size(1500, 760).fit_panels().save_svg("build/layer_activations.svg");
+}
+```
+// result_begin: markdown
+| sigmoid layer | step 0 → step 300 | mean per-unit SD at step 300 |
+| :--- | :--- | ---: |
+| hidden 1 | zero 0.0% → 0.0% | 0.0691 |
+| hidden 2 | zero 0.0% → 0.0% | 0.0164 |
+| hidden 3 | zero 0.0% → 0.0% | 0.0038 |
+| hidden 4 | zero 0.0% → 0.0% | 0.0010 |
+| hidden 5 | zero 0.0% → 0.0% | 0.0003 |
+
+| relu layer | step 0 → step 300 | mean per-unit SD at step 300 |
+| :--- | :--- | ---: |
+| hidden 1 | zero 54.5% → 49.9%; dead 2 → 1 of 32 | 0.3433 |
+| hidden 2 | zero 45.8% → 50.6%; dead 2 → 1 of 32 | 0.4269 |
+| hidden 3 | zero 42.5% → 49.7%; dead 2 → 1 of 32 | 0.5256 |
+| hidden 4 | zero 48.8% → 52.0%; dead 4 → 6 of 32 | 0.6442 |
+| hidden 5 | zero 49.2% → 55.4%; dead 5 → 4 of 32 | 0.7489 |
+
+\image(figures/layer_activations.svg)
+// result_end
+\caption(Histograms of each hidden layer's outputs on 256 fixed digits at step 0 (blue) and step 300 (red). Top: sigmoid network. Bottom: ReLU network, with the share of exact zeros and the number of dead units (zero on all 256 digits) in each subtitle.)
+\alttext(Top: sigmoid outputs between about 0.15 and 0.9. The first layer has a smooth hump, the deeper layers become spiky collections of narrow peaks, and blue and red almost coincide. Bottom: every ReLU layer has a tall spike at zero and a long right tail that lengthens with depth; the red step-300 tails reach further than the blue.)
+
+The sigmoid histograms barely change during training, because the hidden
+layers hardly learn. They also show why the network fails. Averaged over
+units, the standard deviation of a unit's output across the 256 digits is
+0.069 in layer 1, 0.016 in layer 2, 0.0038 in layer 3, 0.0010 in layer 4
+and 0.0003 in layer 5. By the fifth layer each unit gives nearly the same
+output for every digit, so its histogram is a set of narrow spikes,
+each made of units whose outputs barely vary. Almost no information about the input reaches the
+output layer. The ReLU layers keep their spread, and it grows with depth
+(per-unit SD 0.34 in layer 1 to 0.75 in layer 5). About half of all
+ReLU outputs are exactly zero, as expected. A few units are dead: 1 to 6
+of 32 per layer at step 300, with 6 in layer 4 (4 at the start). These
+units can no longer learn, but most units stay active.
+
+
+>> Weight histograms
+
+The same histograms for the weights of each layer, using the matrices
+saved at the start and the end of training. Every weight is a sample, and
+there are no zero shares or dead units for weights.
+
+```{cpp, id=layer_weights, file="figures/layer_weights.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/layer_monitor_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> m;
+  for (const auto& [k, v] : n::load_npz("build/layer_monitors.npz")) m.emplace(k, v);
+  const std::vector<std::string> names{"hidden 1", "hidden 2", "hidden 3", "hidden 4", "hidden 5", "output"};
+  auto layout = dm::graphics::RLayout::create(2, 6);
+  std::println("| network | layer | weight SD at step 0 | at step 300 | largest change in one weight |\n| :--- | :--- | ---: | ---: | ---: |");
+  for (const std::string tag : {"sigmoid", "relu"}) {
+    std::vector<dm::stats::LayerSnapshot> snaps;
+    for (const std::string when : {"start", "end"}) {
+      dm::stats::LayerSnapshot s{when == "start" ? "step 0" : "step 300", {}};
+      for (int q = 0; q < 6; ++q) s.layers.push_back(m.at(tag + "_w" + std::to_string(q) + "_" + when).to_vector<double>());
+      snaps.push_back(s);
+    }
+    const auto sd = [](const std::vector<double>& v) {
+      double mean = 0, ss = 0;
+      for (double a : v) mean += a / v.size();
+      for (double a : v) ss += (a - mean) * (a - mean);
+      return std::sqrt(ss / (v.size() - 1));
+    };
+    auto l = dm::stats::plot_layer_histograms(names, snaps, {}, 30, "weight");
+    for (int q = 0; q < 6; ++q) {
+      double change = 0;
+      for (std::size_t i = 0; i < snaps[0].layers[q].size(); ++i) change = std::max(change, std::abs(snaps[1].layers[q][i] - snaps[0].layers[q][i]));
+      std::println("| {} | {} | {:.4f} | {:.4f} | {:.2e} |", tag, names[q], sd(snaps[0].layers[q]), sd(snaps[1].layers[q]), change);
+      auto p = l.panel(q);
+      p.title(tag + ", " + names[q]).subtitle("");
+      layout.add(p);
+    }
+  }
+  std::filesystem::create_directories("build");
+  layout.size(1600, 720).fit_panels().save_svg("build/layer_weights.svg");
+}
+```
+// result_begin: markdown
+| network | layer | weight SD at step 0 | at step 300 | largest change in one weight |
+| :--- | :--- | ---: | ---: | ---: |
+| sigmoid | hidden 1 | 0.1475 | 0.1475 | 1.30e-03 |
+| sigmoid | hidden 2 | 0.1776 | 0.1776 | 1.62e-03 |
+| sigmoid | hidden 3 | 0.1787 | 0.1787 | 1.91e-03 |
+| sigmoid | hidden 4 | 0.1762 | 0.1761 | 6.04e-03 |
+| sigmoid | hidden 5 | 0.1812 | 0.1810 | 2.84e-02 |
+| sigmoid | output | 0.2195 | 0.2149 | 7.23e-02 |
+| relu | hidden 1 | 0.1475 | 0.1724 | 5.07e-01 |
+| relu | hidden 2 | 0.1776 | 0.2037 | 3.71e-01 |
+| relu | hidden 3 | 0.1787 | 0.2021 | 3.03e-01 |
+| relu | hidden 4 | 0.1762 | 0.1994 | 3.03e-01 |
+| relu | hidden 5 | 0.1812 | 0.2051 | 5.25e-01 |
+| relu | output | 0.2195 | 0.2812 | 5.94e-01 |
+\image(figures/layer_weights.svg)
+// result_end
+\caption(Weight histograms of each layer at step 0 (blue) and step 300 (red). Top: sigmoid network. Bottom: ReLU network.)
+\alttext(Top: six flat, box-shaped histograms between symmetric bounds of about ±0.25 to ±0.4, with blue and red outlines almost identical. Only the output layer shows visible differences. Bottom: the same boxes at step 0, but at step 300 each layer has grown thin tails beyond the box edges, out to about ±0.6.)
+
+Both networks start from the same uniform weights, as the equal step-0
+standard deviations show (0.1475 in the first layer to 0.2195 in the
+output layer). After 300 steps the sigmoid network's hidden weights are
+essentially where they began. Their standard deviations agree to four
+decimals in layers 1–3, and no first-layer weight has moved by more than
+0.0013. Only the output layer moves noticeably (largest change 0.072).
+This is the vanishing gradient again, seen in the weights. Every ReLU
+layer spreads out (the first layer's SD goes from 0.1475 to 0.1724), and
+its largest single changes are 0.30 to 0.59. Those changes are the tails
+that grow beyond the initial box.
+
+
+>> Model summary
+
+The summary of the deep network used in this section is traced from the
+same forward function: each layer's output shape and parameter count.
+The sigmoid network has the same table, apart from the activation name.
+
+```{cpp, id=layer_model_summary, file="figures/layer_model_summary.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/nn/model_summary.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  n::ParameterStore parameters(17);
+  const auto forward = [&](const n::Tensor& x) {
+    auto h = x;
+    for (int l = 0; l < 5; ++l) h = n::dense(parameters, "hidden" + std::to_string(l), h, 32, n::Activation::Relu);
+    return n::dense(parameters, "output", h, 10);
+  };
+  { n::NoGradGuard guard; forward(n::zeros({1, 64})); }  // create the parameters
+  const auto diagram = n::plot_model(forward, n::zeros({1, 64}));
+  std::println("| layer | type | parameters |\n| :--- | :--- | ---: |");
+  for (const auto& row : n::model_summary(diagram)) std::println("| {} | {} | {} |", row.name, row.kind, row.parameters);
+  auto table = n::model_summary_table(diagram, "Deep ReLU network");
+  std::println("\n{}.", table.subtitle_text());
+  std::filesystem::create_directories("build");
+  table.save_svg("build/layer_model_summary.svg");
+}
+```
+// result_begin: markdown
+| layer | type | parameters |
+| :--- | :--- | ---: |
+| Input | Input | 0 |
+| hidden0 | Dense / relu | 2080 |
+| hidden1 | Dense / relu | 1056 |
+| hidden2 | Dense / relu | 1056 |
+| hidden3 | Dense / relu | 1056 |
+| hidden4 | Dense / relu | 1056 |
+| output | Dense / identity | 330 |
+| Output | Output | 0 |
+
+6 layers; 6,634 parameters; largest: hidden0 (31.4%).
+\image(figures/layer_model_summary.svg)
+// result_end
+\caption(Model summary of the five-hidden-layer ReLU network: each layer's output shape (N is the batch size) and parameter count, with the largest layer highlighted.)
+\alttext(A table with eight rows from Input to Output. Five Dense relu layers output N × 32, the Dense identity output layer outputs N × 10. Parameter counts are 2,080, then 1,056 four times, then 330, for a total of 6,634. The first hidden layer, with 31.4%, is highlighted.)
+
+A dense layer from m inputs to k units has m·k weights and k biases. The
+first hidden layer maps 64 pixels to 32 units, 64·32 + 32 = 2,080
+parameters, which is 31.4% of the network. Each later hidden layer has
+32·32 + 32 = 1,056, and the output layer has 32·10 + 10 = 330. The total
+is 6,634. The gradient-flow and update-ratio figures above have one
+curve for each of these six weight matrices.
+
 
 > Cost, limitations and references
 

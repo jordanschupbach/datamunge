@@ -222,6 +222,64 @@ The simulation shows how strongly coarsening attenuates a correlation. With equa
 
 Polychoric correlation is not robust to its distributional assumption. Under a latent t₃ dependence, where the margins are normal after transformation but the tails are jointly heavy, the target normal-score correlation is 0.489. The polychoric estimate is biased downward, to 0.40 for binary items and 0.48 for seven categories, and coverage drops to 76–90%. The thresholds absorb any monotone transformation of the margins; the joint shape of the latent distribution is what matters. The LR test detects the misfit in 42–62% of samples once there are three or more categories, but it is blind for 2 × 2 tables (df = 0). It is also only approximately calibrated with sparse tables: 8% with five or seven equal categories, and 1–4% when skewed margins leave many cells nearly empty.
 
+> A polychoric correlation matrix
+
+Factor analysis of ordinal items starts from a whole matrix of polychoric
+correlations. Here five items measure one latent trait with loadings 0.8,
+0.75, 0.7, 0.65 and 0.6, so the latent correlation of items j and k is the
+product of their loadings. The items are cut into categories at different
+thresholds: four symmetric categories for the first two items, and skewed
+splits for the rest, which most respondents answer in the top categories.
+
+```{cpp, id=pc-matrix, file="figures/polychoric_matrix.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/polychoric.hpp>
+#include <datamunge/stats/psychometric_plots.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    const std::vector<double> loading{0.8, 0.75, 0.7, 0.65, 0.6};
+    const std::vector<std::vector<double>> cuts{
+        {-0.67, 0, 0.67}, {-0.67, 0, 0.67}, {-1.8, -1.0, 0}, {-1.5, -0.5}, {-2.0, -1.2, -0.4, 0.5}};
+    dm::random::SplitMix64 rng(17);
+    std::vector<std::vector<int>> columns(5, std::vector<int>(600));
+    for (std::size_t i = 0; i < 600; ++i) {
+        const double trait = rng.normal();
+        for (std::size_t j = 0; j < 5; ++j) {
+            const double z = loading[j] * trait + std::sqrt(1 - loading[j] * loading[j]) * rng.normal();
+            int category = 0;
+            for (double c : cuts[j]) category += z > c;
+            columns[j][i] = category;
+        }
+    }
+    const auto r = dm::stats::polychoric_matrix(columns);
+    std::println("Items 1 and 2: polychoric {:.3f}, latent {:.3f}. Items 3 and 5: polychoric {:.3f}, latent {:.3f}.",
+                 r(0, 1), loading[0] * loading[1], r(2, 4), loading[2] * loading[4]);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_polychoric(columns, {"Item 1", "Item 2", "Item 3", "Item 4", "Item 5"})
+        .save_svg("build/polychoric_matrix.svg");
+}
+```
+// result_begin: markdown
+Items 1 and 2: polychoric 0.620, latent 0.600. Items 3 and 5: polychoric 0.417, latent 0.420.
+\image(figures/polychoric_matrix.svg)
+// result_end
+\caption(Correlations of five simulated Likert items: polychoric (upper triangle) and Pearson correlations of the category codes (lower triangle), and each item's thresholds on the latent standard normal scale.)
+\alttext(Left: a 5 by 5 heatmap. Upper-triangle polychoric values run from 0.40 to 0.62; the mirror-image Pearson values in the lower triangle are smaller in every pair, from 0.31 to 0.55. Right: thresholds as points on a line per item. Items 1 and 2 have three thresholds near −0.67, 0 and 0.67. Item 3's lie at about −1.85, −1.1 and −0.1, item 4's at −1.7 and −0.45, and item 5's four at about −2.05, −1.15, −0.4 and 0.5.)
+
+Every Pearson correlation of the codes is lower than the matching polychoric
+correlation, by 0.05 to 0.13. Pairs with item 4, which has only three
+unbalanced categories, lose 0.09 to 0.13: coarse, unbalanced categories
+discard the most information about the latent trait. The polychoric estimates are close to the latent values, 0.62 against
+0.60 for items 1 and 2 and 0.42 against 0.42 for items 3 and 5. The
+thresholds show how the items were cut. They are estimated from each item's
+own proportions, so they recover the cuts used in the simulation up to
+sampling error.
+
+
 >> Practical guidance
 
 - Use polychoric correlations for ordinal items with few categories (fewer than about seven), especially when the items are skewed differently, and as input to factor analysis of such items, using weighted least squares or diagonally weighted estimators for the model.

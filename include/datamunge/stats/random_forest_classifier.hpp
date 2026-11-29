@@ -136,11 +136,35 @@ class RandomForestClassifier {
     /// @return One count per training row.
     /// @throws std::out_of_range  If @p t is out of range.
     [[nodiscard]] std::vector<int> in_bag_counts(std::size_t t) const;
+    /// @brief The leaf every training row reaches in every tree, as node indices into that tree's
+    /// DecisionTreeClassifier::tree_nodes().
+    /// @return Leaf indices, [tree][row].
+    /// @par Example
+    /// @code
+    /// const dm::stats::RandomForestClassifier f(dm::datasets::iris(), "Species ~ .", {.n_trees = 5});
+    /// const auto leaves = f.training_leaves();
+    /// std::println("{} {}", leaves.size(), leaves[0].size()); // 5 150
+    /// @endcode
+    /// @see stats::forest_proximity()
+    [[nodiscard]] std::vector<std::vector<std::size_t>> training_leaves() const;
 
     /// @brief Mean decrease in impurity: each tree's normalised impurity-decrease importance,
     ///        averaged over trees and normalised to sum to 1.
     /// @return One value per predictor_names() entry.
     [[nodiscard]] std::vector<double> feature_importance() const;
+    /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+    /// @param top Show at most this many predictors (0 shows all).
+    /// @return The plot.
+    /// @see stats::plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+    /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+    /// @param top Draw only the @p top most important predictors; 0 draws all.
+    /// @return The importance bar chart.
+    /// @par Example
+    /// See plot_feature_importance().
+    /// @see plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
 
     /// @brief Out-of-bag permutation importance.
     ///
@@ -171,6 +195,13 @@ class RandomForestClassifier {
     ///        class, both in classes() order.
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
 
+    /// @brief The standard diagnostic panel: the training (resubstitution) confusion matrix and predictor importance.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix(), plot_feature_importance()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
+
     /// @brief Number of trees for which each training row is out of bag.
     [[nodiscard]] std::vector<int> oob_tree_counts() const;
     /// @brief Out-of-bag vote shares, [row][class]; an empty row if the row was never out of bag.
@@ -185,6 +216,19 @@ class RandomForestClassifier {
     /// Element \f$t-1\f$ uses the rows that are out of bag for at least one of the first \f$t\f$ trees.
     /// The last element equals oob_accuracy().
     [[nodiscard]] std::vector<double> oob_accuracy_path() const;
+    /// @brief Out-of-bag error rate of the first \f$t\f$ trees within each class, for \f$t=1,\dots,B\f$.
+    ///
+    /// Row \f$k\f$ is the misclassification rate among class-\f$k\f$ rows that are out of bag for at least one
+    /// of the first \f$t\f$ trees (NaN before any such row), as the per-class lines of R's
+    /// `plot.randomForest`. The overall error is one minus oob_accuracy_path().
+    /// @return One path per class, in classes() order, each of length n_trees().
+    /// @par Example
+    /// @code
+    /// const dm::stats::RandomForestClassifier f(dm::datasets::iris(), "Species ~ .", {.n_trees = 50});
+    /// std::println("{} {}", f.oob_class_error_paths().size(), f.oob_class_error_paths()[0].back()); // 3 0
+    /// @endcode
+    /// @see oob_accuracy_path(), stats::plot_error_path()
+    [[nodiscard]] std::vector<std::vector<double>> oob_class_error_paths() const;
     /// @brief Each tree's own accuracy on its out-of-bag rows (NaN if it has none).
     [[nodiscard]] std::vector<double> oob_tree_accuracies() const;
     /// @brief Breiman's strength, correlation and error bound, estimated out of bag.

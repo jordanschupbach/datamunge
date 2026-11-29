@@ -7,6 +7,7 @@
 #include <datamunge/stats/hypothesis_test_result.hpp>
 
 #include <cstddef>
+#include <functional>
 #include <vector>
 
 namespace datamunge::stats {
@@ -43,6 +44,50 @@ std::vector<double> acf(const std::vector<double>& x, std::size_t max_lag);
 /// @throws std::invalid_argument as acf(), or if @p max_lag is 0.
 std::vector<double> pacf(const std::vector<double>& x, std::size_t max_lag);
 
+/// @brief Yule-Walker estimates of AR(p) coefficients, as R's `ar(x, aic = FALSE, order.max = p,
+///        method = "yule-walker")`.
+///
+/// Solves \f$\sum_{j=1}^p\phi_jr_{|k-j|}=r_k\f$ (k = 1, …, p) for the sample autocorrelations of
+/// acf() by the Durbin-Levinson recursion, so the fitted model is always stationary.
+/// @param x The series.
+/// @param order AR order p (at least 1, less than the length of @p x).
+/// @return \f$\phi_1,\dots,\phi_p\f$.
+/// @throws std::invalid_argument as acf(), or if @p order is 0.
+/// @par Example
+/// @code
+/// std::vector<double> x{0};
+/// std::mt19937 g(3);
+/// for (int t = 1; t < 2000; ++t) x.push_back(0.6 * x.back() + g() / 4294967296.0 - 0.5);
+/// std::println("{:.1f}", dm::stats::yule_walker(x, 1)[0]); // 0.6
+/// @endcode
+/// @par References
+/// - P. J. Brockwell and R. A. Davis (2016). *Introduction to Time Series and Forecasting*, 3rd ed.,
+///   section 5.1.1. Springer. doi:10.1007/978-3-319-29854-2
+/// @see pacf(), acf()
+std::vector<double> yule_walker(const std::vector<double>& x, std::size_t order);
+
+/// @brief Sample cross-correlations of two series, as R's `ccf(x, y)` computes them.
+///
+/// Lag k estimates \f$\operatorname{cor}(x_{t+k},y_t)\f$:
+/// \f$r_{xy}(k)=\sum_t(x_{t+k}-\bar x)(y_t-\bar y)\big/\sqrt{\sum(x_t-\bar x)^2\sum(y_t-\bar y)^2}\f$,
+/// summing over the overlapping times. A peak at a negative lag means x moves before y.
+/// @param x First series.
+/// @param y Second series, of the same length.
+/// @param max_lag Largest absolute lag K (less than the length).
+/// @return 2K + 1 values, for lags −K, …, K.
+/// @throws std::invalid_argument If the lengths differ, a series is constant, or the lag is too large.
+/// @par Example
+/// @code
+/// const std::vector<double> x{2, -1, 0, 3, -2, 1, -1, 2}, y{0, 2, -1, 0, 3, -2, 1, -1}; // y(t) = x(t - 1)
+/// const auto r = dm::stats::ccf(x, y, 2);
+/// std::println("{} {:.2f}", r.size(), r[1]); // 5 0.94
+/// @endcode
+/// @par References
+/// - G. E. P. Box, G. M. Jenkins, G. C. Reinsel and G. M. Ljung (2015). *Time Series Analysis:
+///   Forecasting and Control*, 5th ed., section 12.1. Wiley.
+/// @see acf()
+std::vector<double> ccf(const std::vector<double>& x, const std::vector<double>& y, std::size_t max_lag);
+
 /// @brief Theoretical autocorrelations \f$\rho_0,\dots,\rho_K\f$ of a stationary ARMA process, like
 ///        R's `ARMAacf()`.
 ///
@@ -67,5 +112,42 @@ std::vector<double> arma_acf(const std::vector<double>& ar, const std::vector<do
 /// @return statistic = Q, parameter1 = degrees of freedom, p_value.
 /// @throws std::invalid_argument if @p lag is not greater than @p fitdf or is too large.
 HypothesisTestResult ljung_box_test(const std::vector<double>& residuals, std::size_t lag, std::size_t fitdf = 0);
+
+/// @brief Forecasting function for rolling_origin_errors(): given the history up to an origin,
+///        returns forecasts for 1, …, horizon steps ahead.
+using Forecaster = std::function<std::vector<double>(const std::vector<double>& history, std::size_t horizon)>;
+
+/// @brief Forecast errors from a rolling (expanding-window) origin evaluation.
+///
+/// For origins \f$o=\text{initial},\text{initial}+\text{step},\dots<n\f$, the forecaster sees
+/// \f$y_1,\dots,y_o\f$ and its h-step forecast is compared with \f$y_{o+h}\f$: the error is
+/// \f$y_{o+h}-\hat y_{o+h\mid o}\f$. Targets beyond the end of the series are NaN. Each row thus
+/// holds one origin, as in `forecast::tsCV` in R.
+/// @param y The series.
+/// @param forecaster Forecasting function (must return at least `horizon` values).
+/// @param initial Length of the first training window (at least 1, less than the length).
+/// @param horizon Largest forecast horizon H.
+/// @param step Distance between successive origins.
+/// @return One row per origin with H errors.
+/// @throws std::invalid_argument For an invalid window, horizon or step, or a forecaster returning
+///         too few values.
+/// @par Example
+/// @code
+/// const std::vector<double> y{1, 2, 3, 4, 5, 6};
+/// const dm::stats::Forecaster naive = [](const std::vector<double>& h, std::size_t k) {
+///     return std::vector<double>(k, h.back());
+/// };
+/// const auto e = dm::stats::rolling_origin_errors(y, naive, 3, 2);
+/// std::println("{} {} {}", e.size(), e[0][1], std::isnan(e[2][1])); // 3 2 true
+/// @endcode
+/// @par References
+/// - L. J. Tashman (2000). "Out-of-sample tests of forecasting accuracy: an analysis and review".
+///   *International Journal of Forecasting* 16(4), 437-450. doi:10.1016/S0169-2070(00)00065-0
+/// - R. J. Hyndman and G. Athanasopoulos (2021). *Forecasting: Principles and Practice*, 3rd ed.,
+///   section 5.10. OTexts. https://otexts.com/fpp3/tscv.html
+/// @see diebold_mariano_test()
+std::vector<std::vector<double>> rolling_origin_errors(const std::vector<double>& y, const Forecaster& forecaster,
+                                                       std::size_t initial, std::size_t horizon,
+                                                       std::size_t step = 1);
 
 }  // namespace datamunge::stats

@@ -162,3 +162,78 @@ Clean validation thresholds: 0.076722 (reconstruction), 0.092735 (prediction).
 Interior spikes primarily raise reconstruction error on this fixture.
 A spike in the next reading raises prediction error while leaving
 the reconstruction and model output fixed.
+
+> Scores against the threshold
+
+The line plots above show whole scenarios, where every window is either
+clean or spiked. In use, a detector sees a mixture.
+`plot_anomaly_scores` works with any detector's scores. It draws the
+scores in data order with the threshold and the flagged cases, and the
+score distribution split by known label. The block reuses the saved
+scores to form a test set in which every fourth window (42 of 168)
+carries the interior spike and the rest are clean. Each window is scored
+on its own, as above.
+
+```{cpp, id=series_anomaly_scores, file="figures/series_anomaly_scores.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/anomaly_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  // Scores and thresholds saved by the block above.
+  const auto load = [](const std::string& name) {
+    std::map<std::string, n::Tensor> m;
+    for (const auto& [k, v] : n::load_npz("build/series_anomaly/" + name + ".npz")) m.emplace(k, v);
+    return m;
+  };
+  auto calibration = load("calibration"), clean = load("clean"), spiked = load("interior_spike");
+  const auto thresholds = calibration.at("thresholds").to_vector<double>();
+  const auto origins = clean.at("origins").to_vector<int>();
+  // Every fourth test window carries the interior spike; the others are clean.
+  std::vector<int> labels(origins.size());
+  std::vector<double> x(origins.begin(), origins.end());
+  for (std::size_t i = 0; i < labels.size(); i += 4) labels[i] = 1;
+  auto layout = dm::graphics::RLayout::create(2, 2);
+  const std::array names{"History reconstruction", "Next-sample prediction"};
+  for (int score = 0; score < 2; ++score) {
+    const auto a = n::select(clean.at("scores"), 1, score).to_vector<double>();
+    const auto b = n::select(spiked.at("scores"), 1, score).to_vector<double>();
+    std::vector<double> mixed(a.size());
+    for (std::size_t i = 0; i < a.size(); ++i) mixed[i] = labels[i] ? b[i] : a[i];
+    auto l = dm::stats::plot_anomaly_scores(mixed, thresholds[score],
+        {.labels = labels, .x = x, .x_label = "test origin", .score_label = "squared error", .title = names[score]});
+    std::println("{}: {}; {}.\n", names[score], l.panel(0).subtitle_text(), l.panel(1).subtitle_text());
+    double low = 1e300, high_clean = 0;
+    for (std::size_t i = 0; i < mixed.size(); ++i) labels[i] ? low = std::min(low, mixed[i]) : high_clean = std::max(high_clean, mixed[i]);
+    std::println("Lowest spiked score {:.3f}; highest clean score {:.3f}.\n", low, high_clean);
+    layout.add(l.panel(0)).add(l.panel(1));
+  }
+  layout.size(1300, 900).fit_panels().save_svg("build/series_anomaly_scores.svg");
+}
+```
+// result_begin: markdown
+History reconstruction: 50 of 168 above the threshold 0.0767; precision 0.84, recall 1; above the threshold: 6.3% of normal, 100.0% of anomalous cases.
+
+Lowest spiked score 0.314; highest clean score 0.121.
+
+Next-sample prediction: 18 of 168 above the threshold 0.0927; precision 0.5, recall 0.214; above the threshold: 7.1% of normal, 21.4% of anomalous cases.
+
+Lowest spiked score 0.000; highest clean score 0.139.
+
+\image(figures/series_anomaly_scores.svg)
+// result_end
+\caption(Scores for 168 test windows, of which every fourth (42) carries an interior spike. Top: history reconstruction error. Bottom: next-sample prediction error. Left: scores by test origin with the clean-validation threshold (purple), flagged windows in red and spiked windows ringed in black. Right: score densities for clean and spiked windows.)
+\alttext(Top left: ringed spiked windows stand far above the purple threshold at 0.077, between 0.31 and about 0.6, while clean windows lie near zero, none above 0.13. Top right: grey clean scores fall below about 0.13, and red spiked scores spread from 0.3 to 0.6 with no overlap. Bottom left: most ringed windows sit near zero below the threshold at 0.093, with a few high. Bottom right: the clean and spiked histograms largely overlap near zero.)
+
+The two scores respond to the same spike very differently.
+Reconstruction error separates the groups completely: the lowest spiked
+window scores 0.314 and the highest clean window 0.121, so recall is 1. The 8 clean windows above the threshold
+(6.3% of 126, close to the 5% the calibration aims for) bring precision
+to 0.84 (42 of 50 flags). Prediction error barely moves. It flags 9 of
+the 42 spiked windows (21.4%) and 9 of the 126 clean windows (7.1%), so
+its precision is 0.5. A spike in the middle of the history affects the
+forecast of the next sample only weakly. The two distribution panels show
+this directly: complete separation in the top row, overlap in the
+bottom.
+
+

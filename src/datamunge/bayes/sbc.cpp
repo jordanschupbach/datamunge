@@ -107,4 +107,39 @@ SbcResult simulation_based_calibration(const SbcPriorDraw& prior, const SbcSimul
     return out;
 }
 
+EcdfBand uniform_ecdf_band(std::size_t n, std::size_t points, double alpha, std::size_t simulations, std::uint64_t seed) {
+    if (n == 0) throw std::invalid_argument("uniform_ecdf_band: need at least one value");
+    if (!(alpha > 0 && alpha < 1)) throw std::invalid_argument("uniform_ecdf_band: alpha must be in (0, 1)");
+    if (simulations < 10) throw std::invalid_argument("uniform_ecdf_band: need at least 10 simulations");
+    const std::size_t k = points == 0 ? std::min<std::size_t>(n, 100) : points;
+    EcdfBand band;
+    for (std::size_t i = 1; i <= k; ++i) band.z.push_back(static_cast<double>(i) / static_cast<double>(k + 1));
+    const auto tail = [&](std::size_t count, double z) {
+        const double below = random::binomial_cdf(count, n, z);
+        const double above = count == 0 ? 1.0 : 1.0 - random::binomial_cdf(count - 1, n, z);
+        return std::min(1.0, 2 * std::min(below, above));
+    };
+    random::SplitMix64 rng(seed);
+    std::vector<double> gammas;
+    std::vector<double> u(n);
+    for (std::size_t m = 0; m < simulations; ++m) {
+        for (double& v : u) v = rng.uniform01();
+        std::ranges::sort(u);
+        double g = 1.0;
+        std::size_t c = 0;
+        for (double z : band.z) {
+            while (c < n && u[c] <= z) ++c;
+            g = std::min(g, tail(c, z));
+        }
+        gammas.push_back(g);
+    }
+    std::ranges::sort(gammas);
+    band.gamma = gammas[std::min(gammas.size() - 1, static_cast<std::size_t>(alpha * static_cast<double>(gammas.size())))];
+    for (double z : band.z) {
+        band.lower.push_back(random::binomial_quantile(band.gamma / 2, n, z) / static_cast<double>(n) - z);
+        band.upper.push_back(random::binomial_quantile(1 - band.gamma / 2, n, z) / static_cast<double>(n) - z);
+    }
+    return band;
+}
+
 } // namespace datamunge::bayes

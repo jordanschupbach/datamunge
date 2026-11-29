@@ -140,6 +140,101 @@ When both hazards are lower in group 1, the lower relapse rate and the longer ex
 
 Neither test is the right one in general. Reporting both, with the cause-specific hazards and the cumulative incidence curves, avoids conclusions that are true but misleading. For example, "the treatment increases relapse" is true of the incidence in the third scenario, but the treatment does nothing to the relapse process itself.
 
+> Draw both causes by group
+
+`plot_cumulative_incidence` draws each cause in its own panel with Gray's
+test in the subtitle. The sample below is one draw of 400 per group from the
+third scenario, where only the death hazard differs.
+
+```{cpp, id=gray-incidence, file="figures/gray-incidence.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::CompetingRiskObservation;
+
+int main() {
+    // Third scenario: relapse hazard 0.1 in both groups; death hazard 0.2 (group 0) and 0.08 (group 1).
+    std::mt19937_64 random(16);
+    std::uniform_real_distribution<double> u(0, 1);
+    const double relapse[2]{.1, .1}, death[2]{.2, .08};
+    std::vector<CompetingRiskObservation> obs;
+    std::vector<int> group;
+    for (int g = 0; g < 2; ++g)
+        for (int i = 0; i < 400; ++i) {
+            const double total = relapse[g] + death[g];
+            const double t = std::exponential_distribution<double>(total)(random), c = 10 * u(random);
+            const int cause = u(random) < relapse[g] / total ? 1 : 2;
+            obs.push_back(t <= c ? CompetingRiskObservation{t, cause} : CompetingRiskObservation{c, 0});
+            group.push_back(g);
+        }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_cumulative_incidence(obs, group, {"Relapse", "Death"}, {"Group 0", "Group 1"})
+        .save_svg("build/gray-incidence.svg");
+}
+```
+// result_begin: markdown
+\image(figures/gray-incidence.svg)
+// result_end
+\caption(Aalen–Johansen cumulative incidence of relapse and death by group, with Gray's test for each cause, in one sample of 400 per group where only the death hazard differs.)
+\alttext(Two panels over times 0 to 10. Relapse: group 1 (red) rises to about 0.45 and group 0 (blue) to about 0.26; Gray's test chi-square 15.6, p < 0.0001. Death: group 0 rises to about 0.66 and group 1 to about 0.42; Gray's test chi-square 60.4, p < 0.0001.)
+
+Relapse incidence differs clearly (\(\chi^2=15.6\)) although the relapse
+hazard is the same in both groups. In group 1, fewer subjects die first, so
+more remain to relapse. This is the case where Gray's test and the
+cause-specific log-rank test disagree: the incidence curves differ, but the
+cause-specific hazards do not.
+
+
+> Stack the causes within each group
+
+With `stacked = true` each group gets one panel. The causes' incidences are
+stacked from the bottom and the event-free probability fills the rest, so
+every vertical slice sums to one. This shows where each group's subjects end
+up.
+
+```{cpp, id=gray-stacked, file="figures/gray-stacked.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::CompetingRiskObservation;
+
+int main() {
+    // Third scenario: relapse hazard 0.1 in both groups; death hazard 0.2 (group 0) and 0.08 (group 1).
+    std::mt19937_64 random(16);
+    std::uniform_real_distribution<double> u(0, 1);
+    const double relapse[2]{.1, .1}, death[2]{.2, .08};
+    std::vector<CompetingRiskObservation> obs;
+    std::vector<int> group;
+    for (int g = 0; g < 2; ++g)
+        for (int i = 0; i < 400; ++i) {
+            const double total = relapse[g] + death[g];
+            const double t = std::exponential_distribution<double>(total)(random), c = 10 * u(random);
+            const int cause = u(random) < relapse[g] / total ? 1 : 2;
+            obs.push_back(t <= c ? CompetingRiskObservation{t, cause} : CompetingRiskObservation{c, 0});
+            group.push_back(g);
+        }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_cumulative_incidence(obs, group, {"Relapse", "Death"}, {"Group 0", "Group 1"}, true)
+        .save_svg("build/gray-stacked.svg");
+}
+```
+// result_begin: markdown
+\image(figures/gray-stacked.svg)
+// result_end
+\caption(The same sample with each group's relapse (blue) and death (red) incidences stacked, and the event-free probability (grey) above them.)
+\alttext(Two panels, one per group, each filled from 0 to 1. In group 0, relapse reaches about 0.26 and relapse plus death about 0.92 by time 10. In group 1, relapse reaches about 0.45 and relapse plus death about 0.87. The remaining grey area at the top is the event-free probability.)
+
+Stacked, the trade-off is visible directly: both groups have similar totals
+of relapse plus death (0.92 against 0.87), but group 0's events are mostly
+deaths and group 1's are split almost evenly.
+
+
 Statistics and p-values match `cmprsk::cuminc` on the `mgus2` data (progression vs death) for two and three groups, for \(\rho=0\), 0.5 and 1, and with strata. The implementation is a port of cmprsk's `crst` routine.
 
 [Gray (1988)|https://doi.org/10.1214/aos/1176350951] · [Latouche, Allignol, Beyersmann, Labopin and Fine (2013)|https://doi.org/10.1016/j.jclinepi.2012.09.017]

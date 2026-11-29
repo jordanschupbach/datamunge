@@ -717,6 +717,415 @@ int main(){auto archive=dm::nn::load_npz("build/q_learning_source.npz");auto get
 \image(figures/q_learning_results.svg)
 // result_end
 
+>> Learning curves, values, policy and visits
+
+The preserved experiment trains one seed per environment. This block
+retrains Q-learning and SARSA on the cliff with ten seeds each (ε 0.1,
+α 0.5, γ 1, 500 episodes), using the same environment and `QTable`. It
+then draws them with the `rl` plotting functions. The plots are
+`plot_learning_curves` (mean over seeds of a 20-episode moving average,
+with a ±1 SD band), and for seed 2 `plot_grid_values`,
+`plot_grid_policy`, `plot_grid_q_values`, `plot_state_visits` and
+`plot_grid_trajectories`. Each function takes plain per-state or
+per-episode numbers, so the same calls draw any agent.
+
+```{cpp, id=q_learning_curves, file="figures/q_learning_curves.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace rl = dm::rl;
+namespace f = dm::rl::foundations;
+
+// One tabular control run on the cliff: Q-learning (off-policy max target) or SARSA (on-policy).
+struct Run {
+  std::vector<double> returns, lengths, visits;
+  f::QTable q{48, 4};
+};
+Run Train(bool sarsa, std::uint64_t seed, int episodes = 500) {
+  rl::environments::CliffWalking env;
+  std::mt19937_64 rng(seed);
+  Run run;
+  run.visits.assign(48, 0);
+  for (int ep = 0; ep < episodes; ++ep) {
+    int s = int(env.reset(seed * 1000 + ep)[0]);
+    int a = run.q.EpsilonGreedy(s, 0.1f, rng);
+    double ret = 0, len = 0;
+    while (true) {
+      ++run.visits[s];
+      const auto r = env.step(a);
+      const int s2 = int(r.obs[0]);
+      const int a2 = run.q.EpsilonGreedy(s2, 0.1f, rng);
+      const float next = r.terminated ? 0.f : sarsa ? run.q(s2, a2) : run.q.Max(s2);
+      run.q(s, a) += 0.5f * (r.reward + next - run.q(s, a));
+      ret += r.reward, ++len, s = s2, a = a2;
+      if (r.done()) break;
+    }
+    run.returns.push_back(ret), run.lengths.push_back(len);
+  }
+  return run;
+}
+
+std::vector<std::vector<double>> Table(const f::QTable& q) {
+  std::vector<std::vector<double>> t(48, std::vector<double>(4));
+  for (int s = 0; s < 48; ++s)
+    for (int a = 0; a < 4; ++a) t[s][a] = q(s, a);
+  return t;
+}
+
+// The greedy rollout from the start (at most 60 steps).
+std::vector<std::size_t> GreedyPath(const f::QTable& q) {
+  rl::environments::CliffWalking env;
+  std::vector<std::size_t> path{std::size_t(env.reset(0)[0])};
+  for (int t = 0; t < 60; ++t) {
+    const auto r = env.step(q.Greedy(int(path.back())));
+    path.push_back(std::size_t(r.obs[0]));
+    if (r.done()) break;
+  }
+  return path;
+}
+
+int main() {
+  std::filesystem::create_directories("build");
+  rl::environments::CliffWalking cliff;
+  cliff.reset(0);
+  const auto map = rl::GridMap::parse(cliff.render());
+
+  rl::LearningCurve ql{"Q-learning"}, sa{"SARSA"};
+  std::vector<Run> q_runs, s_runs;
+  for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+    q_runs.push_back(Train(false, seed)), s_runs.push_back(Train(true, seed));
+    ql.returns.push_back(q_runs.back().returns), ql.lengths.push_back(q_runs.back().lengths);
+    sa.returns.push_back(s_runs.back().returns), sa.lengths.push_back(s_runs.back().lengths);
+  }
+  // Online returns over the last 100 episodes, and greedy path lengths, per method.
+  for (const auto* runs : {&q_runs, &s_runs}) {
+    double tail = 0, falls = 0;
+    std::vector<std::size_t> greedy;
+    for (const auto& r : *runs) {
+      tail += std::accumulate(r.returns.end() - 100, r.returns.end(), 0.0) / 100;
+      for (auto it = r.returns.end() - 100; it != r.returns.end(); ++it) falls += *it <= -100;
+      greedy.push_back(GreedyPath(r.q).size() - 1);
+    }
+    std::println("{}: mean online return over episodes 401–500 {:.1f}; episodes with a fall {:.0f} of 1000; greedy path lengths {}.",
+                 runs == &q_runs ? "Q-learning" : "SARSA", tail / 10, falls, greedy);
+  }
+  rl::plot_learning_curves({ql, sa}, {.window = 20, .band = rl::SeedBand::StdDev, .title = "Cliff walking, ε = 0.1, α = 0.5, 10 seeds", .return_limits = {-150, 0}})
+      .save("build/q_learning_curves.svg");
+
+  // Seed 2 in detail, for the figures below.
+  const auto& q1 = q_runs[1];
+  const auto& s1 = s_runs[1];
+  const auto flat = [](const f::QTable& q) { std::vector<double> t; for (int s = 0; s < 48; ++s) for (int a = 0; a < 4; ++a) t.push_back(q(s, a)); return t; };
+  const auto path = [](const std::vector<std::size_t>& p) { return std::vector<double>(p.begin(), p.end()); };
+  dm::nn::save_npz("build/q_learning_cliff_seed2.npz",
+                   {{"q_qlearning", dm::nn::from_vector(flat(q1.q), {48, 4})}, {"q_sarsa", dm::nn::from_vector(flat(s1.q), {48, 4})},
+                    {"visits_qlearning", dm::nn::from_vector(q1.visits)}, {"visits_sarsa", dm::nn::from_vector(s1.visits)},
+                    {"path_qlearning", dm::nn::from_vector(path(GreedyPath(q1.q)))}, {"path_sarsa", dm::nn::from_vector(path(GreedyPath(s1.q)))}});
+
+}
+```
+// result_begin: markdown
+Q-learning: mean online return over episodes 401–500 -49.4; episodes with a fall 258 of 1000; greedy path lengths [13, 13, 13, 13, 13, 13, 13, 13, 13, 13].
+SARSA: mean online return over episodes 401–500 -30.3; episodes with a fall 55 of 1000; greedy path lengths [60, 17, 17, 17, 17, 17, 19, 17, 17, 17].
+\image(figures/q_learning_curves.svg)
+// result_end
+\caption(TODO-q_learning_rl_figures)
+\alttext(TODO-q_learning_rl_figures)
+
+>>> State values of the learned table
+
+`plot_grid_values` colours each cell by \(V(s)=\max_a Q(s,a)\) from seed 2's Q-learning table and writes the value in the cell.
+
+```{cpp, id=q_learning_values, file="figures/q_learning_values.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace rl = dm::rl;
+
+// Seed 2 of the run above: Q tables [48, 4], visit counts and greedy paths of both methods.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/q_learning_cliff_seed2.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::vector<double>> Table(const std::vector<double>& flat) {
+  std::vector<std::vector<double>> t(48);
+  for (int s = 0; s < 48; ++s) t[s].assign(flat.begin() + 4 * s, flat.begin() + 4 * s + 4);
+  return t;
+}
+rl::GridMap Map() {
+  rl::environments::CliffWalking cliff;
+  cliff.reset(0);
+  return rl::GridMap::parse(cliff.render());
+}
+
+int main() {
+  const auto d = Load();
+  const auto q = Table(d.at("q_qlearning"));
+  std::vector<double> v;
+  const auto map = Map();
+  for (std::size_t s = 0; s < 48; ++s) v.push_back(map.cells[s] == '~' ? std::nan("") : *std::ranges::max_element(q[s]));
+  std::println("V(start) = {:.1f}; V in the row above the cliff, left to right: {::.0f}.", v[36], std::vector<double>(v.begin() + 24, v.begin() + 36));
+  // The optimal cost from (r, c) off the cliff row is (3 − r) + (11 − c) steps; from the start, 13.
+  std::vector<std::string> off;
+  for (int r = 0; r < 3; ++r)
+    for (int c = 0; c < 12; ++c)
+      if (const double best = -((3 - r) + (11 - c)); std::abs(v[r * 12 + c] - best) > 0.5)
+        off.push_back(std::format("({}, {}) {:.1f} vs {:.0f}", r, c, v[r * 12 + c], best));
+  std::println("Cells whose value differs from the optimal −steps-to-goal by more than 0.5: {}.", off);
+  std::filesystem::create_directories("build");
+  rl::plot_grid_values(map, v, {.title = "Q-learning, seed 2: V(s) = max_a Q(s, a)", .value_label = "V(s)", .digits = 0})
+      .size(1000, 420).save("build/q_learning_values.svg");
+}
+```
+// result_begin: markdown
+V(start) = -13.0; V in the row above the cliff, left to right: [-12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1].
+Cells whose value differs from the optimal −steps-to-goal by more than 0.5: ["(0, 0) -12.3 vs -14", "(0, 1) -11.7 vs -13", "(0, 2) -10.9 vs -12", "(0, 3) -10.0 vs -11", "(0, 4) -9.2 vs -10", "(0, 5) -8.5 vs -9"].
+\image(figures/q_learning_values.svg)
+// result_end
+\caption(State values \(V(s)=\max_a Q(s,a)\) of seed 2's Q-learning table after 500 episodes, written in each cell. The ten cliff cells, which the agent never occupies, are grey.)
+\alttext(A 4 by 12 grid coloured from dark purple at −13 to yellow near 0. Values rise by one per column towards the goal in the bottom-right corner: −13 at the start in the bottom-left, −12 to −1 across the row above the cliff, and −12 to −3 across the top row. The bottom row between start and goal is grey.)
+
+The start and the two lower rows hold exactly the optimal values, the
+negated number of steps to the goal. The start is worth −13, and the row
+above the cliff counts down from −12 to −1. That is the return of the
+13-step edge path under the −1-per-step reward, with no risk of falling
+priced in. Q-learning's target takes the maximum over next actions, so it
+values states as if the agent will act greedily from then on, not
+ε-greedily. The only cells off by more than half a step are the six at
+the left of the top row. The corner reads −12.3 where the optimum is −14,
+and the error shrinks to 0.5 by the sixth column. The table starts at 0, above every true value, so a cell stays
+optimistic until enough updates have carried the cost back to it. These
+six cells are the farthest from the goal along the top row and were
+visited only 91 to 121 times each.
+
+
+>>> The greedy policy
+
+`plot_grid_policy` draws the greedy policy of the same table as arrows, splitting ties between equally valued actions.
+
+```{cpp, id=q_learning_policy, file="figures/q_learning_policy.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace rl = dm::rl;
+
+// Seed 2 of the run above: Q tables [48, 4], visit counts and greedy paths of both methods.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/q_learning_cliff_seed2.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::vector<double>> Table(const std::vector<double>& flat) {
+  std::vector<std::vector<double>> t(48);
+  for (int s = 0; s < 48; ++s) t[s].assign(flat.begin() + 4 * s, flat.begin() + 4 * s + 4);
+  return t;
+}
+rl::GridMap Map() {
+  rl::environments::CliffWalking cliff;
+  cliff.reset(0);
+  return rl::GridMap::parse(cliff.render());
+}
+
+int main() {
+  const auto d = Load();
+  auto q = Table(d.at("q_qlearning"));
+  const auto map = Map();
+  for (std::size_t s = 0; s < 48; ++s)
+    if (map.cells[s] == '~') q[s].assign(4, std::nan(""));  // cliff cells are never occupied
+  const auto p = rl::greedy_probabilities(q);
+  int ties = 0;
+  for (std::size_t s = 0; s < 48; ++s) ties += map.cells[s] != '~' && map.cells[s] != 'G' && *std::ranges::max_element(p[s]) < 0.99;
+  std::println("{} of the 37 occupiable non-goal states have tied greedy actions.", ties);
+  std::filesystem::create_directories("build");
+  auto plot = rl::plot_grid_policy(map, p, rl::kGridMoves, "Q-learning, seed 2: greedy policy (ties split)");
+  std::println("{}.", plot.subtitle_text());
+  plot.size(1000, 400).save("build/q_learning_policy.svg");
+}
+```
+// result_begin: markdown
+2 of the 37 occupiable non-goal states have tied greedy actions.
+35 of 37 cells deterministic.
+\image(figures/q_learning_policy.svg)
+// result_end
+\caption(Greedy policy of the same table: one arrow per action that attains the maximum value, its length the share of probability when actions tie. Cliff cells and the goal have no arrow.)
+\alttext(A 4 by 12 grid of blue arrows. From the start an arrow points up. Along the row above the cliff every arrow points right, and in the last column the arrows point down to the goal. In the upper two rows most arrows point right, with some down arrows near the right end and two cells showing a split right-and-down pair of half-length arrows.)
+
+The greedy policy goes up one step from the start, right along the
+edge of the cliff and down into the goal: the 13-step path. Of the 37
+cells the agent can occupy outside the goal, 35 have a single greedy
+action. The other 2 have two equally valued actions, right and down,
+which the table values equally.
+
+
+>>> Action values per action
+
+`plot_grid_q_values` shows the four action values as four maps on one colour scale, outlining the cells where each action is greedy.
+
+```{cpp, id=q_learning_q_values, file="figures/q_learning_q_values.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace rl = dm::rl;
+
+// Seed 2 of the run above: Q tables [48, 4], visit counts and greedy paths of both methods.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/q_learning_cliff_seed2.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::vector<double>> Table(const std::vector<double>& flat) {
+  std::vector<std::vector<double>> t(48);
+  for (int s = 0; s < 48; ++s) t[s].assign(flat.begin() + 4 * s, flat.begin() + 4 * s + 4);
+  return t;
+}
+rl::GridMap Map() {
+  rl::environments::CliffWalking cliff;
+  cliff.reset(0);
+  return rl::GridMap::parse(cliff.render());
+}
+
+int main() {
+  auto q = Table(Load().at("q_qlearning"));
+  const auto map = Map();
+  for (std::size_t s = 0; s < 48; ++s)
+    if (map.cells[s] == '~') q[s].assign(4, std::nan(""));  // cliff cells are never occupied
+  std::println("Q at the start cell: up {:.1f}, right {:.1f}, down {:.1f}, left {:.1f}.", q[36][0], q[36][1], q[36][2], q[36][3]);
+  std::println("Q(right) along the row above the cliff: {::.0f}.", [&] { std::vector<double> r; for (int s = 24; s < 36; ++s) r.push_back(q[s][1]); return r; }());
+  std::println("Q(down) along the row above the cliff: {::.0f}.", [&] { std::vector<double> r; for (int s = 24; s < 36; ++s) r.push_back(q[s][2]); return r; }());
+  std::filesystem::create_directories("build");
+  rl::plot_grid_q_values(map, q, {"up", "right", "down", "left"}, {.title = "Q-learning, seed 2: Q(s, a) per action", .value_label = "Q", .digits = 0, .annotate = false})
+      .save("build/q_learning_q_values.svg");
+}
+```
+// result_begin: markdown
+Q at the start cell: up -13.0, right -113.0, down -14.0, left -14.0.
+Q(right) along the row above the cliff: [-12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -2].
+Q(down) along the row above the cliff: [-14, -113, -113, -113, -113, -113, -113, -113, -113, -113, -113, -1].
+\image(figures/q_learning_q_values.svg)
+// result_end
+\caption(The four action values of seed 2's Q-learning table, one map per action on a shared colour scale; the cells where an action is greedy are outlined, and the never-occupied cliff cells are grey.)
+\alttext(Four grid maps labelled up, right, down and left. Most cells are a similar yellow-green between about −15 and 0. In the down map the row above the cliff is dark purple, about −113, except in its last cell. In the right map the start cell is dark purple. Outlines mark 28 greedy cells in the right map, 9 in down, 2 in up and none in left.)
+
+The colour scale is dominated by the two moves into the cliff.
+Stepping down from the row above it is worth −113, the −100 fall plus
+the 13 steps back from the start. So is stepping right from the start
+cell. Everywhere else the four actions differ by only one or two steps.
+At the start, up is worth −13 and down or left −14, because bumping
+into the edge wastes one step. Left is never greedy, and right is
+greedy in 28 cells.
+
+
+>>> Where training went
+
+`plot_state_visits` counts every state visited during the 500 training episodes of seed 2, on a log scale.
+
+```{cpp, id=q_learning_visits, file="figures/q_learning_visits.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace rl = dm::rl;
+
+// Seed 2 of the run above: Q tables [48, 4], visit counts and greedy paths of both methods.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/q_learning_cliff_seed2.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::vector<double>> Table(const std::vector<double>& flat) {
+  std::vector<std::vector<double>> t(48);
+  for (int s = 0; s < 48; ++s) t[s].assign(flat.begin() + 4 * s, flat.begin() + 4 * s + 4);
+  return t;
+}
+rl::GridMap Map() {
+  rl::environments::CliffWalking cliff;
+  cliff.reset(0);
+  return rl::GridMap::parse(cliff.render());
+}
+
+int main() {
+  const auto d = Load();
+  for (const char* m : {"qlearning", "sarsa"}) {
+    const auto& v = d.at(std::string("visits_") + m);
+    std::println("{}: {:.0f} visits; row above the cliff {:.0f}; top row {:.0f}.", m, std::accumulate(v.begin(), v.end(), 0.0),
+                 std::accumulate(v.begin() + 24, v.begin() + 36, 0.0), std::accumulate(v.begin(), v.begin() + 12, 0.0));
+  }
+  std::filesystem::create_directories("build");
+  auto p = rl::plot_state_visits(Map(), d.at("visits_qlearning"), "Q-learning, seed 2: visits over 500 training episodes");
+  std::println("{}.", p.subtitle_text());
+  p.size(1000, 420).save("build/q_learning_visits.svg");
+}
+```
+// result_begin: markdown
+qlearning: 10280 visits; row above the cliff 7149; top row 993.
+sarsa: 12246 visits; row above the cliff 1930; top row 6637.
+37 of 48 open cells visited; 10280 visits.
+\image(figures/q_learning_visits.svg)
+// result_end
+\caption(How often seed 2's Q-learning agent was in each cell during its 500 training episodes, coloured on a log scale and labelled with the count.)
+\alttext(A 4 by 12 grid of counts. The start cell has 821 visits and the row above the cliff between 529 and 790 per cell, both dark blue. The two upper rows are lighter, with counts falling from 139 and 121 on the left to 60 and 36 on the right. The cliff cells and the goal show 0.)
+
+Exploration covered every cell that can be occupied: 37 of the 48 cells
+have visits, and the other 11 are the ten cliff cells and the goal,
+where an episode ends before a visit is counted. The coverage is
+lopsided, though. Of 10280 visits, 7149 are in the row above the cliff,
+and only 993 in the top row. SARSA, trained with the same seed, spends
+1930 of its 12246 visits in that row and 6637 in the top row. The
+methods differ in where they go, not just in what they compute.
+
+
+>>> Greedy rollouts
+
+`plot_grid_trajectories` draws the greedy rollout of each method's seed-2 table from the start.
+
+```{cpp, id=q_learning_paths, file="figures/q_learning_paths.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/rl/rl_plots.hpp>
+
+namespace rl = dm::rl;
+
+// Seed 2 of the run above: Q tables [48, 4], visit counts and greedy paths of both methods.
+std::map<std::string, std::vector<double>> Load() {
+  std::map<std::string, std::vector<double>> out;
+  for (const auto& [k, v] : dm::nn::load_npz("build/q_learning_cliff_seed2.npz")) out[k] = v.to_vector<double>();
+  return out;
+}
+std::vector<std::vector<double>> Table(const std::vector<double>& flat) {
+  std::vector<std::vector<double>> t(48);
+  for (int s = 0; s < 48; ++s) t[s].assign(flat.begin() + 4 * s, flat.begin() + 4 * s + 4);
+  return t;
+}
+rl::GridMap Map() {
+  rl::environments::CliffWalking cliff;
+  cliff.reset(0);
+  return rl::GridMap::parse(cliff.render());
+}
+
+int main() {
+  const auto d = Load();
+  const auto path = [&](const char* k) { const auto& v = d.at(k); return std::vector<std::size_t>(v.begin(), v.end()); };
+  const auto qp = path("path_qlearning"), sp = path("path_sarsa");
+  const auto rows = [](const std::vector<std::size_t>& p) { std::set<std::size_t> r; for (auto s : p) r.insert(s / 12); return r; };
+  std::println("Q-learning: {} steps through rows {}; SARSA: {} steps through rows {}.", qp.size() - 1, rows(qp), sp.size() - 1, rows(sp));
+  std::filesystem::create_directories("build");
+  rl::plot_grid_trajectories(Map(), {qp, sp}, {"Q-learning", "SARSA"}, "Greedy rollouts after training, seed 2").size(1000, 420)
+      .save("build/q_learning_paths.svg");
+}
+```
+// result_begin: markdown
+Q-learning: 13 steps through rows {2, 3}; SARSA: 17 steps through rows {0, 1, 2, 3}.
+\image(figures/q_learning_paths.svg)
+// result_end
+\caption(The greedy rollouts of the two seed-2 tables from the start, drawn through the cell centres (slightly offset so they do not overlap), with a small dot at the start and a large dot at the end.)
+\alttext(A 4 by 12 grid with the cliff shaded pink along the bottom row. The blue Q-learning path goes up one cell from the start and straight right along the row above the cliff to the goal. The orange SARSA path goes up two rows, right for two columns, up to the top row, right along the top row almost to the end, then down two rows and right, and down into the goal.)
+
+The two policies are those of Sutton and Barto's figure. Q-learning
+takes the 13-step path along the edge, through rows 2 and 3 only.
+SARSA climbs to the top row and takes 17 steps, staying as far from the
+cliff as the grid allows. It pays four extra steps for a path on which
+an exploratory move cannot fall off.
+
+
 > Interpretation and provenance
 
 Read online reward, greedy evaluation and any auxiliary bonus as separate quantities. The source checks remain part of the executable experiment; success means those particular seeded checks passed. No result here asserts TensorFlow equivalence without its recorded fixtures. Canonical APIs contain reusable state representations and mathematical operations; every fitting, episode and convergence loop is visible in this report.

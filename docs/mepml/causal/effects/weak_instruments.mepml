@@ -107,6 +107,139 @@ The Anderson–Rubin set covers at the nominal rate at every strength, between 9
 
 With several instruments, the AR test also tests the overidentifying restrictions: it rejects every \(\beta\) when the instruments imply contradictory coefficients, which gives an empty set. That makes AR sets informative about instrument validity as well as strength, but it also means that a misspecified model can produce a misleadingly narrow set. When there are many instruments, the conditional likelihood-ratio test of Moreira (2003) has better power while keeping the same robustness.
 
+>> Two samples in detail
+
+`plot_weak_iv` shows instrument strength directly: the first stage after
+partialling out controls, and the Anderson–Rubin p-value as a function of
+the hypothesised coefficient, whose region above \(\alpha\) is the AR
+set. The first figure is one sample from the design above with weak
+instruments, \(\mu^2=4\).
+
+```{cpp, id=weakiv-weak, file="figures/weakiv-weak.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/weak_iv.hpp>
+#include <datamunge/causal/weak_iv_plots.hpp>
+#include <datamunge/random/random.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    // The simulation design above: n = 200, three instruments, beta = 1, corr(u, v) = 0.8.
+    const std::size_t n = 200, instruments = 3;
+    const double mu2 = 4.0;
+    const double pi = std::sqrt(mu2 / static_cast<double>(n * instruments));
+    dm::random::SplitMix64 rng(3);
+    Matrix z(n, instruments);
+    std::vector<double> y(n), d(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        double index = 0;
+        for (std::size_t j = 0; j < instruments; ++j) {
+            z(i, j) = rng.normal();
+            index += pi * z(i, j);
+        }
+        const double v = rng.normal(), u = 0.8 * v + 0.6 * rng.normal();
+        d[i] = index + v;
+        y[i] = 1.0 * d[i] + u;
+    }
+    const auto fit = dm::causal::weak_iv_inference(y, d, z);
+    std::println("First-stage F {:.2f}; 2SLS {:.3f} [{:.3f}, {:.3f}]; AR set pieces:", fit.first_stage_f,
+                 fit.tsls.estimate, fit.tsls.lower, fit.tsls.upper);
+    for (const auto& [lo, hi] : fit.ar_set.pieces)
+        std::println("  [{:.3f}, {:.3f}]", lo, hi);
+    std::vector<double> grid;
+    for (int k = 0; k <= 240; ++k)
+        grid.push_back(-2 + 6.0 * k / 240);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_weak_iv(y, d, z, {}, {}, grid).save_svg("build/weakiv-weak.svg");
+}
+```
+// result_begin: markdown
+First-stage F 1.61; 2SLS 1.857 [1.264, 2.449]; AR set pieces:
+  [-inf, inf]
+\image(figures/weakiv-weak.svg)
+// result_end
+\caption(One sample of 200 with weak instruments (μ² = 4, true β = 1): the endogenous regressor against its first-stage fit, both with the intercept partialled out (left), and the Anderson–Rubin p-value over β₀ from −2 to 4 with the AR set and the 2SLS Wald interval as bars (right).)
+\alttext(Left: a narrow vertical cloud of points, fits between about −0.4 and 0.4 against regressor values from −2.5 to 2.9, beside a blue 45-degree line. Subtitle: F = 1.61 on 3 and 196 df. Right: the blue p-value curve stays between about 0.07 and 0.22 across the grid, always above a grey line at 0.05; a thick blue bar spans the whole grid at 1.1, and a short red bar from 1.26 to 2.45 with a black point at 1.86 sits at 1.2. Subtitle: 95% AR set is the whole line; 2SLS 1.86 [1.26, 2.45].)
+
+With a first-stage F of 1.6 the instruments explain almost none of the
+variation in the regressor: the fit ranges over less than a fifth of the
+regressor's spread. The 2SLS interval nevertheless looks precise, 1.26
+to 2.45, and it excludes the true coefficient 1. It is centred near the
+OLS estimate, which is biased upwards by the endogeneity. The AR p-value
+never falls below 0.05 anywhere on the grid, and the AR set is the whole
+real line: these data cannot rule out any value of \(\beta\). That is
+the correct answer for this sample, and the plot makes the contrast with
+the overconfident Wald interval obvious.
+
+
+The second is a sample with strong instruments, \(\mu^2=64\), on the
+same grid of \(\beta_0\).
+
+```{cpp, id=weakiv-strong, file="figures/weakiv-strong.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/weak_iv.hpp>
+#include <datamunge/causal/weak_iv_plots.hpp>
+#include <datamunge/random/random.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    // The simulation design above: n = 200, three instruments, beta = 1, corr(u, v) = 0.8.
+    const std::size_t n = 200, instruments = 3;
+    const double mu2 = 64.0;
+    const double pi = std::sqrt(mu2 / static_cast<double>(n * instruments));
+    dm::random::SplitMix64 rng(3);
+    Matrix z(n, instruments);
+    std::vector<double> y(n), d(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        double index = 0;
+        for (std::size_t j = 0; j < instruments; ++j) {
+            z(i, j) = rng.normal();
+            index += pi * z(i, j);
+        }
+        const double v = rng.normal(), u = 0.8 * v + 0.6 * rng.normal();
+        d[i] = index + v;
+        y[i] = 1.0 * d[i] + u;
+    }
+    const auto fit = dm::causal::weak_iv_inference(y, d, z);
+    std::println("First-stage F {:.2f}; 2SLS {:.3f} [{:.3f}, {:.3f}]; AR set pieces:", fit.first_stage_f,
+                 fit.tsls.estimate, fit.tsls.lower, fit.tsls.upper);
+    for (const auto& [lo, hi] : fit.ar_set.pieces)
+        std::println("  [{:.3f}, {:.3f}]", lo, hi);
+    std::vector<double> grid;
+    for (int k = 0; k <= 240; ++k)
+        grid.push_back(-2 + 6.0 * k / 240);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_weak_iv(y, d, z, {}, {}, grid).save_svg("build/weakiv-strong.svg");
+}
+```
+// result_begin: markdown
+First-stage F 22.92; 2SLS 1.188 [0.987, 1.390]; AR set pieces:
+  [0.931, 1.303]
+\image(figures/weakiv-strong.svg)
+// result_end
+\caption(One sample of 200 with strong instruments (μ² = 64, true β = 1), drawn as in the previous figure.)
+\alttext(Left: an elongated cloud along the blue 45-degree line, with fits from about −1.5 to 1.5. Subtitle: F = 22.9 on 3 and 196 df. Right: the AR p-value is near zero except for a peak of about 0.16 at β₀ ≈ 1.15, crossing 0.05 at about 0.93 and 1.30; a short blue bar from 0.93 to 1.30 at 1.1 and a red bar from 0.99 to 1.39 with a point at 1.19 at 1.2. Subtitle: 95% AR set is bounded; 2SLS 1.19 [0.987, 1.39].)
+
+With F = 22.9 the first-stage fit spreads along the diagonal, and the
+two methods agree. The AR set, [0.93, 1.30], is bounded and close to the
+2SLS interval [0.99, 1.39], and both contain the true coefficient. The
+peak of the AR p-value is only 0.16, not 1, because with three
+instruments the AR statistic also tests whether they agree about
+\(\beta\). Even at the best \(\beta_0\) some disagreement from sampling
+noise remains. That also makes the AR set somewhat narrower than the
+Wald interval in this sample. With strong instruments, robust inference
+costs nothing here, which is why it can be reported routinely.
+
+
 >> Practical guidance
 
 - Report the first-stage F and the Anderson–Rubin confidence set alongside 2SLS. With one endogenous regressor and one instrument, the AR test is the efficient robust test, and its set should be the headline interval.

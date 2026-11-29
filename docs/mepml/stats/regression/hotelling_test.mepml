@@ -90,4 +90,58 @@ variation. Each axis projection spans zero. The origin lies outside
 the joint region, giving evidence that the mean change vector differs
 from zero.
 
+> Compare two independent groups
+
+With two independent groups and several outcomes, the two-sample T² test
+asks whether the mean vectors differ. When it rejects, the next question is
+which outcomes differ. The plot shows each outcome's mean difference with two
+sets of intervals that hold for all outcomes at once: the T² projection
+intervals, which are wide enough for any linear combination, and the
+narrower Bonferroni intervals.
+
+```{cpp, id=hotelling-two-sample, file="figures/hotelling_mean_differences.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/hotelling_test.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    // Three scores for a treated group (22 people) and a control group (20 people).
+    linalg::DenseMatrix<double> treated(22,3), control(20,3);
+    for (std::size_t r = 0; r < 22; ++r) {
+        const double i = r + 1, common = .6*std::sin(1.7*i);
+        treated(r,0) = 10.6+common+.5*std::cos(2.3*i);
+        treated(r,1) = 12.1+common+.6*std::sin(.9*i);
+        treated(r,2) = 8.0+.4*common+.7*std::cos(1.1*i);
+    }
+    for (std::size_t r = 0; r < 20; ++r) {
+        const double i = r + 1, common = .6*std::sin(1.3*i+.4);
+        control(r,0) = 10+common+.5*std::cos(2.9*i);
+        control(r,1) = 12+common+.6*std::sin(1.6*i);
+        control(r,2) = 8+.4*common+.7*std::cos(.7*i);
+    }
+    const auto test = stats::hotelling_t2_two_sample(treated, control);
+    std::println("T² = {:.2f}, F({}, {}) = {:.2f}, p = {:.3g}", test.t_squared, test.df_numerator,
+                 test.df_denominator, test.f_statistic, test.p_value);
+    std::filesystem::create_directories("build");
+    stats::plot_mean_differences(treated, control, {"Score A", "Score B", "Score C"})
+        .save_svg("build/hotelling_mean_differences.svg");
+}
+```
+// result_begin: markdown
+T² = 15.94, F(3, 38) = 5.05, p = 0.00484
+\image(figures/hotelling_mean_differences.svg)
+// result_end
+\caption(Treated minus control mean difference for each score, with 95% simultaneous intervals: T² projection intervals (grey) and Bonferroni intervals (blue). The red line marks no difference.)
+\alttext(Three rows. Score A: difference about 0.59, with the grey interval from 0.07 to 1.10 and the blue interval from 0.16 to 1.02, both excluding zero. Score B: about 0.09, with both intervals spanning zero. Score C: about −0.07, with both intervals spanning zero. In every row the blue interval is shorter than the grey one.)
+
+The overall test rejects (p = 0.005), and only score A has intervals that
+exclude zero. With three outcomes Bonferroni is narrower, so it is the better
+choice for these per-outcome questions. The T² intervals remain valid for any
+combination of outcomes, including combinations chosen after looking at the
+data.
+
+
 [Hotelling, The Generalization of Student's Ratio|https://doi.org/10.1214/aoms/1177732979]

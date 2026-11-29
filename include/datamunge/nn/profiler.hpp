@@ -51,6 +51,11 @@ struct ProfileEvent {
     double start_us{0};
     /// Duration in microseconds.
     double duration_us{0};
+    /// Bytes of tensor buffers allocated during the interval (nn::total_allocated_bytes() at the end
+    /// minus at the start; includes nested events and, the counters being process wide, other threads).
+    std::int64_t allocated_bytes{0};
+    /// Change of nn::live_memory_bytes() over the interval (positive: buffers outlive the event).
+    std::int64_t live_delta_bytes{0};
 };
 
 /// @brief Aggregate timings of all events with one (category, name) pair.
@@ -71,6 +76,10 @@ struct ProfileRow {
     double min_us{0};
     /// Longest event, in microseconds.
     double max_us{0};
+    /// Sum of the events' allocated_bytes (nested events included).
+    std::int64_t allocated_bytes{0};
+    /// allocated_bytes minus that of directly nested events (bytes allocated by this op itself).
+    std::int64_t self_allocated_bytes{0};
 };
 
 /// @brief Collects ProfileEvents between start() and stop().
@@ -126,8 +135,11 @@ public:
     /// @param begin  Start time.
     /// @param end  End time.
     /// @param generation  The session number read when the interval began.
+    /// @param allocated_bytes  Tensor bytes allocated during the interval.
+    /// @param live_delta_bytes  Change of live tensor bytes over the interval.
     void record(std::string name, std::string category, int depth, std::chrono::steady_clock::time_point begin,
-                std::chrono::steady_clock::time_point end, std::uint64_t generation);
+                std::chrono::steady_clock::time_point end, std::uint64_t generation, std::int64_t allocated_bytes = 0,
+                std::int64_t live_delta_bytes = 0);
 
 private:
     /// ProfileScope appends its event under the registry lock through append_locked().
@@ -138,8 +150,10 @@ private:
     /// @param depth  Nesting depth.
     /// @param begin  Start time.
     /// @param end  End time.
+    /// @param allocated_bytes  Tensor bytes allocated during the interval.
+    /// @param live_delta_bytes  Change of live tensor bytes over the interval.
     void append_locked(std::string name, std::string category, int depth, std::chrono::steady_clock::time_point begin,
-                       std::chrono::steady_clock::time_point end);
+                       std::chrono::steady_clock::time_point end, std::int64_t allocated_bytes = 0, std::int64_t live_delta_bytes = 0);
     /// Clock origin set by start().
     std::chrono::steady_clock::time_point origin_{};
     /// Time stop() was called (meaningful once stopped).
@@ -184,6 +198,10 @@ private:
     int depth_{0};
     /// Start time.
     std::chrono::steady_clock::time_point begin_{};
+    /// nn::total_allocated_bytes() at construction.
+    std::int64_t allocated0_{0};
+    /// nn::live_memory_bytes() at construction.
+    std::int64_t live0_{0};
 };
 
 /// @brief Draws the events as a timeline: one lane per (thread, depth), one bar per event, coloured by

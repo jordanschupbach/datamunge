@@ -136,6 +136,54 @@ The RMST difference is unbiased at every horizon, and its 95% Wald interval cove
 
 RMST is therefore not a power device for delayed effects. Here it is less powerful than the log-rank test because it gives full weight to the early period with no difference. Its advantage is interpretability. "Treated patients lived on average 0.21 time units longer during the first 2 units of follow-up" remains true and meaningful when hazards cross, whereas a single hazard ratio averages incompatible effects. A horizon near the end of reliable follow-up in both arms, fixed before seeing the data, gives the most information. Choosing \(\tau\) after looking at the curves invalidates the test.
 
+> Draw the areas
+
+`plot_rmst` shows what is being compared: each arm's RMST is the area under
+its Kaplan–Meier curve up to \(\tau\), and the difference is the area
+between the curves. One trial of 150 per arm from the delayed-effect
+scenario, with \(\tau=2\):
+
+```{cpp, id=rmst-areas, file="figures/rmst-areas.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <algorithm>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    // Control hazard 1; treatment hazard 1 before time 0.5 and 0.4 afterwards; follow-up ends at 2.
+    std::mt19937_64 random(4);
+    const auto lifetime = [&](double h1, double h2) {
+        const double e = std::exponential_distribution<double>(1)(random);
+        return e < h1 * .5 ? e / h1 : .5 + (e - h1 * .5) / h2;
+    };
+    std::vector<dm::stats::SurvivalObservation> records;
+    std::vector<int> arm;
+    for (int a = 0; a < 2; ++a)
+        for (int i = 0; i < 150; ++i) {
+            const double t = a == 0 ? lifetime(1, 1) : lifetime(1, .4);
+            records.push_back({std::min(t, 2.0), t <= 2.0});
+            arm.push_back(a);
+        }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_rmst(records, arm, {"Control", "Treatment"}, 2).save_svg("build/rmst-areas.svg");
+}
+```
+// result_begin: markdown
+\image(figures/rmst-areas.svg)
+// result_end
+\caption(Kaplan–Meier curves for one delayed-effect trial of 150 per arm, with the area under each curve shaded up to τ = 2; the areas are the restricted mean survival times.)
+\alttext(Two step curves from 1 over times 0 to 2. They overlap until about 0.45, then the treatment curve (red) levels off near 0.6 to 0.45 while the control curve (blue) falls to about 0.15. The shaded area under the control curve is purple where it overlaps the red treatment area, which adds a light-red band between the curves. The legend gives RMST 0.83 for control and 1.20 for treatment; the subtitle gives a difference of 0.37 (95% CI 0.20 to 0.53), p < 0.0001.)
+
+The light-red band between the curves is the RMST difference, 0.37 time
+units in this trial against a true 0.21. Almost all of it builds up after
+time 0.5, when the treatment starts to act. A longer horizon would add more
+of that band, which is why the test's power grows with \(\tau\) in the
+power figure above.
+
+
 Per-arm RMST with standard errors and intervals, and the difference, RMST ratio and RMTL ratio with intervals and p-values, all match survRM2's `rmst2` on the `lung` data (by sex, at two horizons and 90% confidence) and on the `veteran` data (by treatment).
 
 [Royston and Parmar (2013)|https://doi.org/10.1186/1471-2288-13-152] · [Uno et al. (2014)|https://doi.org/10.1200/JCO.2013.53.2149]

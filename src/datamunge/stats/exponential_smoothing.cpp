@@ -3,6 +3,7 @@
 #include <datamunge/optim/differential_evolution.hpp>
 
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace datamunge::stats {
@@ -52,7 +53,7 @@ State initial_state(const ExponentialSmoothingOptions& o, const std::vector<doub
 // pointers may be null when the caller only needs the SSE (e.g. during parameter search).
 double run(const ExponentialSmoothingOptions& o, const std::vector<double>& y, std::size_t warmup, State state,
            double a, double b, double g, double p, std::vector<double>* out_fitted, std::vector<double>* out_residuals,
-           State* out_final_state) {
+           State* out_final_state, ExponentialSmoothingComponents* out_components = nullptr) {
     const std::size_t m = o.seasonal_period;
     double sse = 0.0;
     for (std::size_t t = warmup; t < y.size(); ++t) {
@@ -88,6 +89,11 @@ double run(const ExponentialSmoothingOptions& o, const std::vector<double>& y, s
 
         state.level = new_level;
         state.trend = new_trend;
+        if (out_components) {
+            out_components->level[t] = new_level;
+            out_components->trend[t] = o.trend == TrendType::None ? 0.0 : new_trend;
+            out_components->season[t] = o.seasonal == SeasonalType::None ? 0.0 : state.season[phase];
+        }
     }
     if (out_final_state) *out_final_state = state;
     return sse;
@@ -169,7 +175,9 @@ void ExponentialSmoothing::fit(const std::vector<double>& y) {
     for (std::size_t t = 0; t < warmup_; ++t) fitted_[t] = y[t]; // residual left at 0
 
     State final_state;
-    sse_ = run(o, y, warmup_, init, alpha_, beta_, gamma_, phi_, &fitted_, &residuals_, &final_state);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    components_ = {std::vector<double>(n_, nan), std::vector<double>(n_, nan), std::vector<double>(n_, nan)};
+    sse_ = run(o, y, warmup_, init, alpha_, beta_, gamma_, phi_, &fitted_, &residuals_, &final_state, &components_);
 
     final_level_ = final_state.level;
     final_trend_ = final_state.trend;
@@ -208,6 +216,30 @@ std::vector<double> ExponentialSmoothing::forecast(std::size_t horizon) const {
         }
     }
     return result;
+}
+
+
+std::vector<double> ExponentialSmoothing::forecast_standard_errors(std::size_t horizon) const {
+    const auto& o = options_;
+    if (o.seasonal == SeasonalType::Multiplicative)
+        throw std::invalid_argument("ExponentialSmoothing::forecast_standard_errors: no closed form for multiplicative seasonality");
+    const double beta_star = alpha_ * beta_, gamma_star = gamma_ * (1.0 - alpha_);
+    std::vector<double> se(horizon);
+    double sum = 0.0, phi_j = 0.0, phi_power = 1.0;
+    for (std::size_t h = 1; h <= horizon; ++h) {
+        se[h - 1] = std::sqrt(sigma2_ * (1.0 + sum));
+        // c_h, used from step h + 1 on.
+        double c = alpha_;
+        if (o.trend == TrendType::Additive) c += beta_star * static_cast<double>(h);
+        else if (o.trend == TrendType::AdditiveDamped) {
+            phi_power *= phi_;
+            phi_j += phi_power;
+            c += beta_star * phi_j;
+        }
+        if (o.seasonal == SeasonalType::Additive && h % o.seasonal_period == 0) c += gamma_star;
+        sum += c * c;
+    }
+    return se;
 }
 
 } // namespace datamunge::stats

@@ -161,6 +161,7 @@ SmcResult sequential_monte_carlo(const SmcLogDensity& log_prior, const SmcLogDen
                 const double target = u + static_cast<double>(i) / static_cast<double>(n);
                 while (cum < target && j + 1 < n)
                     cum += std::exp(lw[++j]);
+                stage.ancestors.push_back(j);
                 nx[i] = x[j];
                 nlp[i] = lp[j];
                 nll[i] = ll[j];

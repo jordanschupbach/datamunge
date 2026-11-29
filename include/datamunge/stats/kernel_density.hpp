@@ -76,6 +76,18 @@ public:
   /// @see density()
   double probability(double lower, double upper) const;
 
+  /// @brief Borrows the kernel centres.
+  /// @return The sample as given.
+  const std::vector<double>& sample() const noexcept { return sample_; }
+
+  /// @brief Kernel standard deviation.
+  /// @return The bandwidth as given.
+  double bandwidth() const noexcept { return bandwidth_; }
+
+  /// @brief Known support endpoint, if reflection was requested.
+  /// @return The boundary or nothing.
+  const std::optional<KdeBoundary>& boundary() const noexcept { return boundary_; }
+
 private:
   std::vector<double> sample_;          ///< Owned empirical kernel centers.
   double bandwidth_;                   ///< Kernel standard deviation.

@@ -123,6 +123,98 @@ int main() {
 \caption(Held-out classification loss and the fraction of queries whose matching key ranks first after each epoch.)
 \alttext(Two line charts comparing GAT and GATv2 held-out loss and matching-key rank.)
 
+>> The learned attention on one graph
+
+The curves give rates over 192 queries. `plot_graph_predictions` draws one
+test graph as the models see it. Arrows run from sender to receiver,
+with width and label giving the learned attention coefficient. Each
+query node is coloured by its predicted payload, with the probability.
+A wrong prediction is ringed red. The graph shown is the first test graph
+on which GAT gets a query wrong.
+
+```{cpp, id=graph_attention_graph, file="figures/graph_attention_graph.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/graph_predictions.hpp>
+
+namespace n = dm::nn;
+namespace g = dm::graphics;
+
+struct Saved {
+  std::vector<double> x, attention, logits;
+  std::vector<int> y;
+};
+Saved Load(const std::string& name) {
+  std::map<std::string, n::Tensor> a;
+  for (const auto& [k, v] : n::load_npz("build/graph_attention_" + name + ".npz")) a.emplace(k, v);
+  return {a.at("x").to_vector<double>(), a.at("attention").to_vector<double>(), a.at("logits").to_vector<double>(), a.at("y").to_vector<int>()};
+}
+
+// Graph `k` of the test set: queries 0 and 1, senders 2 and 3. Query q should read the sender
+// whose first feature has the same sign (q0 ↔ s2, q1 ↔ s3) and output that sender's payload.
+g::RPlot Draw(const Saved& s, int k, const std::string& title) {
+  std::vector<g::GraphNode> nodes;
+  for (int v = 0; v < 4; ++v) {
+    if (v < 2) {
+      const double z0 = s.logits[(2 * k + v) * 2], z1 = s.logits[(2 * k + v) * 2 + 1];
+      const int pred = z1 > z0;
+      nodes.push_back({std::format("q{}", v), s.y[2 * k + v], pred, 1 / (1 + std::exp(pred ? z0 - z1 : z1 - z0))});
+    } else {
+      nodes.push_back({std::format("s{} (payload {})", v, s.x[(k * 4 + v) * 4 + 2] > 0 ? 1 : 0)});
+    }
+  }
+  std::vector<g::GraphEdge> edges;
+  for (int i = 0; i < 4; ++i)
+    for (int j = 0; j < 4; ++j)
+      if (const double a = s.attention[(k * 4 + i) * 4 + j]; a > 0) edges.push_back({std::size_t(j), std::size_t(i), a});  // i attends to j
+  return g::plot_graph_predictions(nodes, edges, {.positions = {{2, 1}, {2, 0}, {0, 1}, {0, 0}}, .title = title});
+}
+
+int main() {
+  const auto gat = Load("GAT"), v2 = Load("GATv2");
+  // The first test graph where GAT gets a query wrong.
+  int k = 0;
+  for (; k < 96; ++k) {
+    bool wrong = false;
+    for (int v = 0; v < 2; ++v) wrong |= (gat.logits[(2 * k + v) * 2 + 1] > gat.logits[(2 * k + v) * 2]) != gat.y[2 * k + v];
+    if (wrong) break;
+  }
+  // Attention each query puts on its matching sender, averaged over the 96 test graphs.
+  for (const auto* s : {&gat, &v2}) {
+    double m = 0;
+    for (int t = 0; t < 96; ++t) m += s->attention[(t * 4 + 0) * 4 + 2] + s->attention[(t * 4 + 1) * 4 + 3];
+    std::println("{}: mean attention of a query on its matching sender {:.3f}.", s == &gat ? "GAT" : "GATv2", m / 192);
+  }
+  std::println("Test graph {}: q0 attention on s2/s3 GAT {:.3f}/{:.3f}, GATv2 {:.3f}/{:.3f}; q1 on s2/s3 GAT {:.3f}/{:.3f}, GATv2 {:.3f}/{:.3f}.", k,
+               gat.attention[(k * 4) * 4 + 2], gat.attention[(k * 4) * 4 + 3], v2.attention[(k * 4) * 4 + 2], v2.attention[(k * 4) * 4 + 3],
+               gat.attention[(k * 4 + 1) * 4 + 2], gat.attention[(k * 4 + 1) * 4 + 3], v2.attention[(k * 4 + 1) * 4 + 2], v2.attention[(k * 4 + 1) * 4 + 3]);
+  auto a = Draw(gat, k, "GAT"), b = Draw(v2, k, "GATv2");
+  std::println("GAT: {}. GATv2: {}.", a.subtitle_text(), b.subtitle_text());
+  std::filesystem::create_directories("build");
+  g::RLayout::create(1, 2).add(a).add(b).title(std::format("Test graph {}: learned attention and query predictions", k)).size(1100, 460)
+      .fit_panels().save_svg("build/graph_attention_graph.svg");
+}
+```
+// result_begin: markdown
+GAT: mean attention of a query on its matching sender 0.500.
+GATv2: mean attention of a query on its matching sender 0.916.
+Test graph 0: q0 attention on s2/s3 GAT 0.507/0.493, GATv2 0.922/0.078; q1 on s2/s3 GAT 0.507/0.493, GATv2 0.037/0.963.
+GAT: 1 of 2 labelled nodes right; 6 edges with weight ≥ 0. GATv2: 2 of 2 labelled nodes right; 6 edges with weight ≥ 0.
+\image(figures/graph_attention_graph.svg)
+// result_end
+\caption(Test graph 0 under the trained GAT (left) and GATv2 (right) heads: senders s2 and s3 on the left with their payloads, queries q0 and q1 on the right coloured by predicted payload (blue 0, orange 1) with its probability. Arrows carry the learned attention, labelled and drawn in proportion to it; each sender also attends to itself. The wrong GAT prediction is ringed red. q0 should read s2 and q1 should read s3.)
+\alttext(Two four-node graphs. Left, GAT: four arrows of almost equal width from both senders to both queries, labelled 0.51 and 0.49; both queries are orange with probability 0.50, and q0 is ringed red as wrong. Right, GATv2: thick arrows from s2 to q0 (0.92) and from s3 to q1 (0.96), thin arrows across (0.04 and 0.08); q0 is blue and q1 orange, both with probability 1.00.)
+
+The graph shows why GAT fails. Both of its queries rank the senders the
+same way, 0.507 on s2 and 0.493 on s3, as its scoring rule forces. With
+almost equal weights, neither query reads one payload, and both
+predictions sit at 0.50. Over all 96 test graphs GAT puts exactly 0.500
+of a query's attention on its matching sender, no better than chance.
+GATv2 ranks the senders differently for the two queries. q0 puts 0.922
+on s2 and q1 puts 0.963 on s3, and both payloads are read correctly
+with probability 1.00. Averaged over the test graphs, a GATv2 query puts
+0.916 of its attention on the matching sender.
+
+
 > References
 
 - [Veličković et al. (2018), Graph Attention Networks](https://arxiv.org/abs/1710.10903).

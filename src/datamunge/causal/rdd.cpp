@@ -713,4 +713,122 @@ RdResult regression_discontinuity(const std::vector<double>& outcome, const std:
     return out;
 }
 
+namespace {
+
+/// Weighted least squares of y on (1, u, ..., u^p); returns the coefficients and the weighted
+/// residual mean square (unweighted fits pass unit weights).
+std::pair<std::vector<double>, double> poly_fit(const std::vector<double>& u, const std::vector<double>& y,
+                                                const std::vector<double>& w, int p) {
+    const auto k = static_cast<std::size_t>(p + 1);
+    std::vector<std::vector<double>> a(k, std::vector<double>(k + 1, 0.0));
+    double wsum = 0;
+    for (std::size_t i = 0; i < u.size(); ++i) {
+        if (w[i] <= 0) continue;
+        wsum += w[i];
+        std::vector<double> pw(k);
+        pw[0] = 1;
+        for (std::size_t r = 1; r < k; ++r) pw[r] = pw[r - 1] * u[i];
+        for (std::size_t r = 0; r < k; ++r) {
+            for (std::size_t c = 0; c < k; ++c) a[r][c] += w[i] * pw[r] * pw[c];
+            a[r][k] += w[i] * pw[r] * y[i];
+        }
+    }
+    for (std::size_t c = 0; c < k; ++c) {
+        std::size_t piv = c;
+        for (std::size_t r = c + 1; r < k; ++r)
+            if (std::abs(a[r][c]) > std::abs(a[piv][c])) piv = r;
+        std::swap(a[c], a[piv]);
+        if (std::abs(a[c][c]) < 1e-300) throw std::runtime_error("rd_density_test: singular local fit");
+        for (std::size_t r = 0; r < k; ++r)
+            if (r != c) {
+                const double f = a[r][c] / a[c][c];
+                for (std::size_t j = c; j <= k; ++j) a[r][j] -= f * a[c][j];
+            }
+    }
+    std::vector<double> beta(k);
+    for (std::size_t r = 0; r < k; ++r) beta[r] = a[r][k] / a[r][r];
+    double rss = 0;
+    std::size_t used = 0;
+    for (std::size_t i = 0; i < u.size(); ++i) {
+        if (w[i] <= 0) continue;
+        double fit = 0, pw = 1;
+        for (std::size_t r = 0; r < k; ++r) fit += beta[r] * pw, pw *= u[i];
+        rss += w[i] * (y[i] - fit) * (y[i] - fit);
+        ++used;
+    }
+    return {beta, used > k ? rss / static_cast<double>(used - k) : 0.0};
+}
+
+} // namespace
+
+RdDensityTest rd_density_test(const std::vector<double>& running, double cutoff, double bin_width, double bandwidth) {
+    if (!std::isfinite(cutoff) || !std::ranges::all_of(running, [](double v) { return std::isfinite(v); }))
+        throw std::invalid_argument("rd_density_test: values must be finite");
+    const std::size_t n = running.size();
+    const auto right = static_cast<std::size_t>(std::ranges::count_if(running, [&](double v) { return v >= cutoff; }));
+    if (right < 10 || n - right < 10) throw std::invalid_argument("rd_density_test: need at least 10 observations on each side");
+    if ((!std::isnan(bin_width) && !(bin_width > 0)) || (!std::isnan(bandwidth) && !(bandwidth > 0)))
+        throw std::invalid_argument("rd_density_test: widths must be positive");
+    const double nd = static_cast<double>(n);
+    const double mean = std::accumulate(running.begin(), running.end(), 0.0) / nd;
+    double ss = 0;
+    for (double v : running) ss += (v - mean) * (v - mean);
+    const double sd = std::sqrt(ss / (nd - 1));
+    RdDensityTest out;
+    out.bin_width = std::isnan(bin_width) ? 2 * sd / std::sqrt(nd) : bin_width;
+    const double b = out.bin_width;
+    const auto [lo_it, hi_it] = std::ranges::minmax_element(running);
+    const double lo = *lo_it, hi = *hi_it;
+    // Bins indexed so that bin k covers [c + k b, c + (k + 1) b); none straddles the cutoff.
+    const auto first = static_cast<long>(std::floor((lo - cutoff) / b));
+    const auto last = static_cast<long>(std::floor((hi - cutoff) / b));
+    std::vector<double> counts(static_cast<std::size_t>(last - first + 1), 0.0);
+    for (double v : running) counts[static_cast<std::size_t>(static_cast<long>(std::floor((v - cutoff) / b)) - first)] += 1;
+    std::vector<double> ul, yl, ur, yr;
+    for (long k = first; k <= last; ++k) {
+        const double centre = cutoff + (static_cast<double>(k) + 0.5) * b;
+        const double h = counts[static_cast<std::size_t>(k - first)] / (nd * b);
+        out.bin_centers.push_back(centre), out.bin_heights.push_back(h);
+        (k < 0 ? ul : ur).push_back(centre - cutoff), (k < 0 ? yl : yr).push_back(h);
+    }
+    if (std::isnan(bandwidth)) {
+        double hsum = 0;
+        int sides = 0;
+        for (int side = 0; side < 2; ++side) {
+            const auto& u = side ? ur : ul;
+            const auto& y = side ? yr : yl;
+            if (u.size() < 6) continue;
+            const auto [beta, s2] = poly_fit(u, y, std::vector<double>(u.size(), 1.0), 4);
+            double f2 = 0;
+            for (double x : u) {
+                const double d2 = 2 * beta[2] + 6 * beta[3] * x + 12 * beta[4] * x * x;
+                f2 += d2 * d2;
+            }
+            const double range = side ? hi - cutoff : cutoff - lo;
+            if (f2 > 0 && s2 > 0) hsum += 3.348 * std::pow(s2 * range / f2, 0.2), ++sides;
+        }
+        if (sides == 0) throw std::runtime_error("rd_density_test: cannot select a bandwidth; pass one");
+        out.bandwidth = hsum / sides;
+    } else {
+        out.bandwidth = bandwidth;
+    }
+    const double h = out.bandwidth;
+    const auto local = [&](const std::vector<double>& u, const std::vector<double>& y) {
+        std::vector<double> w(u.size());
+        std::size_t used = 0;
+        for (std::size_t i = 0; i < u.size(); ++i) w[i] = std::max(0.0, 1 - std::abs(u[i]) / h), used += w[i] > 0;
+        if (used < 2) throw std::runtime_error("rd_density_test: fewer than two bins within the bandwidth on a side");
+        return poly_fit(u, y, w, 1).first[0];
+    };
+    out.density_left = local(ul, yl);
+    out.density_right = local(ur, yr);
+    if (!(out.density_left > 0) || !(out.density_right > 0))
+        throw std::runtime_error("rd_density_test: zero density estimate on a side");
+    out.log_difference = std::log(out.density_right) - std::log(out.density_left);
+    out.standard_error = std::sqrt(24.0 / 5.0 * (1 / out.density_right + 1 / out.density_left) / (nd * h));
+    out.z = out.log_difference / out.standard_error;
+    out.p_value = 2 * random::normal_cdf(-std::abs(out.z));
+    return out;
+}
+
 } // namespace datamunge::causal

@@ -204,6 +204,114 @@ Ten sampled toggles; actual initial Hamming 6; final Hamming 0; producing field 
 \caption(Dark grey is -1 and blue is +1 on one fixed palette. The top three rows show target, actual probe and recall; energies are extra calculations at the actual initialization and sweep ends, not a replayed trajectory.)
 \alttext(The upper panel shows three100-sign rows, with six actual corrupted positions corrected; the lower panel shows energy falling during recall and staying level on the unchanged final sweep.)
 
+>> Weights and energy at every decision
+
+The sweep-end energies above hide what happens inside a sweep.
+`hopfield_update_energies` rebuilds the energy after every single neuron
+decision from the recorded fields, using
+\(E' = E - (s_i^{new} - s_i^{old})\,h_i\), which is exact for symmetric
+weights with zero diagonal. `plot_recall_energy` draws it with flips
+marked. `plot_weight_matrix` shows the Hebbian matrix and checks its
+symmetry and diagonal.
+
+```{cpp, id=hopfield_weights_energy, file="figures/hopfield_weights_energy.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/algorithms/hopfield_plots.hpp>
+
+int main() {
+    namespace a = dm::algorithms;
+    std::filesystem::create_directories("build");
+    const auto e = a::hopfield_original_experiment();
+    const auto path = a::hopfield_update_energies(e.probe_trace);
+    auto weights = a::plot_weight_matrix(e.network.weights, "Hebbian weights of the three memories");
+    auto energy = a::plot_recall_energy(path, "Energy at every neuron decision");
+    std::println("{}.\n\n{}.\n", weights.subtitle_text(), energy.subtitle_text());
+    // Check the reconstruction against the full energy computed at each sweep end.
+    double worst = 0;
+    for (const auto &s : e.probe_trace.sweeps)
+        worst = std::max(worst, std::abs(path.energy[s.sweep * path.sweep_length] - s.energy_after));
+    std::print("Largest difference from the full energy at sweep ends: {:.1e}. Flips at decisions:", worst);
+    for (auto f : path.flips) std::print(" {}", f);
+    std::println(".");
+    std::set<double> levels;
+    for (const auto &row : e.network.weights) for (double v : row) levels.insert(std::round(v * 1e9) / 1e9);
+    std::print("Distinct weight values:");
+    for (double v : levels) std::print(" {:.4f}", v);
+    std::println(".");
+    dm::graphics::RLayout::create(1, 2).add(weights).add(energy).size(1300, 560).fit_panels().save_svg("build/hopfield_weights_energy.svg");
+}
+```
+// result_begin: markdown
+100 units; -0.03 to 0.03; 50% positive off the diagonal; symmetric, zero diagonal.
+
+energy -37.96 to -49.32 over 200 decisions; 6 flips; never increases.
+
+Largest difference from the full energy at sweep ends: 1.9e-12. Flips at decisions: 15 16 31 36 37 66.
+Distinct weight values: -0.0300 -0.0100 0.0000 0.0100 0.0300.
+\image(figures/hopfield_weights_energy.svg)
+// result_end
+\caption(Left: the 100 × 100 Hebbian weight matrix of the three memories (red positive, blue negative). Right: energy after each of the 200 neuron decisions of the probe's recall, with the six flips in red and sweep boundaries in grey.)
+\alttext(Left: a speckled red and blue square with a white diagonal; cells take only a few shades. Right: a staircase falling from about −38 to about −49.3. It has six red steps between decisions 15 and 66 and is flat from decision 66 to 200.)
+
+The weight matrix has only five distinct values: ±0.03, ±0.01 and 0 on the
+diagonal. Each weight is the average over the three memories of
+\(\xi_i\xi_j\) divided by the 100 neurons, so ±0.03 means all three
+memories agree on the pair and ±0.01 means two agree. Half of the
+off-diagonal weights are positive. Stored as images, the memories differ
+in 45 to 47 of their 100 pixels, close to the 50 expected for independent
+random patterns. The energy rebuilt from the recorded fields matches the
+full energy at both sweep ends to 1.9e-12. It falls from −37.96 to −49.32
+in six steps, at decisions 15, 16, 31, 36, 37 and 66, all within the first
+sweep. The probe was 6 bits off and the recall ends 0 bits off, so each
+flip corrects one wrong bit. The energy never rises, and the whole second
+sweep makes no change, which is how recall detects that it has reached a
+fixed point.
+
+
+>> The memories as images
+
+The 100 neurons can be laid out as 10 × 10 images. `plot_image_grid`
+(shared with the PCA digit report) shows the three stored memories, the
+noisy probe and the recalled state, with +1 dark and −1 light.
+
+```{cpp, id=hopfield_patterns, file="figures/hopfield_patterns.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/reconstruction_plots.hpp>
+
+int main() {
+    namespace a = dm::algorithms;
+    std::filesystem::create_directories("build");
+    const auto e = a::hopfield_original_experiment();
+    const auto as_image = [](const std::vector<int> &s) { return std::vector<double>(s.begin(), s.end()); };
+    std::vector<std::vector<double>> images;
+    std::vector<std::string> titles;
+    for (std::size_t i = 0; i < e.memories.size(); ++i) images.push_back(as_image(e.memories[i])), titles.push_back(std::format("memory {}", i));
+    images.push_back(as_image(e.probe)), titles.push_back(std::format("probe ({} bits off)", a::hopfield_hamming(e.probe, e.memories[0])));
+    images.push_back(as_image(e.probe_trace.run.state)), titles.push_back(std::format("recall ({} bits off)", a::hopfield_hamming(e.probe_trace.run.state, e.memories[0])));
+    std::println("| pair | Hamming distance |\n| :--- | ---: |");
+    for (std::size_t i = 0; i < 3; ++i)
+        for (std::size_t j = i + 1; j < 3; ++j)
+            std::println("| memory {} vs memory {} | {} |", i, j, a::hopfield_hamming(e.memories[i], e.memories[j]));
+    dm::stats::plot_image_grid(images, 10, titles, 5).size(1300, 400).fit_panels().save_svg("build/hopfield_patterns.svg");
+}
+```
+// result_begin: markdown
+| pair | Hamming distance |
+| :--- | ---: |
+| memory 0 vs memory 1 | 46 |
+| memory 0 vs memory 2 | 45 |
+| memory 1 vs memory 2 | 47 |
+\image(figures/hopfield_patterns.svg)
+// result_end
+\caption(The three stored memories, the noisy probe and the recalled state as 10 × 10 images (+1 dark, −1 light).)
+\alttext(Five square-ish black-and-white pixel images titled memory 0, memory 1, memory 2, probe (6 bits off) and recall (0 bits off). The probe resembles memory 0 with a few pixels changed, and the recall is identical to memory 0.)
+
+The probe differs from memory 0 in 6 pixels, and the recall is pixel for
+pixel identical to memory 0, as the Hamming distance of 0 shows. The
+memories have no image structure. They are random patterns, and the 10 ×
+10 layout is only a compact way to show them.
+
+
 > Bit agreement is not exact pattern recovery
 
 Preserve the original eleven noise levels 0,5,..50 and thirty trials per level.

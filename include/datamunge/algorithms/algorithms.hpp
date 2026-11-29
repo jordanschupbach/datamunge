@@ -62,6 +62,7 @@
 #include <datamunge/algorithms/davis_putnam.hpp>
 #include <datamunge/algorithms/decision_tree_induction.hpp>
 #include <datamunge/algorithms/id3_diagnostics.hpp>
+#include <datamunge/algorithms/decision_tree_diagram.hpp>
 #include <datamunge/algorithms/difference_map.hpp>
 #include <datamunge/algorithms/diffie_hellman.hpp>
 #include <datamunge/algorithms/dijkstra.hpp>

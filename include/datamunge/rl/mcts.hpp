@@ -99,6 +99,16 @@ inline Evaluator RolloutEvaluator(std::mt19937_64* rng, int rollouts = 1) {
   };
 }
 
+/// @brief Statistics of one node of the last search tree (see Mcts::keep_tree()).
+struct SearchNodeStats {
+  int parent{-1};   ///< Index of the parent in the flattened tree; −1 for the root.
+  int action{-1};   ///< Incoming action; −1 for the root.
+  int depth{0};     ///< Plies below the root.
+  int visits{0};    ///< Backed-up paths through the node.
+  float prior{0};   ///< Normalised prior of the incoming action.
+  float value{0};   ///< Mean value for the player to move at the node (Q), 0 if unvisited.
+};
+
 /// @brief PUCT tree search with cloned games, sign-flipping backup and optional root noise.
 ///
 /// Each Search discards the previous tree and borrows its root without mutation. The evaluator is
@@ -208,8 +218,37 @@ class Mcts {
     for (const auto& c : tree.children)
       counts[c->action] = c->visits;
     last_root_value_ = tree.Q();
+    last_tree_.clear();
+    if (keep_tree_) {
+      // Breadth-first flattening, so every parent precedes its children.
+      std::vector<std::pair<const Node*, SearchNodeStats>> queue{{&tree, {-1, -1, 0, tree.visits, 1.f, tree.Q()}}};
+      for (std::size_t i = 0; i < queue.size(); ++i) {
+        const auto [node, stats] = queue[i];
+        last_tree_.push_back(stats);
+        for (const auto& c : node->children)
+          queue.push_back({c.get(), {static_cast<int>(i), c->action, stats.depth + 1, c->visits, c->prior, c->Q()}});
+      }
+    }
     return counts;
   }
+  /// @brief Keep a flattened copy of each search tree, for inspection or drawing; off by default,
+  ///        since copying costs time and memory proportional to the tree.
+  /// @param keep True to keep the tree of later searches.
+  /// @par Example
+  /// @code
+  /// dm::rl::environments::TicTacToe game;std::mt19937_64 rng(0);
+  /// dm::rl::planning::Mcts search(dm::rl::planning::RolloutEvaluator(&rng));
+  /// search.keep_tree(true);
+  /// (void)search.Search(game,20,rng);
+  /// std::println("{}", search.last_tree()[0].visits); // 20
+  /// @endcode
+  /// @see last_tree()
+  void keep_tree(bool keep) { keep_tree_ = keep; }
+  /// @brief The last search tree, root first and every parent before its children (empty unless
+  ///        keep_tree(true) was set before the search). Values are for the player to move at each node.
+  /// @return The flattened tree.
+  /// @see keep_tree()
+  [[nodiscard]] const std::vector<SearchNodeStats>& last_tree() const { return last_tree_; }
   /// @brief Read the last backed-up root mean from the current-player perspective.
   ///
   /// @return Mean in[-1,1] after a successful search;0 before any search or after zero simulations.
@@ -316,6 +355,8 @@ class Mcts {
   float     alpha_;                 ///< Gamma shape for root noise.
   float     eps_;                   ///< Root noise mixture weight.
   float     last_root_value_ = 0.f; ///< Last root mean, overwritten during search.
+  bool      keep_tree_       = false; ///< Whether Search() keeps a flattened tree.
+  std::vector<SearchNodeStats> last_tree_; ///< Flattened last tree when keep_tree_ is set.
 };
 
 } // namespace datamunge::rl::planning

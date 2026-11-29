@@ -93,4 +93,57 @@ coefficient and a larger secondary structure coefficient. The common
 covariance remains \(P\Phi P^\top\) for either rotation, equal within
 roundoff to the common covariance before rotation.
 
+> Compare rotations and draw the oblique solution
+
+The same six unrotated loadings, rotated four ways. Varimax keeps the factors
+uncorrelated; quartimin and promax let them correlate, which makes the
+pattern loadings simpler.
+
+```{cpp, id=rotation-comparison, file="figures/rotation_comparison.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/multivariate_plots.hpp>
+#include <filesystem>
+
+int main() {
+    namespace dm = datamunge;
+    const dm::linalg::DenseMatrix<double> input(6, 2, {.78, .21, .68, .30, .73, .26, .32, .74, .25, .81, .36, .62});
+    // Unrotated principal-axis form: rotate the input to its principal axes.
+    const auto unrotated = input * dm::linalg::DenseMatrix<double>(2, 2, {.7071, -.7071, .7071, .7071});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_rotation_comparison(unrotated, {"A1", "A2", "A3", "B1", "B2", "B3"})
+        .save_svg("build/rotation_comparison.svg");
+}
+```
+// result_begin: markdown
+\image(figures/rotation_comparison.svg)
+// result_end
+\caption(The same loadings unrotated, after varimax, and as quartimin and promax pattern loadings, with the factor correlations of the oblique rotations.)
+\alttext(Four heatmaps of six rows (A1 to A3, B1 to B3) by two factors. Unrotated: every measurement loads about 0.7 on F1, and F2 separates the groups with −0.27 to −0.4 for A and 0.18 to 0.4 for B. Varimax: A loads 0.67 to 0.77 on F1 and 0.23 to 0.32 on F2, B the reverse. Quartimin pattern (factor correlation 0.62) and promax pattern (0.66): main loadings 0.61 to 0.90 and cross-loadings between −0.09 and 0.15.)
+
+Rotation does not change the fit: each measurement's communality is the same
+in all four panels. It only changes how the common variance is described. The
+orthogonal varimax solution must leave cross-loadings of about 0.3, because
+the two groups of measurements are correlated. The oblique rotations move
+that shared variance into the factor correlation, leaving a simpler pattern.
+
+
+```{cpp, id=oblique-diagram, file="figures/oblique_factor_diagram.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/multivariate_plots.hpp>
+#include <filesystem>
+
+int main() {
+    namespace dm = datamunge;
+    const dm::linalg::DenseMatrix<double> input(6, 2, {.78, .21, .68, .30, .73, .26, .32, .74, .25, .81, .36, .62});
+    const auto quartimin = dm::stats::oblimin(input);
+    auto solution = dm::stats::factor_solution(quartimin, {"A1", "A2", "A3", "B1", "B2", "B3"});
+    solution.factors = {"Factor 1", "Factor 2"};
+    std::filesystem::create_directories("build");
+    dm::stats::plot_factor_diagram(solution, 0.1).save_svg("build/oblique_factor_diagram.svg");
+}
+```
+// result_begin: markdown
+\image(figures/oblique_factor_diagram.svg)
+// result_end
+\caption(Path diagram of the quartimin solution: pattern loadings of at least 0.1 (dashed: a loading on a measurement's secondary factor), the factor correlation, and the unexplained share of each measurement's variance.)
+\alttext(Factor 1 points to A1, A2 and A3 with loadings 0.84, 0.68 and 0.76; Factor 2 points to B1, B2 and B3 with 0.77, 0.89 and 0.61. A dashed arrow from Factor 1 to B3 is labelled 0.15. An arc labelled 0.62 joins the factors. Unique shares below the boxes: 0.35, 0.45, 0.40, 0.35, 0.28 and 0.49.)
+
 [Jennrich (2002)|https://www.cambridge.org/core/journals/psychometrika/article/abs/simple-general-method-for-oblique-rotation/4159E602B694E2FB13D66E565AF73011] · [Hendrickson and White (1964)|https://doi.org/10.1111/j.2044-8317.1964.tb00244.x]

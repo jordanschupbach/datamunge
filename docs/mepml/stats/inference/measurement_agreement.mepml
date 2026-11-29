@@ -96,6 +96,38 @@ int main() {
 | Fleiss | 0.600 | 0.335 | 0.398 |
 // result_end
 
+> See where the two raters agree
+
+Bangdiwala's agreement chart draws the same 3 × 3 table. Each category's
+rectangle has the two raters' totals for that category as its sides. The
+black square inside is the exact agreement, and the grey area adds ratings
+one category apart.
+
+```{cpp, id=agreement-chart, file="figures/agreement_chart.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/psychometric_plots.hpp>
+#include <filesystem>
+
+int main() {
+    const std::vector<std::vector<std::size_t>> paired{{12, 3, 1}, {2, 8, 3}, {0, 4, 9}};
+    std::filesystem::create_directories("build");
+    datamunge::stats::plot_agreement_chart(paired, {"Low", "Medium", "High"}, {"Rater A", "Rater B"})
+        .save_svg("build/agreement_chart.svg");
+}
+```
+// result_begin: markdown
+\image(figures/agreement_chart.svg)
+// result_end
+\caption(Bangdiwala agreement chart for the two raters' 3 × 3 table: per category, a rectangle with the raters' totals as sides, a black square for exact agreement and grey for ratings one category apart. The red diagonal marks equal marginal totals.)
+\alttext(Three outlined rectangles along the diagonal of a 42 by 42 square. Low: 16 wide and 14 high, with a black 12 by 12 square in its lower left corner and grey filling all but a strip on the right. Medium: 13 wide and 15 high, a black 8 by 8 square in the middle surrounded entirely by grey. High: 13 by 13, a black 9 by 9 square in the upper right, with grey filling all but a thin strip at the bottom. The rectangles' corners lie close to the red diagonal.)
+
+Exact agreement fills about half of the rectangles' area (B = 0.49), but
+almost every disagreement is between neighbouring categories: with them the
+rectangles are 95% filled. That is why the weighted kappas are higher than
+the unweighted one. The corners stay close to the diagonal, so the two raters
+use the categories about equally often; most disagreements are of degree,
+not of systematic bias.
+
+
 [Bland–Altman|https://pubmed.ncbi.nlm.nih.gov/2868172/] ·
 [Lin concordance|https://doi.org/10.2307/2532051] ·
 [Cohen's weighted kappa|https://doi.org/10.1037/h0026256] ·

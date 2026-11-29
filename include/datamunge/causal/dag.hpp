@@ -116,4 +116,42 @@ private:
     std::vector<std::size_t> order_; ///< Cached topological traversal.
 };
 
+/// @brief One path between two nodes of a DAG, ignoring edge directions, and its status.
+struct DagPath {
+    std::vector<std::size_t> nodes; ///< Nodes from the first endpoint to the second.
+    bool causal{false};   ///< Every edge points forwards, from the first endpoint towards the second.
+    bool backdoor{false}; ///< The first edge points into the first endpoint.
+    bool open{false};     ///< d-connecting given the conditioning set.
+};
+
+/// @brief Every simple path between two nodes, classified as causal or backdoor and as open or
+/// blocked given a conditioning set.
+///
+/// A path is blocked when a non-collider on it is conditioned on, or when a collider on it has
+/// neither itself nor a descendant in the conditioning set (Pearl 2009). A valid backdoor
+/// adjustment set blocks every backdoor path, leaves every causal path open, and contains no
+/// descendant of the exposure. Paths are listed in depth-first order of the parent and child
+/// lists.
+/// @param graph The DAG.
+/// @param from First endpoint (usually the exposure).
+/// @param to Second endpoint (usually the outcome).
+/// @param given Conditioning set.
+/// @param max_paths Stop after this many paths.
+/// @return The paths and their status.
+/// @throws std::out_of_range For an invalid node index.
+/// @throws std::invalid_argument If from equals to.
+/// @par Example
+/// @code
+/// const dm::causal::DAG g(3, {{0, 1}, {0, 2}, {1, 2}});
+/// const auto paths = dm::causal::dag_paths(g, 1, 2, {0});
+/// std::println("{} {} {} {}", paths.size(), paths[0].backdoor, paths[0].open, paths[1].causal); // 2 true false true
+/// @endcode
+/// @par References
+/// - J. Pearl (2009). *Causality*, 2nd ed. Cambridge University Press, section 3.3.
+///   doi:10.1017/CBO9780511803161
+/// @see DAG::is_backdoor_adjustment(), dag_adjustment_diagram()
+[[nodiscard]] std::vector<DagPath> dag_paths(const DAG& graph, std::size_t from, std::size_t to,
+                                             const std::vector<std::size_t>& given = {},
+                                             std::size_t max_paths = 1000);
+
 } // namespace datamunge::causal

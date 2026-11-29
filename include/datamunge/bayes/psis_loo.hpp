@@ -4,6 +4,7 @@
 /// @brief Pareto-smoothed importance sampling and approximate leave-one-out cross-validation.
 
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 namespace datamunge::bayes {
@@ -19,6 +20,12 @@ struct ParetoSmoothedWeights {
     double pareto_k{};               ///< Estimated generalized Pareto shape of the tail (infinite if not fitted).
     std::size_t tail_length{};       ///< Number of largest weights replaced by Pareto quantiles.
     double effective_sample_size{};  ///< r_eff / sum of squared normalised weights.
+    /** @brief Scale of the fitted generalized Pareto tail, for ratios divided by the largest
+     *         ratio (NaN if not fitted). */
+    double pareto_sigma{std::numeric_limits<double>::quiet_NaN()};
+    /// @brief Threshold of the tail fit: the largest ratio below the tail, divided by the largest
+    ///        ratio (NaN if not fitted). Tail value j is cutoff + the GPD quantile at (j + 0.5) / M.
+    double tail_cutoff{std::numeric_limits<double>::quiet_NaN()};
 };
 
 /// @brief Pareto-smoothed importance sampling (PSIS) of one vector of log importance ratios.
@@ -135,5 +142,35 @@ struct LooComparison {
 /// std::println("{}", dm::bayes::loo_compare(a, b).elpd_diff); // -1
 /// @endcode
 LooComparison loo_compare(const PsisLooResult& first, const PsisLooResult& second);
+
+/// @brief Leave-one-out probability integral transform (LOO-PIT) values.
+///
+/// \f$\mathrm{PIT}_i=\sum_s w_{is}F(y_i\mid\theta_s)\f$, where \f$w_{is}\f$ are the Pareto-smoothed
+/// importance weights for leaving out observation i (log ratios \f$-\log p(y_i\mid\theta_s)\f$). For
+/// a well-calibrated model the values are close to uniform on (0, 1); a U shape means the
+/// predictive distributions are too narrow, a hump that they are too wide.
+/// @param log_likelihood Draws by rows and observations by columns.
+/// @param predictive_cdf \f$F(y_i\mid\theta_s)\f$ in the same layout.
+/// @param relative_efficiency Relative efficiencies per observation (empty: all 1).
+/// @return One PIT value per observation.
+/// @throws std::invalid_argument If the shapes differ or there are fewer than two draws.
+/// @par Example
+/// @code
+/// const std::vector<std::vector<double>> ll{{-1.0, -2.0}, {-1.5, -1.0}, {-1.2, -1.4}};
+/// const std::vector<std::vector<double>> cdf{{0.2, 0.9}, {0.4, 0.7}, {0.3, 0.8}};
+/// const auto pit = dm::bayes::loo_pit(ll, cdf);
+/// std::println("{} {}", pit[0] > 0.2 && pit[0] < 0.4, pit[1] > 0.7 && pit[1] < 0.9); // true true
+/// @endcode
+/// @par References
+/// - A. Vehtari, A. Gelman and J. Gabry (2017). "Practical Bayesian model evaluation using
+///   leave-one-out cross-validation and WAIC". *Statistics and Computing* 27(5), 1413-1432.
+///   doi:10.1007/s11222-016-9696-4
+/// - J. Gabry, D. Simpson, A. Vehtari, M. Betancourt and A. Gelman (2019). "Visualization in
+///   Bayesian workflow". *Journal of the Royal Statistical Society A* 182(2), 389-402.
+///   doi:10.1111/rssa.12378
+/// @see psis_loo(), uniform_ecdf_band()
+std::vector<double> loo_pit(const std::vector<std::vector<double>>& log_likelihood,
+                            const std::vector<std::vector<double>>& predictive_cdf,
+                            const std::vector<double>& relative_efficiency = {});
 
 } // namespace datamunge::bayes

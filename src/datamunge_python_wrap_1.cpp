@@ -1372,20 +1372,29 @@ template<> struct Bound<datamunge::optim::InequalityConstrainedFunction> : std::
 template<> struct Copyable<datamunge::optim::InequalityConstrainedFunction> : std::false_type {};
 template<> struct Bound<datamunge::optim::ResidualFunction> : std::true_type {};
 template<> struct Copyable<datamunge::optim::ResidualFunction> : std::false_type {};
+template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
+template<> struct Bound<datamunge::Callback> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
+template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
+template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
+template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
+template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsSampler> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMC> : std::true_type {};
+template<> struct Bound<datamunge::bayes::HMCProposal> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSampling> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAPOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAP> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RandomWalkMetropolis> : std::true_type {};
@@ -1441,29 +1450,39 @@ template<> struct Bound<datamunge::geometry::ConvexHullWork> : std::true_type {}
 template<> struct Bound<datamunge::geometry::HullEvent> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullAnalysis> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullTrace> : std::true_type {};
-template<> struct Bound<datamunge::Callback> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
-template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
-template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
-template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
-template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWResult> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWWork> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWComputation> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestProbe> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDSearchWork> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::KDTree2D> : std::true_type {};
 template<> struct Copyable<datamunge::geometry::KDTree2D> : std::false_type {};
 template<> struct Bound<datamunge::geometry::Circle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleCheck> : std::true_type {};
+template<> struct Bound<datamunge::geometry::SegmentIntersectionRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarCandidate> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarClip> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DiameterResult> : std::true_type {};
-template<> struct Bound<datamunge::geometry::MinimumBoundingRectangle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::CaliperEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterRun> : std::true_type {};
 template<> struct Bound<datamunge::geometry::VoronoiDiagram> : std::true_type {};
 template<> struct Bound<datamunge::LinalgMatrix> : std::true_type {};
 template<> struct Bound<datamunge::ode::RHS> : std::true_type {};
 template<> struct Copyable<datamunge::ode::RHS> : std::false_type {};
 template<> struct Bound<datamunge::ode::ODEOptions> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEExecutionLimits> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolution> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEEvaluation> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEAttempt> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODETrace> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolver> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOROptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOR> : std::true_type {};
@@ -1514,6 +1533,10 @@ template<> struct Bound<datamunge::optim::HarmonySearchOptions> : std::true_type
 template<> struct Bound<datamunge::optim::HarmonySearch> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPointOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPoint> : std::true_type {};
+template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianJointPosterior> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGSOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGS> : std::true_type {};
 template<> struct Bound<datamunge::optim::LevenbergMarquardtOptions> : std::true_type {};
@@ -1527,6 +1550,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1536,12 +1561,10 @@ template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescentOption
 template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescent> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSPropOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
-template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
-template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
-template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1553,13 +1576,19 @@ template<> struct Bound<datamunge::optim::TrustRegionNewtonOptions> : std::true_
 template<> struct Bound<datamunge::optim::TrustRegionNewton> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimizationOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimization> : std::true_type {};
-template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
 template<> struct Bound<datamunge::stats::HypothesisTestResult> : std::true_type {};
+template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
+template<> struct Bound<datamunge::stats::GamesHowellComparison> : std::true_type {};
+template<> struct Bound<datamunge::stats::DunnComparison> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
+template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::PoissonRateInterval> : std::true_type {};
 template<> struct Bound<datamunge::Bspline> : std::true_type {};
 template<> struct Bound<datamunge::BSplineRegression> : std::true_type {};
 template<> struct Bound<datamunge::PSplineRegression> : std::true_type {};
@@ -1824,35 +1853,8 @@ struct rosetta_class_20_director final : datamunge::optim::ResidualFunction, ros
         rosetta_py::pure_virtual("datamunge::optim::ResidualFunction::jacobian");
     }
 };
-struct rosetta_class_51_director final : datamunge::fem::ScalarField1D, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_51_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0) override {
-        rosetta_py::Gil gil;
-        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField1D>::value.type, "evaluate");
-        if (method) return rosetta_py::invoke_python<double, double>(method.get(), std::move(a0));
-        rosetta_py::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
-    }
-};
-struct rosetta_class_52_director final : datamunge::fem::ScalarField2D, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_52_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0, double a1) override {
-        rosetta_py::Gil gil;
-        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField2D>::value.type, "evaluate");
-        if (method) return rosetta_py::invoke_python<double, double, double>(method.get(), std::move(a0), std::move(a1));
-        rosetta_py::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
-    }
-};
-struct rosetta_class_73_director final : datamunge::filter::VectorFunction, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_73_director(PyObject*, A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
-    std::vector<double> evaluate(const std::vector<double> & a0) override {
-        rosetta_py::Gil gil;
-        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::filter::VectorFunction>::value.type, "evaluate");
-        if (method) return rosetta_py::invoke_python<std::vector<double>, const std::vector<double> &>(method.get(), a0);
-        rosetta_py::pure_virtual("datamunge::filter::VectorFunction::evaluate");
-    }
-};
-struct rosetta_class_87_director final : datamunge::Callback, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_87_director(PyObject*, A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
+struct rosetta_class_24_director final : datamunge::Callback, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_24_director(PyObject*, A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
     double call(double a0) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::Callback>::value.type, "call");
@@ -1860,8 +1862,35 @@ struct rosetta_class_87_director final : datamunge::Callback, rosetta_py::Direct
         return datamunge::Callback::call(std::move(a0));
     }
 };
-struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_105_director(PyObject*, A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
+struct rosetta_class_60_director final : datamunge::fem::ScalarField1D, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_60_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0) override {
+        rosetta_py::Gil gil;
+        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField1D>::value.type, "evaluate");
+        if (method) return rosetta_py::invoke_python<double, double>(method.get(), std::move(a0));
+        rosetta_py::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
+    }
+};
+struct rosetta_class_61_director final : datamunge::fem::ScalarField2D, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_61_director(PyObject*, A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0, double a1) override {
+        rosetta_py::Gil gil;
+        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::fem::ScalarField2D>::value.type, "evaluate");
+        if (method) return rosetta_py::invoke_python<double, double, double>(method.get(), std::move(a0), std::move(a1));
+        rosetta_py::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
+    }
+};
+struct rosetta_class_82_director final : datamunge::filter::VectorFunction, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_82_director(PyObject*, A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
+    std::vector<double> evaluate(const std::vector<double> & a0) override {
+        rosetta_py::Gil gil;
+        rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::filter::VectorFunction>::value.type, "evaluate");
+        if (method) return rosetta_py::invoke_python<std::vector<double>, const std::vector<double> &>(method.get(), a0);
+        rosetta_py::pure_virtual("datamunge::filter::VectorFunction::evaluate");
+    }
+};
+struct rosetta_class_120_director final : datamunge::ode::RHS, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_120_director(PyObject*, A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
     std::vector<double> evaluate(double a0, const std::vector<double> & a1) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::ode::RHS>::value.type, "evaluate");
@@ -1869,8 +1898,8 @@ struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_py::Direc
         rosetta_py::pure_virtual("datamunge::ode::RHS::evaluate");
     }
 };
-struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_123_director(PyObject*, A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_142_director final : datamunge::optim::BayesianSurrogate, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_142_director(PyObject*, A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::optim::BayesianSurrogate>::value.type, "fit");
@@ -1884,8 +1913,8 @@ struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, r
         rosetta_py::pure_virtual("datamunge::optim::BayesianSurrogate::acquisition");
     }
 };
-struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_py::Director {
-    template<class... A> explicit rosetta_class_181_director(PyObject*, A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_179_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_py::Director {
+    template<class... A> explicit rosetta_class_179_director(PyObject*, A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         rosetta_py::Gil gil;
         rosetta_py::Ref method = rosetta_py::override_for(rosetta_self, rosetta_py::Info<datamunge::optim::RBFGaussianProcessSurrogate>::value.type, "fit");
@@ -1901,34 +1930,7 @@ struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSu
 };
 }
 namespace ROSETTA_PY_MODULE {
-PyObject* rosetta_function_274(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"f", "var", "center", "order"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::algebra::Expr &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<int>::check(a[3], strict))) {
-                    if (n == 4) {
-                        rosetta_py::Param<const datamunge::algebra::Expr &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<double> p2(a[2]);
-                        rosetta_py::Param<int> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::algebra::taylor_series(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("taylor_series", "    taylor_series(f: Expr, var: str, center: float, order: int) -> Polynomial\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_279(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_353(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -1937,134 +1939,93 @@ PyObject* rosetta_function_279(PyObject* self, PyObject* args, PyObject* kwargs)
                 static const char* const names[] = {"a", "b"};
                 PyObject* a[2]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::algebra::Polynomial>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::algebra::Polynomial>::check(a[1], strict))) {
+                    && (n <= 0 || rosetta_py::Param<const datamunge::algebra::Polynomial &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::algebra::Polynomial &>::check(a[1], strict))) {
                     if (n == 2) {
-                        rosetta_py::Param<datamunge::algebra::Polynomial> p0(a[0]);
-                        rosetta_py::Param<datamunge::algebra::Polynomial> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::algebra::poly_gcd(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::algebra::Polynomial &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::algebra::resultant(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("poly_gcd", "    poly_gcd(a: Polynomial, b: Polynomial) -> Polynomial\n", args, kwargs);
+        rosetta_py::no_overload("resultant", "    resultant(a: Polynomial, b: Polynomial) -> float\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_289(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_395(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"a", "b"};
+                static const char* const names[] = {"src", "level"};
                 PyObject* a[2]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::algebra::detail::Cplx>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::algebra::detail::Cplx>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<datamunge::algebra::detail::Cplx> p0(a[0]);
-                        rosetta_py::Param<datamunge::algebra::detail::Cplx> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::c_add(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("c_add", "    c_add(a: Cplx, b: Cplx) -> Cplx\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_348(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"img", "se", "radius"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::image::Image &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<datamunge::cv::StructuringElement>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))) {
+                    && (n <= 1 || rosetta_py::Param<unsigned char>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const datamunge::image::Image &> p0(a[0]);
+                        rosetta_py::Param<unsigned char> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::image::threshold(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("threshold", "    threshold(src: Image, level: int) -> Image\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_401(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"src"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const datamunge::image::Image &>::check(a[0], strict))) {
                     if (n == 1) {
                         rosetta_py::Param<const datamunge::image::Image &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::cv::dilate(p0.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_py::Param<const datamunge::image::Image &> p0(a[0]);
-                        rosetta_py::Param<datamunge::cv::StructuringElement> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::cv::dilate(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<const datamunge::image::Image &> p0(a[0]);
-                        rosetta_py::Param<datamunge::cv::StructuringElement> p1(a[1]);
-                        rosetta_py::Param<int> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::cv::dilate(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::image::flip_vertical(p0.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("dilate", "    dilate(img: Image, se: StructuringElement = ..., radius: int = ...) -> Image\n", args, kwargs);
+        rosetta_py::no_overload("flip_vertical", "    flip_vertical(src: Image) -> Image\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_379(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_412(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"url", "destination", "md5"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::datasets::download_file(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::datasets::download_file(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("download_file", "    download_file(url: str, destination: str, md5: str = ...) -> None\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_402(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"a", "b"};
+                static const char* const names[] = {"name", "directory"};
                 PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))) {
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::datasets::fetch(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
                     if (n == 2) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::dynamic_time_warping_work(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::datasets::fetch(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("dynamic_time_warping_work", "    dynamic_time_warping_work(a: list[float], b: list[float]) -> DTWComputation\n", args, kwargs);
+        rosetta_py::no_overload("fetch", "    fetch(name: str, directory: str = ...) -> str\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_417(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_447(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2076,49 +2037,50 @@ PyObject* rosetta_function_417(PyObject* self, PyObject* args, PyObject* kwargs)
                     && (n <= 0 || rosetta_py::Param<const std::vector<datamunge::geometry::Point2D> &>::check(a[0], strict))) {
                     if (n == 1) {
                         rosetta_py::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::is_convex_polygon(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::polygon_centroid(p0.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("is_convex_polygon", "    is_convex_polygon(vertices: list[Point2D]) -> bool\n", args, kwargs);
+        rosetta_py::no_overload("polygon_centroid", "    polygon_centroid(vertices: list[Point2D]) -> Point2D\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_425(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_462(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"p", "a", "b", "c"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const datamunge::geometry::Point2D &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const datamunge::geometry::Point2D &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const datamunge::geometry::Point2D &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const datamunge::geometry::Point2D &>::check(a[3], strict))) {
-                    if (n == 4) {
-                        rosetta_py::Param<const datamunge::geometry::Point2D &> p0(a[0]);
-                        rosetta_py::Param<const datamunge::geometry::Point2D &> p1(a[1]);
-                        rosetta_py::Param<const datamunge::geometry::Point2D &> p2(a[2]);
-                        rosetta_py::Param<const datamunge::geometry::Point2D &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::detail::point_in_triangle(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
+                static const char* const names[] = {"points", "options"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<datamunge::geometry::Point2D> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const datamunge::geometry::DiameterOptions &>::check(a[1], strict))) {
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::polygon_diameter_trace(p0.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
+                        rosetta_py::Param<const datamunge::geometry::DiameterOptions &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::polygon_diameter_trace(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("point_in_triangle", "    point_in_triangle(p: Point2D, a: Point2D, b: Point2D, c: Point2D) -> bool\n", args, kwargs);
+        rosetta_py::no_overload("polygon_diameter_trace", "    polygon_diameter_trace(points: list[Point2D], options: DiameterOptions = ...) -> DiameterRun\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_429(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_467(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"p", "a", "b"};
+                static const char* const names[] = {"a", "b", "c"};
                 PyObject* a[3]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
                     && (n <= 0 || rosetta_py::Param<const datamunge::geometry::Point2D &>::check(a[0], strict))
@@ -2128,16 +2090,62 @@ PyObject* rosetta_function_429(PyObject* self, PyObject* args, PyObject* kwargs)
                         rosetta_py::Param<const datamunge::geometry::Point2D &> p0(a[0]);
                         rosetta_py::Param<const datamunge::geometry::Point2D &> p1(a[1]);
                         rosetta_py::Param<const datamunge::geometry::Point2D &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::detail::point_to_line_distance(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::geometry::detail::circumcenter(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("point_to_line_distance", "    point_to_line_distance(p: Point2D, a: Point2D, b: Point2D) -> float\n", args, kwargs);
+        rosetta_py::no_overload("circumcenter", "    circumcenter(a: Point2D, b: Point2D, c: Point2D) -> Point2D\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_462(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_489(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"resampled_p", "sorted_p"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::stats::westfall_young_adjust(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("westfall_young_adjust", "    westfall_young_adjust(resampled_p: list[list[float]], sorted_p: list[float]) -> list[float]\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_504(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        (void)self;
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y"};
+                PyObject* a[2]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::stats::kendall_tau(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("kendall_tau", "    kendall_tau(x: list[float], y: list[float]) -> KendallTau\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_510(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2158,145 +2166,32 @@ PyObject* rosetta_function_462(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("shapiro_francia_test", "    shapiro_francia_test(x: list[float]) -> HypothesisTestResult\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_470(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_530(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"x", "y", "equal_variance", "alternative", "conf_level"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<bool>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<datamunge::stats::Alternative>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<bool> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<bool> p2(a[2]);
-                        rosetta_py::Param<datamunge::stats::Alternative> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<bool> p2(a[2]);
-                        rosetta_py::Param<datamunge::stats::Alternative> p3(a[3]);
-                        rosetta_py::Param<double> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("t_test_two_sample", "    t_test_two_sample(x: list[float], y: list[float], equal_variance: bool = ..., alternative: Alternative = ..., conf_level: float = ...) -> HypothesisTestResult\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_475(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"lower", "upper", "knots", "degree", "intercept"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
+                static const char* const names[] = {"a", "b", "c"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
                     && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<unsigned long>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<bool>::check(a[4], strict))) {
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))) {
                     if (n == 3) {
                         rosetta_py::Param<double> p0(a[0]);
                         rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::bs(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_py::Param<double> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_py::Param<unsigned long> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::bs(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_py::Param<double> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_py::Param<unsigned long> p3(a[3]);
-                        rosetta_py::Param<bool> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::bs(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_py::Return::automatic);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::make_dvector(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("bs", "    bs(lower: float, upper: float, knots: list[float], degree: int = ..., intercept: bool = ...) -> Bspline\n", args, kwargs);
+        rosetta_py::no_overload("make_dvector", "    make_dvector(a: float, b: float, c: float) -> list[float]\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_481(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"values"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::sum_dvector(p0.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("sum_dvector", "    sum_dvector(values: list[float]) -> float\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_482(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"a", "b"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<double> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::make_dpair(p0.get(), p1.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("make_dpair", "    make_dpair(a: float, b: float) -> tuple[float, float]\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_497(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_546(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2306,16 +2201,16 @@ PyObject* rosetta_function_497(PyObject* self, PyObject* args, PyObject* kwargs)
                 PyObject* a[1]; Py_ssize_t n = 0;
                 if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
                     if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::data::digits(); }, nullptr, rosetta_py::Return::automatic);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::data::diabetes(); }, nullptr, rosetta_py::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_py::no_overload("digits", "    digits() -> DataFrame | None\n", args, kwargs);
+        rosetta_py::no_overload("diabetes", "    diabetes() -> DataFrame | None\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_509(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_559(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2336,831 +2231,7 @@ PyObject* rosetta_function_509(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("set_seed", "    set_seed(seed: int) -> None\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_512(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        (void)self;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"mean", "sd", "n"};
-                PyObject* a[3]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 3, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<unsigned long>::check(a[2], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<double> p0(a[0]);
-                        rosetta_py::Param<double> p1(a[1]);
-                        rosetta_py::Param<unsigned long> p2(a[2]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return ::datamunge::python_bindings::rnorm(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("rnorm", "    rnorm(mean: float, sd: float, n: int) -> list[float]\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_592(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"coordinates"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::ArbitraryFunction>(self);
-                    if (n == 1) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { if (rosetta_py::is_director(self)) rosetta_py::pure_virtual("datamunge::optim::ArbitraryFunction::evaluate"); return native->evaluate(p0.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("evaluate", "    evaluate(coordinates: list[float]) -> float\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_12_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        const bool director = Py_TYPE(self) != rosetta_py::Info<datamunge::optim::ArbitraryFunction>::value.type;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::optim::ArbitraryFunction* created = nullptr;
-                        if (director) created = new rosetta_class_12_director(self);
-                        else rosetta_py::fail(PyExc_TypeError, "ArbitraryFunction is abstract; subclass it and implement its pure virtual methods");
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::ArbitraryFunction>::value;
-                        object->owned = 1; object->director = director;
-                        if (director) static_cast<rosetta_py::Director*>(static_cast<rosetta_class_12_director*>(created))->rosetta_self = self;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("ArbitraryFunction", "    ArbitraryFunction()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_12_methods[] = {
-    {"evaluate", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_592)), METH_VARARGS | METH_KEYWORDS, "evaluate($self, coordinates)\n--\n\nEvaluates the objective at `coordinates`.\n\nParameters\n----------\ncoordinates : list[float]\n\nReturns\n-------\nfloat"},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_12_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_12_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_12_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_12_methods},
-    {Py_tp_getset, rosetta_class_12_getset},
-    {Py_tp_doc, const_cast<char*>("ArbitraryFunction()\n--\n\nThe most general objective function: only supports evaluation. Optimizers that\nconsume this type (e.g. SimulatedAnnealing) are derivative-free.\n\nThis is a director-enabled extension point: subclass it directly (in C++, or, via\nSWIG directors, in any supported language) to define a custom objective.")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_12_spec = {"pydatamunge._datamunge.ArbitraryFunction", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_12_slots};
-PyObject* rosetta_function_606(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"coordinates"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::InequalityConstrainedFunction>(self);
-                    if (n == 1) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { if (rosetta_py::is_director(self)) rosetta_py::pure_virtual("datamunge::optim::InequalityConstrainedFunction::inequalities"); return native->inequalities(p0.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("inequalities", "    inequalities(coordinates: list[float]) -> list[float]\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_607(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"coordinates"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::InequalityConstrainedFunction>(self);
-                    if (n == 1) {
-                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { if (rosetta_py::is_director(self)) rosetta_py::pure_virtual("datamunge::optim::InequalityConstrainedFunction::inequality_jacobian"); return native->inequality_jacobian(p0.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("inequality_jacobian", "    inequality_jacobian(coordinates: list[float]) -> list[list[float]]\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_19_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        const bool director = Py_TYPE(self) != rosetta_py::Info<datamunge::optim::InequalityConstrainedFunction>::value.type;
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::optim::InequalityConstrainedFunction* created = nullptr;
-                        if (director) created = new rosetta_class_19_director(self);
-                        else rosetta_py::fail(PyExc_TypeError, "InequalityConstrainedFunction is abstract; subclass it and implement its pure virtual methods");
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::InequalityConstrainedFunction>::value;
-                        object->owned = 1; object->director = director;
-                        if (director) static_cast<rosetta_py::Director*>(static_cast<rosetta_class_19_director*>(created))->rosetta_self = self;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("InequalityConstrainedFunction", "    InequalityConstrainedFunction()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_19_methods[] = {
-    {"inequalities", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_606)), METH_VARARGS | METH_KEYWORDS, "inequalities($self, coordinates)\n--\n\nParameters\n----------\ncoordinates : list[float]\n\nReturns\n-------\nlist[float]"},
-    {"inequality_jacobian", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_607)), METH_VARARGS | METH_KEYWORDS, "inequality_jacobian($self, coordinates)\n--\n\nParameters\n----------\ncoordinates : list[float]\n\nReturns\n-------\nlist[list[float]]"},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_19_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_19_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_19_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_19_methods},
-    {Py_tp_getset, rosetta_class_19_getset},
-    {Py_tp_doc, const_cast<char*>("InequalityConstrainedFunction()\n--\n\n")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_19_spec = {"pydatamunge._datamunge.InequalityConstrainedFunction", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_19_slots};
-static PyObject* rosetta_field_686_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::image::HSV>(self);
-        return rosetta_py::result<decltype((native->h))>(native->h, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_686_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::image::HSV>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->h)>>&> converted(value);
-        rosetta_py::assign_field(native->h, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_687_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::image::HSV>(self);
-        return rosetta_py::result<decltype((native->s))>(native->s, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_687_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::image::HSV>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->s)>>&> converted(value);
-        rosetta_py::assign_field(native->s, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_688_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::image::HSV>(self);
-        return rosetta_py::result<decltype((native->v))>(native->v, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_688_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::image::HSV>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->v)>>&> converted(value);
-        rosetta_py::assign_field(native->v, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_40_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::image::HSV* created = nullptr;
-                        created = new datamunge::image::HSV();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::image::HSV>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("HSV", "    HSV()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_40_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_40_getset[] = {
-    {"h", rosetta_field_686_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::image::HSV::h)>> ? rosetta_field_686_set : nullptr, "Type: float", nullptr},
-    {"s", rosetta_field_687_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::image::HSV::s)>> ? rosetta_field_687_set : nullptr, "Type: float", nullptr},
-    {"v", rosetta_field_688_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::image::HSV::v)>> ? rosetta_field_688_set : nullptr, "Type: float", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_40_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_40_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_40_methods},
-    {Py_tp_getset, rosetta_class_40_getset},
-    {Py_tp_doc, const_cast<char*>("HSV()\n--\n\nA pixel color in HSV space: h in [0, 360), s and v in [0, 1].\n\nAttributes\n----------\nh : float\ns : float\nv : float")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_40_spec = {"pydatamunge._datamunge.HSV", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_40_slots};
-static PyObject* rosetta_field_689_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        return rosetta_py::result<decltype((native->x))>(native->x, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_689_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->x)>>&> converted(value);
-        rosetta_py::assign_field(native->x, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_690_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        return rosetta_py::result<decltype((native->y))>(native->y, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_690_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->y)>>&> converted(value);
-        rosetta_py::assign_field(native->y, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_691_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        return rosetta_py::result<decltype((native->scale))>(native->scale, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_691_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->scale)>>&> converted(value);
-        rosetta_py::assign_field(native->scale, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_692_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        return rosetta_py::result<decltype((native->response))>(native->response, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_692_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::cv::KeyPoint>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->response)>>&> converted(value);
-        rosetta_py::assign_field(native->response, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_41_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::cv::KeyPoint* created = nullptr;
-                        created = new datamunge::cv::KeyPoint();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::cv::KeyPoint>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("KeyPoint", "    KeyPoint()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_41_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_41_getset[] = {
-    {"x", rosetta_field_689_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::cv::KeyPoint::x)>> ? rosetta_field_689_set : nullptr, "Type: int", nullptr},
-    {"y", rosetta_field_690_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::cv::KeyPoint::y)>> ? rosetta_field_690_set : nullptr, "Type: int", nullptr},
-    {"scale", rosetta_field_691_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::cv::KeyPoint::scale)>> ? rosetta_field_691_set : nullptr, "Type: float", nullptr},
-    {"response", rosetta_field_692_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::cv::KeyPoint::response)>> ? rosetta_field_692_set : nullptr, "Type: float", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_41_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_41_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_41_methods},
-    {Py_tp_getset, rosetta_class_41_getset},
-    {Py_tp_doc, const_cast<char*>("KeyPoint()\n--\n\nA detected blob keypoint: its pixel location, the Gaussian scale (sigma) at which it\nwas found, and the Difference-of-Gaussians response at that scale (higher magnitude\nis a stronger blob).\n\nAttributes\n----------\nx : int\ny : int\nscale : float\nresponse : float")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_41_spec = {"pydatamunge._datamunge.KeyPoint", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_41_slots};
-PyObject* rosetta_function_713(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->size(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("size", "    size() -> int\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_714(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->features(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("features", "    features() -> int\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_715(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"i"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))) {
-                    auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-                    if (n == 1) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->image(p0.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("image", "    image(i: int) -> list[float]\n", args, kwargs);
-    }, nullptr);
-}
-static PyObject* rosetta_field_716_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        return rosetta_py::result<decltype((native->pixels))>(native->pixels, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_716_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->pixels)>>&> converted(value);
-        rosetta_py::assign_field(native->pixels, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_717_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        return rosetta_py::result<decltype((native->labels))>(native->labels, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_717_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->labels)>>&> converted(value);
-        rosetta_py::assign_field(native->labels, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_718_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        return rosetta_py::result<decltype((native->indices))>(native->indices, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_718_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->indices)>>&> converted(value);
-        rosetta_py::assign_field(native->indices, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_719_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        return rosetta_py::result<decltype((native->shape))>(native->shape, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_719_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::datasets::ImageBatch>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->shape)>>&> converted(value);
-        rosetta_py::assign_field(native->shape, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_48_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::datasets::ImageBatch* created = nullptr;
-                        created = new datamunge::datasets::ImageBatch();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::datasets::ImageBatch>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("ImageBatch", "    ImageBatch()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_48_methods[] = {
-    {"size", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_713)), METH_VARARGS | METH_KEYWORDS, "size($self)\n--\n\nNumber of images in the batch.\n\nReturns\n-------\nint"},
-    {"features", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_714)), METH_VARARGS | METH_KEYWORDS, "features($self)\n--\n\nValues per image (height * width * channels).\n\nReturns\n-------\nint"},
-    {"image", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_715)), METH_VARARGS | METH_KEYWORDS, "image($self, i)\n--\n\nA copy of image `i's` features() values.\n\nParameters\n----------\ni : int\n\nReturns\n-------\nlist[float]\n\nRaises\n------\nIndexError\n    if `i` is not in [0, size())."},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_48_getset[] = {
-    {"pixels", rosetta_field_716_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::datasets::ImageBatch::pixels)>> ? rosetta_field_716_set : nullptr, "Image values, row-major per `shape`.\n\nType: list[float]", nullptr},
-    {"labels", rosetta_field_717_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::datasets::ImageBatch::labels)>> ? rosetta_field_717_set : nullptr, "Class index of each image (see ImageLoader::class_names()).\n\nType: list[int]", nullptr},
-    {"indices", rosetta_field_718_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::datasets::ImageBatch::indices)>> ? rosetta_field_718_set : nullptr, "Position of each image within its split, 0-based.\n\nType: list[int]", nullptr},
-    {"shape", rosetta_field_719_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::datasets::ImageBatch::shape)>> ? rosetta_field_719_set : nullptr, "Dimensions of `pixels`; shape[0] is the number of images.\n\nType: list[int]", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_48_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_48_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_48_methods},
-    {Py_tp_getset, rosetta_class_48_getset},
-    {Py_tp_doc, const_cast<char*>("ImageBatch()\n--\n\nOne batch of images and labels returned by ImageLoader.\n\n`pixels` holds size() images back to back, each laid out as `shape` describes:\n- \"nhwc\": shape {n, height, width, channels}, channels interleaved per pixel;\n- \"nchw\": shape {n, channels, height, width}, one full plane per channel;\n- \"flat\": shape {n, height * width * channels}, in \"nhwc\" order.\n\nAttributes\n----------\npixels : list[float]\n    Image values, row-major per `shape`.\nlabels : list[int]\n    Class index of each image (see ImageLoader::class_names()).\nindices : list[int]\n    Position of each image within its split, 0-based.\nshape : list[int]\n    Dimensions of `pixels`; shape[0] is the number of images.")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_48_spec = {"pydatamunge._datamunge.ImageBatch", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_48_slots};
-static PyObject* rosetta_field_911_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        return rosetta_py::result<decltype((native->r))>(native->r, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_911_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->r)>>&> converted(value);
-        rosetta_py::assign_field(native->r, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_912_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        return rosetta_py::result<decltype((native->g))>(native->g, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_912_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->g)>>&> converted(value);
-        rosetta_py::assign_field(native->g, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_913_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        return rosetta_py::result<decltype((native->b))>(native->b, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_913_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->b)>>&> converted(value);
-        rosetta_py::assign_field(native->b, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_914_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        return rosetta_py::result<decltype((native->alpha))>(native->alpha, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_914_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::RGB>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->alpha)>>&> converted(value);
-        rosetta_py::assign_field(native->alpha, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_88_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 0; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-            {
-                static const char* const names[] = {"red", "green", "blue", "opacity"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<int>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))) {
-                    if (n == 3) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
-                        rosetta_py::Param<int> p2(a[2]);
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB(p0.get(), p1.get(), p2.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                    if (n == 4) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
-                        rosetta_py::Param<int> p2(a[2]);
-                        rosetta_py::Param<double> p3(a[3]);
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB(p0.get(), p1.get(), p2.get(), p3.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-            {
-                static const char* const names[] = {"red"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-            {
-                static const char* const names[] = {"red", "green"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<int>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<int>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_py::Param<int> p0(a[0]);
-                        rosetta_py::Param<int> p1(a[1]);
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB(p0.get(), p1.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-            {
-                static const char* const names[] = {"color"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-            {
-                static const char* const names[] = {"color"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const char *>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_py::Param<const char *> p0(a[0]);
-                        datamunge::graphics::RGB* created = nullptr;
-                        created = new datamunge::graphics::RGB(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::RGB>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("RGB", "    RGB()\n    RGB(red: int, green: int, blue: int, opacity: float = ...)\n    RGB(red: int)\n    RGB(red: int, green: int)\n    RGB(color: str)\n    RGB(color: str)\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_88_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_88_getset[] = {
-    {"r", rosetta_field_911_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::RGB::r)>> ? rosetta_field_911_set : nullptr, "Red channel, 0-255 (default 31).\n\nType: int", nullptr},
-    {"g", rosetta_field_912_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::RGB::g)>> ? rosetta_field_912_set : nullptr, "Green channel, 0-255 (default 41).\n\nType: int", nullptr},
-    {"b", rosetta_field_913_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::RGB::b)>> ? rosetta_field_913_set : nullptr, "Blue channel, 0-255 (default 55).\n\nType: int", nullptr},
-    {"alpha", rosetta_field_914_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::RGB::alpha)>> ? rosetta_field_914_set : nullptr, "Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.\n\nType: float", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_88_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_88_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_88_methods},
-    {Py_tp_getset, rosetta_class_88_getset},
-    {Py_tp_doc, const_cast<char*>("RGB()\nRGB(red: int, green: int, blue: int, opacity: float = ...)\nRGB(red: int)\nRGB(red: int, green: int)\nRGB(color: str)\nRGB(color: str)\n\nA plotting color: 8-bit red, green, and blue channels plus an alpha opacity,\nthe C++ counterpart of R's `rgb(r, g, b, alpha, maxColorValue = 255)`.\n\nBrace-initialize numeric channels: `dm::RGB{255, 0, 0}` is opaque red and\n`dm::RGB{255, 0, 0, 0.5}` is half-transparent red. A default-constructed RGB is the\nlibrary's dark-slate ink `{31, 41, 55}`, fully opaque. Channels are not validated: keep\nthem in [0, 255] (both the raster and SVG renderers clamp out-of-range channels), and\nkeep alpha in [0, 1] (both renderers clamp it). Every plotting API takes RGBA (the same type as RGB) by value,\nand `dm::c(...)` of several RGBs builds a palette usable with `select()` and set_col().\nColor strings convert implicitly: names are case-insensitive black, white, red, green,\nblue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and\n#RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a\nplot is changed. RGB and RGBA remain the same type, preserving existing palettes\nand the binary layout of numeric colors. Parsing owns no reference to the string.\n\nConstruct the default opaque dark-slate ink color.\n\nConstruct numeric RGB channels and an optional normalized alpha.\nChannels and alpha are retained; renderers clamp them when drawing.\n\nPreserve direct initialization with a red channel and default remaining channels.\nExplicit so a number cannot accidentally become a color argument.\n\nPreserve direct initialization with red/green and default blue/alpha.\n\nImplicitly parse a color name, #RRGGBB or #RRGGBBAA string.\nNames and hexadecimal digits are case-insensitive. Hex alpha is the final\nbyte divided by 255; omitted alpha is 1. Whitespace is not stripped. Named\ngreen is (0, 128, 0); transparent is black with alpha zero. The input is copied\nwhile parsing and is never borrowed by a plot or palette.\n\nAccept a string literal with the same parsing rules as the string constructor.\n\nParameters\n----------\nred : int\n    Red channel, conventionally 0-255.\ngreen : int\n    Green channel, conventionally 0-255.\nblue : int\n    Blue channel, conventionally 0-255.\nopacity : float, default 1.0\n    Alpha in [0, 1], default 1 (opaque).\ncolor : str\n    Color text; supported names are listed in the class description.\n\nAttributes\n----------\nr : int\n    Red channel, 0-255 (default 31).\ng : int\n    Green channel, 0-255 (default 41).\nb : int\n    Blue channel, 0-255 (default 55).\nalpha : float\n    Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.\n\nRaises\n------\nValueError\n    For empty text, unknown names or malformed hex.\nValueError\n    For null, empty or malformed text.\n\nSee Also\n--------\ndm::RGBA\ndm::Plot::set_col()\ndm::points()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto gold = dm::RGB{255, 215, 0};\n    const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue\n    const dm::RGB ink;                              // {31, 41, 55}, opaque\n    std::print(\"{} {} {}\\n\", gold.r, glass.alpha, ink.r);  // 255 0.3 31\n    const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>\nSee the RGB class example.\nSee the RGB class example; RGB{255, 0, 0} and RGBA{255, 0, 0, 0.5} mix freely.\nSee the numeric constructor; RGB{255} keeps the other default channels.\nSee the numeric constructor; RGB{255, 0} keeps the other default channels.\n.. code-block:: cpp\n\n    const dm::RGBA glass = std::string(\"#ff44ff55\");\n    const auto plt = dm::plot(dm::c(0, 1), dm::c(1, 2), \"data\", \"#ff44ff55\");\n    std::print(\"{} {}\\n\", glass.r, dm::round(glass.alpha, 3)); // 255 0.333\nSee the string constructor, whose plot call accepts a literal directly.")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_88_spec = {"pydatamunge._datamunge.RGB", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_88_slots};
-static PyObject* rosetta_field_925_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        return rosetta_py::result<decltype((native->vertical))>(native->vertical, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_925_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->vertical)>>&> converted(value);
-        rosetta_py::assign_field(native->vertical, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_926_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        return rosetta_py::result<decltype((native->value))>(native->value, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_926_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->value)>>&> converted(value);
-        rosetta_py::assign_field(native->value, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_927_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        return rosetta_py::result<decltype((native->slope))>(native->slope, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_927_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->slope)>>&> converted(value);
-        rosetta_py::assign_field(native->slope, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_928_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        return rosetta_py::result<decltype((native->color))>(native->color, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_928_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->color)>>&> converted(value);
-        rosetta_py::assign_field(native->color, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_929_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        return rosetta_py::result<decltype((native->stroke_width))>(native->stroke_width, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_929_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::graphics::ABLine>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->stroke_width)>>&> converted(value);
-        rosetta_py::assign_field(native->stroke_width, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_90_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::graphics::ABLine* created = nullptr;
-                        created = new datamunge::graphics::ABLine();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::graphics::ABLine>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("ABLine", "    ABLine()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_90_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_90_getset[] = {
-    {"vertical", rosetta_field_925_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::ABLine::vertical)>> ? rosetta_field_925_set : nullptr, "True for a vertical line at x = value (default false).\n\nType: bool", nullptr},
-    {"value", rosetta_field_926_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::ABLine::value)>> ? rosetta_field_926_set : nullptr, "y-intercept for a sloped/horizontal line; x-position for a vertical line\n\nType: float", nullptr},
-    {"slope", rosetta_field_927_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::ABLine::slope)>> ? rosetta_field_927_set : nullptr, "Change in y per unit x; ignored when vertical (default 0).\n\nType: float", nullptr},
-    {"color", rosetta_field_928_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::ABLine::color)>> ? rosetta_field_928_set : nullptr, "Line color (default opaque black).\n\nType: RGB", nullptr},
-    {"stroke_width", rosetta_field_929_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::graphics::ABLine::stroke_width)>> ? rosetta_field_929_set : nullptr, "Line width in pixels (default 1).\n\nType: float", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_90_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_90_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_90_methods},
-    {Py_tp_getset, rosetta_class_90_getset},
-    {Py_tp_doc, const_cast<char*>("ABLine()\n--\n\nA straight reference line across the whole plotting area, as drawn by R's\n`abline(a, b)`, `abline(h =)` and `abline(v =)`.\n\nA sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible\nx range; a vertical line sits at x = value and ignores slope. Reference lines are drawn\nbeneath every DataSeries. Vertical lines widen the automatic x range to include them;\nsloped and horizontal lines never change the axis ranges. Created by RPlot::abline(),\nabline_h(), abline_v(), and qqline(); read back through Plot::reference_lines().\n\nAttributes\n----------\nvertical : bool\n    True for a vertical line at x = value (default false).\nvalue : float\n    y-intercept for a sloped/horizontal line; x-position for a vertical line\nslope : float\n    Change in y per unit x; ignored when vertical (default 0).\ncolor : RGB\n    Line color (default opaque black).\nstroke_width : float\n    Line width in pixels (default 1).\n\nSee Also\n--------\nRPlot::abline()\nPlot::reference_lines()\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);\n    const auto& lines = plt.reference_lines();\n    std::print(\"{} {} {}\\n\", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_90_spec = {"pydatamunge._datamunge.ABLine", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_90_slots};
-PyObject* rosetta_function_991(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_768(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -3179,7 +2250,7 @@ PyObject* rosetta_function_991(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("create", "    create() -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_992(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_769(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3202,7 +2273,28 @@ PyObject* rosetta_function_992(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("size", "    size(width: int, height: int) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_993(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_770(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"value"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dpi(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("dpi", "    dpi(value: float) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_771(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3223,7 +2315,7 @@ PyObject* rosetta_function_993(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("title", "    title(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_994(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_772(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3244,7 +2336,7 @@ PyObject* rosetta_function_994(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("subtitle", "    subtitle(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_995(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_773(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3265,7 +2357,7 @@ PyObject* rosetta_function_995(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("x_label", "    x_label(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_996(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_774(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3286,7 +2378,7 @@ PyObject* rosetta_function_996(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("y_label", "    y_label(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_997(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_775(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3307,7 +2399,7 @@ PyObject* rosetta_function_997(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("xlab", "    xlab(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_998(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_776(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3328,7 +2420,7 @@ PyObject* rosetta_function_998(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("ylab", "    ylab(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_999(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_777(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3349,7 +2441,7 @@ PyObject* rosetta_function_999(PyObject* self, PyObject* args, PyObject* kwargs)
         rosetta_py::no_overload("set_title", "    set_title(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1000(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_778(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3370,7 +2462,7 @@ PyObject* rosetta_function_1000(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("set_subtitle", "    set_subtitle(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1001(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_779(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3391,7 +2483,7 @@ PyObject* rosetta_function_1001(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("set_xlab", "    set_xlab(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1002(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_780(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3412,7 +2504,7 @@ PyObject* rosetta_function_1002(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("set_ylab", "    set_ylab(value: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1003(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_781(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3459,7 +2551,7 @@ PyObject* rosetta_function_1003(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("set_col", "    set_col(color: RGB) -> RPlot\n    set_col(color: str) -> RPlot\n    set_col(color: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1004(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_782(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3480,7 +2572,7 @@ PyObject* rosetta_function_1004(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("background", "    background(color: RGB) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1005(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_783(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3501,7 +2593,7 @@ PyObject* rosetta_function_1005(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("axis_color", "    axis_color(color: RGB) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1006(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_784(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3522,7 +2614,7 @@ PyObject* rosetta_function_1006(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("grid_color", "    grid_color(color: RGB) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1007(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_785(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3547,7 +2639,7 @@ PyObject* rosetta_function_1007(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("show_grid", "    show_grid(enabled: bool = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1008(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_786(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3570,7 +2662,28 @@ PyObject* rosetta_function_1008(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("x_limits", "    x_limits(min_x: float, max_x: float) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1009(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_787(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"ratio"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->aspect(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("aspect", "    aspect(ratio: float) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_788(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3593,7 +2706,7 @@ PyObject* rosetta_function_1009(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("y_limits", "    y_limits(min_y: float, max_y: float) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1010(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_789(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3616,7 +2729,7 @@ PyObject* rosetta_function_1010(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("xlim", "    xlim(min_x: float, max_x: float) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1011(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_790(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3639,7 +2752,7 @@ PyObject* rosetta_function_1011(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("ylim", "    ylim(min_y: float, max_y: float) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1012(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_791(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3664,7 +2777,7 @@ PyObject* rosetta_function_1012(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("hide_axes", "    hide_axes(enabled: bool = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1013(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_792(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3685,7 +2798,7 @@ PyObject* rosetta_function_1013(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("x_tick_labels", "    x_tick_labels(labels: list[str]) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1014(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_793(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3708,7 +2821,7 @@ PyObject* rosetta_function_1014(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("x_ticks", "    x_ticks(positions: list[float], labels: list[str]) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1015(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_794(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3729,7 +2842,7 @@ PyObject* rosetta_function_1015(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("y_tick_labels", "    y_tick_labels(labels: list[str]) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1016(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_795(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3752,7 +2865,7 @@ PyObject* rosetta_function_1016(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("y_ticks", "    y_ticks(positions: list[float], labels: list[str]) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1017(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_796(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3779,7 +2892,7 @@ PyObject* rosetta_function_1017(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("margins", "    margins(left: float, right: float, top: float, bottom: float) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1018(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_797(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3800,7 +2913,7 @@ PyObject* rosetta_function_1018(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("tick_font_size", "    tick_font_size(pixels: float) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1019(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_798(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3825,7 +2938,7 @@ PyObject* rosetta_function_1019(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("pretty_ticks", "    pretty_ticks(enabled: bool = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1020(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_799(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -3875,7 +2988,7 @@ PyObject* rosetta_function_1020(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("plot", "    plot(x: list[float], y: list[float], type: str = ..., label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1021(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_800(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -3920,7 +3033,7 @@ PyObject* rosetta_function_1021(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("hist", "    hist(data: list[float], bins: int = ..., label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1022(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_801(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -3965,7 +3078,7 @@ PyObject* rosetta_function_1022(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("barplot", "    barplot(heights: list[float], names: list[str] = ..., label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1023(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_802(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 0; pass < 2; ++pass) {
@@ -4017,7 +3130,7 @@ PyObject* rosetta_function_1023(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("boxplot", "    boxplot(groups: list[list[float]], names: list[str] = ..., color: RGB = ...) -> RPlot\n    boxplot(groups: list[list[float]], names: list[str], colors: list[RGB]) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1024(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_803(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -4053,7 +3166,7 @@ PyObject* rosetta_function_1024(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("pie", "    pie(values: list[float], names: list[str] = ..., colors: list[RGB] = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1025(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_804(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -4108,7 +3221,7 @@ PyObject* rosetta_function_1025(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("curve", "    curve(f: Callback, from: float, to: float, n: int = ..., label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1026(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_805(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -4144,7 +3257,7 @@ PyObject* rosetta_function_1026(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("qqnorm", "    qqnorm(data: list[float], label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1027(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_806(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4237,7 +3350,7 @@ PyObject* rosetta_function_1027(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("points", "    points(x: list[float], y: list[float], label: str = ..., color: RGB = ..., marker_size: float = ...) -> RPlot\n    points(x: list[float], y: list[float], color: RGB, marker_size: float = ...) -> RPlot\n    points(x: list[float], y: list[float], label: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1028(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_807(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4271,7 +3384,7 @@ PyObject* rosetta_function_1028(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("points_colored", "    points_colored(x: list[float], y: list[float], colors: list[RGB], marker_size: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1029(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_808(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4321,7 +3434,7 @@ PyObject* rosetta_function_1029(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("line", "    line(x: list[float], y: list[float], label: str = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1030(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_809(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4414,7 +3527,28 @@ PyObject* rosetta_function_1030(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("lines", "    lines(x: list[float], y: list[float], label: str = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n    lines(x: list[float], y: list[float], color: RGB, stroke_width: float = ...) -> RPlot\n    lines(x: list[float], y: list[float], label: str) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1031(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_810(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"shape"};
+                PyObject* a[1]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 1, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<datamunge::graphics::MarkerShape>::check(a[0], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<datamunge::graphics::MarkerShape> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->marker(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("marker", "    marker(shape: MarkerShape) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_811(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4464,7 +3598,7 @@ PyObject* rosetta_function_1031(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("bars", "    bars(x: list[float], y: list[float], label: str = ..., color: RGB = ..., bar_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1032(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_812(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4534,7 +3668,7 @@ PyObject* rosetta_function_1032(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("box", "    box(position: float, whisker_lo: float, q1: float, median: float, q3: float, whisker_hi: float, outliers: list[float] = ..., color: RGB = ..., width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1033(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_813(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4574,7 +3708,7 @@ PyObject* rosetta_function_1033(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("abline", "    abline(intercept: float, slope: float, color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1034(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_814(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4610,7 +3744,7 @@ PyObject* rosetta_function_1034(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("abline_h", "    abline_h(y_value: float, color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1035(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_815(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4646,7 +3780,7 @@ PyObject* rosetta_function_1035(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("abline_v", "    abline_v(x_value: float, color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1036(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_816(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4682,7 +3816,7 @@ PyObject* rosetta_function_1036(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("qqline", "    qqline(data: list[float], color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1037(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_817(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4705,19 +3839,20 @@ PyObject* rosetta_function_1037(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("legend", "    legend(labels: list[str], colors: list[RGB]) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1038(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_818(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"x", "y", "label", "color", "font_size"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
+                static const char* const names[] = {"x", "y", "label", "color", "font_size", "hjust"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 3, a, &n)
                     && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
                     && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
                     && (n <= 2 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[2], strict))
                     && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))) {
                     auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
                     if (n == 3) {
                         rosetta_py::Param<double> p0(a[0]);
@@ -4743,13 +3878,23 @@ PyObject* rosetta_function_1038(PyObject* self, PyObject* args, PyObject* kwargs
                         PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
                         return result;
                     }
+                    if (n == 6) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
                 }
             }
         }
-        rosetta_py::no_overload("text", "    text(x: float, y: float, label: str, color: RGB = ..., font_size: float = ...) -> RPlot\n", args, kwargs);
+        rosetta_py::no_overload("text", "    text(x: float, y: float, label: str, color: RGB = ..., font_size: float = ..., hjust: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1039(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_819(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4789,7 +3934,7 @@ PyObject* rosetta_function_1039(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("polygon", "    polygon(x: list[float], y: list[float], color: RGB = ..., filled: bool = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1040(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_820(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4844,7 +3989,7 @@ PyObject* rosetta_function_1040(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("image", "    image(x: list[float], y: list[float], z: list[list[float]], palette: list[RGB] = ..., z_min: float = ..., z_max: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-PyObject* rosetta_function_1041(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_821(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4892,7 +4037,1605 @@ PyObject* rosetta_function_1041(PyObject* self, PyObject* args, PyObject* kwargs
         rosetta_py::no_overload("segments", "    segments(x0: list[float], y0: list[float], x1: list[float], y1: list[float], color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
     }, nullptr);
 }
-static int rosetta_class_93_init(PyObject* self, PyObject* args, PyObject* kwargs) {
+PyObject* rosetta_function_822(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "label", "color", "stroke_width"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->steps(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->steps(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->steps(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->steps(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("steps", "    steps(x: list[float], y: list[float], label: str = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_823(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "baseline", "color", "stroke_width"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stems(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stems(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stems(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stems(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("stems", "    stems(x: list[float], y: list[float], baseline: float = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_824(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "baseline", "color", "marker_size"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->lollipop(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->lollipop(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->lollipop(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->lollipop(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("lollipop", "    lollipop(x: list[float], y: list[float], baseline: float = ..., color: RGB = ..., marker_size: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_825(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "baseline", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->area(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->area(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->area(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("area", "    area(x: list[float], y: list[float], baseline: float = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_826(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "lower", "upper", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ribbon(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ribbon(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ribbon", "    ribbon(x: list[float], lower: list[float], upper: list[float], color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_827(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "lower", "upper", "cap_width", "color", "stroke_width"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->error_bars(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->error_bars(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->error_bars(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->error_bars(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("error_bars", "    error_bars(x: list[float], lower: list[float], upper: list[float], cap_width: float = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_828(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"left", "bottom", "right", "top", "label", "color"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[5], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rectangles(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rectangles(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p4(a[4]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rectangles(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("rectangles", "    rectangles(left: list[float], bottom: list[float], right: list[float], top: list[float], label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_829(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"positions", "values", "label", "color", "bar_height"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->horizontal_bars(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->horizontal_bars(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->horizontal_bars(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->horizontal_bars(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("horizontal_bars", "    horizontal_bars(positions: list[float], values: list[float], label: str = ..., color: RGB = ..., bar_height: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_830(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "values", "labels", "colors", "group_width"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->grouped_bars(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->grouped_bars(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->grouped_bars(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->grouped_bars(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("grouped_bars", "    grouped_bars(x: list[float], values: list[list[float]], labels: list[str] = ..., colors: list[RGB] = ..., group_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_831(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "values", "labels", "colors", "bar_width"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stacked_bars(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stacked_bars(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stacked_bars(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stacked_bars(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("stacked_bars", "    stacked_bars(x: list[float], values: list[list[float]], labels: list[str] = ..., colors: list[RGB] = ..., bar_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_832(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "changes", "bar_width", "increase", "decrease"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->waterfall(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->waterfall(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->waterfall(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->waterfall(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("waterfall", "    waterfall(x: list[float], changes: list[float], bar_width: float = ..., increase: RGB = ..., decrease: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_833(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"sample", "label", "color", "stroke_width"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<std::vector<double>>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ecdf(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ecdf(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ecdf(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ecdf(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ecdf", "    ecdf(sample: list[float], label: str = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_834(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "bottom", "top", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<double>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rug(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rug(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rug(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<double> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->rug(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("rug", "    rug(x: list[float], bottom: float = ..., top: float = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_835(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"sample", "label", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->density(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->density(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->density(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("density", "    density(sample: list[float], label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_836(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"position", "sample", "width", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<double>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->violin(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->violin(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<double> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->violin(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("violin", "    violin(position: float, sample: list[float], width: float = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_837(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "radii", "label", "color"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->bubbles(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->bubbles(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->bubbles(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("bubbles", "    bubbles(x: list[float], y: list[float], radii: list[float], label: str = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_838(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "dx", "dy", "head_fraction", "color", "stroke_width"};
+                PyObject* a[7]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 7, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[5], strict))
+                    && (n <= 6 || rosetta_py::Param<double>::check(a[6], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->arrows(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->arrows(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->arrows(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 7) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<double> p4(a[4]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p5(a[5]);
+                        rosetta_py::Param<double> p6(a[6]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->arrows(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("arrows", "    arrows(x: list[float], y: list[float], dx: list[float], dy: list[float], head_fraction: float = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_839(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "z", "level", "color", "stroke_width"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->contour(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->contour(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                        rosetta_py::Param<double> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->contour(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("contour", "    contour(x: list[float], y: list[float], z: list[list[float]], level: float, color: RGB = ..., stroke_width: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_840(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "open", "high", "low", "close", "width", "rising", "falling"};
+                PyObject* a[8]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 8, 5, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<const std::vector<double> &>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))
+                    && (n <= 6 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[6], strict))
+                    && (n <= 7 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[7], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->candlesticks(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->candlesticks(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 7) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p6(a[6]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->candlesticks(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 8) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p6(a[6]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p7(a[7]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->candlesticks(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("candlesticks", "    candlesticks(x: list[float], open: list[float], high: list[float], low: list[float], close: list[float], width: float = ..., rising: RGB = ..., falling: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_841(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "open", "high", "low", "close", "width", "rising", "falling"};
+                PyObject* a[8]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 8, 5, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<const std::vector<double> &>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))
+                    && (n <= 6 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[6], strict))
+                    && (n <= 7 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[7], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ohlc(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ohlc(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 7) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p6(a[6]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ohlc(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 8) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<const std::vector<double> &> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p6(a[6]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p7(a[7]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ohlc(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ohlc", "    ohlc(x: list[float], open: list[float], high: list[float], low: list[float], close: list[float], width: float = ..., rising: RGB = ..., falling: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_842(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"positions", "start", "end", "first", "second"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dumbbell(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dumbbell(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dumbbell(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("dumbbell", "    dumbbell(positions: list[float], start: list[float], end: list[float], first: RGB = ..., second: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_843(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"sample", "color", "marker_size"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<std::vector<double>>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dot_stack(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dot_stack(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p1(a[1]);
+                        rosetta_py::Param<double> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->dot_stack(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("dot_stack", "    dot_stack(sample: list[float], color: RGB = ..., marker_size: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_844(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"positions", "left", "right", "left_label", "right_label", "bar_height"};
+                PyObject* a[6]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 6, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<std::__cxx11::basic_string<char>>::check(a[4], strict))
+                    && (n <= 5 || rosetta_py::Param<double>::check(a[5], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->population_pyramid(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->population_pyramid(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p3(a[3]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->population_pyramid(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 6) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p3(a[3]);
+                        rosetta_py::Param<std::__cxx11::basic_string<char>> p4(a[4]);
+                        rosetta_py::Param<double> p5(a[5]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->population_pyramid(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("population_pyramid", "    population_pyramid(positions: list[float], left: list[float], right: list[float], left_label: str = ..., right_label: str = ..., bar_height: float = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_845(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"sample", "bins", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<unsigned long>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->frequency_polygon(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<unsigned long> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->frequency_polygon(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<unsigned long> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->frequency_polygon(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("frequency_polygon", "    frequency_polygon(sample: list[float], bins: int = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_846(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<std::vector<double>>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<std::vector<double>>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<std::vector<double>> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->qqplot(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<std::vector<double>> p0(a[0]);
+                        rosetta_py::Param<std::vector<double>> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->qqplot(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("qqplot", "    qqplot(x: list[float], y: list[float], color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_847(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"first", "second", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->bland_altman(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->bland_altman(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("bland_altman", "    bland_altman(first: list[float], second: list[float], color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_848(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"sample", "max_lag", "partial", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<unsigned long>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<bool>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<unsigned long> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->autocorrelation(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<unsigned long> p1(a[1]);
+                        rosetta_py::Param<bool> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->autocorrelation(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<unsigned long> p1(a[1]);
+                        rosetta_py::Param<bool> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->autocorrelation(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("autocorrelation", "    autocorrelation(sample: list[float], max_lag: int, partial: bool = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_849(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"positions", "estimate", "lower", "upper", "color"};
+                PyObject* a[5]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 5, 4, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))
+                    && (n <= 4 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[4], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->forest(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 5) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p4(a[4]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->forest(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("forest", "    forest(positions: list[float], estimate: list[float], lower: list[float], upper: list[float], color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_850(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"counts", "labels", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->pareto(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->pareto(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->pareto(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("pareto", "    pareto(counts: list[float], labels: list[str] = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_851(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "values", "colors"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 2, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stacked_area(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->stacked_area(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("stacked_area", "    stacked_area(x: list[float], values: list[list[float]], colors: list[RGB] = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_852(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"rows", "labels", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->parallel_coordinates(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->parallel_coordinates(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->parallel_coordinates(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("parallel_coordinates", "    parallel_coordinates(rows: list[list[float]], labels: list[str] = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_853(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"values", "labels", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ternary(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ternary(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->ternary(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("ternary", "    ternary(values: list[list[float]], labels: list[str] = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_854(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "z", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->wireframe(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->wireframe(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("wireframe", "    wireframe(x: list[float], y: list[float], z: list[list[float]], color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_855(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"weights", "labels", "colors"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->treemap(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->treemap(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<datamunge::graphics::RGB> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->treemap(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("treemap", "    treemap(weights: list[float], labels: list[str] = ..., colors: list[RGB] = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_856(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"positions", "from", "to", "color"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<unsigned long> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<unsigned long> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<unsigned long> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<unsigned long> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->arc_diagram(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<unsigned long> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<unsigned long> &> p2(a[2]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->arc_diagram(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("arc_diagram", "    arc_diagram(positions: list[float], from: list[int], to: list[int], color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_857(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"x", "y", "values", "palette"};
+                PyObject* a[4]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 4, 3, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::vector<double>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
+                    && (n <= 3 || rosetta_py::Param<std::vector<datamunge::graphics::RGB>>::check(a[3], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->choropleth(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 4) {
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::vector<double>> &> p1(a[1]);
+                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
+                        rosetta_py::Param<std::vector<datamunge::graphics::RGB>> p3(a[3]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->choropleth(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("choropleth", "    choropleth(x: list[list[float]], y: list[list[float]], values: list[float], palette: list[RGB] = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+PyObject* rosetta_function_858(PyObject* self, PyObject* args, PyObject* kwargs) {
+    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"values", "labels", "color"};
+                PyObject* a[3]; Py_ssize_t n = 0;
+                if (rosetta_py::collect(args, kwargs, names, 3, 1, a, &n)
+                    && (n <= 0 || rosetta_py::Param<const std::vector<double> &>::check(a[0], strict))
+                    && (n <= 1 || rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))
+                    && (n <= 2 || rosetta_py::Param<datamunge::graphics::RGB>::check(a[2], strict))) {
+                    auto* native = rosetta_py::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->radar(p0.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->radar(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_py::Param<const std::vector<double> &> p0(a[0]);
+                        rosetta_py::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        rosetta_py::Param<datamunge::graphics::RGB> p2(a[2]);
+                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->radar(p0.get(), p1.get(), p2.get()); }, self, rosetta_py::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_py::no_overload("radar", "    radar(values: list[float], labels: list[str] = ..., color: RGB = ...) -> RPlot\n", args, kwargs);
+    }, nullptr);
+}
+static int rosetta_class_30_init(PyObject* self, PyObject* args, PyObject* kwargs) {
     return rosetta_py::guard<int>([&]() -> int {
         auto* object = rosetta_py::instance(self);
         if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
@@ -4932,731 +5675,108 @@ static int rosetta_class_93_init(PyObject* self, PyObject* args, PyObject* kwarg
         rosetta_py::no_overload("RPlot", "    RPlot()\n    RPlot(x: list[float], y: list[float])\n", args, kwargs);
     }, -1);
 }
-static PyMethodDef rosetta_class_93_methods[] = {
-    {"create", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_991)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "create()\n--\n\nReturns a fresh empty plot; same as the default constructor `dm::Plot()`.\n\nKept for language bindings, where a named factory reads better than a constructor.\n\nReturns\n-------\nRPlot\n    An empty plot with default labels and styling.\n\nSee Also\n--------\nRPlot()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::create();\n    std::print(\"{}\\n\", plt.series().size());  // 0"},
-    {"size", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_992)), METH_VARARGS | METH_KEYWORDS, "size($self, width, height)\n--\n\nSets the canvas size in pixels (default 960 by 640), like the `width`/`height`\nof R's `png()` or `svg()` device.\n\nNot validated here: rendering throws std::runtime_error when the canvas leaves no room\ninside the margins (by default the canvas must exceed 114 by 156 pixels).\n\nParameters\n----------\nwidth : int\n    Canvas width in pixels.\nheight : int\n    Canvas height in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nmargins()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);\n    std::print(\"{}x{}\\n\", plt.width(), plt.height());  // 400x300"},
-    {"title", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_993)), METH_VARARGS | METH_KEYWORDS, "title($self, value)\n--\n\nSets the main heading, like R's `main =`; an empty string removes it.\n\nParameters\n----------\nvalue : str\n    Heading text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_title()"},
-    {"subtitle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_994)), METH_VARARGS | METH_KEYWORDS, "subtitle($self, value)\n--\n\nSets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().\n\nParameters\n----------\nvalue : str\n    Subtitle text drawn under the title; empty removes it.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_subtitle()"},
-    {"x_label", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_995)), METH_VARARGS | METH_KEYWORDS, "x_label($self, value)\n--\n\nSets the horizontal-axis label; same as xlab() and set_xlab().\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_xlab()"},
-    {"y_label", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_996)), METH_VARARGS | METH_KEYWORDS, "y_label($self, value)\n--\n\nSets the vertical-axis label; same as ylab() and set_ylab().\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_ylab()"},
-    {"xlab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_997)), METH_VARARGS | METH_KEYWORDS, "xlab($self, value)\n--\n\nR-style alias for x_label(), like R's `xlab =`.\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_xlab()"},
-    {"ylab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_998)), METH_VARARGS | METH_KEYWORDS, "ylab($self, value)\n--\n\nR-style alias for y_label(), like R's `ylab =`.\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_ylab()"},
-    {"set_title", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_999)), METH_VARARGS | METH_KEYWORDS, "set_title($self, value)\n--\n\nSets the main heading drawn above the plotting area (R's `main =`).\n\nThe plot owns a copy of the text. An empty string clears the heading; a fresh plot\nshows \"datamunge plot\" until this is called. Same as title().\n\nParameters\n----------\nvalue : str\n    Heading text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_subtitle()\nset_xlab()\nset_ylab()\ndm::title()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))\n                   .set_title(\"Growth\")\n                   .set_subtitle(\"Doubling every step\")\n                   .set_xlab(\"Step\")\n                   .set_ylab(\"Count\");\n    std::print(\"{} / {}\\n\", plt.title_text(), plt.subtitle_text());\n    // Growth / Doubling every step"},
-    {"set_subtitle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1000)), METH_VARARGS | METH_KEYWORDS, "set_subtitle($self, value)\n--\n\nSets the smaller second heading drawn beneath the title (unlike R's `sub =`,\nwhich sits below the x axis).\n\nThe plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no\nextra top margin. Same as subtitle().\n\nParameters\n----------\nvalue : str\n    Subtitle text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_title()\ndm::subtitle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot().set_title(\"Iris Dataset\").set_subtitle(\"Sepal Width vs Length\");\n    plt.set_subtitle(\"\");  // remove it again"},
-    {"set_xlab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1001)), METH_VARARGS | METH_KEYWORDS, "set_xlab($self, value)\n--\n\nSets the horizontal-axis label (R's `xlab =`).\n\nThe plot owns a copy of the text; the default is \"x\" and an empty string hides the\nlabel. Same as xlab() and x_label().\n\nParameters\n----------\nvalue : str\n    Axis label text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_ylab()\ndm::xlab()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab(\"Sepal Width\");\n    std::print(\"{}\\n\", plt.x_label_text());  // Sepal Width"},
-    {"set_ylab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1002)), METH_VARARGS | METH_KEYWORDS, "set_ylab($self, value)\n--\n\nSets the vertical-axis label (R's `ylab =`).\n\nThe plot owns a copy of the text; the default is \"y\" and an empty string hides the\nlabel. Same as ylab() and y_label().\n\nParameters\n----------\nvalue : str\n    Axis label text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_xlab()\ndm::ylab()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab(\"Sepal Length\");\n    std::print(\"{}\\n\", plt.y_label_text());  // Sepal Length"},
-    {"set_col", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1003)), METH_VARARGS | METH_KEYWORDS, "set_col(color: RGB) -> RPlot\nset_col(color: str) -> RPlot\nset_col(color: str) -> RPlot\n\nRecolors every data series already on the plot (R's `col =` applied after the fact).\n\nEvery existing series (points, lines, bars, ...) takes `color`, and per-point palettes\nfrom dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes\none color. Only layers present now are affected: points added later keep their own\ncolors. Reference lines (abline) and manual legend entries keep their explicit colors.\n\nSame as set_col(RGB) but takes a color name or hex string, like R's `col = \"blue\"`.\n\nMatching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,\nmagenta, gray/grey, and transparent (a much smaller set than R's `colors()`). Green is\nRGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are\n`#RRGGBB` or `#RRGGBBAA`, where AA is an alpha byte (`80` is about 0.5).\n\nParse a literal color without ambiguity between the string and RGBA overloads.\n\nParameters\n----------\ncolor : RGB or str\n    New color, including its alpha.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For unknown names or malformed hex; the plot is unchanged.\nValueError\n    For null, empty or malformed color text; leaves the plot unchanged.\n\nSee Also\n--------\nset_col(std::string)\ndm::points()\nset_col(RGB)\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))\n                   .set_col(dm::RGB{220, 100, 255});\n    std::print(\"{}\\n\", plt.series()[0].color.r);  // 220\n.. code-block:: cpp\n\n    const auto x = dm::runif(0, 1, 100);\n    auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col(\"blue\");\n    plt.set_col(\"#FF000080\");  // half-transparent red\n    const auto& col = plt.series()[0].color;\n    std::print(\"{} {:.2f}\\n\", col.r, col.alpha);  // 255 0.50\nSee set_col(std::string), which accepts literals with this overload."},
-    {"background", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1004)), METH_VARARGS | METH_KEYWORDS, "background($self, color)\n--\n\nSets the fill color of the whole canvas, like R's `par(bg =)`.\n\nThe default is white `{255, 255, 255}`. The color fills the margins as well as the\nplotting area. Its alpha is ignored: the background is always drawn opaque.\n\nParameters\n----------\ncolor : RGB\n    Canvas fill color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\naxis_color()\ngrid_color()\n\nReferences\n----------\n- R `par()` (`bg`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))\n                   .background(dm::RGB{17, 24, 39})\n                   .axis_color(dm::RGB{229, 231, 235})\n                   .grid_color(dm::RGB{55, 65, 81});  // a dark theme\n    std::print(\"{} {}\\n\", plt.background_color().r, plt.axes_color().r);  // 17 229"},
-    {"axis_color", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1005)), METH_VARARGS | METH_KEYWORDS, "axis_color($self, color)\n--\n\nSets the color of the axis lines and of all plot-level text: tick labels, axis\nlabels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).\n\nThe default is slate gray `{55, 65, 81}`. Legend text follows it too; text() labels and\ndata layers keep their own colors.\n\nParameters\n----------\ncolor : RGB\n    Axis and text color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nbackground()\ngrid_color()\n\nReferences\n----------\n- R `par()` (`col.axis`, `col.lab`, `col.main`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\nSee background(), which builds a dark theme with all three color setters."},
-    {"grid_color", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1006)), METH_VARARGS | METH_KEYWORDS, "grid_color($self, color)\n--\n\nSets the color of the background grid lines (default light gray `{229, 231, 235}`).\n\nHas no visible effect while the grid is off (show_grid(false)) or the axes are hidden.\n\nParameters\n----------\ncolor : RGB\n    Grid-line color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nshow_grid()\nbackground()\n\nExamples\n--------\nSee background(), which builds a dark theme with all three color setters."},
-    {"show_grid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1007)), METH_VARARGS | METH_KEYWORDS, "show_grid($self, enabled=True)\n--\n\nTurns the light background grid on or off (on by default), like adding or\nomitting R's `grid()`.\n\nOne vertical line per x tick and one horizontal line per y tick, so the grid always lines\nup with the tick labels (round values, evenly spaced ticks, or custom tick positions).\nHidden axes hide the grid too.\n\nParameters\n----------\nenabled : bool, default True\n    True (the default) draws the grid; false omits it.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\ngrid_color()\nhide_axes()\n\nReferences\n----------\n- R `grid()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);\n    std::print(\"{}\\n\", plt.grid_visible());  // false"},
-    {"x_limits", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1008)), METH_VARARGS | METH_KEYWORDS, "x_limits($self, min_x, max_x)\n--\n\nFixes the visible x range, like R's `xlim = c(min_x, max_x)`.\n\nWithout limits the x range is fitted to every layer (and vertical reference line), plus\n5% padding on each side. With limits, the plotting area spans exactly [`min_x`, `max_x`]\nwith no padding (R pads `xlim` by 4% unless `xaxs = \"i\"`). Data outside the range is not\nclipped and may be drawn over the margins.\n\nParameters\n----------\nmin_x : float\n    Left edge of the plotting area, in data units.\nmax_x : float\n    Right edge; must be greater than `min_x`.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless `max_x > min_x` (NaN fails); the plot is unchanged.\n\nSee Also\n--------\ny_limits()\n\nReferences\n----------\n- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))\n                   .x_limits(0.0, 4.0)\n                   .y_limits(0.0, 10.0);\n    std::print(\"{} {} {}\\n\", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10"},
-    {"y_limits", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1009)), METH_VARARGS | METH_KEYWORDS, "y_limits($self, min_y, max_y)\n--\n\nFixes the visible y range, like R's `ylim = c(min_y, max_y)`.\n\nWithout limits the y range is fitted to every layer, plus 10% padding at each end (bar\nlayers also include y = 0). With limits, the plotting area spans exactly\n[`min_y`, `max_y`]. Data outside the range is not clipped.\n\nParameters\n----------\nmin_y : float\n    Bottom edge of the plotting area, in data units.\nmax_y : float\n    Top edge; must be greater than `min_y`.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless `max_y > min_y` (NaN fails); the plot is unchanged.\n\nSee Also\n--------\nx_limits()\n\nReferences\n----------\n- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\nSee x_limits(), which sets both ranges."},
-    {"xlim", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1010)), METH_VARARGS | METH_KEYWORDS, "xlim($self, min_x, max_x)\n--\n\nShort spelling of x_limits(), matching R's xlim plot argument.\nFixes the horizontal plotting range without automatic padding. Data outside\nthe range follows x_limits() rendering behavior; this does not filter layers.\n\nParameters\n----------\nmin_x : float\n    Left edge in data units.\nmax_x : float\n    Right edge; must be greater than min_x.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless max_x > min_x (NaN fails); the plot is unchanged.\n\nSee Also\n--------\nx_limits()\nylim()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);\n    std::print(\"{} {}\\n\", plt.x_max(), plt.y_min()); // 1 -4"},
-    {"ylim", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1011)), METH_VARARGS | METH_KEYWORDS, "ylim($self, min_y, max_y)\n--\n\nShort spelling of y_limits(), matching R's ylim plot argument.\nFixes the vertical plotting range without automatic padding; layers are retained.\n\nParameters\n----------\nmin_y : float\n    Bottom edge in data units.\nmax_y : float\n    Top edge; must be greater than min_y.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless max_y > min_y (NaN fails); the plot is unchanged.\n\nSee Also\n--------\ny_limits()\nxlim()\n\nExamples\n--------\nSee xlim(), whose example uses both aliases."},
-    {"hide_axes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1012)), METH_VARARGS | METH_KEYWORDS, "hide_axes($self, enabled=True)\n--\n\nHides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE,\nann = FALSE` (the title and subtitle are still drawn).\n\npie() turns this on. Margins are unchanged, so call margins() as well to let the data use\nthe freed space.\n\nParameters\n----------\nenabled : bool, default True\n    True (the default) hides them; false shows them again.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nshow_grid()\nmargins()\n\nReferences\n----------\n- R `plot.default()` (`axes`, `ann`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();\n    std::print(\"{}\\n\", plt.axes_hidden());  // true"},
-    {"x_tick_labels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1013)), METH_VARARGS | METH_KEYWORDS, "x_tick_labels($self, labels)\n--\n\nReplaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's\n`axis(1, at = 0:(n - 1), labels = labels)`.\n\nMatches the bar positions of barplot() and boxplot(). Clears any positions set by\nx_ticks(); an empty vector restores the numeric ticks.\n\nParameters\n----------\nlabels : list[str]\n    Tick texts, in order.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nx_ticks()\ny_tick_labels()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))\n                   .x_tick_labels({\"low\", \"mid\", \"high\"});\n    std::print(\"{}\\n\", plt.x_tick_label_list()[2]);  // high"},
-    {"x_ticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1014)), METH_VARARGS | METH_KEYWORDS, "x_ticks($self, positions, labels)\n--\n\nReplaces the numeric x ticks with `labels` drawn at data positions `positions`,\nlike R's `axis(1, at = positions, labels = labels)`.\n\nPositions need not be sorted or inside the visible range. Two empty vectors restore the\nnumeric ticks.\n\nParameters\n----------\npositions : list[float]\n    x data coordinates of the ticks.\nlabels : list[str]\n    Tick texts, one per position.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the two vectors differ in length; the plot is unchanged.\n\nSee Also\n--------\nx_tick_labels()\ny_ticks()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 6.283, 50);\n    auto plt = dm::Plot(x, dm::sin(x))\n                   .x_ticks({0.0, 3.1416, 6.2832}, {\"0\", \"pi\", \"2 pi\"})\n                   .y_ticks({-1.0, 0.0, 1.0}, {\"min\", \"0\", \"max\"});\n    std::print(\"{}\\n\", plt.x_tick_position_list()[1]);  // 3.1416"},
-    {"y_tick_labels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1015)), METH_VARARGS | METH_KEYWORDS, "y_tick_labels($self, labels)\n--\n\nReplaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's\n`axis(2, at = 0:(n - 1), labels = labels)`.\n\nClears any positions set by y_ticks(); an empty vector restores the numeric ticks.\n\nParameters\n----------\nlabels : list[str]\n    Tick texts, in order.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\ny_ticks()\nx_tick_labels()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({\"no\", \"yes\"});\n    std::print(\"{}\\n\", plt.y_tick_label_list().size());  // 2"},
-    {"y_ticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1016)), METH_VARARGS | METH_KEYWORDS, "y_ticks($self, positions, labels)\n--\n\nReplaces the numeric y ticks with `labels` drawn at data positions `positions`,\nlike R's `axis(2, at = positions, labels = labels)`.\n\nTwo empty vectors restore the numeric ticks.\n\nParameters\n----------\npositions : list[float]\n    y data coordinates of the ticks.\nlabels : list[str]\n    Tick texts, one per position.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the two vectors differ in length; the plot is unchanged.\n\nSee Also\n--------\ny_tick_labels()\nx_ticks()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\nSee x_ticks(), which sets both axes."},
-    {"margins", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1017)), METH_VARARGS | METH_KEYWORDS, "margins($self, left, right, top, bottom)\n--\n\nOverrides the automatic outer margins around the plotting area, in pixels, like\nR's `par(mai =)` (which uses inches and orders bottom, left, top, right).\n\nThe automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and\nbottom 84; they leave room for the title, axis labels, and ticks. Explicit margins are used\nas given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles\nwhose title and axis labels are empty. Rendering throws std::runtime_error if the margins\nleave no plotting area.\n\nParameters\n----------\nleft : float\n    Left margin in pixels.\nright : float\n    Right margin in pixels.\ntop : float\n    Top margin in pixels.\nbottom : float\n    Bottom margin in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If any margin is negative or non-finite; the plot is unchanged.\n\nSee Also\n--------\nsize()\ntick_font_size()\nRLayout\n\nReferences\n----------\n- R `par()` (`mai`, `mar`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))\n                    .set_title(\"\").set_xlab(\"\").set_ylab(\"\")\n                    .margins(30, 10, 10, 20)\n                    .tick_font_size(9);\n    std::print(\"{} {}\\n\", tile.has_custom_margins(), tile.margin_left());  // true 30"},
-    {"tick_font_size", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1018)), METH_VARARGS | METH_KEYWORDS, "tick_font_size($self, pixels)\n--\n\nSets the tick-label font size in pixels (default 12), like R's `cex.axis`.\n\nIn SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick\nlabels with half-size glyphs when the size is below 12.\n\nParameters\n----------\npixels : float\n    Font size in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `pixels` is not positive and finite; the plot is unchanged.\n\nSee Also\n--------\nmargins()\n\nReferences\n----------\n- R `par()` (`cex.axis`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\nSee margins(), which shrinks the ticks for a small tile."},
-    {"pretty_ticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1019)), METH_VARARGS | METH_KEYWORDS, "pretty_ticks($self, enabled=True)\n--\n\nPlaces numeric ticks at round values (default on) instead of six evenly spaced\nticks across the range, in the spirit of R's `pretty()`.\n\nThe step is 1, 2, or 5 times a power of ten, chosen as the \"nice number\" nearest a fifth\nof the visible range (Heckbert's rule), and ticks are its multiples inside the range.\nThat gives about four to seven ticks, close to R's `pretty()`: a padded range of -0.365\nto 7.665 gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background\ngrid follows the ticks.\n\nParameters\n----------\nenabled : bool, default True\n    True turns round ticks on; false restores six even ticks.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nx_ticks()\nshow_grid()\n\nReferences\n----------\n- R `pretty()`: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html\n- P. S. Heckbert (1990). \"Nice Numbers for Graph Labels\". In Graphics Gems, 61-63.\n  Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();\n    std::print(\"{}\\n\", plt.to_svg().contains(\">40</text>\"));  // true: ticks 0, 20, ..., 100"},
-    {"plot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1020)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "plot(x, y, type=\"p\", label=\"\", color=...)\n--\n\nBuilds a scatter, line, or line-plus-points plot of `y` against `x`, like R's\n`plot(x, y, type = \"p\" | \"l\" | \"b\")`.\n\n`\"p\"` (the default) adds one scatter series with 4-pixel markers; `\"l\"` adds one 2-pixel\nline joining the points in input order; `\"b\"` adds the line and then unlabeled points on\ntop (R's `\"b\"` leaves gaps in the line around each point; this draws it through them). The\ntitle and axis labels keep their defaults. `RPlot(x, y)` is `plot(x, y)`.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per point.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\ntype : str, default \"p\"\n    `\"p\"` (default), `\"l\"`, or `\"b\"`; case-sensitive.\nlabel : str, default \"\"\n    Legend text; empty (the default) keeps the plot out of the automatic legend.\n    With `\"b\"` only the line carries it.\ncolor : RGB, optional\n    Color of the points and line (default blue `{37, 99, 235}`).\n\nReturns\n-------\nRPlot\n    A new plot holding the series.\n\nRaises\n------\nValueError\n    If the coordinates are empty or differ in length, or\n    `type` is not one of the three codes.\n\nSee Also\n--------\nRPlot(std::vector<double>\nstd::vector<double>)\npoints()\nlines()\n\nReferences\n----------\n- R `plot.default()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 4.0, 5);\n    auto plt = dm::Plot::plot(x, x * x, \"b\", \"x squared\");\n    std::print(\"{} series\\n\", plt.series().size());  // 2 series"},
-    {"hist", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1021)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "hist(data, bins=10, label=\"\", color=...)\n--\n\nBuilds a frequency histogram of `data` with `bins` equal-width bins, like R's\n`hist(x, breaks = bins)`.\n\nThe bins split [min, max] of the data into equal widths (R instead treats `breaks` as a\nsuggestion and uses `pretty()` boundaries). Bins include their left edge and exclude their\nright edge, except that the maximum goes in the final bin; R's default (`right = TRUE`) is\nthe opposite, so a value on an inner boundary is counted one bin higher here. Constant\ndata uses the range [value, value + 1]. Each bin is one bar of height equal to its count,\ncentered on the bin with width equal to the bin width. The title is \"Histogram\", the x\nlabel \"x\", and the y label \"Frequency\". The data is consumed; the plot keeps only counts.\n\nParameters\n----------\ndata : list[float]\n    Observations; all must be finite.\nbins : int, default 10\n    Number of bins (default 10).\nlabel : str, default \"\"\n    Legend text; empty (the default) shows no legend.\ncolor : RGB, optional\n    Bar color (default light blue `{96, 165, 250}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Bar series.\n\nRaises\n------\nValueError\n    For empty/non-finite data, zero bins, or a range/bin\n    width that cannot be represented as a finite positive double.\n\nSee Also\n--------\ndm::Histogram\nbars()\n\nReferences\n----------\n- R `hist()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);\n    const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]\n    std::print(\"{} {} {}\\n\", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4"},
-    {"barplot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1022)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "barplot(heights, names=..., label=\"\", color=...)\n--\n\nBuilds a bar chart with one bar per height, like R's\n`barplot(heights, names.arg = names)`.\n\nBar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at\n0.7, 1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range\nalways includes 0. Nonempty `names` become x tick labels under the bars. The title and\naxis labels keep their defaults.\n\nParameters\n----------\nheights : list[float]\n    Bar heights, in display order.\nnames : list[str], optional\n    Tick labels, one per bar; empty (the default) keeps numeric ticks.\nlabel : str, default \"\"\n    Legend text; empty (the default) shows no legend.\ncolor : RGB, optional\n    Bar color (default green `{22, 163, 74}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Bar series.\n\nRaises\n------\nValueError\n    If `heights` is empty or `names` is nonempty with a\n    different length.\n\nSee Also\n--------\nbars()\nx_tick_labels()\n\nReferences\n----------\n- R `barplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {\"a\", \"b\", \"c\"}).set_title(\"Counts\");\n    std::print(\"{} {}\\n\", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c"},
-    {"boxplot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1023)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "boxplot(groups: list[list[float]], names: list[str] = ..., color: RGB = ...) -> RPlot\nboxplot(groups: list[list[float]], names: list[str], colors: list[RGB]) -> RPlot\n\nBuilds side-by-side box-and-whisker plots, one per group, like R's\n`boxplot(list(...), names = names)`.\n\nGroup g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the\nthird quartile with a line at the median. Quartiles are R's default \"type 7\" sample\nquantiles. Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's\nrule), and values beyond are drawn as outlier points. R's `boxplot()` instead uses\nTukey's hinges (`fivenum()`), so for some sample sizes the box edges and the fences differ\nslightly from R: for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws\nhinges at 3 and 8. All boxes share `color`; the title and axis labels keep their defaults.\n\nboxplot() with one color per box, like R's `boxplot(..., col = colors)`.\n\nParameters\n----------\ngroups : list[list[float]]\n    One vector of observations per box; each must be nonempty.\nnames : list[str], optional or list[str]\n    Tick labels under the boxes; empty (the default) keeps numeric ticks.\ncolor : RGB, optional\n    Box, whisker, and outlier color (default light blue `{96, 165, 250}`).\ncolors : list[RGB]\n    Box colors, recycled when shorter than `groups`; must be nonempty.\n\nReturns\n-------\nRPlot\n    A new plot holding one Box series per group (see DataSeries::Kind::Box for its layout).\nRPlot\n    A new plot holding one Box series per group.\n\nRaises\n------\nValueError\n    If `groups` or any group is empty, or `names` is nonempty\n    with a different length.\nValueError\n    As boxplot(), or if `colors` is empty.\n\nSee Also\n--------\nbox()\nx_tick_labels()\nboxplot(std::vector<std::vector<double>>\nstd::vector<std::string>\nRGB)\n\nReferences\n----------\n- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)\n- R. McGill, J. W. Tukey, W. A. Larsen (1978). \"Variations of Box Plots\". The American\n  Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236\n- R. J. Hyndman, Y. Fan (1996). \"Sample Quantiles in Statistical Packages\". The American\n  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)\n- R `boxplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html\n- R `boxplot.stats()`: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {\"a\", \"b\"});\n    const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...\n    std::print(\"{} {} {} {} {} | {}\\n\", y[0], y[1], y[2], y[3], y[4], y[5]);\n    // 1 3.25 5.5 7.75 9 | 40\n    plt.save(\"boxes.svg\");\n.. code-block:: cpp\n\n    auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {\"a\", \"b\"},\n                                        std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});"},
-    {"pie", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1024)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "pie(values, names=..., colors=...)\n--\n\nBuilds a pie chart with one wedge per value, like R's\n`pie(x, labels = names, col = colors, clockwise = TRUE)`.\n\nWedge i spans the fraction values[i] / sum(values) of the circle. Wedges start at 12\no'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise).\nEach wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are\ndrawn at radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the\nautomatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette\nstarting blue, red, green. The axes and grid are hidden and both ranges are fixed at\n[-1.4, 1.4]. The pie is drawn in data units, so it is round only when the plotting area is\nsquare, e.g. `.size(598, 640)` with the default margins; the default 960x640 canvas draws an\nellipse.\n\nParameters\n----------\nvalues : list[float]\n    Wedge sizes; nonnegative, with a positive sum.\nnames : list[str], optional\n    Wedge labels; empty (the default) draws none.\ncolors : list[RGB], optional\n    Wedge colors, recycled; empty (the default) uses the built-in palette.\n\nReturns\n-------\nRPlot\n    A new plot holding one Polygon series per wedge plus one Text series per name.\n\nRaises\n------\nValueError\n    If `values` is empty, has a negative entry, or sums to 0,\n    or `names` is nonempty with a different length.\n\nSee Also\n--------\npolygon()\ntext()\n\nReferences\n----------\n- R `pie()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {\"rent\", \"food\", \"fun\"}).size(598, 640);\n    std::print(\"{}\\n\", plt.series().size());  // 6\n    plt.save(\"budget.svg\");"},
-    {"curve", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1025)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "curve(f, _from, /, to, n=101, label=\"\", color=...)\n--\n\nPlots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.\n\nEvaluates `f.call(x)` at `n` evenly spaced points including both ends, in increasing\norder, and joins them with a 2-pixel line. `f` is used only during this call and is not\nretained. Non-finite results are stored as-is. Exceptions thrown by `f.call()` propagate.\n\nParameters\n----------\nf : Callback\n    The function to draw: a dm::Callback subclass overriding `call(double)`.\n_from : float\n    Left end of the range.\nto : float\n    Right end; must be greater than `from`.\nn : int, default 101\n    Number of sample points, at least 2 (default 101, as in R).\nlabel : str, default \"\"\n    Legend text; empty (the default) shows no legend.\ncolor : RGB, optional\n    Line color (default red `{220, 38, 38}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Line series.\n\nRaises\n------\nValueError\n    If `n` is below 2 or `to` is not greater than `from`.\n\nSee Also\n--------\nlines()\n\nReferences\n----------\n- R `curve()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    struct Square : dm::Callback {\n      double call(double x) override { return x * x; }\n    };\n    Square square;\n    auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);\n    std::print(\"{}\\n\", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]"},
-    {"qqnorm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1026)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "qqnorm(data, label=\"sample\", color=...)\n--\n\nBuilds a normal Q-Q plot: the sorted `data` against standard-normal quantiles,\nlike R's `qqnorm(y)`.\n\nThe i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting\nposition (i - 0.5) / n. R's `ppoints()` uses that rule only for n > 10 and\n(i - 3/8) / (n + 1/4) for n <= 10, so the x coordinates differ from R for small samples.\nPoints that fall on a straight line indicate normally distributed data; add the reference\nline with qqline(). The title is \"Normal Q-Q\", the axis labels \"Theoretical Quantiles\"\nand \"Sample Quantiles\".\n\nParameters\n----------\ndata : list[float]\n    The sample; at least two values. Consumed (sorted in place).\nlabel : str, default \"sample\"\n    Legend text (default \"sample\", so the automatic legend shows one row; pass\n    \"\" to hide it).\ncolor : RGB, optional\n    Point color (default blue `{37, 99, 235}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Scatter series.\n\nRaises\n------\nValueError\n    If `data` has fewer than two values.\n\nSee Also\n--------\nqqline()\n\nReferences\n----------\n- M. B. Wilk, R. Gnanadesikan (1968). \"Probability plotting methods for the analysis of\n  data\". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1\n- R `qqnorm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html\n- R `ppoints()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};\n    auto plt = dm::Plot::qqnorm(sample).qqline(sample);\n    std::print(\"{:.4f}\\n\", plt.series()[0].x[0]);  // -1.2816"},
-    {"points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1027)), METH_VARARGS | METH_KEYWORDS, "points(x: list[float], y: list[float], label: str = ..., color: RGB = ..., marker_size: float = ...) -> RPlot\npoints(x: list[float], y: list[float], color: RGB, marker_size: float = ...) -> RPlot\npoints(x: list[float], y: list[float], label: str) -> RPlot\n\nAdds a scatter series to this plot, like R's `points(x, y, col = color)`.\n\nThe coordinates are copied (or moved from rvalues) into a new series drawn above the\nexisting ones; axis ranges grow to include it. A nonempty `label` adds a row to the\nautomatic legend (shown only while no manual legend() entries exist).\n\nSame as points(x, y, label, color, marker_size) with an empty label, so the\nseries stays out of the automatic legend.\n\nPreserve a three-argument literal label when colors also accept string literals.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per point.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\nlabel : str, default \"\" or str\n    Legend text for this series; empty (the default) keeps it out of the legend.\ncolor : RGB, optional or RGB\n    Marker color for every point (default blue `{37, 99, 235}`).\nmarker_size : float, default 4.0\n    Marker radius in pixels (default 4).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\nValueError\n    For empty or mismatched coordinate vectors.\n\nSee Also\n--------\npoints_colored()\ndm::points()\nset_col()\npoints()\n\nReferences\n----------\n- R `points()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 6.0, 13);\n    auto plt = dm::Plot().set_title(\"sin and cos\");\n    plt.points(x, dm::sin(x), \"sin\", dm::RGB{37, 99, 235})\n       .points(x, dm::cos(x), \"cos\", dm::RGB{220, 38, 38}, 6.0);\n    plt.save(\"trig.svg\");  // automatic legend lists \"sin\" and \"cos\"\n.. code-block:: cpp\n\n    auto plt = dm::Plot();\n    plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);\n.. code-block:: cpp\n\n    auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), \"red\");\n    std::print(\"{}\\n\", plt.series()[0].label); // red"},
-    {"points_colored", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1028)), METH_VARARGS | METH_KEYWORDS, "points_colored($self, x, y, colors, marker_size=4.0)\n--\n\nAppends scatter points with a recycled per-point RGB(A) palette.\nCoordinates must have equal nonzero lengths; colors must not be empty.\nA partial palette cycle is allowed without a warning. Colors retain their own alpha.\nThe series is unlabeled, so it never appears in the automatic legend.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates, paired with `x`.\ncolors : list[RGB]\n    Palette; point i uses `colors[i % colors.size()]`.\nmarker_size : float, default 4.0\n    Marker radius in pixels (default 4).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinate lengths or palette are invalid.\n\nSee Also\n--------\ndm::points() and Points::set_col()\nthe pipe-friendly form of this call.\n\nReferences\n----------\n- R `points()` (vector `col`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});\n    auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);\n    std::print(\"{}\\n\", plt.series()[0].point_colors.size());  // 2 (red, blue, red)"},
-    {"line", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1029)), METH_VARARGS | METH_KEYWORDS, "line($self, x, y, label=\"\", color=..., stroke_width=2.0)\n--\n\nAdds a line joining the points in input order, like R's `lines(x, y, col = color,\nlwd = stroke_width)`; same as lines().\n\nThe points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or\nmoved from rvalues) into a new Line series drawn above existing layers; axis ranges grow\nto include it. A nonempty `label` adds a row to the automatic legend.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per vertex.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\nlabel : str, default \"\"\n    Legend text; empty (the default) keeps it out of the legend.\ncolor : RGB, optional\n    Line color (default red `{220, 38, 38}`).\nstroke_width : float, default 2.0\n    Line width in pixels (default 2).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\nlines()\nplot()\n\nReferences\n----------\n- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html\n\nExamples\n--------\nSee lines()."},
-    {"lines", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1030)), METH_VARARGS | METH_KEYWORDS, "lines(x: list[float], y: list[float], label: str = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\nlines(x: list[float], y: list[float], color: RGB, stroke_width: float = ...) -> RPlot\nlines(x: list[float], y: list[float], label: str) -> RPlot\n\nAdds a line joining the points in input order, like R's `lines(x, y, col = color,\nlwd = stroke_width)`.\n\nSame as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates\nare copied (or moved from rvalues) into a new Line series drawn above existing layers;\naxis ranges grow to include it. A nonempty `label` adds a row to the automatic legend.\n\nUnlabeled line shorthand: `lines(x, y, {r, g, b}, width)`.\n\nPreserve a three-argument literal label when colors also accept string literals.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per vertex.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\nlabel : str, default \"\" or str\n    Legend text; empty (the default) keeps it out of the legend.\ncolor : RGB, optional or RGB\n    Line color (default red `{220, 38, 38}`).\nstroke_width : float, default 2.0\n    Line width in pixels (default 2).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\nValueError\n    For empty or mismatched coordinate vectors.\n\nSee Also\n--------\nline()\nlines(std::vector<double>\nstd::vector<double>\nRGB\ndouble)\nplot()\nlines()\n\nReferences\n----------\n- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 6.0, 25);\n    auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));\n    plt.lines(x, dm::sin(x), \"sin(x)\", dm::RGB{220, 38, 38}, 3.0);\n    std::print(\"{}\\n\", plt.series()[1].stroke_width);  // 3\n.. code-block:: cpp\n\n    auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);\n    std::print(\"{}\\n\", plt.series()[0].label.empty());  // true\n.. code-block:: cpp\n\n    auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), \"red\");\n    std::print(\"{}\\n\", plt.series()[0].label); // red"},
-    {"bars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1031)), METH_VARARGS | METH_KEYWORDS, "bars($self, x, y, label=\"\", color=..., bar_width=0.80000000000000004)\n--\n\nAdds vertical bars centered at arbitrary x positions, the low-level form behind\nbarplot() and hist() (R's `rect()` from 0 to each height).\n\nBar i spans x[i] +/- bar_width / 2 and rises from 0 to y[i] (negative heights point\ndown); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty\n`label` adds a row to the automatic legend.\n\nParameters\n----------\nx : list[float]\n    Bar centers, in data units.\ny : list[float]\n    Bar heights, paired with `x` by position.\nlabel : str, default \"\"\n    Legend text; empty (the default) keeps it out of the legend.\ncolor : RGB, optional\n    Bar color (default green `{22, 163, 74}`).\nbar_width : float, default 0.80000000000000004\n    Bar width in data units (default 0.8).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\nbarplot()\nhist()\n\nReferences\n----------\n- R `rect()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), \"net\",\n                               dm::RGB{22, 163, 74}, 1.0);\n    std::print(\"{}\\n\", plt.series()[0].bar_width);  // 1"},
-    {"box", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1032)), METH_VARARGS | METH_KEYWORDS, "box($self, position, whisker_lo, q1, median, q3, whisker_hi, outliers=..., color=..., width=0.59999999999999998)\n--\n\nAdds one box-and-whisker from precomputed statistics at an arbitrary x position,\nthe low-level form behind boxplot() (R's `bxp()`).\n\nDraws a box from `q1` to `q3` with a thicker line at `median`, whiskers out to\n`whisker_lo` and `whisker_hi` with end caps, and one dot per outlier. The values are\nnot checked for order or finiteness. In SVG the box is filled at 35% opacity.\n\nParameters\n----------\nposition : float\n    Box center, in x data units.\nwhisker_lo : float\n    Lower whisker end.\nq1 : float\n    Lower box edge (first quartile).\nmedian : float\n    Median line.\nq3 : float\n    Upper box edge (third quartile).\nwhisker_hi : float\n    Upper whisker end.\noutliers : list[float], optional\n    Values drawn as individual points (default none).\ncolor : RGB, optional\n    Box, whisker, and outlier color (default light blue `{96, 165, 250}`).\nwidth : float, default 0.59999999999999998\n    Box width in data units (default 0.6).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nboxplot()\n\nReferences\n----------\n- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.\n- R `bxp()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);\n    std::print(\"{} {}\\n\", plt.series().size(), plt.series()[0].y.size());  // 2 6"},
-    {"abline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1033)), METH_VARARGS | METH_KEYWORDS, "abline($self, intercept, slope, color=..., stroke_width=1.0)\n--\n\nAdds the reference line y = intercept + slope * x across the plotting area, like\nR's `abline(a = intercept, b = slope)`.\n\nThe line runs between the left and right edges of the visible x range and is drawn\nbeneath every data layer. It does not change the axis ranges, and it is not clipped to the\nplotting area, so a steep line can extend into the margins. Stored as an ABLine.\n\nParameters\n----------\nintercept : float\n    y value at x = 0.\nslope : float\n    Change in y per unit x.\ncolor : RGB, optional\n    Line color (default opaque black).\nstroke_width : float, default 1.0\n    Line width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nabline_h()\nabline_v()\nqqline()\nABLine\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::c(1.0, 2.0, 3.0, 4.0);\n    auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))\n                   .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x\n                   .abline_h(5.0)\n                   .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);\n    std::print(\"{}\\n\", plt.reference_lines().size());  // 3\n    plt.save(\"ablines.svg\");"},
-    {"abline_h", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1034)), METH_VARARGS | METH_KEYWORDS, "abline_h($self, y_value, color=..., stroke_width=1.0)\n--\n\nAdds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.\n\nSame as `abline(y_value, 0.0, color, stroke_width)`: drawn beneath the data and not\nincluded in the axis ranges, so a value outside the visible y range is off the plot.\n\nParameters\n----------\ny_value : float\n    Height of the line, in data units.\ncolor : RGB, optional\n    Line color (default opaque black).\nstroke_width : float, default 1.0\n    Line width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nabline()\nabline_v()\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\nSee abline()."},
-    {"abline_v", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1035)), METH_VARARGS | METH_KEYWORDS, "abline_v($self, x_value, color=..., stroke_width=1.0)\n--\n\nAdds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.\n\nSpans the full height of the plotting area beneath the data. Unlike horizontal and\nsloped lines, it widens the automatic x range to include `x_value`.\n\nParameters\n----------\nx_value : float\n    Horizontal position of the line, in data units.\ncolor : RGB, optional\n    Line color (default opaque black).\nstroke_width : float, default 1.0\n    Line width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nabline()\nabline_h()\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\nSee abline()."},
-    {"qqline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1036)), METH_VARARGS | METH_KEYWORDS, "qqline($self, data, color=..., stroke_width=1.5)\n--\n\nAdds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line\nthrough the first and third quartiles of `data` and of the standard normal.\n\nPass the same data given to qqnorm(). The sample quartiles are R's default \"type 7\"\nquantiles, as in R's `qqline()` defaults (`probs = c(0.25, 0.75)`, `qtype = 7`). The\nslope is the sample IQR divided by the normal IQR (about 1.349), so for normal data it\nestimates the standard deviation and the intercept estimates the mean. Added through\nabline().\n\nParameters\n----------\ndata : list[float]\n    The sample; at least two values. Taken by value, so the caller's data is unchanged.\ncolor : RGB, optional\n    Line color (default red `{220, 38, 38}`).\nstroke_width : float, default 1.5\n    Line width in pixels (default 1.5).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `data` has fewer than two values.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nqqnorm()\nabline()\n\nReferences\n----------\n- R `qqline()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html\n- R. J. Hyndman, Y. Fan (1996). \"Sample Quantiles in Statistical Packages\". The American\n  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};\n    auto plt = dm::Plot::qqnorm(sample).qqline(sample);\n    const auto& line = plt.reference_lines()[0];\n    std::print(\"{:.4f} {:.4f}\\n\", line.value, line.slope);  // 3.0000 1.4826"},
-    {"legend", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1037)), METH_VARARGS | METH_KEYWORDS, "legend($self, labels, colors)\n--\n\nAdds manual legend rows, like R's `legend(legend = labels, col = colors)`.\n\nEach label is paired with the color at the same position and drawn as a swatch row in\nthe legend box. Once any manual row exists, it replaces the automatic legend built from\nlabeled series. Calling again appends more rows. Unlike dm::legend(), colors are not\nrecycled here: the vectors must match in length. Empty vectors add nothing.\n\nParameters\n----------\nlabels : list[str]\n    Row texts, in display order.\ncolors : list[RGB]\n    Swatch colors, one per label.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `labels` and `colors` differ in length.\n\nSee Also\n--------\ndm::legend() for the recycling\npipe-friendly layer.\n\nReferences\n----------\n- R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto up = dm::RGB{37, 99, 235};\n    const auto down = dm::RGB{220, 38, 38};\n    auto plt = dm::Plot();\n    plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)\n       .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)\n       .legend({\"rising\", \"falling\"}, {up, down});\n    std::print(\"{}\\n\", plt.legend_entries().size());  // 2"},
-    {"text", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1038)), METH_VARARGS | METH_KEYWORDS, "text($self, x, y, label, color=..., font_size=14.0)\n--\n\nDraws `label` centered on the data point (`x`, `y`), like R's\n`text(x, y, labels = label)`.\n\nThe text is centered both horizontally and vertically on the point, like R's default\n`adj`. The point counts toward the automatic axis ranges, but the text's extent does not,\nso long labels near the edge can overflow. Text layers never appear in the legend, and\nset_col() recolors them along with the data.\n\nParameters\n----------\nx : float\n    Horizontal position, in data units.\ny : float\n    Vertical position, in data units.\nlabel : str\n    The text to draw (XML-escaped in SVG output).\ncolor : RGB, optional\n    Text color (default near-black `{17, 24, 39}`).\nfont_size : float, default 14.0\n    Font size in pixels (default 14).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\npie()\nlegend()\n\nReferences\n----------\n- R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))\n                   .text(2.0, 4.4, \"peak\", dm::RGB{220, 38, 38}, 16.0);\n    std::print(\"{} {}\\n\", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16"},
-    {"polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1039)), METH_VARARGS | METH_KEYWORDS, "polygon($self, x, y, color=..., filled=True)\n--\n\nDraws the closed polygon through the vertices (x[i], y[i]), like R's\n`polygon(x, y, col = color)`.\n\nThe last vertex joins the first automatically. Filled polygons (the default) are painted\nwith `color` (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);\nunfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work well\nfor shaded regions such as confidence bands. Vertices count toward the axis ranges.\n\nParameters\n----------\nx : list[float]\n    Vertex x coordinates, in order around the polygon.\ny : list[float]\n    Vertex y coordinates, paired with `x`.\ncolor : RGB, optional\n    Fill (and outline) color (default blue `{37, 99, 235}`).\nfilled : bool, default True\n    True (the default) fills; false draws the outline only.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\npie()\nsegments()\n\nReferences\n----------\n- R `polygon()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot()\n                   .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})\n                   .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);\n    std::print(\"{}\\n\", plt.series()[1].filled);  // false"},
-    {"image", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1040)), METH_VARARGS | METH_KEYWORDS, "image($self, x, y, z, palette=..., z_min=..., z_max=...)\n--\n\nDraws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.\n\nCell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step\nbeyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear\nscale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled\npolygon, so the grid should have at most tens of thousands of cells.\n\nParameters\n----------\nx : list[float]\n    Cell centres along x, increasing (at least 2).\ny : list[float]\n    Cell centres along y, increasing (at least 2).\nz : list[list[float]]\n    Values, z[i][j] at (x[i], y[j]); z.size() == x.size() and each row has y.size() entries.\npalette : list[RGB], optional\n    Colours from low to high (default terrain_colors(12)).\nz_min : float, optional\n    Value mapped to the first colour; NaN (the default) uses the smallest z.\nz_max : float, optional\n    Value mapped to the last colour; NaN (the default) uses the largest z.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the sizes do not match, x or y is not increasing, or the\n    palette is empty.\n\nSee Also\n--------\nterrain_colors()\npolygon()\n\nReferences\n----------\n- R `image()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});\n    std::print(\"{}\\n\", plt.series().size());  // 6"},
-    {"segments", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1041)), METH_VARARGS | METH_KEYWORDS, "segments($self, x0, y0, x1, y1, color=..., stroke_width=1.0)\n--\n\nDraws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like\nR's `segments(x0, y0, x1, y1)`.\n\nAll segments share `color` and `stroke_width` and form one Segment layer; their end\npoints count toward the axis ranges. Useful for error bars, residual sticks, and\ndendrograms.\n\nParameters\n----------\nx0 : list[float]\n    Start x coordinates.\ny0 : list[float]\n    Start y coordinates.\nx1 : list[float]\n    End x coordinates.\ny1 : list[float]\n    End y coordinates.\ncolor : RGB, optional\n    Segment color (default opaque black).\nstroke_width : float, default 1.0\n    Segment width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the four vectors differ in length or are empty.\n\nSee Also\n--------\nabline()\npolygon()\n\nReferences\n----------\n- R `segments()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::c(1.0, 2.0, 3.0);\n    const auto y = dm::c(2.0, 3.5, 3.0);\n    auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars\n    std::print(\"{}\\n\", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)"},
+static PyMethodDef rosetta_class_30_methods[] = {
+    {"create", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_768)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "create()\n--\n\nReturns a fresh empty plot; same as the default constructor `dm::Plot()`.\n\nKept for language bindings, where a named factory reads better than a constructor.\n\nReturns\n-------\nRPlot\n    An empty plot with default labels and styling.\n\nSee Also\n--------\nRPlot()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::create();\n    std::print(\"{}\\n\", plt.series().size());  // 0"},
+    {"size", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_769)), METH_VARARGS | METH_KEYWORDS, "size($self, width, height)\n--\n\nSets the canvas size in pixels (default 960 by 640), like the `width`/`height`\nof R's `png()` or `svg()` device.\n\nNot validated here: rendering throws std::runtime_error when the canvas leaves no room\ninside the margins (by default the canvas must exceed 114 by 156 pixels).\n\nParameters\n----------\nwidth : int\n    Canvas width in pixels.\nheight : int\n    Canvas height in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nmargins()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);\n    std::print(\"{}x{}\\n\", plt.width(), plt.height());  // 400x300"},
+    {"dpi", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_770)), METH_VARARGS | METH_KEYWORDS, "dpi($self, value)\n--\n\nSets the resolution PNG and PDF output is rasterized at, like R's\n`png(res = )` and ggsave()'s `dpi =` (default 96).\n\nThe layout, text and line widths keep their size relative to the plot; only the pixel\ncount changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi\nand a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so\nother programs show it at its physical size; a PDF keeps its page size and gains detail.\nSVG output is vector and is unaffected.\n\nParameters\n----------\nvalue : float\n    Dots per inch; finite and positive.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `value` is not finite and positive.\n\nSee Also\n--------\nwidth(units::Length)\nheight(units::Length)\nsave()\n\nReferences\n----------\n- R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html\n- ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);\n    std::print(\"{} {}\\n\", plt.width(), plt.dpi());   // 192 300"},
+    {"title", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_771)), METH_VARARGS | METH_KEYWORDS, "title($self, value)\n--\n\nSets the main heading, like R's `main =`; an empty string removes it.\n\nParameters\n----------\nvalue : str\n    Heading text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_title()"},
+    {"subtitle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_772)), METH_VARARGS | METH_KEYWORDS, "subtitle($self, value)\n--\n\nSets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().\n\nParameters\n----------\nvalue : str\n    Subtitle text drawn under the title; empty removes it.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_subtitle()"},
+    {"x_label", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_773)), METH_VARARGS | METH_KEYWORDS, "x_label($self, value)\n--\n\nSets the horizontal-axis label; same as xlab() and set_xlab().\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_xlab()"},
+    {"y_label", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_774)), METH_VARARGS | METH_KEYWORDS, "y_label($self, value)\n--\n\nSets the vertical-axis label; same as ylab() and set_ylab().\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_ylab()"},
+    {"xlab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_775)), METH_VARARGS | METH_KEYWORDS, "xlab($self, value)\n--\n\nR-style alias for x_label(), like R's `xlab =`.\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_xlab()"},
+    {"ylab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_776)), METH_VARARGS | METH_KEYWORDS, "ylab($self, value)\n--\n\nR-style alias for y_label(), like R's `ylab =`.\n\nParameters\n----------\nvalue : str\n    Label text (copied).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_ylab()"},
+    {"set_title", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_777)), METH_VARARGS | METH_KEYWORDS, "set_title($self, value)\n--\n\nSets the main heading drawn above the plotting area (R's `main =`).\n\nThe plot owns a copy of the text. An empty string clears the heading; a fresh plot\nshows \"datamunge plot\" until this is called. Same as title().\n\nParameters\n----------\nvalue : str\n    Heading text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_subtitle()\nset_xlab()\nset_ylab()\ndm::title()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))\n                   .set_title(\"Growth\")\n                   .set_subtitle(\"Doubling every step\")\n                   .set_xlab(\"Step\")\n                   .set_ylab(\"Count\");\n    std::print(\"{} / {}\\n\", plt.title_text(), plt.subtitle_text());\n    // Growth / Doubling every step"},
+    {"set_subtitle", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_778)), METH_VARARGS | METH_KEYWORDS, "set_subtitle($self, value)\n--\n\nSets the smaller second heading drawn beneath the title (unlike R's `sub =`,\nwhich sits below the x axis).\n\nThe plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no\nextra top margin. Same as subtitle().\n\nParameters\n----------\nvalue : str\n    Subtitle text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_title()\ndm::subtitle()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot().set_title(\"Iris Dataset\").set_subtitle(\"Sepal Width vs Length\");\n    plt.set_subtitle(\"\");  // remove it again"},
+    {"set_xlab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_779)), METH_VARARGS | METH_KEYWORDS, "set_xlab($self, value)\n--\n\nSets the horizontal-axis label (R's `xlab =`).\n\nThe plot owns a copy of the text; the default is \"x\" and an empty string hides the\nlabel. Same as xlab() and x_label().\n\nParameters\n----------\nvalue : str\n    Axis label text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_ylab()\ndm::xlab()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab(\"Sepal Width\");\n    std::print(\"{}\\n\", plt.x_label_text());  // Sepal Width"},
+    {"set_ylab", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_780)), METH_VARARGS | METH_KEYWORDS, "set_ylab($self, value)\n--\n\nSets the vertical-axis label (R's `ylab =`).\n\nThe plot owns a copy of the text; the default is \"y\" and an empty string hides the\nlabel. Same as ylab() and y_label().\n\nParameters\n----------\nvalue : str\n    Axis label text.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nset_xlab()\ndm::ylab()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab(\"Sepal Length\");\n    std::print(\"{}\\n\", plt.y_label_text());  // Sepal Length"},
+    {"set_col", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_781)), METH_VARARGS | METH_KEYWORDS, "set_col(color: RGB) -> RPlot\nset_col(color: str) -> RPlot\nset_col(color: str) -> RPlot\n\nRecolors every data series already on the plot (R's `col =` applied after the fact).\n\nEvery existing series (points, lines, bars, ...) takes `color`, and per-point palettes\nfrom dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes\none color. Only layers present now are affected: points added later keep their own\ncolors. Reference lines (abline) and manual legend entries keep their explicit colors.\n\nSame as set_col(RGB) but takes a color name or hex string, like R's `col = \"blue\"`.\n\nMatching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,\nmagenta, gray/grey, and transparent (a much smaller set than R's `colors()`). Green is\nRGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are\n`#RRGGBB` or `#RRGGBBAA`, where AA is an alpha byte (`80` is about 0.5).\n\nParse a literal color without ambiguity between the string and RGBA overloads.\n\nParameters\n----------\ncolor : RGB or str\n    New color, including its alpha.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For unknown names or malformed hex; the plot is unchanged.\nValueError\n    For null, empty or malformed color text; leaves the plot unchanged.\n\nSee Also\n--------\nset_col(std::string)\ndm::points()\nset_col(RGB)\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))\n                   .set_col(dm::RGB{220, 100, 255});\n    std::print(\"{}\\n\", plt.series()[0].color.r);  // 220\n.. code-block:: cpp\n\n    const auto x = dm::runif(0, 1, 100);\n    auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col(\"blue\");\n    plt.set_col(\"#FF000080\");  // half-transparent red\n    const auto& col = plt.series()[0].color;\n    std::print(\"{} {:.2f}\\n\", col.r, col.alpha);  // 255 0.50\nSee set_col(std::string), which accepts literals with this overload."},
+    {"background", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_782)), METH_VARARGS | METH_KEYWORDS, "background($self, color)\n--\n\nSets the fill color of the whole canvas, like R's `par(bg =)`.\n\nThe default is white `{255, 255, 255}`. The color fills the margins as well as the\nplotting area. Its alpha is ignored: the background is always drawn opaque.\n\nParameters\n----------\ncolor : RGB\n    Canvas fill color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\naxis_color()\ngrid_color()\n\nReferences\n----------\n- R `par()` (`bg`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))\n                   .background(dm::RGB{17, 24, 39})\n                   .axis_color(dm::RGB{229, 231, 235})\n                   .grid_color(dm::RGB{55, 65, 81});  // a dark theme\n    std::print(\"{} {}\\n\", plt.background_color().r, plt.axes_color().r);  // 17 229"},
+    {"axis_color", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_783)), METH_VARARGS | METH_KEYWORDS, "axis_color($self, color)\n--\n\nSets the color of the axis lines and of all plot-level text: tick labels, axis\nlabels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).\n\nThe default is slate gray `{55, 65, 81}`. Legend text follows it too; text() labels and\ndata layers keep their own colors.\n\nParameters\n----------\ncolor : RGB\n    Axis and text color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nbackground()\ngrid_color()\n\nReferences\n----------\n- R `par()` (`col.axis`, `col.lab`, `col.main`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\nSee background(), which builds a dark theme with all three color setters."},
+    {"grid_color", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_784)), METH_VARARGS | METH_KEYWORDS, "grid_color($self, color)\n--\n\nSets the color of the background grid lines (default light gray `{229, 231, 235}`).\n\nHas no visible effect while the grid is off (show_grid(false)) or the axes are hidden.\n\nParameters\n----------\ncolor : RGB\n    Grid-line color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nshow_grid()\nbackground()\n\nExamples\n--------\nSee background(), which builds a dark theme with all three color setters."},
+    {"show_grid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_785)), METH_VARARGS | METH_KEYWORDS, "show_grid($self, enabled=True)\n--\n\nTurns the light background grid on or off (on by default), like adding or\nomitting R's `grid()`.\n\nOne vertical line per x tick and one horizontal line per y tick, so the grid always lines\nup with the tick labels (round values, evenly spaced ticks, or custom tick positions).\nHidden axes hide the grid too.\n\nParameters\n----------\nenabled : bool, default True\n    True (the default) draws the grid; false omits it.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\ngrid_color()\nhide_axes()\n\nReferences\n----------\n- R `grid()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);\n    std::print(\"{}\\n\", plt.grid_visible());  // false"},
+    {"x_limits", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_786)), METH_VARARGS | METH_KEYWORDS, "x_limits($self, min_x, max_x)\n--\n\nFixes the visible x range, like R's `xlim = c(min_x, max_x)`.\n\nWithout limits the x range is fitted to every layer (and vertical reference line), plus\n5% padding on each side. With limits, the plotting area spans exactly [`min_x`, `max_x`]\nwith no padding (R pads `xlim` by 4% unless `xaxs = \"i\"`). Data outside the range is not\nclipped and may be drawn over the margins.\n\nParameters\n----------\nmin_x : float\n    Left edge of the plotting area, in data units.\nmax_x : float\n    Right edge; must be greater than `min_x`.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless `max_x > min_x` (NaN fails); the plot is unchanged.\n\nSee Also\n--------\ny_limits()\n\nReferences\n----------\n- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))\n                   .x_limits(0.0, 4.0)\n                   .y_limits(0.0, 10.0);\n    std::print(\"{} {} {}\\n\", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10"},
+    {"aspect", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_787)), METH_VARARGS | METH_KEYWORDS, "aspect($self, ratio)\n--\n\nFixes the ratio of the length of one y unit to one x unit, like R's `asp`.\n\nWhen the plot is drawn, the axis whose units would be too long is widened symmetrically\nabout the centre of its range (including any limits set with x_limits() or y_limits()), so\nthe requested ratio holds for the final plotting area. `aspect(1)` makes circles round.\n\nParameters\n----------\nratio : float\n    Positive ratio, or zero to scale the axes independently (the default).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `ratio` is negative or not finite; the plot is unchanged.\n\nSee Also\n--------\nx_limits()\ny_limits()\n\nReferences\n----------\n- R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);\n    std::print(\"{}\\n\", plt.aspect_ratio());  // 1"},
+    {"y_limits", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_788)), METH_VARARGS | METH_KEYWORDS, "y_limits($self, min_y, max_y)\n--\n\nFixes the visible y range, like R's `ylim = c(min_y, max_y)`.\n\nWithout limits the y range is fitted to every layer, plus 10% padding at each end (bar\nlayers also include y = 0). With limits, the plotting area spans exactly\n[`min_y`, `max_y`]. Data outside the range is not clipped.\n\nParameters\n----------\nmin_y : float\n    Bottom edge of the plotting area, in data units.\nmax_y : float\n    Top edge; must be greater than `min_y`.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless `max_y > min_y` (NaN fails); the plot is unchanged.\n\nSee Also\n--------\nx_limits()\n\nReferences\n----------\n- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\nSee x_limits(), which sets both ranges."},
+    {"xlim", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_789)), METH_VARARGS | METH_KEYWORDS, "xlim($self, min_x, max_x)\n--\n\nShort spelling of x_limits(), matching R's xlim plot argument.\nFixes the horizontal plotting range without automatic padding. Data outside\nthe range follows x_limits() rendering behavior; this does not filter layers.\n\nParameters\n----------\nmin_x : float\n    Left edge in data units.\nmax_x : float\n    Right edge; must be greater than min_x.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless max_x > min_x (NaN fails); the plot is unchanged.\n\nSee Also\n--------\nx_limits()\nylim()\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);\n    std::print(\"{} {}\\n\", plt.x_max(), plt.y_min()); // 1 -4"},
+    {"ylim", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_790)), METH_VARARGS | METH_KEYWORDS, "ylim($self, min_y, max_y)\n--\n\nShort spelling of y_limits(), matching R's ylim plot argument.\nFixes the vertical plotting range without automatic padding; layers are retained.\n\nParameters\n----------\nmin_y : float\n    Bottom edge in data units.\nmax_y : float\n    Top edge; must be greater than min_y.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    Unless max_y > min_y (NaN fails); the plot is unchanged.\n\nSee Also\n--------\ny_limits()\nxlim()\n\nExamples\n--------\nSee xlim(), whose example uses both aliases."},
+    {"hide_axes", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_791)), METH_VARARGS | METH_KEYWORDS, "hide_axes($self, enabled=True)\n--\n\nHides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE,\nann = FALSE` (the title and subtitle are still drawn).\n\npie() turns this on. Margins are unchanged, so call margins() as well to let the data use\nthe freed space.\n\nParameters\n----------\nenabled : bool, default True\n    True (the default) hides them; false shows them again.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nshow_grid()\nmargins()\n\nReferences\n----------\n- R `plot.default()` (`axes`, `ann`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();\n    std::print(\"{}\\n\", plt.axes_hidden());  // true"},
+    {"x_tick_labels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_792)), METH_VARARGS | METH_KEYWORDS, "x_tick_labels($self, labels)\n--\n\nReplaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's\n`axis(1, at = 0:(n - 1), labels = labels)`.\n\nMatches the bar positions of barplot() and boxplot(). Clears any positions set by\nx_ticks(); an empty vector restores the numeric ticks.\n\nParameters\n----------\nlabels : list[str]\n    Tick texts, in order.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nx_ticks()\ny_tick_labels()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))\n                   .x_tick_labels({\"low\", \"mid\", \"high\"});\n    std::print(\"{}\\n\", plt.x_tick_label_list()[2]);  // high"},
+    {"x_ticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_793)), METH_VARARGS | METH_KEYWORDS, "x_ticks($self, positions, labels)\n--\n\nReplaces the numeric x ticks with `labels` drawn at data positions `positions`,\nlike R's `axis(1, at = positions, labels = labels)`.\n\nPositions need not be sorted or inside the visible range. Two empty vectors restore the\nnumeric ticks.\n\nParameters\n----------\npositions : list[float]\n    x data coordinates of the ticks.\nlabels : list[str]\n    Tick texts, one per position.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the two vectors differ in length; the plot is unchanged.\n\nSee Also\n--------\nx_tick_labels()\ny_ticks()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 6.283, 50);\n    auto plt = dm::Plot(x, dm::sin(x))\n                   .x_ticks({0.0, 3.1416, 6.2832}, {\"0\", \"pi\", \"2 pi\"})\n                   .y_ticks({-1.0, 0.0, 1.0}, {\"min\", \"0\", \"max\"});\n    std::print(\"{}\\n\", plt.x_tick_position_list()[1]);  // 3.1416"},
+    {"y_tick_labels", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_794)), METH_VARARGS | METH_KEYWORDS, "y_tick_labels($self, labels)\n--\n\nReplaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's\n`axis(2, at = 0:(n - 1), labels = labels)`.\n\nClears any positions set by y_ticks(); an empty vector restores the numeric ticks.\n\nParameters\n----------\nlabels : list[str]\n    Tick texts, in order.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\ny_ticks()\nx_tick_labels()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({\"no\", \"yes\"});\n    std::print(\"{}\\n\", plt.y_tick_label_list().size());  // 2"},
+    {"y_ticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_795)), METH_VARARGS | METH_KEYWORDS, "y_ticks($self, positions, labels)\n--\n\nReplaces the numeric y ticks with `labels` drawn at data positions `positions`,\nlike R's `axis(2, at = positions, labels = labels)`.\n\nTwo empty vectors restore the numeric ticks.\n\nParameters\n----------\npositions : list[float]\n    y data coordinates of the ticks.\nlabels : list[str]\n    Tick texts, one per position.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the two vectors differ in length; the plot is unchanged.\n\nSee Also\n--------\ny_tick_labels()\nx_ticks()\n\nReferences\n----------\n- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html\n\nExamples\n--------\nSee x_ticks(), which sets both axes."},
+    {"margins", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_796)), METH_VARARGS | METH_KEYWORDS, "margins($self, left, right, top, bottom)\n--\n\nOverrides the automatic outer margins around the plotting area, in pixels, like\nR's `par(mai =)` (which uses inches and orders bottom, left, top, right).\n\nThe automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and\nbottom 84; they leave room for the title, axis labels, and ticks. Explicit margins are used\nas given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles\nwhose title and axis labels are empty. Rendering throws std::runtime_error if the margins\nleave no plotting area.\n\nParameters\n----------\nleft : float\n    Left margin in pixels.\nright : float\n    Right margin in pixels.\ntop : float\n    Top margin in pixels.\nbottom : float\n    Bottom margin in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If any margin is negative or non-finite; the plot is unchanged.\n\nSee Also\n--------\nsize()\ntick_font_size()\nRLayout\n\nReferences\n----------\n- R `par()` (`mai`, `mar`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))\n                    .set_title(\"\").set_xlab(\"\").set_ylab(\"\")\n                    .margins(30, 10, 10, 20)\n                    .tick_font_size(9);\n    std::print(\"{} {}\\n\", tile.has_custom_margins(), tile.margin_left());  // true 30"},
+    {"tick_font_size", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_797)), METH_VARARGS | METH_KEYWORDS, "tick_font_size($self, pixels)\n--\n\nSets the tick-label font size in pixels (default 12), like R's `cex.axis`.\n\nIn SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick\nlabels with half-size glyphs when the size is below 12.\n\nParameters\n----------\npixels : float\n    Font size in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `pixels` is not positive and finite; the plot is unchanged.\n\nSee Also\n--------\nmargins()\n\nReferences\n----------\n- R `par()` (`cex.axis`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html\n\nExamples\n--------\nSee margins(), which shrinks the ticks for a small tile."},
+    {"pretty_ticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_798)), METH_VARARGS | METH_KEYWORDS, "pretty_ticks($self, enabled=True)\n--\n\nPlaces numeric ticks at round values (default on) instead of six evenly spaced\nticks across the range, in the spirit of R's `pretty()`.\n\nThe step is 1, 2, or 5 times a power of ten, chosen as the \"nice number\" nearest a fifth\nof the visible range (Heckbert's rule), and ticks are its multiples inside the range.\nThat gives about four to seven ticks, close to R's `pretty()`: a padded range of -0.365\nto 7.665 gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background\ngrid follows the ticks.\n\nParameters\n----------\nenabled : bool, default True\n    True turns round ticks on; false restores six even ticks.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nx_ticks()\nshow_grid()\n\nReferences\n----------\n- R `pretty()`: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html\n- P. S. Heckbert (1990). \"Nice Numbers for Graph Labels\". In Graphics Gems, 61-63.\n  Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();\n    std::print(\"{}\\n\", plt.to_svg().contains(\">40</text>\"));  // true: ticks 0, 20, ..., 100"},
+    {"plot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_799)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "plot(x, y, type=\"p\", label=\"\", color=...)\n--\n\nBuilds a scatter, line, or line-plus-points plot of `y` against `x`, like R's\n`plot(x, y, type = \"p\" | \"l\" | \"b\")`.\n\n`\"p\"` (the default) adds one scatter series with 4-pixel markers; `\"l\"` adds one 2-pixel\nline joining the points in input order; `\"b\"` adds the line and then unlabeled points on\ntop (R's `\"b\"` leaves gaps in the line around each point; this draws it through them). The\ntitle and axis labels keep their defaults. `RPlot(x, y)` is `plot(x, y)`.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per point.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\ntype : str, default \"p\"\n    `\"p\"` (default), `\"l\"`, or `\"b\"`; case-sensitive.\nlabel : str, default \"\"\n    Legend text; empty (the default) keeps the plot out of the automatic legend.\n    With `\"b\"` only the line carries it.\ncolor : RGB, optional\n    Color of the points and line (default blue `{37, 99, 235}`).\n\nReturns\n-------\nRPlot\n    A new plot holding the series.\n\nRaises\n------\nValueError\n    If the coordinates are empty or differ in length, or\n    `type` is not one of the three codes.\n\nSee Also\n--------\nRPlot(std::vector<double>\nstd::vector<double>)\npoints()\nlines()\n\nReferences\n----------\n- R `plot.default()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 4.0, 5);\n    auto plt = dm::Plot::plot(x, x * x, \"b\", \"x squared\");\n    std::print(\"{} series\\n\", plt.series().size());  // 2 series"},
+    {"hist", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_800)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "hist(data, bins=10, label=\"\", color=...)\n--\n\nBuilds a frequency histogram of `data` with `bins` equal-width bins, like R's\n`hist(x, breaks = bins)`.\n\nThe bins split [min, max] of the data into equal widths (R instead treats `breaks` as a\nsuggestion and uses `pretty()` boundaries). Bins include their left edge and exclude their\nright edge, except that the maximum goes in the final bin; R's default (`right = TRUE`) is\nthe opposite, so a value on an inner boundary is counted one bin higher here. Constant\ndata uses the range [value, value + 1]. Each bin is one bar of height equal to its count,\ncentered on the bin with width equal to the bin width. The title is \"Histogram\", the x\nlabel \"x\", and the y label \"Frequency\". The data is consumed; the plot keeps only counts.\n\nParameters\n----------\ndata : list[float]\n    Observations; all must be finite.\nbins : int, default 10\n    Number of bins (default 10).\nlabel : str, default \"\"\n    Legend text; empty (the default) shows no legend.\ncolor : RGB, optional\n    Bar color (default light blue `{96, 165, 250}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Bar series.\n\nRaises\n------\nValueError\n    For empty/non-finite data, zero bins, or a range/bin\n    width that cannot be represented as a finite positive double.\n\nSee Also\n--------\ndm::Histogram\nbars()\n\nReferences\n----------\n- R `hist()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);\n    const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]\n    std::print(\"{} {} {}\\n\", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4"},
+    {"barplot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_801)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "barplot(heights, names=..., label=\"\", color=...)\n--\n\nBuilds a bar chart with one bar per height, like R's\n`barplot(heights, names.arg = names)`.\n\nBar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at\n0.7, 1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range\nalways includes 0. Nonempty `names` become x tick labels under the bars. The title and\naxis labels keep their defaults.\n\nParameters\n----------\nheights : list[float]\n    Bar heights, in display order.\nnames : list[str], optional\n    Tick labels, one per bar; empty (the default) keeps numeric ticks.\nlabel : str, default \"\"\n    Legend text; empty (the default) shows no legend.\ncolor : RGB, optional\n    Bar color (default green `{22, 163, 74}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Bar series.\n\nRaises\n------\nValueError\n    If `heights` is empty or `names` is nonempty with a\n    different length.\n\nSee Also\n--------\nbars()\nx_tick_labels()\n\nReferences\n----------\n- R `barplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {\"a\", \"b\", \"c\"}).set_title(\"Counts\");\n    std::print(\"{} {}\\n\", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c"},
+    {"boxplot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_802)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "boxplot(groups: list[list[float]], names: list[str] = ..., color: RGB = ...) -> RPlot\nboxplot(groups: list[list[float]], names: list[str], colors: list[RGB]) -> RPlot\n\nBuilds side-by-side box-and-whisker plots, one per group, like R's\n`boxplot(list(...), names = names)`.\n\nGroup g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the\nthird quartile with a line at the median. Quartiles are R's default \"type 7\" sample\nquantiles. Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's\nrule), and values beyond are drawn as outlier points. R's `boxplot()` instead uses\nTukey's hinges (`fivenum()`), so for some sample sizes the box edges and the fences differ\nslightly from R: for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws\nhinges at 3 and 8. All boxes share `color`; the title and axis labels keep their defaults.\n\nboxplot() with one color per box, like R's `boxplot(..., col = colors)`.\n\nParameters\n----------\ngroups : list[list[float]]\n    One vector of observations per box; each must be nonempty.\nnames : list[str], optional or list[str]\n    Tick labels under the boxes; empty (the default) keeps numeric ticks.\ncolor : RGB, optional\n    Box, whisker, and outlier color (default light blue `{96, 165, 250}`).\ncolors : list[RGB]\n    Box colors, recycled when shorter than `groups`; must be nonempty.\n\nReturns\n-------\nRPlot\n    A new plot holding one Box series per group (see DataSeries::Kind::Box for its layout).\nRPlot\n    A new plot holding one Box series per group.\n\nRaises\n------\nValueError\n    If `groups` or any group is empty, or `names` is nonempty\n    with a different length.\nValueError\n    As boxplot(), or if `colors` is empty.\n\nSee Also\n--------\nbox()\nx_tick_labels()\nboxplot(std::vector<std::vector<double>>\nstd::vector<std::string>\nRGB)\n\nReferences\n----------\n- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)\n- R. McGill, J. W. Tukey, W. A. Larsen (1978). \"Variations of Box Plots\". The American\n  Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236\n- R. J. Hyndman, Y. Fan (1996). \"Sample Quantiles in Statistical Packages\". The American\n  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)\n- R `boxplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html\n- R `boxplot.stats()`: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {\"a\", \"b\"});\n    const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...\n    std::print(\"{} {} {} {} {} | {}\\n\", y[0], y[1], y[2], y[3], y[4], y[5]);\n    // 1 3.25 5.5 7.75 9 | 40\n    plt.save(\"boxes.svg\");\n.. code-block:: cpp\n\n    auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {\"a\", \"b\"},\n                                        std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});"},
+    {"pie", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_803)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "pie(values, names=..., colors=...)\n--\n\nBuilds a pie chart with one wedge per value, like R's\n`pie(x, labels = names, col = colors, clockwise = TRUE)`.\n\nWedge i spans the fraction values[i] / sum(values) of the circle. Wedges start at 12\no'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise).\nEach wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are\ndrawn at radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the\nautomatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette\nstarting blue, red, green. The axes and grid are hidden and both ranges are fixed at\n[-1.4, 1.4]. The pie is drawn in data units, so it is round only when the plotting area is\nsquare, e.g. `.size(598, 640)` with the default margins; the default 960x640 canvas draws an\nellipse.\n\nParameters\n----------\nvalues : list[float]\n    Wedge sizes; nonnegative, with a positive sum.\nnames : list[str], optional\n    Wedge labels; empty (the default) draws none.\ncolors : list[RGB], optional\n    Wedge colors, recycled; empty (the default) uses the built-in palette.\n\nReturns\n-------\nRPlot\n    A new plot holding one Polygon series per wedge plus one Text series per name.\n\nRaises\n------\nValueError\n    If `values` is empty, has a negative entry, or sums to 0,\n    or `names` is nonempty with a different length.\n\nSee Also\n--------\npolygon()\ntext()\n\nReferences\n----------\n- R `pie()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {\"rent\", \"food\", \"fun\"}).size(598, 640);\n    std::print(\"{}\\n\", plt.series().size());  // 6\n    plt.save(\"budget.svg\");"},
+    {"curve", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_804)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "curve(f, _from, /, to, n=101, label=\"\", color=...)\n--\n\nPlots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.\n\nEvaluates `f.call(x)` at `n` evenly spaced points including both ends, in increasing\norder, and joins them with a 2-pixel line. `f` is used only during this call and is not\nretained. Non-finite results are stored as-is. Exceptions thrown by `f.call()` propagate.\n\nParameters\n----------\nf : Callback\n    The function to draw: a dm::Callback subclass overriding `call(double)`.\n_from : float\n    Left end of the range.\nto : float\n    Right end; must be greater than `from`.\nn : int, default 101\n    Number of sample points, at least 2 (default 101, as in R).\nlabel : str, default \"\"\n    Legend text; empty (the default) shows no legend.\ncolor : RGB, optional\n    Line color (default red `{220, 38, 38}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Line series.\n\nRaises\n------\nValueError\n    If `n` is below 2 or `to` is not greater than `from`.\n\nSee Also\n--------\nlines()\n\nReferences\n----------\n- R `curve()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    struct Square : dm::Callback {\n      double call(double x) override { return x * x; }\n    };\n    Square square;\n    auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);\n    std::print(\"{}\\n\", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]"},
+    {"qqnorm", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_805)), METH_VARARGS | METH_KEYWORDS | METH_STATIC, "qqnorm(data, label=\"sample\", color=...)\n--\n\nBuilds a normal Q-Q plot: the sorted `data` against standard-normal quantiles,\nlike R's `qqnorm(y)`.\n\nThe i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting\nposition (i - 0.5) / n. R's `ppoints()` uses that rule only for n > 10 and\n(i - 3/8) / (n + 1/4) for n <= 10, so the x coordinates differ from R for small samples.\nPoints that fall on a straight line indicate normally distributed data; add the reference\nline with qqline(). The title is \"Normal Q-Q\", the axis labels \"Theoretical Quantiles\"\nand \"Sample Quantiles\".\n\nParameters\n----------\ndata : list[float]\n    The sample; at least two values. Consumed (sorted in place).\nlabel : str, default \"sample\"\n    Legend text (default \"sample\", so the automatic legend shows one row; pass\n    \"\" to hide it).\ncolor : RGB, optional\n    Point color (default blue `{37, 99, 235}`).\n\nReturns\n-------\nRPlot\n    A new plot holding one Scatter series.\n\nRaises\n------\nValueError\n    If `data` has fewer than two values.\n\nSee Also\n--------\nqqline()\n\nReferences\n----------\n- M. B. Wilk, R. Gnanadesikan (1968). \"Probability plotting methods for the analysis of\n  data\". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1\n- R `qqnorm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html\n- R `ppoints()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};\n    auto plt = dm::Plot::qqnorm(sample).qqline(sample);\n    std::print(\"{:.4f}\\n\", plt.series()[0].x[0]);  // -1.2816"},
+    {"points", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_806)), METH_VARARGS | METH_KEYWORDS, "points(x: list[float], y: list[float], label: str = ..., color: RGB = ..., marker_size: float = ...) -> RPlot\npoints(x: list[float], y: list[float], color: RGB, marker_size: float = ...) -> RPlot\npoints(x: list[float], y: list[float], label: str) -> RPlot\n\nAdds a scatter series to this plot, like R's `points(x, y, col = color)`.\n\nThe coordinates are copied (or moved from rvalues) into a new series drawn above the\nexisting ones; axis ranges grow to include it. A nonempty `label` adds a row to the\nautomatic legend (shown only while no manual legend() entries exist).\n\nSame as points(x, y, label, color, marker_size) with an empty label, so the\nseries stays out of the automatic legend.\n\nPreserve a three-argument literal label when colors also accept string literals.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per point.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\nlabel : str, default \"\" or str\n    Legend text for this series; empty (the default) keeps it out of the legend.\ncolor : RGB, optional or RGB\n    Marker color for every point (default blue `{37, 99, 235}`).\nmarker_size : float, default 4.0\n    Marker radius in pixels (default 4).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\nValueError\n    For empty or mismatched coordinate vectors.\n\nSee Also\n--------\npoints_colored()\ndm::points()\nset_col()\npoints()\n\nReferences\n----------\n- R `points()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 6.0, 13);\n    auto plt = dm::Plot().set_title(\"sin and cos\");\n    plt.points(x, dm::sin(x), \"sin\", dm::RGB{37, 99, 235})\n       .points(x, dm::cos(x), \"cos\", dm::RGB{220, 38, 38}, 6.0);\n    plt.save(\"trig.svg\");  // automatic legend lists \"sin\" and \"cos\"\n.. code-block:: cpp\n\n    auto plt = dm::Plot();\n    plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);\n.. code-block:: cpp\n\n    auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), \"red\");\n    std::print(\"{}\\n\", plt.series()[0].label); // red"},
+    {"points_colored", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_807)), METH_VARARGS | METH_KEYWORDS, "points_colored($self, x, y, colors, marker_size=4.0)\n--\n\nAppends scatter points with a recycled per-point RGB(A) palette.\nCoordinates must have equal nonzero lengths; colors must not be empty.\nA partial palette cycle is allowed without a warning. Colors retain their own alpha.\nThe series is unlabeled, so it never appears in the automatic legend.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates, paired with `x`.\ncolors : list[RGB]\n    Palette; point i uses `colors[i % colors.size()]`.\nmarker_size : float, default 4.0\n    Marker radius in pixels (default 4).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinate lengths or palette are invalid.\n\nSee Also\n--------\ndm::points() and Points::set_col()\nthe pipe-friendly form of this call.\n\nReferences\n----------\n- R `points()` (vector `col`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});\n    auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);\n    std::print(\"{}\\n\", plt.series()[0].point_colors.size());  // 2 (red, blue, red)"},
+    {"line", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_808)), METH_VARARGS | METH_KEYWORDS, "line($self, x, y, label=\"\", color=..., stroke_width=2.0)\n--\n\nAdds a line joining the points in input order, like R's `lines(x, y, col = color,\nlwd = stroke_width)`; same as lines().\n\nThe points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or\nmoved from rvalues) into a new Line series drawn above existing layers; axis ranges grow\nto include it. A nonempty `label` adds a row to the automatic legend.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per vertex.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\nlabel : str, default \"\"\n    Legend text; empty (the default) keeps it out of the legend.\ncolor : RGB, optional\n    Line color (default red `{220, 38, 38}`).\nstroke_width : float, default 2.0\n    Line width in pixels (default 2).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\nlines()\nplot()\n\nReferences\n----------\n- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html\n\nExamples\n--------\nSee lines()."},
+    {"lines", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_809)), METH_VARARGS | METH_KEYWORDS, "lines(x: list[float], y: list[float], label: str = ..., color: RGB = ..., stroke_width: float = ...) -> RPlot\nlines(x: list[float], y: list[float], color: RGB, stroke_width: float = ...) -> RPlot\nlines(x: list[float], y: list[float], label: str) -> RPlot\n\nAdds a line joining the points in input order, like R's `lines(x, y, col = color,\nlwd = stroke_width)`.\n\nSame as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates\nare copied (or moved from rvalues) into a new Line series drawn above existing layers;\naxis ranges grow to include it. A nonempty `label` adds a row to the automatic legend.\n\nUnlabeled line shorthand: `lines(x, y, {r, g, b}, width)`.\n\nPreserve a three-argument literal label when colors also accept string literals.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per vertex.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\nlabel : str, default \"\" or str\n    Legend text; empty (the default) keeps it out of the legend.\ncolor : RGB, optional or RGB\n    Line color (default red `{220, 38, 38}`).\nstroke_width : float, default 2.0\n    Line width in pixels (default 2).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\nValueError\n    For empty or mismatched coordinate vectors.\n\nSee Also\n--------\nline()\nlines(std::vector<double>\nstd::vector<double>\nRGB\ndouble)\nplot()\nlines()\n\nReferences\n----------\n- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(0.0, 6.0, 25);\n    auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));\n    plt.lines(x, dm::sin(x), \"sin(x)\", dm::RGB{220, 38, 38}, 3.0);\n    std::print(\"{}\\n\", plt.series()[1].stroke_width);  // 3\n.. code-block:: cpp\n\n    auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);\n    std::print(\"{}\\n\", plt.series()[0].label.empty());  // true\n.. code-block:: cpp\n\n    auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), \"red\");\n    std::print(\"{}\\n\", plt.series()[0].label); // red"},
+    {"marker", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_810)), METH_VARARGS | METH_KEYWORDS, "marker($self, shape)\n--\n\nSets the marker shape of the most recently added scatter layer.\n\nParameters\n----------\nshape : MarkerShape\n    The shape to draw.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nRuntimeError\n    `std::logic_error`: If the last layer is not a scatter layer.\n\nSee Also\n--------\nMarkerShape\ngraphics::class_marker()\n\nExamples\n--------\nSee MarkerShape."},
+    {"bars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_811)), METH_VARARGS | METH_KEYWORDS, "bars($self, x, y, label=\"\", color=..., bar_width=0.80000000000000004)\n--\n\nAdds vertical bars centered at arbitrary x positions, the low-level form behind\nbarplot() and hist() (R's `rect()` from 0 to each height).\n\nBar i spans x[i] +/- bar_width / 2 and rises from 0 to y[i] (negative heights point\ndown); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty\n`label` adds a row to the automatic legend.\n\nParameters\n----------\nx : list[float]\n    Bar centers, in data units.\ny : list[float]\n    Bar heights, paired with `x` by position.\nlabel : str, default \"\"\n    Legend text; empty (the default) keeps it out of the legend.\ncolor : RGB, optional\n    Bar color (default green `{22, 163, 74}`).\nbar_width : float, default 0.80000000000000004\n    Bar width in data units (default 0.8).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\nbarplot()\nhist()\n\nReferences\n----------\n- R `rect()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), \"net\",\n                               dm::RGB{22, 163, 74}, 1.0);\n    std::print(\"{}\\n\", plt.series()[0].bar_width);  // 1"},
+    {"box", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_812)), METH_VARARGS | METH_KEYWORDS, "box($self, position, whisker_lo, q1, median, q3, whisker_hi, outliers=..., color=..., width=0.59999999999999998)\n--\n\nAdds one box-and-whisker from precomputed statistics at an arbitrary x position,\nthe low-level form behind boxplot() (R's `bxp()`).\n\nDraws a box from `q1` to `q3` with a thicker line at `median`, whiskers out to\n`whisker_lo` and `whisker_hi` with end caps, and one dot per outlier. The values are\nnot checked for order or finiteness. In SVG the box is filled at 35% opacity.\n\nParameters\n----------\nposition : float\n    Box center, in x data units.\nwhisker_lo : float\n    Lower whisker end.\nq1 : float\n    Lower box edge (first quartile).\nmedian : float\n    Median line.\nq3 : float\n    Upper box edge (third quartile).\nwhisker_hi : float\n    Upper whisker end.\noutliers : list[float], optional\n    Values drawn as individual points (default none).\ncolor : RGB, optional\n    Box, whisker, and outlier color (default light blue `{96, 165, 250}`).\nwidth : float, default 0.59999999999999998\n    Box width in data units (default 0.6).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nSee Also\n--------\nboxplot()\n\nReferences\n----------\n- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.\n- R `bxp()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);\n    std::print(\"{} {}\\n\", plt.series().size(), plt.series()[0].y.size());  // 2 6"},
+    {"abline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_813)), METH_VARARGS | METH_KEYWORDS, "abline($self, intercept, slope, color=..., stroke_width=1.0)\n--\n\nAdds the reference line y = intercept + slope * x across the plotting area, like\nR's `abline(a = intercept, b = slope)`.\n\nThe line runs between the left and right edges of the visible x range and is drawn\nbeneath every data layer. It does not change the axis ranges, and it is not clipped to the\nplotting area, so a steep line can extend into the margins. Stored as an ABLine.\n\nParameters\n----------\nintercept : float\n    y value at x = 0.\nslope : float\n    Change in y per unit x.\ncolor : RGB, optional\n    Line color (default opaque black).\nstroke_width : float, default 1.0\n    Line width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nabline_h()\nabline_v()\nqqline()\nABLine\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::c(1.0, 2.0, 3.0, 4.0);\n    auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))\n                   .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x\n                   .abline_h(5.0)\n                   .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);\n    std::print(\"{}\\n\", plt.reference_lines().size());  // 3\n    plt.save(\"ablines.svg\");"},
+    {"abline_h", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_814)), METH_VARARGS | METH_KEYWORDS, "abline_h($self, y_value, color=..., stroke_width=1.0)\n--\n\nAdds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.\n\nSame as `abline(y_value, 0.0, color, stroke_width)`: drawn beneath the data and not\nincluded in the axis ranges, so a value outside the visible y range is off the plot.\n\nParameters\n----------\ny_value : float\n    Height of the line, in data units.\ncolor : RGB, optional\n    Line color (default opaque black).\nstroke_width : float, default 1.0\n    Line width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nabline()\nabline_v()\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\nSee abline()."},
+    {"abline_v", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_815)), METH_VARARGS | METH_KEYWORDS, "abline_v($self, x_value, color=..., stroke_width=1.0)\n--\n\nAdds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.\n\nSpans the full height of the plotting area beneath the data. Unlike horizontal and\nsloped lines, it widens the automatic x range to include `x_value`.\n\nParameters\n----------\nx_value : float\n    Horizontal position of the line, in data units.\ncolor : RGB, optional\n    Line color (default opaque black).\nstroke_width : float, default 1.0\n    Line width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nabline()\nabline_h()\n\nReferences\n----------\n- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html\n\nExamples\n--------\nSee abline()."},
+    {"qqline", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_816)), METH_VARARGS | METH_KEYWORDS, "qqline($self, data, color=..., stroke_width=1.5)\n--\n\nAdds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line\nthrough the first and third quartiles of `data` and of the standard normal.\n\nPass the same data given to qqnorm(). The sample quartiles are R's default \"type 7\"\nquantiles, as in R's `qqline()` defaults (`probs = c(0.25, 0.75)`, `qtype = 7`). The\nslope is the sample IQR divided by the normal IQR (about 1.349), so for normal data it\nestimates the standard deviation and the intercept estimates the mean. Added through\nabline().\n\nParameters\n----------\ndata : list[float]\n    The sample; at least two values. Taken by value, so the caller's data is unchanged.\ncolor : RGB, optional\n    Line color (default red `{220, 38, 38}`).\nstroke_width : float, default 1.5\n    Line width in pixels (default 1.5).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `data` has fewer than two values.\n\nWarnings\n--------\nOnly to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,\n`.pdf`, and show()) currently omit them.\n\nSee Also\n--------\nqqnorm()\nabline()\n\nReferences\n----------\n- R `qqline()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html\n- R. J. Hyndman, Y. Fan (1996). \"Sample Quantiles in Statistical Packages\". The American\n  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566\n\nExamples\n--------\n.. code-block:: cpp\n\n    const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};\n    auto plt = dm::Plot::qqnorm(sample).qqline(sample);\n    const auto& line = plt.reference_lines()[0];\n    std::print(\"{:.4f} {:.4f}\\n\", line.value, line.slope);  // 3.0000 1.4826"},
+    {"legend", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_817)), METH_VARARGS | METH_KEYWORDS, "legend($self, labels, colors)\n--\n\nAdds manual legend rows, like R's `legend(legend = labels, col = colors)`.\n\nEach label is paired with the color at the same position and drawn as a swatch row in\nthe legend box. Once any manual row exists, it replaces the automatic legend built from\nlabeled series. Calling again appends more rows. Unlike dm::legend(), colors are not\nrecycled here: the vectors must match in length. Empty vectors add nothing.\n\nParameters\n----------\nlabels : list[str]\n    Row texts, in display order.\ncolors : list[RGB]\n    Swatch colors, one per label.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `labels` and `colors` differ in length.\n\nSee Also\n--------\ndm::legend() for the recycling\npipe-friendly layer.\n\nReferences\n----------\n- R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto up = dm::RGB{37, 99, 235};\n    const auto down = dm::RGB{220, 38, 38};\n    auto plt = dm::Plot();\n    plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)\n       .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)\n       .legend({\"rising\", \"falling\"}, {up, down});\n    std::print(\"{}\\n\", plt.legend_entries().size());  // 2"},
+    {"text", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_818)), METH_VARARGS | METH_KEYWORDS, "text($self, x, y, label, color=..., font_size=14.0, hjust=0.5)\n--\n\nDraws `label` centered on the data point (`x`, `y`), like R's\n`text(x, y, labels = label)`.\n\nThe text is centered vertically on the point and, by default, horizontally too, like R's\ndefault `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in\nbetween round to the nearest of the three). The point counts toward the automatic axis\nranges, but the text's extent does not,\nso long labels near the edge can overflow. Text layers never appear in the legend, and\nset_col() recolors them along with the data.\n\nParameters\n----------\nx : float\n    Horizontal position, in data units.\ny : float\n    Vertical position, in data units.\nlabel : str\n    The text to draw (XML-escaped in SVG output).\ncolor : RGB, optional\n    Text color (default near-black `{17, 24, 39}`).\nfont_size : float, default 14.0\n    Font size in pixels (default 14).\nhjust : float, default 0.5\n    Horizontal justification: 0 left, 0.5 centred (default), 1 right.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If `hjust` is outside [0, 1].\n\nSee Also\n--------\npie()\nlegend()\n\nReferences\n----------\n- R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))\n                   .text(2.0, 4.4, \"peak\", dm::RGB{220, 38, 38}, 16.0);\n    std::print(\"{} {}\\n\", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16"},
+    {"polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_819)), METH_VARARGS | METH_KEYWORDS, "polygon($self, x, y, color=..., filled=True)\n--\n\nDraws the closed polygon through the vertices (x[i], y[i]), like R's\n`polygon(x, y, col = color)`.\n\nThe last vertex joins the first automatically. Filled polygons (the default) are painted\nwith `color` (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);\nunfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work well\nfor shaded regions such as confidence bands. Vertices count toward the axis ranges.\n\nParameters\n----------\nx : list[float]\n    Vertex x coordinates, in order around the polygon.\ny : list[float]\n    Vertex y coordinates, paired with `x`.\ncolor : RGB, optional\n    Fill (and outline) color (default blue `{37, 99, 235}`).\nfilled : bool, default True\n    True (the default) fills; false draws the outline only.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\npie()\nsegments()\n\nReferences\n----------\n- R `polygon()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::Plot()\n                   .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})\n                   .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);\n    std::print(\"{}\\n\", plt.series()[1].filled);  // false"},
+    {"image", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_820)), METH_VARARGS | METH_KEYWORDS, "image($self, x, y, z, palette=..., z_min=..., z_max=...)\n--\n\nDraws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.\n\nCell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step\nbeyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear\nscale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent\ncells with the same palette colour in one column is added as a single filled polygon, so a\nshort palette keeps large grids (e.g. spectrograms) small.\n\nParameters\n----------\nx : list[float]\n    Cell centres along x, increasing (at least 2).\ny : list[float]\n    Cell centres along y, increasing (at least 2).\nz : list[list[float]]\n    Values, z[i][j] at (x[i], y[j]); z.size() == x.size() and each row has y.size() entries.\npalette : list[RGB], optional\n    Colours from low to high (default terrain_colors(12)).\nz_min : float, optional\n    Value mapped to the first colour; NaN (the default) uses the smallest z.\nz_max : float, optional\n    Value mapped to the last colour; NaN (the default) uses the largest z.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the sizes do not match, x or y is not increasing, or the\n    palette is empty.\n\nSee Also\n--------\nterrain_colors()\npolygon()\n\nReferences\n----------\n- R `image()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});\n    std::print(\"{}\\n\", plt.series().size());  // 6"},
+    {"segments", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_821)), METH_VARARGS | METH_KEYWORDS, "segments($self, x0, y0, x1, y1, color=..., stroke_width=1.0)\n--\n\nDraws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like\nR's `segments(x0, y0, x1, y1)`.\n\nAll segments share `color` and `stroke_width` and form one Segment layer; their end\npoints count toward the axis ranges. Useful for error bars, residual sticks, and\ndendrograms.\n\nParameters\n----------\nx0 : list[float]\n    Start x coordinates.\ny0 : list[float]\n    Start y coordinates.\nx1 : list[float]\n    End x coordinates.\ny1 : list[float]\n    End y coordinates.\ncolor : RGB, optional\n    Segment color (default opaque black).\nstroke_width : float, default 1.0\n    Segment width in pixels (default 1).\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If the four vectors differ in length or are empty.\n\nSee Also\n--------\nabline()\npolygon()\n\nReferences\n----------\n- R `segments()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::c(1.0, 2.0, 3.0);\n    const auto y = dm::c(2.0, 3.5, 3.0);\n    auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars\n    std::print(\"{}\\n\", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)"},
+    {"steps", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_822)), METH_VARARGS | METH_KEYWORDS, "steps($self, x, y, label=\"\", color=..., stroke_width=2.0)\n--\n\nAdds a right-continuous step line.\n\nEach interval holds its left value until the next x. Requires strictly increasing x.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\nlabel : str, default \"\"\n    Optional legend label.\ncolor : RGB, optional\n    Mark color.\nstroke_width : float, default 2.0\n    Stroke width in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().steps({0, 1}, {2, 4});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"stems", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_823)), METH_VARARGS | METH_KEYWORDS, "stems($self, x, y, baseline=0.0, color=..., stroke_width=2.0)\n--\n\nAdds vertical sticks from a baseline.\n\nOne stick per (x, y) pair. Negative excursions are drawn below the baseline.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\nbaseline : float, default 0.0\n    Baseline in y data units.\ncolor : RGB, optional\n    Mark color.\nstroke_width : float, default 2.0\n    Stroke width in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().stems({0, 1}, {-2, 4});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"lollipop", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_824)), METH_VARARGS | METH_KEYWORDS, "lollipop($self, x, y, baseline=0.0, color=..., marker_size=4.0)\n--\n\nAdds a stem and marker per observation.\n\nMarkers sit at the observations and share the stem color.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\nbaseline : float, default 0.0\n    Baseline in y data units.\ncolor : RGB, optional\n    Mark color.\nmarker_size : float, default 4.0\n    Marker radius in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().lollipop({0, 1}, {2, 4});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"area", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_825)), METH_VARARGS | METH_KEYWORDS, "area($self, x, y, baseline=0.0, color=...)\n--\n\nFills the area between a curve and a baseline.\n\nRequires strictly increasing x and at least two samples. Supports excursions above and below the baseline.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\nbaseline : float, default 0.0\n    Baseline in y data units.\ncolor : RGB, optional\n    Fill color, including opacity.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://ggplot2.tidyverse.org/reference/geom_ribbon.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().area({0, 1}, {2, 4});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"ribbon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_826)), METH_VARARGS | METH_KEYWORDS, "ribbon($self, x, lower, upper, color=...)\n--\n\nFills the band between lower and upper curves.\n\nRequires at least two strictly increasing x coordinates and lower <= upper at each x.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\nlower : list[float]\n    Lower endpoint at each x.\nupper : list[float]\n    Upper endpoint at each x.\ncolor : RGB, optional\n    Fill color, including opacity.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://ggplot2.tidyverse.org/reference/geom_ribbon.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"error_bars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_827)), METH_VARARGS | METH_KEYWORDS, "error_bars($self, x, lower, upper, cap_width=0.12, color=..., stroke_width=2.0)\n--\n\nAdds vertical intervals with horizontal end caps.\n\nA zero cap width draws plain intervals. Lower endpoints must be <= upper endpoints.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\nlower : list[float]\n    Lower endpoint at each x.\nupper : list[float]\n    Upper endpoint at each x.\ncap_width : float, default 0.12\n    Full cap width in x data units.\ncolor : RGB, optional\n    Mark color.\nstroke_width : float, default 2.0\n    Stroke width in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://ggplot2.tidyverse.org/reference/geom_linerange.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().error_bars({1}, {2}, {4});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"rectangles", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_828)), METH_VARARGS | METH_KEYWORDS, "rectangles($self, left, bottom, right, top, label=\"\", color=...)\n--\n\nAdds filled rectangles defined by data-space bounds.\n\nOne rectangle per matched row. Lower bounds must be <= corresponding upper bounds.\n\nParameters\n----------\nleft : list[float]\n    Left x bounds.\nbottom : list[float]\n    Lower y bounds.\nright : list[float]\n    Right x bounds.\ntop : list[float]\n    Upper y bounds.\nlabel : str, default \"\"\n    Optional legend label.\ncolor : RGB, optional\n    Fill color, including opacity.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"horizontal_bars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_829)), METH_VARARGS | METH_KEYWORDS, "horizontal_bars($self, positions, values, label=\"\", color=..., bar_height=0.80000000000000004)\n--\n\nAdds horizontal bars anchored at x = 0.\n\nPositions are y centers. Negative values extend left of zero.\n\nParameters\n----------\npositions : list[float]\n    Bar centers along y.\nvalues : list[float]\n    Bar ends along x.\nlabel : str, default \"\"\n    Optional legend label.\ncolor : RGB, optional\n    Mark color.\nbar_height : float, default 0.80000000000000004\n    Bar height in y data units.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"grouped_bars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_830)), METH_VARARGS | METH_KEYWORDS, "grouped_bars($self, x, values, labels=..., colors=..., group_width=0.80000000000000004)\n--\n\nAdds adjacent bars for multiple series at each category.\n\nUses equal subdivisions of the group width. All rows must match the category count.\nLabels, if supplied, must match the series count. An empty palette uses default colors.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\nvalues : list[list[float]]\n    One row per series, one column per category.\nlabels : list[str], optional\n    Optional series labels.\ncolors : list[RGB], optional\n    Optional palette, recycled across series.\ngroup_width : float, default 0.80000000000000004\n    Total group width in x data units.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"stacked_bars", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_831)), METH_VARARGS | METH_KEYWORDS, "stacked_bars($self, x, values, labels=..., colors=..., bar_width=0.80000000000000004)\n--\n\nStacks positive and negative values separately from zero.\n\nAll rows must match the category count. Labels, if supplied, must match the series count.\nAn empty palette uses default colors.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\nvalues : list[list[float]]\n    One row per series, one column per category.\nlabels : list[str], optional\n    Optional series labels.\ncolors : list[RGB], optional\n    Optional palette, recycled across series.\nbar_width : float, default 0.80000000000000004\n    Stack width in x data units.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"waterfall", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_832)), METH_VARARGS | METH_KEYWORDS, "waterfall($self, x, changes, bar_width=0.80000000000000004, increase=..., decrease=...)\n--\n\nAdds floating bars for cumulative changes.\n\nBars span the previous and next total in input order, starting at zero.\nRequires strictly increasing x.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\nchanges : list[float]\n    Signed increments, in order.\nbar_width : float, default 0.80000000000000004\n    Bar width in x data units.\nincrease : RGB, optional\n    Fill for nonnegative changes.\ndecrease : RGB, optional\n    Fill for negative changes.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().waterfall({0, 1}, {4, -2});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"ecdf", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_833)), METH_VARARGS | METH_KEYWORDS, "ecdf($self, sample, label=\"\", color=..., stroke_width=2.0)\n--\n\nAdds an empirical cumulative distribution step line.\n\nSorts the sample and combines ties into one jump. The curve spans the sample extrema.\nIts value after each jump is the fraction of observations at or below that sample value.\n\nParameters\n----------\nsample : list[float]\n    Finite observations, in any order.\nlabel : str, default \"\"\n    Optional legend label.\ncolor : RGB, optional\n    Mark color.\nstroke_width : float, default 2.0\n    Stroke width in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().ecdf({1, 1, 2});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"rug", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_834)), METH_VARARGS | METH_KEYWORDS, "rug($self, x, bottom=0.0, top=0.050000000000000003, color=...)\n--\n\nAdds short vertical ticks at observed x values.\n\nTick endpoints are in data coordinates and contribute to automatic limits.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\nbottom : float, default 0.0\n    Starting y coordinate.\ntop : float, default 0.050000000000000003\n    Ending y coordinate, which must differ from bottom.\ncolor : RGB, optional\n    Mark color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().rug({1, 2});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"density", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_835)), METH_VARARGS | METH_KEYWORDS, "density($self, sample, label=\"\", color=...)\n--\n\nAdds a Gaussian kernel density estimate.\n\nUses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.\nRequires at least two observations.\n\nParameters\n----------\nsample : list[float]\n    Finite observations, in any order.\nlabel : str, default \"\"\n    Optional legend label.\ncolor : RGB, optional\n    Mark color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().density({1, 2, 3});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"violin", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_836)), METH_VARARGS | METH_KEYWORDS, "violin($self, position, sample, width=0.80000000000000004, color=...)\n--\n\nAdds a vertical mirrored kernel density for one sample.\n\nUses the same estimator as density(). Each violin is scaled to its own peak.\nRequires at least two observations.\n\nParameters\n----------\nposition : float\n    Center in x data units.\nsample : list[float]\n    Finite observations, in any order.\nwidth : float, default 0.80000000000000004\n    Full width at peak density, in x data units.\ncolor : RGB, optional\n    Fill color, including opacity.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://ggplot2.tidyverse.org/reference/geom_violin.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().violin(0, {1, 2, 3});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"bubbles", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_837)), METH_VARARGS | METH_KEYWORDS, "bubbles($self, x, y, radii, label=\"\", color=...)\n--\n\nAdds markers with independently specified radii.\n\nMarker areas grow with radius squared. A radius of zero omits the observation.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\nradii : list[float]\n    Nonnegative marker radii in pixels.\nlabel : str, default \"\"\n    Optional legend label.\ncolor : RGB, optional\n    Fill color, including opacity.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"arrows", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_838)), METH_VARARGS | METH_KEYWORDS, "arrows($self, x, y, dx, dy, head_fraction=0.22, color=..., stroke_width=2.0)\n--\n\nAdds one arrow for each data-space displacement vector.\n\nThe two head strokes are computed in data coordinates, so axis scaling affects their\ndisplayed angles. Zero-length arrows are omitted.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\ndx : list[float]\n    Horizontal displacements.\ndy : list[float]\n    Vertical displacements.\nhead_fraction : float, default 0.22\n    Backward head length as a fraction of the shaft, in [0, 1].\ncolor : RGB, optional\n    Mark color.\nstroke_width : float, default 2.0\n    Stroke width in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"contour", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_839)), METH_VARARGS | METH_KEYWORDS, "contour($self, x, y, z, level, color=..., stroke_width=2.0)\n--\n\nAdds the contour of a sampled scalar field at a given level.\n\nUses marching squares, mapping tile intersections to the supplied coordinates.\nA level with no intersections adds no marks. Requires two increasing coordinates per axis.\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates.\ny : list[float]\n    Vertical coordinates.\nz : list[list[float]]\n    Finite grid indexed as z[y index][x index].\nlevel : float\n    Scalar contour level.\ncolor : RGB, optional\n    Mark color.\nstroke_width : float, default 2.0\n    Stroke width in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    For empty, nonfinite, mismatched or invalid inputs.\nValueError\n    If the grid geometry is unrepresentable.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"candlesticks", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_840)), METH_VARARGS | METH_KEYWORDS, "candlesticks($self, x, open, high, low, close, width=0.59999999999999998, rising=..., falling=...)\n--\n\nDraws open-to-close bodies with low-to-high wicks.\n\nPositions must strictly increase. If open equals close, draws a horizontal doji mark.\n\nParameters\n----------\nx : list[float]\n    Positions in x data units.\nopen : list[float]\n    Opening values.\nhigh : list[float]\n    Upper endpoints.\nlow : list[float]\n    Lower endpoints.\nclose : list[float]\n    Closing values.\nwidth : float, default 0.59999999999999998\n    Full body or tick span in x data units.\nrising : RGB, optional\n    Color when close is at or above open.\nfalling : RGB, optional\n    Color when close is below open.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If data or geometry is empty, mismatched, nonfinite or invalid.\n\nReferences\n----------\n- https://plotly.com/python/candlestick-charts/\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"ohlc", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_841)), METH_VARARGS | METH_KEYWORDS, "ohlc($self, x, open, high, low, close, width=0.59999999999999998, rising=..., falling=...)\n--\n\nDraws low-to-high bars with a left opening tick and a right closing tick.\n\nPositions must strictly increase.\n\nParameters\n----------\nx : list[float]\n    Positions in x data units.\nopen : list[float]\n    Opening values.\nhigh : list[float]\n    Upper endpoints.\nlow : list[float]\n    Lower endpoints.\nclose : list[float]\n    Closing values.\nwidth : float, default 0.59999999999999998\n    Full body or tick span in x data units.\nrising : RGB, optional\n    Color when close is at or above open.\nfalling : RGB, optional\n    Color when close is below open.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If data or geometry is empty, mismatched, nonfinite or invalid.\n\nReferences\n----------\n- https://plotly.com/python/ohlc-charts/\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"dumbbell", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_842)), METH_VARARGS | METH_KEYWORDS, "dumbbell($self, positions, start, end, first=..., second=...)\n--\n\nConnects two observations along each horizontal category row.\n\nStart and end may appear in either order. Both endpoints are retained when they coincide.\n\nParameters\n----------\npositions : list[float]\n    Category centers on y.\nstart : list[float]\n    First observations on x.\nend : list[float]\n    Second observations on x.\nfirst : RGB, optional\n    First marker color.\nsecond : RGB, optional\n    Second marker color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If data or geometry is empty, mismatched, nonfinite or invalid.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().dumbbell({0}, {2}, {4});\n    std::print(\"{}\\n\", plot.series().size());  // 3"},
+    {"dot_stack", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_843)), METH_VARARGS | METH_KEYWORDS, "dot_stack($self, sample, color=..., marker_size=4.0)\n--\n\nStacks one dot per observation at each distinct sample value.\n\nExact ties stack vertically at integer heights starting at one. The sample is sorted internally.\n\nParameters\n----------\nsample : list[float]\n    Finite observations.\ncolor : RGB, optional\n    Marker color.\nmarker_size : float, default 4.0\n    Marker radius in pixels.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If data or geometry is empty, mismatched, nonfinite or invalid.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().dot_stack({1, 1, 2});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"population_pyramid", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_844)), METH_VARARGS | METH_KEYWORDS, "population_pyramid($self, positions, left, right, left_label=\"\", right_label=\"\", bar_height=0.80000000000000004)\n--\n\nDraws two nonnegative populations on opposite sides of zero.\n\nThe first group extends left and the second group extends right. Set y tick labels for age bands.\n\nParameters\n----------\npositions : list[float]\n    Category centers on y.\nleft : list[float]\n    Nonnegative first group magnitudes.\nright : list[float]\n    Nonnegative second group magnitudes.\nleft_label : str, default \"\"\n    Optional first group legend label.\nright_label : str, default \"\"\n    Optional second group legend label.\nbar_height : float, default 0.80000000000000004\n    Bar height in y data units.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    If data or geometry is empty, mismatched, nonfinite or invalid.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().population_pyramid({0}, {3}, {4});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"frequency_polygon", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_845)), METH_VARARGS | METH_KEYWORDS, "frequency_polygon($self, sample, bins=10, color=...)\n--\n\nConnects the centers of equal-width histogram bins.\n\nUses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.\n\nParameters\n----------\nsample : list[float]\n    Finite sample.\nbins : int, default 10\n    Positive bin count.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nReferences\n----------\n- https://ggplot2.tidyverse.org/reference/geom_histogram.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"qqplot", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_846)), METH_VARARGS | METH_KEYWORDS, "qqplot($self, x, y, color=...)\n--\n\nPlots the empirical quantiles of two samples.\n\nUses the shorter sample size as the number of equally spaced probabilities including 0 and 1. Interpolates between ordered values. Each sample must have at least two observations.\n\nParameters\n----------\nx : list[float]\n    Sample for the horizontal axis.\ny : list[float]\n    Sample for the vertical axis.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"bland_altman", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_847)), METH_VARARGS | METH_KEYWORDS, "bland_altman($self, first, second, color=...)\n--\n\nPlots paired differences against paired means.\n\nAdds the mean difference and limits at mean difference ± 1.96 sample standard deviations. Requires two or more pairs.\n\nParameters\n----------\nfirst : list[float]\n    First measurements.\nsecond : list[float]\n    Second measurements, subtracted from the first.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nReferences\n----------\n- https://doi.org/10.1016/S0140-6736(86)90837-8\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"autocorrelation", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_848)), METH_VARARGS | METH_KEYWORDS, "autocorrelation($self, sample, max_lag, partial=False, color=...)\n--\n\nPlots sample autocorrelations as vertical stems.\n\nFull autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.\n\nParameters\n----------\nsample : list[float]\n    Finite, nonconstant series with at least two samples.\nmax_lag : int\n    Largest lag, less than the series length.\npartial : bool, default False\n    Draw the partial autocorrelation when true.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nReferences\n----------\n- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"forest", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_849)), METH_VARARGS | METH_KEYWORDS, "forest($self, positions, estimate, lower, upper, color=...)\n--\n\nPlots point estimates with horizontal intervals.\n\nRequires lower <= estimate <= upper for each row. Labels can be added with y_ticks() and a reference value with abline_v().\n\nParameters\n----------\npositions : list[float]\n    Row positions along y.\nestimate : list[float]\n    Point estimates.\nlower : list[float]\n    Lower interval ends.\nupper : list[float]\n    Upper interval ends.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"pareto", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_850)), METH_VARARGS | METH_KEYWORDS, "pareto($self, counts, labels=..., color=...)\n--\n\nDraws descending category shares and their cumulative share.\n\nBars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.\n\nParameters\n----------\ncounts : list[float]\n    Nonnegative finite weights, with a positive finite total.\nlabels : list[str], optional\n    Optional category labels in input order.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().pareto({1, 2, 3});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"stacked_area", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_851)), METH_VARARGS | METH_KEYWORDS, "stacked_area($self, x, values, colors=...)\n--\n\nFills cumulative bands above a common zero baseline.\n\nRows are series, and corresponding columns share x positions. Requires at least two strictly increasing x values and finite nonnegative heights.\n\nParameters\n----------\nx : list[float]\n    Ordered horizontal coordinates.\nvalues : list[list[float]]\n    One row of heights per series.\ncolors : list[RGB], optional\n    Optional palette, recycled. An empty palette uses built-in categorical colors.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nReferences\n----------\n- https://ggplot2.tidyverse.org/reference/geom_ribbon.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"parallel_coordinates", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_852)), METH_VARARGS | METH_KEYWORDS, "parallel_coordinates($self, rows, labels=..., color=...)\n--\n\nConnects one normalized observation across parallel axes.\n\nDraws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).\n\nParameters\n----------\nrows : list[list[float]]\n    Observation rows, each with the same two or more values in [0, 1].\nlabels : list[str], optional\n    Optional axis labels, one per column.\ncolor : RGB, optional\n    Observation-line color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});\n    std::print(\"{}\\n\", plot.series().size());  // 3"},
+    {"ternary", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_853)), METH_VARARGS | METH_KEYWORDS, "ternary($self, values, labels=..., color=...)\n--\n\nPlots nonnegative triples using barycentric coordinates.\n\nEach row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.\n\nParameters\n----------\nvalues : list[list[float]]\n    One triple of finite nonnegative values per point.\nlabels : list[str], optional\n    Optional labels for the three vertices.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().ternary({{1, 2, 3}});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"wireframe", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_854)), METH_VARARGS | METH_KEYWORDS, "wireframe($self, x, y, z, color=...)\n--\n\nProjects the rows and columns of a sampled height field.\n\nUses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line removal. Requires at least two strictly increasing coordinates per axis.\n\nParameters\n----------\nx : list[float]\n    Column coordinates.\ny : list[float]\n    Row coordinates.\nz : list[list[float]]\n    Finite grid indexed as z[row][column].\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"treemap", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_855)), METH_VARARGS | METH_KEYWORDS, "treemap($self, weights, labels=..., colors=...)\n--\n\nPartitions a rectangle into area-proportional tiles.\n\nRecursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.\n\nParameters\n----------\nweights : list[float]\n    Strictly positive finite weights, with a finite sum.\nlabels : list[str], optional\n    Optional centered labels in input order.\ncolors : list[RGB], optional\n    Optional palette, recycled. An empty palette uses built-in categorical colors.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().treemap({1, 3});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"arc_diagram", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_856)), METH_VARARGS | METH_KEYWORDS, "arc_diagram($self, positions, _from, /, to, color=...)\n--\n\nConnects nodes on a single horizontal baseline with semicircular arcs.\n\nPositions must strictly increase. Edges are pairs of zero-based indices. Self-loops are invalid.\n\nParameters\n----------\npositions : list[float]\n    Node positions.\n_from : list[int]\n    First endpoint index per edge.\nto : list[int]\n    Second endpoint index per edge.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});\n    std::print(\"{}\\n\", plot.series().size());  // 2"},
+    {"choropleth", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_857)), METH_VARARGS | METH_KEYWORDS, "choropleth($self, x, y, values, palette=...)\n--\n\nColors region polygons on one shared numeric scale.\n\nCoordinates are supplied in the desired projection. Each polygon is an outer ring. Provide separate rings with the same value for disconnected parts of a region.\n\nParameters\n----------\nx : list[list[float]]\n    One horizontal coordinate vector per ring.\ny : list[list[float]]\n    One vertical coordinate vector per ring.\nvalues : list[float]\n    One finite numeric value per ring.\npalette : list[RGB], optional\n    Optional low-to-high palette; empty uses viridis.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});\n    std::print(\"{}\\n\", plot.series().size());  // 1"},
+    {"radar", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_858)), METH_VARARGS | METH_KEYWORDS, "radar($self, values, labels=..., color=...)\n--\n\nConnects normalized values on evenly spaced radial spokes.\n\nThe first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].\n\nParameters\n----------\nvalues : list[float]\n    At least three normalized values.\nlabels : list[str], optional\n    Optional labels, one per spoke.\ncolor : RGB, optional\n    Layer color.\n\nReturns\n-------\nRPlot\n    This plot, for chaining.\n\nRaises\n------\nValueError\n    On empty, mismatched, nonfinite or invalid input.\n\nExamples\n--------\n.. code-block:: cpp\n\n    auto plot = dm::Plot().radar({0.2, 0.5, 0.8});\n    std::print(\"{}\\n\", plot.series().size());  // 6"},
     {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_93_getset[] = {
+static PyGetSetDef rosetta_class_30_getset[] = {
     {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_93_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_93_init)},
+static PyType_Slot rosetta_class_30_slots[] = {
+    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_30_init)},
     {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
     {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_93_methods},
-    {Py_tp_getset, rosetta_class_93_getset},
+    {Py_tp_methods, rosetta_class_30_methods},
+    {Py_tp_getset, rosetta_class_30_getset},
     {Py_tp_doc, const_cast<char*>("RPlot()\nRPlot(x: list[float], y: list[float])\n\nA single R-base-graphics-style plot, spelled `dm::Plot` in user code.\n\nCovers R's high-level plotting calls (`plot()`, `hist()`, `barplot()`, `boxplot()`, `pie()`,\n`curve()`, `qqnorm()`, ...) as constructors and static factories, plus the \"add to the\ncurrent plot\" verbs R exposes as separate functions (`points()`, `lines()`, `abline()`,\n`legend()`, `text()`, ...) as chainable member functions. A plot is an ordinary value: it\nowns copies of its data, copies cheaply enough to pass around, and draws nothing until it\nis rendered with to_svg(), save(), or show().\n\nTwo composition styles mix freely. Setters such as set_title() and verbs such as points()\nmutate the plot and return `RPlot&` for chaining; the pipe `plot | dm::points(...)` (see\ncompose.hpp) appends a reusable layer to a copy. A fresh plot has the title\n\"datamunge plot\", axis labels \"x\" and \"y\", a 960x640 canvas, and a light grid.\n\nConstructs an empty plot with default labels and styling, ready for layers.\n\nConstructs a scatter plot of `y` against `x`, like R's `plot(x, y)`.\n\nEquivalent to `RPlot::plot(x, y)`: one unlabeled scatter series drawn in blue\n`{37, 99, 235}` with 4-pixel markers; axis ranges fit the data. The coordinates are\ncopied (or moved from rvalues); `dm::Vector<double>` converts implicitly. Restyle the\npoints afterwards with set_col().\n\nParameters\n----------\nx : list[float]\n    Horizontal coordinates, one per point.\ny : list[float]\n    Vertical coordinates, paired with `x` by position.\n\nRaises\n------\nValueError\n    If the coordinates are empty or have different lengths.\n\nSee Also\n--------\ndm::points()\ndm::legend()\ndm::Histogram\ndm::Splom\nRLayout\npoints()\nset_col()\nplot()\n\nExamples\n--------\n.. code-block:: cpp\n\n    const auto x = dm::seql(-2.0, 2.0, 9);\n    auto plt = dm::Plot(x, x * x)\n                   .set_title(\"Parabola\")\n                   .set_xlab(\"x\")\n                   .set_ylab(\"x squared\");\n    plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);\n    plt.save(\"parabola.svg\");\n.. code-block:: cpp\n\n    auto plt = dm::Plot();\n    std::print(\"{} | {} | {}\\n\", plt.title_text(), plt.x_label_text(), plt.y_label_text());\n    // datamunge plot | x | y\n.. code-block:: cpp\n\n    const auto iris = dm::datasets::iris();\n    auto plt = dm::Plot(iris.get_column(\"Petal.Length\").values(),\n                        iris.get_column(\"Petal.Width\").values())\n                   .set_col(\"blue\");\n    plt.save(\"petals.svg\");")},
     {0, nullptr}};
-PyType_Spec rosetta_class_93_spec = {"pydatamunge._datamunge.RPlot", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_93_slots};
-PyObject* rosetta_function_1116(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"rhs", "y0", "t_start", "t_end"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::ode::RHS &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<double>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))) {
-                    auto* native = rosetta_py::native<datamunge::ode::ODESolver>(self);
-                    if (n == 4) {
-                        rosetta_py::Param<datamunge::ode::RHS &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<double> p2(a[2]);
-                        rosetta_py::Param<double> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->solve(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("solve", "    solve(rhs: RHS, y0: list[float], t_start: float, t_end: float) -> ODESolution\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_1117(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"system", "params", "y0", "t_start", "t_end"};
-                PyObject* a[5]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 5, 5, a, &n)
-                    && (n <= 0 || rosetta_py::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<const std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<double>::check(a[3], strict))
-                    && (n <= 4 || rosetta_py::Param<double>::check(a[4], strict))) {
-                    auto* native = rosetta_py::native<datamunge::ode::ODESolver>(self);
-                    if (n == 5) {
-                        rosetta_py::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        rosetta_py::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_py::Param<double> p3(a[3]);
-                        rosetta_py::Param<double> p4(a[4]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->solve_builtin(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("solve_builtin", "    solve_builtin(system: str, params: list[float], y0: list[float], t_start: float, t_end: float) -> ODESolution\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_1118(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::ode::ODESolver>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("options", "    options() -> ODEOptions\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_108_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"options"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 0, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::ode::ODEOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::ode::ODESolver* created = nullptr;
-                        created = new datamunge::ode::ODESolver();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::ode::ODESolver>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                    if (n == 1) {
-                        rosetta_py::Param<datamunge::ode::ODEOptions> p0(a[0]);
-                        datamunge::ode::ODESolver* created = nullptr;
-                        created = new datamunge::ode::ODESolver(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::ode::ODESolver>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("ODESolver", "    ODESolver(options: ODEOptions = ...)\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_108_methods[] = {
-    {"solve", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1116)), METH_VARARGS | METH_KEYWORDS, "solve($self, rhs, y0, t_start, t_end)\n--\n\nParameters\n----------\nrhs : RHS\ny0 : list[float]\nt_start : float\nt_end : float\n\nReturns\n-------\nODESolution"},
-    {"solve_builtin", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1117)), METH_VARARGS | METH_KEYWORDS, "solve_builtin($self, system, params, y0, t_start, t_end)\n--\n\nSame as solve(), but the RHS is one of a fixed set of named systems instead of a\nlive user-supplied one -- the only way every language binding (not just the ones\nwith SWIG director support) can use this solver. `params` is interpreted\npositionally per system (missing entries fall back to the defaults below):\n- \"exponential_decay\": dy/dt = -k y.                     params = {k=1}, y0 size 1.\n- \"logistic_growth\":   dy/dt = r y (1 - y/K).            params = {r=1, K=1}, y0 size 1.\n- \"harmonic_oscillator\": (x,v), dx/dt=v, dv/dt=-omega^2 x. params = {omega=1}, y0 size 2.\n- \"van_der_pol\":       (x,v), dx/dt=v, dv/dt=mu(1-x^2)v-x. params = {mu=1}, y0 size 2.\n- \"lorenz\": (x,y,z), the classic chaotic system.         params = {sigma=10, rho=28, beta=8/3}, y0 size 3.\n  Throws std::invalid_argument for an unknown system name.\n\nParameters\n----------\nsystem : str\nparams : list[float]\ny0 : list[float]\nt_start : float\nt_end : float\n\nReturns\n-------\nODESolution"},
-    {"options", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1118)), METH_VARARGS | METH_KEYWORDS, "options($self)\n--\n\nThe options this ODESolver was configured with.\n\nReturns\n-------\nODEOptions\n    The stored options."},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_108_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_108_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_108_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_108_methods},
-    {Py_tp_getset, rosetta_class_108_getset},
-    {Py_tp_doc, const_cast<char*>("ODESolver(options=...)\n--\n\nNumerically integrates dy/dt = f(t, y) forward from t_start to t_end (t_end must be\ngreater than t_start; this project's \"basic\" ODE support does not handle backward\nintegration) given an initial state y0, via one of: explicit Euler, the explicit\nmidpoint rule (RK2), classical Runge-Kutta (RK4), adaptive Dormand-Prince\nRunge-Kutta 4(5) (RK45), explicit Adams-Bashforth (order 2-4), or\nAdams-Bashforth-Moulton predictor-corrector (order 2-4 -- the \"implicit\" linear\nmultistep option; this project uses a PECE predictor-corrector rather than a full\nNewton-iteration implicit solve, avoiding the need for a Jacobian). Every multistep\nmethod self-starts using classical RK4 for its first few steps.\n\nParameters\n----------\noptions : ODEOptions, optional")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_108_spec = {"pydatamunge._datamunge.ODESolver", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_108_slots};
-PyObject* rosetta_function_1224(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"function", "coordinates", "lower_bound", "upper_bound"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::ArbitraryFunction &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::CuckooSearch>(self);
-                    if (n == 4) {
-                        rosetta_py::Param<datamunge::optim::ArbitraryFunction &> p0(a[0]);
-                        rosetta_py::Param<std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
-                        if (result) {
-                        p1.writeback(a[1]);
-                        }
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("optimize", "    optimize(function: ArbitraryFunction, coordinates: list[float], lower_bound: list[float], upper_bound: list[float]) -> float\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_1225(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::optim::CuckooSearch>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("options", "    options() -> CuckooSearchOptions\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_136_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"options"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 0, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::CuckooSearchOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::optim::CuckooSearch* created = nullptr;
-                        created = new datamunge::optim::CuckooSearch();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::CuckooSearch>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                    if (n == 1) {
-                        rosetta_py::Param<datamunge::optim::CuckooSearchOptions> p0(a[0]);
-                        datamunge::optim::CuckooSearch* created = nullptr;
-                        created = new datamunge::optim::CuckooSearch(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::CuckooSearch>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("CuckooSearch", "    CuckooSearch(options: CuckooSearchOptions = ...)\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_136_methods[] = {
-    {"optimize", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1224)), METH_VARARGS | METH_KEYWORDS, "optimize($self, function, coordinates, lower_bound, upper_bound)\n--\n\nMinimizes `function` within [`lower_bound`, `upper_bound`], updating\n`coordinates` in place to the best point found, and returns its value. The\ninitial `coordinates` (clamped into bounds) seed one nest of the population.\n\nParameters\n----------\nfunction : ArbitraryFunction\ncoordinates : list[float]\nlower_bound : list[float]\nupper_bound : list[float]\n\nReturns\n-------\nfloat"},
-    {"options", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1225)), METH_VARARGS | METH_KEYWORDS, "options($self)\n--\n\nThe options this CuckooSearch was configured with.\n\nReturns\n-------\nCuckooSearchOptions\n    The stored options."},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_136_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_136_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_136_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_136_methods},
-    {Py_tp_getset, rosetta_class_136_getset},
-    {Py_tp_doc, const_cast<char*>("CuckooSearch(options=...)\n--\n\nCuckoo Search (Yang & Deb, 2009) on an ArbitraryFunction within a box constraint: a\npopulation of nests is perturbed by heavy-tailed Levy flights (via Mantegna's\nalgorithm) and a fraction of the worst nests is abandoned and rebuilt each\niteration, mimicking brood parasitism. Derivative-free.\n\nParameters\n----------\noptions : CuckooSearchOptions, optional")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_136_spec = {"pydatamunge._datamunge.CuckooSearch", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_136_slots};
-PyObject* rosetta_function_1243(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"function", "coordinates", "lower_bound", "upper_bound"};
-                PyObject* a[4]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 4, 4, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::ArbitraryFunction &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || rosetta_py::Param<const std::vector<double> &>::check(a[2], strict))
-                    && (n <= 3 || rosetta_py::Param<const std::vector<double> &>::check(a[3], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::EstimationOfDistribution>(self);
-                    if (n == 4) {
-                        rosetta_py::Param<datamunge::optim::ArbitraryFunction &> p0(a[0]);
-                        rosetta_py::Param<std::vector<double> &> p1(a[1]);
-                        rosetta_py::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_py::Param<const std::vector<double> &> p3(a[3]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_py::Return::automatic);
-                        if (result) {
-                        p1.writeback(a[1]);
-                        }
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("optimize", "    optimize(function: ArbitraryFunction, coordinates: list[float], lower_bound: list[float], upper_bound: list[float]) -> float\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_1244(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::optim::EstimationOfDistribution>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("options", "    options() -> EstimationOfDistributionOptions\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_140_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"options"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 0, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::EstimationOfDistributionOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::optim::EstimationOfDistribution* created = nullptr;
-                        created = new datamunge::optim::EstimationOfDistribution();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::EstimationOfDistribution>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                    if (n == 1) {
-                        rosetta_py::Param<datamunge::optim::EstimationOfDistributionOptions> p0(a[0]);
-                        datamunge::optim::EstimationOfDistribution* created = nullptr;
-                        created = new datamunge::optim::EstimationOfDistribution(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::EstimationOfDistribution>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("EstimationOfDistribution", "    EstimationOfDistribution(options: EstimationOfDistributionOptions = ...)\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_140_methods[] = {
-    {"optimize", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1243)), METH_VARARGS | METH_KEYWORDS, "optimize($self, function, coordinates, lower_bound, upper_bound)\n--\n\nMinimizes `function` within [`lower_bound`, `upper_bound`], updating\n`coordinates` in place to the best point found, and returns its value. The\ninitial `coordinates` (clamped into bounds) seed the initial Gaussian mean.\n\nParameters\n----------\nfunction : ArbitraryFunction\ncoordinates : list[float]\nlower_bound : list[float]\nupper_bound : list[float]\n\nReturns\n-------\nfloat"},
-    {"options", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1244)), METH_VARARGS | METH_KEYWORDS, "options($self)\n--\n\nThe options this EstimationOfDistribution was configured with.\n\nReturns\n-------\nEstimationOfDistributionOptions\n    The stored options."},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_140_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_140_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_140_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_140_methods},
-    {Py_tp_getset, rosetta_class_140_getset},
-    {Py_tp_doc, const_cast<char*>("EstimationOfDistribution(options=...)\n--\n\nEstimation of Distribution Algorithm (EMNA-style, full-covariance Gaussian) on an\nArbitraryFunction within a box constraint. Unlike explicit-operator methods (GA, DE)\nor covariance-adapting methods (CMA-ES), EMNA builds an explicit multivariate Gaussian\nmodel of where the good solutions are each generation -- re-estimating its mean and\ncovariance from scratch as the empirical mean/covariance of the current generation's\nelite, with no smoothing or evolution paths -- and samples the next generation directly\nfrom that model. Derivative-free.\n\nParameters\n----------\noptions : EstimationOfDistributionOptions, optional")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_140_spec = {"pydatamunge._datamunge.EstimationOfDistribution", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_140_slots};
-static PyObject* rosetta_field_1254_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->population_size))>(native->population_size, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1254_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->population_size)>>&> converted(value);
-        rosetta_py::assign_field(native->population_size, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1255_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->attractiveness_at_zero))>(native->attractiveness_at_zero, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1255_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->attractiveness_at_zero)>>&> converted(value);
-        rosetta_py::assign_field(native->attractiveness_at_zero, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1256_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->light_absorption))>(native->light_absorption, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1256_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->light_absorption)>>&> converted(value);
-        rosetta_py::assign_field(native->light_absorption, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1257_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->randomization_step))>(native->randomization_step, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1257_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->randomization_step)>>&> converted(value);
-        rosetta_py::assign_field(native->randomization_step, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1258_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->randomization_decay))>(native->randomization_decay, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1258_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->randomization_decay)>>&> converted(value);
-        rosetta_py::assign_field(native->randomization_decay, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1259_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1259_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->max_iterations)>>&> converted(value);
-        rosetta_py::assign_field(native->max_iterations, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1260_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1260_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->tolerance)>>&> converted(value);
-        rosetta_py::assign_field(native->tolerance, converted.get());
-        return 0;
-    }, -1);
-}
-static PyObject* rosetta_field_1261_get(PyObject* self, void*) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        return rosetta_py::result<decltype((native->seed))>(native->seed, self, rosetta_py::Return::automatic);
-    }, nullptr);
-}
-static int rosetta_field_1261_set(PyObject* self, PyObject* value, void*) {
-    return rosetta_py::guard<int>([&]() -> int {
-        if (!value) rosetta_py::fail(PyExc_AttributeError, "cannot delete native fields");
-        auto* native = rosetta_py::native<datamunge::optim::FireflyAlgorithmOptions>(self);
-        rosetta_py::Param<const std::remove_cv_t<std::remove_reference_t<decltype(native->seed)>>&> converted(value);
-        rosetta_py::assign_field(native->seed, converted.get());
-        return 0;
-    }, -1);
-}
-static int rosetta_class_143_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    if (n == 0) {
-                        datamunge::optim::FireflyAlgorithmOptions* created = nullptr;
-                        created = new datamunge::optim::FireflyAlgorithmOptions();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::FireflyAlgorithmOptions>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("FireflyAlgorithmOptions", "    FireflyAlgorithmOptions()\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_143_methods[] = {
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_143_getset[] = {
-    {"population_size", rosetta_field_1254_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::population_size)>> ? rosetta_field_1254_set : nullptr, "Type: int", nullptr},
-    {"attractiveness_at_zero", rosetta_field_1255_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::attractiveness_at_zero)>> ? rosetta_field_1255_set : nullptr, "beta0: attractiveness at distance 0.\n\nType: float", nullptr},
-    {"light_absorption", rosetta_field_1256_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::light_absorption)>> ? rosetta_field_1256_set : nullptr, "gamma: controls how fast attractiveness decays with distance.\n\nType: float", nullptr},
-    {"randomization_step", rosetta_field_1257_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::randomization_step)>> ? rosetta_field_1257_set : nullptr, "alpha: scale of the per-move random walk term.\n\nType: float", nullptr},
-    {"randomization_decay", rosetta_field_1258_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::randomization_decay)>> ? rosetta_field_1258_set : nullptr, "alpha is multiplied by this every iteration (geometric decay -- exploration\nshrinks over time).\n\nType: float", nullptr},
-    {"max_iterations", rosetta_field_1259_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::max_iterations)>> ? rosetta_field_1259_set : nullptr, "Type: int", nullptr},
-    {"tolerance", rosetta_field_1260_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::tolerance)>> ? rosetta_field_1260_set : nullptr, "Stops after the best-ever value has improved by less than this for 20\nconsecutive iterations.\n\nType: float", nullptr},
-    {"seed", rosetta_field_1261_get, std::is_copy_assignable_v<std::remove_cv_t<decltype(datamunge::optim::FireflyAlgorithmOptions::seed)>> ? rosetta_field_1261_set : nullptr, "Type: int", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_143_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_143_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_143_methods},
-    {Py_tp_getset, rosetta_class_143_getset},
-    {Py_tp_doc, const_cast<char*>("FireflyAlgorithmOptions()\n--\n\nAttributes\n----------\npopulation_size : int\nattractiveness_at_zero : float\n    beta0: attractiveness at distance 0.\nlight_absorption : float\n    gamma: controls how fast attractiveness decays with distance.\nrandomization_step : float\n    alpha: scale of the per-move random walk term.\nrandomization_decay : float\n    alpha is multiplied by this every iteration (geometric decay -- exploration\n    shrinks over time).\nmax_iterations : int\ntolerance : float\n    Stops after the best-ever value has improved by less than this for 20\n    consecutive iterations.\nseed : int")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_143_spec = {"pydatamunge._datamunge.FireflyAlgorithmOptions", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_143_slots};
-PyObject* rosetta_function_1395(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"function", "coordinates"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::DifferentiableFunction &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<std::vector<double> &>::check(a[1], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::RMSProp>(self);
-                    if (n == 2) {
-                        rosetta_py::Param<datamunge::optim::DifferentiableFunction &> p0(a[0]);
-                        rosetta_py::Param<std::vector<double> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
-                        if (result) {
-                        p1.writeback(a[1]);
-                        }
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("optimize", "    optimize(function: DifferentiableFunction, coordinates: list[float]) -> float\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_1396(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::optim::RMSProp>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("options", "    options() -> RMSPropOptions\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_178_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"options"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 0, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::RMSPropOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::optim::RMSProp* created = nullptr;
-                        created = new datamunge::optim::RMSProp();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::RMSProp>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                    if (n == 1) {
-                        rosetta_py::Param<datamunge::optim::RMSPropOptions> p0(a[0]);
-                        datamunge::optim::RMSProp* created = nullptr;
-                        created = new datamunge::optim::RMSProp(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::RMSProp>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("RMSProp", "    RMSProp(options: RMSPropOptions = ...)\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_178_methods[] = {
-    {"optimize", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1395)), METH_VARARGS | METH_KEYWORDS, "optimize($self, function, coordinates)\n--\n\nRun RMSProp from the supplied point using the configured finite budget.\nUses an exponential squared-gradient average with decay_rate, dividing by sqrt(average)+epsilon. Tests the pre-update gradient norm after updating. Fixed rates can oscillate. O(p) local state, reset on every call.\n\nParameters\n----------\nfunction : DifferentiableFunction\n    Borrowed DifferentiableFunction with matching finite output shapes.\ncoordinates : list[float]\n    Owned-by-caller finite start; overwritten with the native returned point.\n\nReturns\n-------\nfloat\n    Objective at the native returned coordinates; not a stop-status code.\n\nRaises\n------\nValueError\n    RMSProp: step_size must be positive; RMSProp: decay_rate must be in [0, 1); RMSProp: epsilon must be positive; RMSProp: tolerance must be non-negative.\nRuntimeError\n    `std::exception`: Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.\n\nSee Also\n--------\ntrace_optimize()\nRMSPropOptions\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::optim::QuadraticObjective f({2,8},{1,-2});\n    dm::optim::RMSPropOptions controls;controls.max_iterations=5;\n    std::vector<double> x{0,0};\n    const auto value=dm::optim::RMSProp(controls).optimize(f,x);\n    std::print(\"{}\\n\",std::isfinite(value)); // true"},
-    {"options", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1396)), METH_VARARGS | METH_KEYWORDS, "options($self)\n--\n\nBorrow this optimizer's stored configuration.\n\nReturns\n-------\nRMSPropOptions\n    Const option reference, valid during this object's lifetime; no mutation."},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_178_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_178_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_178_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_178_methods},
-    {Py_tp_getset, rosetta_class_178_getset},
-    {Py_tp_doc, const_cast<char*>("RMSProp(options=...)\n--\n\nRMSProp on the DifferentiableFunction callback interface.\nUses an exponential squared-gradient average with decay_rate, dividing by sqrt(average)+epsilon. Tests the pre-update gradient norm after updating. Fixed rates can oscillate. O(p) local state, reset on every call.\nThe caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed;\ncoordinates mutate in place and can retain a partial state if a callback throws.\nCalls use local optimizer state and propagate callback exceptions; sharing a mutable\nobjective across threads requires external synchronisation. Normal return alone\nis not a uniform convergence certificate.\n\nStore a copy of the controls without running the objective.\n\nParameters\n----------\noptions : RMSPropOptions, optional\n    Method-specific controls; defaults are listed by RMSPropOptions.\n\nSee Also\n--------\nRMSPropOptions\ntrace_optimize()\noptimize()\n\nReferences\n----------\n- G. Hinton (2012), lecture 6e, https://www.cs.utoronto.ca/~hinton/coursera_lectures.html\n\nExamples\n--------\n.. code-block:: cpp\n\n    const dm::optim::RMSProp optimizer;\n    std::print(\"{}\\n\",optimizer.options().max_iterations); // 10000\n.. code-block:: cpp\n\n    const dm::optim::RMSProp optimizer;\n    std::print(\"{}\\n\",optimizer.options().max_iterations); // 10000")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_178_spec = {"pydatamunge._datamunge.RMSProp", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_178_slots};
-PyObject* rosetta_function_1435(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"function", "coordinates"};
-                PyObject* a[2]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 2, 2, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::ArbitraryFunction &>::check(a[0], strict))
-                    && (n <= 1 || rosetta_py::Param<std::vector<double> &>::check(a[1], strict))) {
-                    auto* native = rosetta_py::native<datamunge::optim::SimulatedAnnealing>(self);
-                    if (n == 2) {
-                        rosetta_py::Param<datamunge::optim::ArbitraryFunction &> p0(a[0]);
-                        rosetta_py::Param<std::vector<double> &> p1(a[1]);
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, self, rosetta_py::Return::automatic);
-                        if (result) {
-                        p1.writeback(a[1]);
-                        }
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("optimize", "    optimize(function: ArbitraryFunction, coordinates: list[float]) -> float\n", args, kwargs);
-    }, nullptr);
-}
-PyObject* rosetta_function_1436(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<PyObject*>([&]() -> PyObject* {
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {nullptr};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 0, 0, a, &n)) {
-                    auto* native = rosetta_py::native<datamunge::optim::SimulatedAnnealing>(self);
-                    if (n == 0) {
-                        PyObject* result = rosetta_py::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_py::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("options", "    options() -> SimulatedAnnealingOptions\n", args, kwargs);
-    }, nullptr);
-}
-static int rosetta_class_185_init(PyObject* self, PyObject* args, PyObject* kwargs) {
-    return rosetta_py::guard<int>([&]() -> int {
-        auto* object = rosetta_py::instance(self);
-        if (object->ptr) rosetta_py::fail(PyExc_RuntimeError, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const char* const names[] = {"options"};
-                PyObject* a[1]; Py_ssize_t n = 0;
-                if (rosetta_py::collect(args, kwargs, names, 1, 0, a, &n)
-                    && (n <= 0 || rosetta_py::Param<datamunge::optim::SimulatedAnnealingOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::optim::SimulatedAnnealing* created = nullptr;
-                        created = new datamunge::optim::SimulatedAnnealing();
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::SimulatedAnnealing>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                    if (n == 1) {
-                        rosetta_py::Param<datamunge::optim::SimulatedAnnealingOptions> p0(a[0]);
-                        datamunge::optim::SimulatedAnnealing* created = nullptr;
-                        created = new datamunge::optim::SimulatedAnnealing(p0.get());
-                        object->ptr = created; object->info = &rosetta_py::Info<datamunge::optim::SimulatedAnnealing>::value;
-                        object->owned = 1; object->director = false;
-                        return 0;
-                    }
-                }
-            }
-        }
-        rosetta_py::no_overload("SimulatedAnnealing", "    SimulatedAnnealing(options: SimulatedAnnealingOptions = ...)\n", args, kwargs);
-    }, -1);
-}
-static PyMethodDef rosetta_class_185_methods[] = {
-    {"optimize", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1435)), METH_VARARGS | METH_KEYWORDS, "optimize($self, function, coordinates)\n--\n\nRun SimulatedAnnealing from the supplied point using the configured finite budget.\nGaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.\n\nParameters\n----------\nfunction : ArbitraryFunction\n    Borrowed ArbitraryFunction with matching finite output shapes.\ncoordinates : list[float]\n    Owned-by-caller finite start; overwritten with the native returned point.\n\nReturns\n-------\nfloat\n    Objective at the native returned coordinates; not a stop-status code.\n\nRaises\n------\nRuntimeError\n    `std::exception`: Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.\n\nSee Also\n--------\ntrace_optimize()\nSimulatedAnnealingOptions\n\nExamples\n--------\n.. code-block:: cpp\n\n    dm::optim::QuadraticObjective f({2,8},{1,-2});\n    dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;\n    std::vector<double> x{0,0};\n    const auto value=dm::optim::SimulatedAnnealing(controls).optimize(f,x);\n    std::print(\"{}\\n\",std::isfinite(value)); // true"},
-    {"options", reinterpret_cast<PyCFunction>(reinterpret_cast<void(*)()>(rosetta_function_1436)), METH_VARARGS | METH_KEYWORDS, "options($self)\n--\n\nBorrow this optimizer's stored configuration.\n\nReturns\n-------\nSimulatedAnnealingOptions\n    Const option reference, valid during this object's lifetime; no mutation."},
-    {nullptr, nullptr, 0, nullptr}};
-static PyGetSetDef rosetta_class_185_getset[] = {
-    {nullptr, nullptr, nullptr, nullptr, nullptr}};
-static PyType_Slot rosetta_class_185_slots[] = {
-    {Py_tp_init, reinterpret_cast<void*>(&rosetta_class_185_init)},
-    {Py_tp_traverse, reinterpret_cast<void*>(&rosetta_py::traverse)},
-    {Py_tp_clear, reinterpret_cast<void*>(&rosetta_py::clear)},
-    {Py_tp_methods, rosetta_class_185_methods},
-    {Py_tp_getset, rosetta_class_185_getset},
-    {Py_tp_doc, const_cast<char*>("SimulatedAnnealing(options=...)\n--\n\nSimulatedAnnealing on the ArbitraryFunction callback interface.\nGaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.\nThe caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed;\ncoordinates mutate in place and can retain a partial state if a callback throws.\nCalls use local optimizer state and propagate callback exceptions; sharing a mutable\nobjective across threads requires external synchronisation. Normal return alone\nis not a uniform convergence certificate.\n\nStore a copy of the controls without running the objective.\n\nParameters\n----------\noptions : SimulatedAnnealingOptions, optional\n    Method-specific controls; defaults are listed by SimulatedAnnealingOptions.\n\nSee Also\n--------\nSimulatedAnnealingOptions\ntrace_optimize()\noptimize()\n\nReferences\n----------\n- S. Kirkpatrick, C. D. Gelatt and M. P. Vecchi (1983), Optimization by Simulated Annealing, https://doi.org/10.1126/science.220.4598.671. Finite geometric cooling here supplies no global guarantee.\n\nExamples\n--------\n.. code-block:: cpp\n\n    const dm::optim::SimulatedAnnealing optimizer;\n    std::print(\"{}\\n\",optimizer.options().max_iterations); // 10000\n.. code-block:: cpp\n\n    const dm::optim::SimulatedAnnealing optimizer;\n    std::print(\"{}\\n\",optimizer.options().max_iterations); // 10000")},
-    {0, nullptr}};
-PyType_Spec rosetta_class_185_spec = {"pydatamunge._datamunge.SimulatedAnnealing", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_185_slots};
+PyType_Spec rosetta_class_30_spec = {"pydatamunge._datamunge.RPlot", 0, 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HAVE_GC, rosetta_class_30_slots};
 } // namespace ROSETTA_PY_MODULE

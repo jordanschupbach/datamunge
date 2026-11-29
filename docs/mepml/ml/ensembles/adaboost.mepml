@@ -294,6 +294,39 @@ int main() {
 // round 5: weighted error of h_5 under D_6 = 0.500000000000
 // result_end
 
+>> One stump as a tree
+
+Each weak learner is a one-split tree. `stump_tree_nodes` converts a
+stump to tree nodes, so it can be drawn like any other member tree.
+
+```{cpp, id=ada-member, file="figures/ada-member.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto [train, test] = dm::stats::train_test_split(dm::datasets::breast_cancer(), 0.3, 1, "diagnosis");
+    const dm::stats::AdaBoostClassifier model(train, "diagnosis ~ .", {.n_rounds = 400});
+    const auto& stump = model.model().stumps[0];
+    std::println("Round 1: {} ≤ {} votes for {} with weight α = {:.3f}.", model.predictor_names()[stump.feature],
+                 stump.threshold, model.classes()[stump.polarity > 0 ? 1 : 0], stump.alpha);
+    dm::stats::plot_tree_nodes(dm::stats::stump_tree_nodes(stump), model.predictor_names(),
+                               {.classes = model.classes(), .title = "AdaBoost round 1"})
+        .save_svg("build/ada-member.svg");
+}
+```
+// result_begin: markdown
+Round 1: worst_perimeter ≤ 111.6 votes for benign with weight α = 1.291.
+\image(figures/ada-member.svg)
+// result_end
+\caption(The first AdaBoost stump drawn as a tree.)
+\alttext(A single split on worst_perimeter at 111.6: the left leaf (≤ 111.6) is benign and the right leaf (> 111.6) malignant.)
+
+The first stump sends tumours with a worst perimeter of at most 111.6
+to benign and the rest to malignant, with vote weight
+\(\alpha_1=1.291\), the first row of the history table.
+
+
 > Training error, test error and the bound
 
 `staged_error()` evaluates the ensemble after every round. The left panel shows
@@ -366,6 +399,61 @@ right panel is almost a straight line. The striking part is the test error. It
 keeps decreasing from 3.5% at 50 rounds, where the training error is already
 zero, to 2.9% at 200 rounds. Adding more stumps does not overfit here, which the
 training error alone cannot explain.
+
+>> Where the weight goes
+
+Each round multiplies the weight of a misclassified tumour by
+\(e^{\alpha_t}\) and that of a correctly classified one by
+\(e^{-\alpha_t}\), then renormalises. `boosting_weights` replays this from
+the stumps' predictions (`round_predictions`) and votes, so the weights,
+the weighted errors and the margins after every round can be inspected.
+`plot_boosting_weights` draws them.
+
+```{cpp, id=ada-weights, file="figures/ada-weights.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto [train, test] = dm::stats::train_test_split(dm::datasets::breast_cancer(), 0.3, 1, "diagnosis");
+    const dm::stats::AdaBoostClassifier model(train, "diagnosis ~ .", {.n_rounds = 400});
+    std::vector<int> y;
+    const auto h = model.round_predictions(train, y);
+    std::vector<double> alpha;
+    for (const auto& s : model.model().stumps) alpha.push_back(s.alpha);
+    const auto w = dm::stats::boosting_weights(y, h, alpha);
+    double gap = 0;
+    for (std::size_t t = 0; t < alpha.size(); ++t) gap = std::max(gap, std::abs(w.weak_error[t] - model.model().weak_error[t]));
+    std::println("Largest difference between replayed and fitted weighted errors: {:.1e}.", gap);
+    auto last = w.weights.back();
+    std::ranges::sort(last, std::greater<>());
+    double top10 = 0;
+    for (std::size_t i = 0; i < 10; ++i) top10 += last[i];
+    std::println("After 400 rounds the 10 heaviest of {} tumours carry {:.1f}% of the weight; the largest weight is {:.1f} times 1/n.",
+                 y.size(), 100 * top10, last[0] * y.size());
+    dm::stats::plot_boosting_weights(w).save_svg("build/ada-weights.svg");
+}
+```
+// result_begin: markdown
+Largest difference between replayed and fitted weighted errors: 1.2e-15.
+After 400 rounds the 10 heaviest of 398 tumours carry 39.9% of the weight; the largest weight is 22.3 times 1/n.
+\image(figures/ada-weights.svg)
+// result_end
+\caption(AdaBoost on the 398 training tumours over 400 rounds, replayed with `boosting_weights`. Left: median, 90th percentile and maximum of the observation weights relative to uniform (log10 of \(n\,D_t(i)\)), with the three tumours that carry the most weight over all rounds as thin lines. Centre: the vote weight \(\alpha_t\) of each stump. Right: cumulative distribution of the normalised training margins after 5, 50 and 400 rounds.)
+\alttext(Left: the median weight falls steadily from 0 to about −8.6 on the log10 scale by round 400. The 90th percentile stays near 0.5, and the maximum and the three traced tumours, rows 212, 56 and 102, stay between about 1 and 1.6. Centre: alpha is 1.291 in round 1, falls below 0.6 within a few rounds and then varies between about 0.24 and 0.51, with mean 0.349. Right: after 5 rounds the margins run from −0.36 to 1, with 19 tumours below zero. After 50 rounds they run from 0.08 to 0.79, and after 400 rounds from 0.16 to 0.67, a steeper curve.)
+
+The replayed weighted errors match the fitted ones to \(10^{-15}\). The
+weight concentrates quickly. After 400 rounds the median tumour's weight
+is \(10^{-8.6}\) times the uniform \(1/n\), while the 10 heaviest tumours
+carry 39.9% of the total and the heaviest, row 212, carries 22.3 times
+\(1/n\). Rows 212, 56 and 102 are all malignant. After the first few
+rounds the votes settle between 0.24 and 0.51, so no later stump
+dominates. The margins show what the later rounds buy. All training
+tumours are correct by round 50, but between rounds 50 and 400 the
+smallest margin rises from 0.081 to 0.155 while the median falls from
+0.391 to 0.319. AdaBoost raises the margins of the hardest tumours at the
+expense of the easy ones, as the margin theory below describes.
+
 
 > Margins
 

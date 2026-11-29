@@ -116,4 +116,44 @@ Both designs locate the maximum within about 1 °C and 1 minute of the truth. Th
 
 The run orders, second-order coefficients, residual standard deviations, stationary points and eigenvalues match `rsm::ccd`, `rsm::bbd`, `rsm(y ~ SO(...))` and `canonical()` in R.
 
+
+> The fitted surface and the path of steepest ascent
+
+`stats::plot_response_surface()` shades the fitted CCD surface over the coded
+square, marks the 13 runs and the stationary point, and traces the path of
+steepest ascent from the design centre. A new experiment would follow that path
+if the optimum lay outside the region. Here the path ends at the maximum.
+
+```{cpp, id=response-surface-plot, file="figures/response_surface_path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <filesystem>
+#include <print>
+#include <random>
+
+int main() {
+    namespace stats = datamunge::stats;
+    const auto true_yield = [](double x1, double x2) {
+        const double a = x1 - .6, b = x2 - .6;
+        return 82 - 3.2 * a * a - 1.6 * b * b + 1.4 * a * b;
+    };
+    std::mt19937_64 random(3);
+    std::normal_distribution<double> noise(0, .5);
+    const auto ccd = stats::central_composite_design(2, {.factorial_center_points = 3});
+    std::vector<double> y;
+    for (std::size_t r = 0; r < ccd.runs.rows(); ++r) y.push_back(true_yield(ccd.runs(r, 0), ccd.runs(r, 1)) + noise(random));
+    const auto fit = stats::fit_quadratic_surface(ccd.runs, y);
+    std::println("Stationary point ({:.3f}, {:.3f}) in coded units, predicted yield {:.2f}%.",
+                 fit.stationary_point[0], fit.stationary_point[1], fit.stationary_response);
+    std::filesystem::create_directories("build");
+    stats::plot_response_surface(fit, ccd.runs, 0, 1, 1.6, {"temperature (coded)", "time (coded)"})
+        .size(760, 600).save_svg("build/response_surface_path.svg");
+}
+```
+// result_begin: markdown
+Stationary point (0.660, 0.689) in coded units, predicted yield 81.98%.
+\image(figures/response_surface_path.svg)
+// result_end
+\caption(Filled contours of the fitted yield over coded temperature and time, with the CCD runs (black), the stationary point (red) and the path of steepest ascent from the centre (white).)
+\alttext(A colour-filled contour plot brightest in the upper right near (0.6, 0.6). Black points form the CCD square, axial points and centre. A white curve rises from the centre to the red maximum.)
+
 [Box and Wilson (1951)|https://doi.org/10.1111/j.2517-6161.1951.tb00067.x] · [Box and Behnken (1960)|https://doi.org/10.1080/00401706.1960.10489912] · [Lenth (2009), rsm|https://doi.org/10.18637/jss.v032.i07]

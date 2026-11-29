@@ -169,6 +169,100 @@ Five percent outliers change the picture. Every pair that includes a contaminate
 
 In the figure, the azimuth-135° variogram reaches the sill within about four units, while the azimuth-45° variogram is still rising at eight. The empirical points follow the true curves. The 45° points lie slightly above their curve because a ±22.5° sector also contains pairs in directions with shorter effective ranges. Directional variograms with different ranges but a common sill indicate geometric anisotropy, which a fitted model can remove by rescaling the coordinates.
 
+> Directional variograms of one field
+
+The average over 100 fields above hides how noisy a single directional
+variogram is. `plot_variogram` draws the variograms of one anisotropic field
+along both axes, with an exponential model fitted to each direction
+separately and the pair counts that set how far each point can be trusted.
+
+```{cpp, id=vgm-directional, file="figures/vgm-directional.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/spatial_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <functional>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// Gaussian field with correlation rho(dx, dy) plus a nugget, by Cholesky.
+std::vector<double> field(dm::random::SplitMix64& rng, const Matrix& xy,
+                          const std::function<double(double, double)>& rho, double nugget) {
+    const std::size_t n = xy.rows();
+    std::vector<double> l(n * n, 0.0), out(n, 0.0);
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j <= i; ++j) {
+            double s = rho(xy(i, 0) - xy(j, 0), xy(i, 1) - xy(j, 1)) + (i == j ? 1e-10 : 0);
+            for (std::size_t k = 0; k < j; ++k) s -= l[i * n + k] * l[j * n + k];
+            l[i * n + j] = i == j ? std::sqrt(s) : s / l[j * n + j];
+        }
+    std::vector<double> z(n);
+    for (double& v : z) v = rng.normal();
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t k = 0; k <= i; ++k) out[i] += l[i * n + k] * z[k];
+        out[i] += std::sqrt(nugget) * rng.normal();
+    }
+    return out;
+}
+
+Matrix uniform_points(dm::random::SplitMix64& rng, std::size_t n, double side) {
+    Matrix xy(n, 2);
+    for (std::size_t i = 0; i < n; ++i) xy(i, 0) = side * rng.uniform01(), xy(i, 1) = side * rng.uniform01();
+    return xy;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(5);
+    const Matrix xy = uniform_points(rng, 300, 20);
+    // Range 6 along azimuth 45 degrees, 2 along 135 degrees, as above.
+    const double t = std::numbers::pi / 4;
+    const auto z = field(rng, xy, [t](double dx, double dy) {
+        const double along = dx * std::sin(t) + dy * std::cos(t), across = dx * std::cos(t) - dy * std::sin(t);
+        return std::exp(-std::hypot(along / 6, across / 2));
+    }, 0.1);
+    const std::vector<double> bounds{0, 1, 2, 3, 4, 5, 6, 7, 8};
+    const auto bins = dm::stats::empirical_variogram(
+        xy, z, {.boundaries = bounds, .directions = {45, 135}, .angular_tolerance = 22.5});
+    std::vector<dm::stats::VariogramModel> models;
+    for (const double direction : {45.0, 135.0}) {
+        std::vector<dm::stats::VariogramBin> one;
+        for (const auto& b : bins)
+            if (b.direction == direction) one.push_back(b);
+        models.push_back(dm::stats::fit_variogram(one, {.kind = dm::stats::VariogramModelKind::exponential,
+                                                        .nugget = 0.1, .partial_sill = 1, .range = 2})
+                             .model);
+        std::println("Azimuth {:.0f}: fitted scale {:.2f} (true {}), sill {:.2f}.", direction, models.back().range,
+                     direction == 45 ? 6 : 2, models.back().nugget + models.back().partial_sill);
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_variogram(bins, models).save_svg("build/vgm-directional.svg");
+}
+```
+// result_begin: markdown
+Azimuth 45: fitted scale 3.31 (true 6), sill 0.87.
+Azimuth 135: fitted scale 8.03 (true 2), sill 1.94.
+\image(figures/vgm-directional.svg)
+// result_end
+\caption(Directional empirical variograms of one anisotropic field (300 points; exponential correlation with scale 6 along azimuth 45° and 2 along 135°, nugget 0.1) in 1-unit lag bins with 22.5° tolerance, with pair counts and an exponential model fitted to each direction separately.)
+\alttext(Blue points (azimuth 45°) rise slowly from 0.20 at lag 0.6 to about 0.8 at lag 7.5; red points (azimuth 135°) start higher at 0.41 and rise faster to about 1.15 by lag 4.5, then level off. Pair counts range from 82 to 732 per bin. The fitted blue curve levels toward 0.87, and the red one is still rising at lag 8, toward 1.94.)
+
+The figure shows the anisotropy clearly at short lags: across the long
+axis (135°) the semivariance rises about twice as fast. The fitted
+parameters do not show it. Fitted separately, the 45° direction gets scale
+3.3 and the 135° direction 8.0, the reverse of the truth. Neither curve has
+reached its sill within 8 units, so each fit trades scale against sill
+freely: the 45° fit finds a low sill (0.87) and the 135° fit a sill of 1.94,
+although both directions share the true sill 1.1. Separate directional fits
+are a check, not an estimate. Fit one geometric-anisotropy model with a
+common sill, or compare the directions at short lags, as the averaged
+variograms above do.
+
+
 >> Practical guidance
 
 - Remove a large-scale trend before estimating the variogram (pass regression residuals). Otherwise the variogram keeps rising and is not bounded by a sill.

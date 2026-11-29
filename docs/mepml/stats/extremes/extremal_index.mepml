@@ -203,6 +203,129 @@ The return-level table shows the practical consequence. Treating all 1061 exceed
 
 In the simulation, the intervals estimator is nearly unbiased for every process, and its bootstrap intervals cover 87–94% of the time, somewhat below the nominal level at 200 exceedances. For the max-autoregressive process, clusters are unbroken runs above the threshold, so runs declustering with \(r=1\) is exactly right and has the smallest error. A longer run length merges independent clusters and underestimates \(\theta\) (0.74 against 0.8). The moving-maximum process breaks each cluster with a three-step gap. There, \(r=1\) declares almost every exceedance its own cluster (\(\hat\theta=0.98\) against 0.5), while \(r=5\) and the intervals estimator both recover it. A runs estimate is only as good as its run length, and the intervals estimator does not need one.
 
+>> Cluster and threshold plots
+
+`plot_clusters` shows what declustering does to a stretch of the series.
+Exceedances are coloured by cluster and each cluster maximum is ringed.
+The window covers the 150 days around the largest daily total, at the
+threshold 0.395 in and the run length estimated by the intervals method.
+
+```{cpp, id=ei-clusters, file="figures/ei-clusters.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/extremal_index.hpp>
+#include <datamunge/stats/extremal_plots.hpp>
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+std::vector<double> read_series(const std::string& path) {
+    std::ifstream in(path);
+    std::vector<double> v;
+    for (std::string line; std::getline(in, line);)
+        if (!line.empty() && line[0] != '#') v.push_back(std::stod(line));
+    return v;
+}
+
+int main() {
+    const auto rain = read_series("data/fort.txt");
+    const double u = 0.395;
+    const auto ei = dm::stats::extremal_index(rain, u);
+    // Draw the 150 days around the 1997 flood, the largest value in the series.
+    const auto peak = static_cast<std::size_t>(std::ranges::max_element(rain) - rain.begin());
+    std::println("Largest value {:.2f} in on day {}; run length {}.", rain[peak], peak, ei.run_length);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_clusters(rain, u, ei.run_length, peak - 100, peak + 50).save_svg("build/ei-clusters.svg");
+}
+```
+// result_begin: markdown
+Largest value 4.63 in on day 35638; run length 9.
+\image(figures/ei-clusters.svg)
+// result_end
+\caption(Fort Collins daily precipitation for the 150 days around the largest daily total (4.63 in, 29 July 1997), with the threshold 0.395 in, exceedances coloured by runs cluster (r = 9), shaded cluster spans and ringed cluster maxima.)
+\alttext(A grey daily series near zero with spikes. A horizontal line marks the threshold at 0.395. Four clusters are shaded in alternating blue and red: a single exceedance of about 2.1 in, a single exceedance of about 0.6 in, a blue cluster of two exceedances (1.18 and 0.54 in) eight days apart, and a red cluster spanning about four weeks with six exceedances, including the 4.63 in maximum, values of about 1.5, 2.3, 0.85 and 0.75 in, and one just above the threshold. Each cluster maximum is ringed in black. Subtitle: u = 0.395, r = 9: 10 exceedances in 4 clusters (whole series: 1061 in 651).)
+
+The July 1997 storm shows why extremes of daily rainfall cluster. One
+wet spell produced six exceedances in about four weeks, and runs
+declustering with \(r=9\) keeps only its maximum. Treating the six as
+independent would overstate how often such spells happen. Over the
+whole series, 1061 exceedances form 651 clusters, a runs estimate of
+\(651/1061=0.61\), close to the intervals estimate 0.625. The choice of
+\(r\) decides where spells split. With \(r=3\), the blue pair of wet
+days eight days apart would be two clusters, and the July spell, whose
+gaps are 1, 8, 4, 7 and 9 days, would split into five.
+
+
+
+`plot_extremal_index` draws the intervals estimate of \(\theta\) with its
+cluster-bootstrap interval over thresholds from the 97th to the 99.8th
+percentile of the daily totals.
+
+```{cpp, id=ei-threshold, file="figures/ei-threshold.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/extremal_index.hpp>
+#include <datamunge/stats/extremal_plots.hpp>
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+std::vector<double> read_series(const std::string& path) {
+    std::ifstream in(path);
+    std::vector<double> v;
+    for (std::string line; std::getline(in, line);)
+        if (!line.empty() && line[0] != '#') v.push_back(std::stod(line));
+    return v;
+}
+
+int main() {
+    const auto rain = read_series("data/fort.txt");
+    std::vector<double> sorted = rain, grid;
+    std::ranges::sort(sorted);
+    for (double q : {0.97, 0.975, 0.98, 0.985, 0.99, 0.9925, 0.995, 0.9965, 0.998})
+        grid.push_back(sorted[static_cast<std::size_t>(q * sorted.size())]);
+    for (double u : grid) {
+        const auto e = dm::stats::extremal_index(rain, u, {.bootstrap = 1000, .seed = 3});
+        std::println("u = {:.2f}: {} exceedances, theta {:.3f} [{:.3f}, {:.3f}]", u, e.exceedances, e.theta, e.lower,
+                     e.upper);
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_extremal_index(rain, grid, {.bootstrap = 1000, .seed = 3}).save_svg("build/ei-threshold.svg");
+}
+```
+// result_begin: markdown
+u = 0.38: 1082 exceedances, theta 0.630 [0.586, 0.684]
+u = 0.45: 892 exceedances, theta 0.644 [0.598, 0.699]
+u = 0.52: 710 exceedances, theta 0.691 [0.636, 0.756]
+u = 0.62: 531 exceedances, theta 0.754 [0.684, 0.830]
+u = 0.79: 358 exceedances, theta 0.840 [0.757, 0.944]
+u = 0.91: 271 exceedances, theta 0.864 [0.775, 0.970]
+u = 1.06: 182 exceedances, theta 0.887 [0.769, 1.000]
+u = 1.25: 126 exceedances, theta 0.970 [0.843, 1.000]
+u = 1.64: 72 exceedances, theta 0.894 [0.748, 1.000]
+\image(figures/ei-threshold.svg)
+// result_end
+\caption(Intervals estimate of the extremal index of Fort Collins daily precipitation at thresholds from the 97th to the 99.8th percentile (0.38 to 1.64 in), with 95% cluster-bootstrap intervals.)
+\alttext(A blue line rises from θ = 0.63 at u = 0.38 through 0.75 at 0.62 and 0.84 at 0.79 to 0.97 at 1.25, then falls to 0.89 at 1.64. The shaded interval widens from about 0.59 to 0.68 at the lowest threshold to 0.75 to 1.0 at the highest, touching the grey line at θ = 1 from u = 1.06 upwards.)
+
+The extremal index rises with the threshold, from 0.630 at 0.38 in
+(mean cluster size about 1.6 days) to near 0.9 above 0.8 in. Moderately
+heavy rain comes in spells, but the heaviest days are close to
+isolated. From \(u=1.06\) in (182 exceedances) the interval includes
+\(\theta=1\), so independence cannot be ruled out there. The dip to
+0.894 at the highest threshold lies well within its interval
+[0.748, 1.000] and is noise. For return levels, use \(\theta\) estimated
+at the threshold of the GPD fit, not a low-threshold value.
+
+
 >> Practical guidance
 
 - Estimate \(\theta\) with the intervals estimator over a range of thresholds, and report it with a cluster-bootstrap interval. A stable path supports both the threshold and the clustering structure.

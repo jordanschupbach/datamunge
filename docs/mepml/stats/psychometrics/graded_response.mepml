@@ -19,6 +19,7 @@ The example analyses four items from the 1992 Eurobarometer survey of attitudes 
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/random/random.hpp>
 #include <datamunge/stats/item_response.hpp>
+#include <datamunge/stats/psychometric_plots.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -144,30 +145,11 @@ int main() {
                      cb / (24.0 * reps), std::sqrt(rmse), sd, std::sqrt(rmse2));
     }
 
-    // Category response curves of the Work item and the test information.
-    auto plot = dm::graphics::RPlot::create();
-    std::vector<double> grid;
-    for (double t = -4; t <= 3.0001; t += 0.05) grid.push_back(t);
-    const char* cats[4] = {"Strongly disagree", "Disagree", "Agree", "Strongly agree"};
-    const dm::graphics::RGBA col[4] = {{176, 72, 43}, {222, 143, 61}, {67, 140, 70},
-                                       {26, 90, 147}};
-    for (std::size_t k = 0; k < 4; ++k) {
-        std::vector<double> p;
-        for (const double t : grid)
-            p.push_back(dm::stats::graded_category_probabilities(f.items[1], t)[k]);
-        plot.line(grid, p, std::format("Work: {}", cats[k]), col[k], 2);
-    }
-    std::vector<double> info;
-    for (const double t : grid)
-        info.push_back(dm::stats::graded_test_information(f, t) / 4);
-    plot.line(grid, info, "Test information / 4", {80, 80, 80}, 1.5)
-        .y_limits(0, 1.25)
-        .title("Category response curves (Work) and test information")
-        .x_label("Attitude to science theta")
-        .y_label("Probability  |  information / 4")
-        .size(680, 430);
+    // Category response curves of the Work item, item information and test information.
     std::filesystem::create_directories("build");
-    plot.save_svg("build/graded_response.svg");
+    dm::stats::plot_item_curves(f, {"Comfort", "Work", "Future", "Benefit"}, 1,
+                                {"Strongly disagree", "Disagree", "Agree", "Strongly agree"})
+        .save_svg("build/graded_response.svg");
 }
 ```
 // result_begin: markdown
@@ -186,8 +168,10 @@ Log-likelihood -1608.87 (common discrimination -1613.90, a = 1.32); LR test of e
 | 1000 | 0.071 | 0.957 | 0.059 | 0.954 | 0.477 | 0.472 | 0.638 |
 \image(figures/graded_response.svg)
 // result_end
+\caption(Graded response model for the science items: category response curves of the Work item, information curves of all four items, and test information with the standard error of measurement.)
+\alttext(Left: four curves over attitude θ from −4 to 4; Strongly disagree falls from 0.88, Disagree peaks at 0.47 near −1.6, Agree peaks at 0.66 near 0.6, and Strongly agree rises to 0.93. Middle: the Future item's information has three humps of about 1.35 to 1.4 at −2.2, −1 and 0.8, with a dip to 0.93 at 0; the other three items stay between 0.1 and 0.45. Right: the test information has peaks of 2.42 at −2.2, 2.4 near −1 and 2.3 near 0.8; the standard error stays between 0.64 and 0.75 from −3 to 1.5 and rises at both ends.)
 
-The four science items are answered mostly in the agreeing categories. The lowest thresholds lie far below the mean (−4.7 for Comfort): strong disagreement takes a very negative attitude, which is why that threshold has a large standard error. *Future* discriminates best (a = 2.3), and it carries most of the test information near the population mean (0.92 at \(\theta=0\), against 0.21–0.38 for the other items). The likelihood-ratio test rejects a common discrimination (\(\chi^2=10.1\) on 3 df, \(p=0.018\)), and AIC agrees. The figure shows the Work item's category curves: each middle category is most likely over a band of attitudes between its two thresholds. The test information is spread from about −3 to +2 because the item thresholds are spread, unlike the single peak of a binary test.
+The four science items are answered mostly in the agreeing categories. The lowest thresholds lie far below the mean (−4.7 for Comfort): strong disagreement takes a very negative attitude, which is why that threshold has a large standard error. *Future* discriminates best (a = 2.3), and it carries most of the test information near the population mean (0.92 at \(\theta=0\), against 0.21–0.38 for the other items). The likelihood-ratio test rejects a common discrimination (\(\chi^2=10.1\) on 3 df, \(p=0.018\)), and AIC agrees. The figure shows the Work item's category curves: each middle category is most likely over a band of attitudes between its two thresholds. The item information curves show *Future* dominating near the mean, and the test information is spread from about −3 to +2 because the item thresholds are spread, unlike the single peak of a binary test.
 
 In the simulation, the observed-information standard errors give nominal 95% coverage for discriminations and thresholds at n = 300. Median errors fall from 0.13 to 0.07 for discriminations, and from 0.11 to 0.06 for thresholds, between n = 300 and n = 1000. The ability results show what is lost by dichotomizing. With all five categories, six items give EAP abilities with an error of 0.48 SD. Splitting each item at its middle category and fitting a 2PL raises that to 0.64 SD, the information of roughly half as many items. The GRM posterior SD (0.47) matches its actual error, so its uncertainty is again well calibrated.
 

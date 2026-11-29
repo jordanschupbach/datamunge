@@ -242,4 +242,121 @@ double drift_for_power(const std::vector<double>& fractions, const std::vector<d
     return .5*(lo+hi);
 }
 
+namespace {
+
+/// @brief Continuation sub-density of the score on [lo, hi] on a Simpson grid.
+struct Band {
+    std::vector<double> s;      ///< Grid of score values.
+    std::vector<double> weight; ///< Simpson weight times sub-density at each grid value.
+};
+
+/// @brief Simpson intervals per continuation band.
+constexpr std::size_t band_intervals = 400;
+
+/// @brief \f$P(\text{continue to here and } S<c)\f$ from the previous band (or the start).
+double below(const Band* previous, double dt, double drift, double c) {
+    const double sd = std::sqrt(dt), mean = drift*dt;
+    if (!previous)
+        return 1-upper((c-mean)/sd);
+    double p = 0;
+    for (std::size_t i = 0; i < previous->s.size(); ++i)
+        p += previous->weight[i]*(1-upper((c-previous->s[i]-mean)/sd));
+    return p;
+}
+
+/// @brief Continuation density on [lo, hi] at the next look.
+Band band(const Band* previous, double dt, double drift, double lo, double hi) {
+    const double sd = std::sqrt(dt), mean = drift*dt;
+    Band b;
+    if (!(hi > lo))
+        return b;
+    const double h = (hi-lo)/static_cast<double>(band_intervals);
+    for (std::size_t j = 0; j <= band_intervals; ++j) {
+        const double x = lo+h*static_cast<double>(j);
+        double density = 0;
+        if (!previous)
+            density = phi((x-mean)/sd)/sd;
+        else
+            for (std::size_t i = 0; i < previous->s.size(); ++i)
+                density += previous->weight[i]*phi((x-previous->s[i]-mean)/sd)/sd;
+        const double simpson = (j == 0 || j == band_intervals) ? 1.0 : (j%2 ? 4.0 : 2.0);
+        b.s.push_back(x);
+        b.weight.push_back(density*simpson*h/3);
+    }
+    return b;
+}
+
+/// @brief Futility boundaries for a drift; returns the probability of ending below b_K at the
+/// last look plus the beta spent before it.
+double futility_for_drift(const std::vector<double>& t, const std::vector<double>& b, const AlphaSpending& beta,
+                          double drift, std::vector<double>& a, std::vector<double>& cumulative) {
+    a.assign(t.size(),0.0);
+    cumulative.assign(t.size(),0.0);
+    Band current;
+    bool have = false;
+    double spent = 0;
+    for (std::size_t k = 0; k < t.size(); ++k) {
+        const double dt = t[k]-(k ? t[k-1] : 0.0), root = std::sqrt(t[k]);
+        const Band* prev = have ? &current : nullptr;
+        const double ub = b[k]*root;
+        if (k+1 == t.size()) {
+            spent += below(prev,dt,drift,ub);
+            a[k] = b[k];
+            cumulative[k] = spent;
+            return spent;
+        }
+        const double target = alpha_spent(t[k],beta)-spent;
+        double lo = -12*root+drift*t[k], hi = ub;
+        if (below(prev,dt,drift,hi) <= target) {
+            lo = hi;
+        } else {
+            for (int it = 0; it < 100 && hi-lo > 1e-10; ++it) {
+                const double mid = .5*(lo+hi);
+                (below(prev,dt,drift,mid) < target ? lo : hi) = mid;
+            }
+        }
+        a[k] = lo/root;
+        spent += below(prev,dt,drift,lo);
+        cumulative[k] = spent;
+        current = band(prev,dt,drift,lo,ub);
+        have = true;
+    }
+    return spent;
+}
+
+} // namespace
+
+FutilityDesign group_sequential_futility(const std::vector<double>& fractions, const AlphaSpending& alpha_spending,
+                                         const AlphaSpending& beta_spending) {
+    check_fractions(fractions);
+    if (fractions.back() != 1.0)
+        throw std::invalid_argument("group_sequential_futility: the last fraction must be 1");
+    if (!(beta_spending.alpha > 0 && beta_spending.alpha < .5))
+        throw std::invalid_argument("group_sequential_futility: total beta must lie in (0, 0.5)");
+    (void)alpha_spent(.5,beta_spending);  // validates the futility spending parameters
+    const auto eff = group_sequential_boundaries(fractions,alpha_spending);
+    FutilityDesign d;
+    d.fractions = fractions;
+    d.efficacy = eff.z;
+    d.cumulative_alpha = eff.cumulative_alpha;
+    d.alpha_spending = alpha_spending;
+    d.beta_spending = beta_spending;
+    d.fixed_drift = random::normal_quantile(1-alpha_spending.alpha)+random::normal_quantile(1-beta_spending.alpha);
+    // The beta spent by the end decreases in the drift; find where it equals the total beta.
+    std::vector<double> a, cum;
+    double lo = .5*d.fixed_drift, hi = 2*d.fixed_drift;
+    while (futility_for_drift(fractions,d.efficacy,beta_spending,hi,a,cum) > beta_spending.alpha)
+        hi *= 1.5;
+    while (futility_for_drift(fractions,d.efficacy,beta_spending,lo,a,cum) < beta_spending.alpha && lo > 1e-6)
+        lo *= .5;
+    for (int it = 0; it < 80 && hi-lo > 1e-9; ++it) {
+        const double mid = .5*(lo+hi);
+        (futility_for_drift(fractions,d.efficacy,beta_spending,mid,a,cum) > beta_spending.alpha ? lo : hi) = mid;
+    }
+    d.drift = hi;
+    futility_for_drift(fractions,d.efficacy,beta_spending,d.drift,d.futility,d.cumulative_beta);
+    d.inflation = (d.drift/d.fixed_drift)*(d.drift/d.fixed_drift);
+    return d;
+}
+
 } // namespace datamunge::stats

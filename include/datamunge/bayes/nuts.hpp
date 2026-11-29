@@ -50,6 +50,17 @@ struct NUTSResult {
     /// @brief Per post-warmup draw: the Hamiltonian \f$H=-\log p(q)+\tfrac12|r|^2\f$ at the
     ///        start of the iteration, after momentum resampling (input to energy_bfmi()).
     std::vector<double> energy;
+    /// @brief Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance
+    ///        probability over the trajectory's leaves), the quantity step-size adaptation targets.
+    std::vector<double> accept_stat;
+    /// @brief Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+    std::vector<std::vector<double>> warmup_samples;
+    /// @brief Step size used in each warmup iteration (the dual-averaging path).
+    std::vector<double> warmup_step_size;
+    /// @brief Acceptance statistic of each warmup iteration.
+    std::vector<double> warmup_accept_stat;
+    /// @brief Tree depth of each warmup iteration.
+    std::vector<int> warmup_tree_depth;
 };
 
 /// @brief The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling

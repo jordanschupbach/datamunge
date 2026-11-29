@@ -582,6 +582,71 @@ minutes, and leverage rises at the ends and in the sparsely sampled middle.
 Smoothing removes neither that variation nor the need to examine the sampling
 process.
 
+>> Basis functions and three selection criteria
+
+The fitted curve is a weighted sum of the 25 cubic B-splines. The left panel
+shows the basis and its equally spaced knots. The right panel shows each basis
+function multiplied by its GCV-chosen coefficient: neighbouring coefficients
+are similar because the penalty discourages large second differences. The
+second figure compares GCV with AIC and REML over the same grid of penalties.
+
+```{cpp, id=pspline-faithful-basis, file="figures/pspline_faithful_basis.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+int main() {
+    const auto data = dm::datasets::faithful();
+    const auto x = data.numeric_column("eruptions").values(), y = data.numeric_column("waiting").values();
+    const dm::PSR chosen(dm::Vector<>(x), dm::Vector<>(y), 25);
+    const auto [lo, hi] = chosen.domain();
+    const auto basis = dm::fda::BSplineBasis::open_uniform(3, 25, lo, hi);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_spline_basis(basis, chosen.coefficients().values())
+        .save_svg("build/pspline_faithful_basis.svg");
+}
+```
+// result_begin: markdown
+\image(figures/pspline_faithful_basis.svg)
+// result_end
+\caption(The 25 cubic B-spline basis functions with their knots (left), and each function scaled by its coefficient in the GCV fit, with their sum (right).)
+\alttext(Left: 25 overlapping bell-shaped curves across eruption durations 1.6 to 5.1 minutes, with red knot markers along the bottom. Right: the scaled basis functions form overlapping humps between about 50 and 95. Their sum is the fitted curve, rising from about 52 to about 85, more slowly above 4 minutes.)
+
+```{cpp, id=pspline-faithful-criteria, file="figures/pspline_faithful_criteria.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+int main() {
+    const auto data = dm::datasets::faithful();
+    const auto x = data.numeric_column("eruptions").values(), y = data.numeric_column("waiting").values();
+    const auto [lo, hi] = std::ranges::minmax(x);
+    const auto basis = dm::fda::BSplineBasis::open_uniform(3, 25, lo, hi);
+    std::vector<double> lambdas;
+    for (int k = 0; k <= 40; ++k) lambdas.push_back(std::pow(10.0, -4 + k * 0.25));
+    const auto c = dm::stats::pspline_smoothing_criteria(x, y, basis, lambdas);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_smoothing_criteria(c).save_svg("build/pspline_faithful_criteria.svg");
+    std::println("| Criterion | lambda | edf |");
+    std::println("| --- | ---: | ---: |");
+    for (const auto& [name, i] : {std::pair{"GCV", c.best_gcv}, {"AIC", c.best_aic}, {"REML", c.best_reml}})
+        std::println("| {} | {:.3g} | {:.2f} |", name, c.lambda[i], c.edf[i]);
+}
+```
+// result_begin: markdown
+| Criterion | lambda | edf |
+| --- | ---: | ---: |
+| GCV | 100 | 5.19 |
+| AIC | 100 | 5.19 |
+| REML | 100 | 5.19 |
+\image(figures/pspline_faithful_criteria.svg)
+// result_end
+\caption(GCV, AIC and REML against log10 of the smoothing parameter for the 25-function Old Faithful fit. Red points mark each minimum, and the numbers along the top are effective degrees of freedom.)
+\alttext(Three curves against log10 lambda from −4 to 6, each with its minimum marked at log10 lambda 2 (edf 5.2). GCV and AIC fall gradually from the left and rise steeply to the right of the minimum. REML falls steeply from the left and rises only slightly to the right. The effective degrees of freedom fall from about 25 on the left to 2 on the right.)
+
+All three criteria choose lambda = 100 (edf 5.2), the grid point next to the
+automatic GCV choice of 78. They differ in what they punish. GCV and AIC rise
+steeply when the curve is oversmoothed towards a line, but only gently when it
+is undersmoothed. REML does the opposite: it rises steeply for light smoothing,
+because it treats the penalty as a prior and integrates over the coefficients.
+That makes REML less prone to undersmoothing in noisier problems (Wood 2011).
+
 > Conclusion
 
 The three-point system isolates the mechanism: two unpenalised line modes and

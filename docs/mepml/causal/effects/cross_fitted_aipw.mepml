@@ -150,6 +150,115 @@ Random forests can learn both nuisances, but only out of sample. Fitted and eval
 
 Cross-fitting restores the theory. With out-of-fold predictions the residuals are honest, the correction terms remove most of the forests' bias (−0.11 with two folds, −0.14 with five), and the influence-function standard error matches the sampling variability. The 5-fold version is more precise than the 2-fold one, because each forest is trained on 80% rather than 50% of the data. Its intervals are slightly conservative here (99%), because forest predictions are themselves noisy, which inflates the variance of \(\psi_i\). Remaining bias of this size reflects how slowly forests converge with 500 units, and should shrink with more data.
 
+>> Heterogeneous effects
+
+The pseudo-outcomes \(\psi_i\) do more than average to the ATE. Their
+conditional mean given the covariates is the conditional average
+treatment effect (CATE), so averaging them within a subgroup estimates
+that subgroup's effect, and regressing them on covariates estimates the
+best linear projection of the CATE (Semenova and Chernozhukov 2021).
+Both inherit the double robustness of the cross-fitted nuisances.
+`subgroup_effects` and `best_linear_projection` compute them, and
+`plot_heterogeneous_effects` draws the fitted unit-level effects in rank
+order next to a subgroup forest plot. The program simulates 2,000 units
+with three uniform covariates, a propensity depending on \(x_2\), and an
+effect \(\tau(x)=1+2x_1\) that does not depend on \(x_3\). The default
+linear and logistic learners are correctly specified here. The
+subgroups are thirds of \(x_1\) and halves of \(x_3\). Each unit appears
+once in each split, so the rows of the forest plot are not independent.
+
+```{cpp, id=aipw-heterogeneity, file="figures/aipw-heterogeneity.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/aipw.hpp>
+#include <datamunge/causal/heterogeneity.hpp>
+#include <datamunge/causal/heterogeneity_plots.hpp>
+#include <datamunge/random/random.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    // The effect grows with x1 and does not depend on x3: tau(x) = 1 + 2 x1.
+    const std::size_t n = 2000;
+    dm::random::SplitMix64 rng(23);
+    Matrix x(n, 3), modifiers(n, 2);
+    std::vector<double> y(n), truth(n);
+    std::vector<int> a(n);
+    std::vector<std::string> group(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = 0; j < 3; ++j)
+            x(i, j) = rng.uniform01();
+        truth[i] = 1 + 2 * x(i, 0);
+        a[i] = rng.uniform01() < 1 / (1 + std::exp(-(2 * x(i, 1) - 1)));
+        y[i] = x(i, 1) + x(i, 2) + truth[i] * a[i] + rng.normal();
+        modifiers(i, 0) = x(i, 0);
+        modifiers(i, 1) = x(i, 2);
+    }
+    const auto fit = dm::causal::cross_fitted_aipw(y, a, x);
+    const auto psi = dm::causal::aipw_pseudo_outcomes(fit);
+    const auto blp = dm::causal::best_linear_projection(psi, modifiers);
+    std::println("ATE {:.3f} [{:.3f}, {:.3f}] (truth 2).", fit.ate, fit.lower, fit.upper);
+    std::println("Best linear projection: intercept {:.3f} (SE {:.3f}), x1 {:.3f} (SE {:.3f}), x3 {:.3f} (SE {:.3f}).",
+                 blp.coefficients[0], blp.standard_errors[0], blp.coefficients[1], blp.standard_errors[1],
+                 blp.coefficients[2], blp.standard_errors[2]);
+    // Subgroups: thirds of x1, then halves of x3.
+    std::vector<double> sub_psi;
+    std::vector<std::string> labels;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double x1 = x(i, 0);
+        sub_psi.push_back(psi[i]);
+        labels.push_back(x1 < 1.0 / 3 ? "x1 low" : x1 < 2.0 / 3 ? "x1 mid" : "x1 high");
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        sub_psi.push_back(psi[i]);
+        labels.push_back(x(i, 2) < 0.5 ? "x3 < 0.5" : "x3 ≥ 0.5");
+    }
+    // subgroup_effects returns groups in order of first appearance; fix a display order.
+    const auto found = dm::causal::subgroup_effects(sub_psi, labels);
+    std::vector<dm::causal::SubgroupEffect> groups;
+    for (const std::string name : {"x1 low", "x1 mid", "x1 high", "x3 < 0.5", "x3 ≥ 0.5"})
+        for (const auto& g : found)
+            if (g.group == name)
+                groups.push_back(g);
+    for (const auto& g : groups)
+        std::println("{}: {:.3f} [{:.3f}, {:.3f}], n = {}", g.group, g.estimate, g.lower, g.upper, g.size);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_heterogeneous_effects(blp, groups, fit.ate, truth).save_svg("build/aipw-heterogeneity.svg");
+}
+```
+// result_begin: markdown
+ATE 2.005 [1.908, 2.102] (truth 2).
+Best linear projection: intercept 0.919 (SE 0.128), x1 2.178 (SE 0.167), x3 0.008 (SE 0.165).
+x1 low: 1.272 [1.112, 1.431], n = 688
+x1 mid: 2.046 [1.885, 2.207], n = 651
+x1 high: 2.727 [2.560, 2.894], n = 661
+x3 < 0.5: 2.041 [1.899, 2.182], n = 968
+x3 ≥ 0.5: 1.971 [1.837, 2.106], n = 1032
+\image(figures/aipw-heterogeneity.svg)
+// result_end
+\caption(Heterogeneous effects in a simulated sample of 2,000 with true effect 1 + 2x₁: fitted CATEs from the best linear projection on x₁ and x₃, sorted, with pointwise 95% intervals and the true effects in red (left), and doubly robust subgroup effects for thirds of x₁ and halves of x₃ against the ATE (right).)
+\alttext(Left: a blue line rising almost linearly from about 0.9 at rank 1 to about 3.1 at rank 2000 inside a light blue band roughly ±0.2 wide, overlaid by red true-effect points rising from 1 to 3; a dashed line at the ATE of 2 and a solid line at 0. Subtitle: interval above 0: 2000 of 2000; below 0: 0; dashed: ATE 2. Right: five rows; x1 low (n = 688) at 1.27, x1 mid (n = 651) at 2.05, x1 high (n = 661) at 2.73, x3 < 0.5 (n = 968) at 2.04, and x3 ≥ 0.5 (n = 1032) at 1.97, each with an interval about ±0.15; a grey vertical line at the ATE of 2.)
+
+The best linear projection recovers the effect function: slope 2.18
+(SE 0.17) on \(x_1\) against the true 2, and 0.008 (SE 0.17) on
+\(x_3\), with intercept 0.92 against 1. In the left panel the sorted
+fitted effects follow the true effects closely, and the band is narrow
+because 2,000 units estimate three coefficients. The band is a statement
+about the linear projection, not about each unit's true effect: if the
+CATE were not linear in the modifiers, the band could exclude many units'
+true effects and still be correct for the projection. The subgroup panel
+shows the same pattern without a model. The thirds of \(x_1\) are
+spread around the ATE, 1.27, 2.05 and 2.73, each covering its true value
+of 1.33, 2 or 2.67. The two halves of \(x_3\) both sit at the ATE.
+Forest plots of many subgroups invite reading noise as heterogeneity.
+Subgroups chosen in advance, with the projection's slope tests as the
+formal check, avoid that.
+
+
 >> Practical guidance
 
 - Always cross-fit when the nuisance learners are flexible: forests, boosting, neural networks or anything with tuning chosen on the same data. Five or ten folds are a good default.
@@ -163,3 +272,4 @@ Cross-fitting restores the theory. With out-of-fold predictions the residuals ar
 - V. Chernozhukov, D. Chetverikov, M. Demirer, E. Duflo, C. Hansen, W. Newey and J. Robins (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal* 21(1), C1-C68. doi:10.1111/ectj.12097
 - E. H. Kennedy (2016). Semiparametric theory and empirical processes in causal inference. In *Statistical Causal Inferences and Their Applications in Public Health Research*, Springer, 141-167. doi:10.1007/978-3-319-41259-7_8
 - J. H. Friedman (1991). Multivariate adaptive regression splines. *The Annals of Statistics* 19(1), 1-67. doi:10.1214/aos/1176347963
+- V. Semenova and V. Chernozhukov (2021). Debiased machine learning of conditional average treatment effects and other causal functions. *The Econometrics Journal* 24(2), 264-289. doi:10.1093/ectj/utaa027

@@ -60,5 +60,64 @@ refits the intercept while retaining the full model's information
 penalty. Exponentiating the two log-odds limits gives the interval for
 the odds ratio. Its width reflects the limited number of trials.
 
+> Watch maximum likelihood diverge and compare odds ratios
+
+In larger models separation is often partial. Here every exposed subject has
+the event, so the exposure coefficient has no finite maximum likelihood
+estimate, while age still has an ordinary effect. Drawing each coefficient
+against the IRLS iteration shows the problem: the exposure coefficient grows
+without settling while the age coefficient levels off. The thin lines mark the
+Firth estimates. The odds-ratio plot then compares the two fits. Maximum
+likelihood reports an absurd exposure odds ratio with an interval spanning
+many orders of magnitude, while Firth's profile interval is finite.
+
+```{cpp, id=firth-separation-paths, file="figures/firth_separation.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+int main() {
+    using namespace datamunge;
+    const std::vector<double> age{31, 45, 52, 38, 60, 41, 57, 35, 49, 63, 44, 55, 39, 58, 47,
+                                  36, 50, 62, 43, 54, 48, 33, 59, 46};
+    const std::vector<double> exposed{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                      1, 1, 1, 1, 1, 1, 0, 0, 0};
+    const std::vector<double> event{0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0,
+                                    1, 1, 1, 1, 1, 1, 0, 1, 0};
+    dstruct::DataFrame data;
+    data.add_column("age", age);
+    data.add_column("exposed", exposed);
+    data.add_column("event", event);
+    const stats::GLM ml(data, "event ~ age + exposed", {.family = stats::GLMFamily::Binomial, .max_iter = 40});
+    linalg::DenseMatrix<double> x(age.size(), 3, 1);
+    for (std::size_t i = 0; i < age.size(); ++i) x(i, 1) = age[i], x(i, 2) = exposed[i];
+    const auto firth = stats::firth_logistic(x, event);
+    const std::vector<std::string> names{"(Intercept)", "age", "exposed"};
+
+    auto paths = stats::plot_coefficient_iterations(ml, firth.coefficients);
+    auto odds = stats::plot_odds_ratios({stats::coefficient_set(ml, "Maximum likelihood (Wald)"),
+                                         stats::coefficient_set(firth, names, "Firth (profile)")});
+    std::filesystem::create_directories("build");
+    graphics::RLayout::create(1, 2).add(paths).add(odds).size(1250, 500).fit_panels()
+        .save_svg("build/firth_separation.svg");
+    std::println("| Fit | Exposure log odds ratio | 95% interval |");
+    std::println("| --- | ---: | ---: |");
+    const auto ci = ml.confidence_intervals();
+    std::println("| Maximum likelihood | {:.1f} | [{:.1f}, {:.1f}] |", ml.coefficients()[2], ci[2].lower, ci[2].upper);
+    std::println("| Firth | {:.2f} | [{:.2f}, {:.2f}] |", firth.coefficients[2], firth.intervals[2].lower.value,
+                 firth.intervals[2].upper.value);
+}
+```
+// result_begin: markdown
+| Fit | Exposure log odds ratio | 95% interval |
+| --- | ---: | ---: |
+| Maximum likelihood | 21.7 | [-11670.3, 11713.8] |
+| Firth | 4.30 | [1.27, 9.84] |
+\image(figures/firth_separation.svg)
+// result_end
+
+\caption(Left: maximum likelihood coefficients against the IRLS iteration, with the Firth estimates as thin lines. Right: odds ratios with 95% intervals on a log axis, from maximum likelihood (Wald) and from the Firth fit (penalized profile likelihood).)
+\alttext(Left: the exposure coefficient climbs steadily with every iteration, far above its Firth line, while the age and intercept coefficients flatten out. Right: the maximum likelihood exposure odds ratio sits at an enormous value with an interval covering many powers of ten, while the Firth exposure odds ratio and both age odds ratios have finite intervals.)
+
 [Firth (1993)|https://doi.org/10.1093/biomet/80.1.27] ·
 [Heinze and Schemper (2002)|https://doi.org/10.1002/sim.1047]

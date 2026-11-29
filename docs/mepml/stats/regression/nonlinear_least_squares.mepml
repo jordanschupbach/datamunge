@@ -16,6 +16,7 @@ The amplitude interval uses the same procedure with the rate refitted.
 
 ```{cpp, id=nonlinear-decay, file="figures/nonlinear_least_squares_decay.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
 #include <datamunge/stats/nonlinear_least_squares.hpp>
 #include <cmath>
 #include <filesystem>
@@ -50,18 +51,10 @@ int main() {
     print_row("Initial amplitude", 0);
     print_row("Decay rate", 1);
 
-    std::vector<double> times, fitted;
-    for (std::size_t i = 0; i <= 160; ++i) {
-        const double t = static_cast<double>(i) / 20;
-        times.push_back(t);
-        fitted.push_back(fit.parameters[0] * std::exp(-fit.parameters[1] * t));
-    }
+    const stats::CurveModel decay = [](double t, const std::vector<double>& b) { return b[0] * std::exp(-b[1] * t); };
     std::filesystem::create_directories("build");
-    graphics::RPlot::create()
-        .line(times, fitted, "Fitted curve", {29, 78, 216}, 2.5)
-        .points(time, signal, "Observations", {51, 65, 85}, 6)
-        .title("Weighted nonlinear least squares")
-        .x_label("Time").y_label("Signal")
+    stats::plot_nls_fit(time, signal, decay, fit)
+        .title("Weighted nonlinear least squares").x_label("Time").y_label("Signal")
         .size(740, 420).save_svg("build/nonlinear_least_squares_decay.svg");
 }
 ```
@@ -72,8 +65,54 @@ int main() {
 | Decay rate | 0.2986 | 0.0083 | [0.2828, 0.3151] |
 \image(figures/nonlinear_least_squares_decay.svg)
 // result_end
-\caption(The fitted exponential curve follows the observed decline in signal.)
-\alttext(Eight points descend from about 4 to 0.5. The fitted blue exponential curve passes close to the observations.)
+\caption(`stats::plot_nls_fit()` draws the fitted exponential curve with a 95% delta-method confidence band. The curve follows the observed decline in signal.)
+\alttext(Eight points descend from about 4 to 0.5. The fitted blue exponential curve, inside a narrow pale band, passes close to the observations.)
+
+>> Profile traces
+
+`stats::nls_profile()` fixes each parameter on a grid of ±3 standard errors and
+refits the other one with the same weights. It reports
+\(\tau=\operatorname{sign}(\theta-\hat\theta)\sqrt{S(\theta)-S(\hat\theta)}/s\).
+If the linear approximation behind the standard errors held exactly, each τ
+trace would be a straight line through zero with slope 1/SE. The pair panel
+shows contours of |τ| with both parameters fixed, and the two profile traces.
+The traces cross the contours where the contours are vertical or horizontal.
+
+```{cpp, id=nonlinear-profile, file="figures/nonlinear_least_squares_profile.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const std::vector<double> time{0, .5, 1, 2, 3, 4, 6, 8};
+    const std::vector<double> signal{4.05, 3.39, 2.89, 2.07, 1.61, 1.19, .71, .46};
+    const std::vector<double> weights{1, 2, 1, 1, 2, 3, 1, 2};
+    const stats::CurveModel decay = [](double t, const std::vector<double>& b) { return b[0] * std::exp(-b[1] * t); };
+    const auto fit = stats::nonlinear_least_squares(signal, {3, .2}, [&](const std::vector<double>& b) {
+        std::vector<double> m;
+        for (double t : time) m.push_back(decay(t, b));
+        return m;
+    }, {.weights = weights});
+    const auto profile = stats::nls_profile(time, signal, decay, fit, {"amplitude", "rate"}, 3, 21, weights);
+    std::println("| Parameter | τ at −3 SE | τ at +3 SE |");
+    std::println("| --- | ---: | ---: |");
+    for (std::size_t j = 0; j < 2; ++j)
+        std::println("| {} | {:.3f} | {:.3f} |", profile.names[j], profile.tau[j].front(), profile.tau[j].back());
+    std::filesystem::create_directories("build");
+    stats::plot_nls_profile(profile).size(900, 760).fit_panels().save_svg("build/nonlinear_least_squares_profile.svg");
+}
+```
+// result_begin: markdown
+| Parameter | τ at −3 SE | τ at +3 SE |
+| --- | ---: | ---: |
+| amplitude | -2.994 | 2.959 |
+| rate | -3.032 | 2.855 |
+\image(figures/nonlinear_least_squares_profile.svg)
+// result_end
+\caption(Top: profile τ for the amplitude and the decay rate, with reference lines at τ = ±2. Bottom: contours of |τ| = 1, 2 and 3 over both parameters, with the two profile traces in grey.)
+\alttext(Two τ curves rise almost straight through zero from about −3 to +3. Below, three nested, slightly tilted ellipse-like contours surround the estimate, crossed by two grey trace lines.)
 
 The standard errors use a local linear approximation to the mean function.
 The profile intervals use the nonlinear mean function for every refit.

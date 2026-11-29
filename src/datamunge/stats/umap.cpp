@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/stats/umap.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -14,14 +15,7 @@ namespace datamunge::stats {
 
 namespace {
 
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235},
-    {220, 38, 38},
-    {22, 163, 74},
-    {217, 119, 6},
-    {124, 58, 237},
-    {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 std::vector<std::string> unique_sorted(const std::vector<std::string>& labels) {
   std::vector<std::string> result(labels.begin(), labels.end());
@@ -404,7 +398,7 @@ graphics::RPlot UMAP::plot_embedding(
       ys.push_back(embedding_(i, dimension_y));
     }
     plot.points(
-        xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        xs, ys, groups[g], graphics::class_color(g));
   }
   plot.title("UMAP")
       .x_label("Dim" + std::to_string(dimension_x + 1))

@@ -1,3 +1,7 @@
+#include <datamunge/plot/heatmap.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <format>
+#include <algorithm>
 /// @file quality.cpp
 /// @brief The pseudorandom-generator test battery, bit frequencies and bit periods.
 
@@ -160,22 +164,37 @@ dstruct::DataFrame quality_tests(RandomGenerator& generator, std::size_t n) {
             {"p_value", DF::numeric_column_type(p_value)}};
 }
 
+std::vector<SeedPValues> quality_p_values(const GeneratorFactory& factory, std::size_t seeds,
+                                          std::size_t n, std::uint64_t first_seed) {
+  if (!factory || seeds < 2 || n < 1000)
+    throw std::invalid_argument("quality_p_values: invalid factory or counts");
+  std::vector<SeedPValues> out;
+  for (std::size_t run=0; run<seeds; ++run) {
+    auto generator=factory(first_seed+static_cast<std::uint64_t>(run));
+    if (!generator) throw std::invalid_argument("quality_p_values: null generator");
+    const auto battery=quality_tests(*generator,n);
+    if (run==0) for (const auto& name:battery.get_column<std::string>("test").values()) out.push_back({name,{}});
+    for (std::size_t t=0; t<out.size(); ++t) {
+      const double p=battery.double_at("p_value",t);
+      if (!std::isfinite(p) || p<0 || p>1) throw std::runtime_error("quality_p_values: invalid p-value");
+      out[t].p.push_back(p);
+    }
+  }
+  return out;
+}
+
 dstruct::DataFrame quality_tests_over_seeds(const GeneratorFactory& factory, std::size_t seeds,
                                             std::size_t n, std::uint64_t first_seed) {
   if (!factory || seeds < 2 || n < 1000)
     throw std::invalid_argument("quality_tests_over_seeds: invalid factory or counts");
   std::vector<std::string> names;
   std::vector<std::vector<double>> pvalues;
-  for (std::size_t run=0; run<seeds; ++run) {
-    auto generator=factory(first_seed+static_cast<std::uint64_t>(run));
-    if (!generator) throw std::invalid_argument("quality_tests_over_seeds: null generator");
-    const auto battery=quality_tests(*generator,n);
-    if (run==0) { names=battery.get_column<std::string>("test").values(); pvalues.resize(names.size()); }
-    for (std::size_t t=0; t<names.size(); ++t) {
-      const double p=battery.double_at("p_value",t);
-      if (!std::isfinite(p) || p<0 || p>1) throw std::runtime_error("quality_tests_over_seeds: invalid p-value");
-      pvalues[t].push_back(p);
-    }
+  try {
+    for (auto& t:quality_p_values(factory,seeds,n,first_seed)) { names.push_back(t.test); pvalues.push_back(std::move(t.p)); }
+  } catch (const std::invalid_argument&) {
+    throw std::invalid_argument("quality_tests_over_seeds: null generator");
+  } catch (const std::runtime_error&) {
+    throw std::runtime_error("quality_tests_over_seeds: invalid p-value");
   }
   std::vector<double> mean, small, large, statistic, p;
   for (const auto& values:pvalues) {
@@ -218,3 +237,132 @@ graphics::RPlot bit_plot(const std::vector<std::uint64_t>& outputs, int bits, gr
 }
 
 } // namespace datamunge::random
+
+namespace datamunge::random {
+
+namespace {
+namespace g = graphics;
+/// @brief Formats a p-value, in e-notation below 0.001.
+std::string pv(double p) { return p != 0 && p < 1e-3 ? std::format("{:.2e}", p) : g::format_value(p, 3); }
+/// @brief Formats a share in [0, 1] as a percentage with one decimal.
+std::string pct(double share) { return std::format("{:.1f}%", 100 * share); }
+}  // namespace
+
+graphics::RLayout plot_p_value_uniformity(const std::vector<SeedPValues>& tests, std::size_t bins, const std::string& title) {
+  if (tests.empty() || bins < 2) throw std::invalid_argument("plot_p_value_uniformity: need tests and at least two bins");
+  std::vector<double> pooled;
+  for (const auto& t : tests) {
+    if (t.p.size() < 2) throw std::invalid_argument("plot_p_value_uniformity: each test needs at least two p-values");
+    for (double p : t.p) {
+      if (!(p >= 0 && p <= 1)) throw std::invalid_argument("plot_p_value_uniformity: p-values must lie in [0, 1]");
+      pooled.push_back(p);
+    }
+  }
+  std::vector<double> count(bins, 0), mid;
+  for (double p : pooled) count[std::min(bins - 1, std::size_t(p * bins))] += 1;
+  for (std::size_t b = 0; b < bins; ++b) mid.push_back((b + 0.5) / bins);
+  const double expect = double(pooled.size()) / bins, sd = std::sqrt(expect * (1 - 1.0 / bins));
+  const double top = std::max(*std::ranges::max_element(count), expect + 2 * sd);
+  auto hist = g::RPlot::create();
+  hist.ribbon({0, 1}, {std::max(0.0, expect - 2 * sd), std::max(0.0, expect - 2 * sd)}, {expect + 2 * sd, expect + 2 * sd}, g::RGBA{148, 163, 184, 0.3});
+  hist.bars(mid, count, "count", g::class_color(0), 0.9 / bins);
+  hist.line({0, 1}, {expect, expect}, "uniform expectation ± 2 sd", g::RGBA{71, 85, 105}, 1.5);
+  hist.x_limits(0, 1).y_limits(0, top * 1.3).title("All p-values").x_label("p-value").y_label("count");
+  hist.subtitle(std::format("{} p-values; pooled KS p = {}", pooled.size(), pv(stats::ks_test_one_sample_uniform(pooled).p_value)));
+  auto qq = g::RPlot::create();
+  qq.line({0, 1}, {0, 1}, "", g::RGBA{148, 163, 184}, 1.0);
+  double worst = 2;
+  std::string worst_name;
+  for (std::size_t k = 0; k < tests.size(); ++k) {
+    auto p = tests[k].p;
+    std::ranges::sort(p);
+    std::vector<double> q;
+    for (std::size_t i = 0; i < p.size(); ++i) q.push_back((i + 0.5) / p.size());
+    qq.line(q, p, tests[k].test, k < g::class_palette().size() ? g::class_color(k) : g::RGBA{71, 85, 105}, 1.5);
+    const double kp = stats::ks_test_one_sample_uniform(tests[k].p).p_value;
+    if (kp < worst) worst = kp, worst_name = tests[k].test;
+  }
+  qq.x_limits(0, 1).y_limits(0, tests.size() > 1 ? 1.0 + 0.09 * tests.size() : 1.1).title("Uniform Q–Q by test").x_label("uniform quantile").y_label("sorted p-value");
+  qq.subtitle(std::format("smallest per-test KS p = {} ({})", pv(worst), worst_name));
+  auto l = g::RLayout::create(1, 2);
+  l.add(hist).add(qq).title(title).size(1200, 560).fit_panels();
+  return l;
+}
+
+graphics::RPlot plot_lag(const std::vector<double>& u, const LagPlotOptions& o) {
+  if (o.lag == 0 || u.size() <= o.lag) throw std::invalid_argument("plot_lag: need at least one pair at a positive lag");
+  if (o.max_points == 0) throw std::invalid_argument("plot_lag: max_points must be positive");
+  if (!o.window.empty() && (o.window.size() != 4 || !(o.window[0] < o.window[1]) || !(o.window[2] < o.window[3])))
+    throw std::invalid_argument("plot_lag: window must be {x0, x1, y0, y1} with x0 < x1 and y0 < y1");
+  const std::size_t n = u.size() - o.lag;
+  double mx = 0, my = 0;
+  for (std::size_t t = 0; t < n; ++t) mx += u[t], my += u[t + o.lag];
+  mx /= n, my /= n;
+  double sxy = 0, sxx = 0, syy = 0;
+  for (std::size_t t = 0; t < n; ++t) {
+    const double a = u[t] - mx, b = u[t + o.lag] - my;
+    sxy += a * b, sxx += a * a, syy += b * b;
+  }
+  const double r = sxx > 0 && syy > 0 ? sxy / std::sqrt(sxx * syy) : 0;
+  std::vector<std::pair<double, double>> pairs;
+  std::vector<double> x, y;
+  for (std::size_t t = 0; t < n; ++t) {
+    pairs.push_back({u[t], u[t + o.lag]});
+    const bool in = o.window.empty() || (u[t] >= o.window[0] && u[t] <= o.window[1] && u[t + o.lag] >= o.window[2] && u[t + o.lag] <= o.window[3]);
+    if (in && x.size() < o.max_points) x.push_back(u[t]), y.push_back(u[t + o.lag]);
+  }
+  std::ranges::sort(pairs);
+  const auto distinct = std::ranges::distance(pairs.begin(), std::unique(pairs.begin(), pairs.end()));
+  auto p = g::RPlot::create();
+  if (!x.empty()) p.points(x, y, g::class_color(0), x.size() > 2000 ? 1.5 : 2.5);
+  if (o.window.empty()) p.x_limits(0, 1).y_limits(0, 1);
+  else p.x_limits(o.window[0], o.window[1]).y_limits(o.window[2], o.window[3]);
+  p.title(o.title).x_label("u(t)").y_label(std::format("u(t + {})", o.lag));
+  p.subtitle(std::format("lag-{} correlation {}; {} distinct of {} pairs; {} drawn", o.lag, g::format_value(r, 3), distinct, n, x.size()));
+  return p;
+}
+
+graphics::RLayout plot_lattice(const std::vector<double>& u, const std::vector<int>& c, const std::string& title) {
+  const std::size_t d = c.size();
+  if (d < 2 || u.size() < d) throw std::invalid_argument("plot_lattice: need at least two coefficients and one full tuple");
+  const std::size_t n = u.size() - d + 1;
+  std::vector<double> px, py, s;
+  for (std::size_t t = 0; t < n; ++t) {
+    double proj = 0, sum = 0;
+    for (std::size_t k = 0; k < d; ++k) {
+      sum += c[k] * u[t + k];
+      if (k + 1 < d) proj += c[k] * u[t + k];
+    }
+    px.push_back(u[t + d - 1]), py.push_back(proj), s.push_back(sum);
+  }
+  std::vector<double> rounded;
+  std::size_t at_integer = 0;
+  for (double v : s) {
+    rounded.push_back(std::round(v * 1e6) / 1e6);
+    at_integer += std::abs(v - std::round(v)) < 1e-6;
+  }
+  std::ranges::sort(rounded);
+  const auto distinct = std::ranges::distance(rounded.begin(), std::unique(rounded.begin(), rounded.end()));
+  std::string coef;
+  for (std::size_t k = 0; k < d; ++k) coef += std::format("{}{}", k ? ", " : "", c[k]);
+  auto proj = g::RPlot::create();
+  const std::size_t shown = std::min<std::size_t>(n, 4000);
+  proj.points(std::vector<double>(px.begin(), px.begin() + shown), std::vector<double>(py.begin(), py.begin() + shown), g::class_color(0), shown > 2000 ? 1.5 : 2.5);
+  proj.title("Projection").x_label(std::format("u(t + {})", d - 1)).y_label(d == 2 ? "c0 u(t)" : std::format("Σ c_k u(t + k), k < {}", d - 1));
+  proj.subtitle(std::format("c = ({}); {} of {} tuples drawn", coef, shown, n));
+  const auto [lo, hi] = std::ranges::minmax(s);
+  const double a = std::floor(lo), b = std::max(std::ceil(hi), a + 1);
+  const std::size_t bins = std::min<std::size_t>(400, std::size_t(40 * (b - a)));
+  std::vector<double> count(bins, 0), mid;
+  for (double v : s) count[std::min(bins - 1, std::size_t((v - a) / (b - a) * bins))] += 1;
+  for (std::size_t k = 0; k < bins; ++k) mid.push_back(a + (k + 0.5) * (b - a) / bins);
+  auto hist = g::RPlot::create();
+  hist.bars(mid, count, "", g::class_color(0), 0.9 * (b - a) / bins);
+  hist.x_limits(a - 0.5, b + 0.5).title("c · (u_t, …)").x_label("s = c · u").y_label("count");
+  hist.subtitle(std::format("{} tuples; {} distinct values; {} at integers", n, distinct, pct(double(at_integer) / n)));
+  auto l = g::RLayout::create(1, 2);
+  l.add(proj).add(hist).title(title).size(1200, 560).fit_panels();
+  return l;
+}
+
+}  // namespace datamunge::random

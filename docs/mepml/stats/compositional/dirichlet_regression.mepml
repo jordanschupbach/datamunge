@@ -263,6 +263,64 @@ The logistic-normal regression, least squares on ilr coordinates, estimates some
 
 When the model matches the data, the observed-information Wald intervals cover 93–94% of the time, even with 39 observations. Ignoring the precision model is costly. A constant-precision fit treats the noisy shallow samples and the precise deep ones as equally informative, so its standard errors for the mean coefficients are wrong. Their coverage falls to 80% at n = 39, and to 57% with 150 observations, because more data concentrate the intervals around a misweighted estimate. The likelihood-ratio test detects the precision effect in every replicate, so modelling the precision costs little.
 
+>> The fitted path in the simplex
+
+A ternary diagram shows the whole composition at once. Each sediment sample is a
+point, and the expected composition of the chosen model (quadratic mean,
+depth-dependent precision) traces a path as depth increases. Because depth
+enters the mean through two columns, the path is built from design rows at a
+grid of depths.
+
+```{cpp, id=dirreg-ternary, file="figures/dirichlet_ternary.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <sstream>
+
+int main() {
+    namespace dm = datamunge;
+    using Matrix = dm::linalg::DenseMatrix<double>;
+    std::ifstream in("data/arctic_lake.txt");
+    std::vector<double> depth;
+    std::vector<std::vector<double>> rows;
+    for (std::string line; std::getline(in, line);) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream s(line);
+        double a, b, c, d;
+        s >> a >> b >> c >> d;
+        rows.push_back({a, b, c}), depth.push_back(d);
+    }
+    const auto design = [](const std::vector<double>& d, int degree) {
+        Matrix m(d.size(), degree + 1, 1.0);
+        for (std::size_t i = 0; i < d.size(); ++i)
+            for (int k = 1; k <= degree; ++k) m(i, k) = std::pow(d[i], k);
+        return m;
+    };
+    Matrix y(rows.size(), 3, 0.0);
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        for (std::size_t j = 0; j < 3; ++j) y(i, j) = rows[i][j];
+    const auto fit = dm::stats::dirichlet_regression(design(depth, 2), design(depth, 1), y, {.base = 2});
+    const auto [lo, hi] = std::ranges::minmax(depth);
+    std::vector<double> grid;
+    for (std::size_t i = 0; i <= 100; ++i) grid.push_back(lo + (hi - lo) * i / 100.0);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_dirichlet_path(fit, y, design(grid, 2), design(grid, 1), grid, {"sand", "silt", "clay"}, "depth (m)")
+        .save_svg("build/dirichlet_ternary.svg");
+    const auto end = fit.predict(design({hi}, 2), design({hi}, 1));
+    std::println("At {:.0f} m the expected composition is {:.2f} sand, {:.2f} silt and {:.2f} clay.", hi,
+                 end.mean(0, 0), end.mean(0, 1), end.mean(0, 2));
+}
+```
+// result_begin: markdown
+At 104 m the expected composition is 0.04 sand, 0.49 silt and 0.47 clay.
+\image(figures/dirichlet_ternary.svg)
+// result_end
+
+\caption(Sand–silt–clay compositions of the lake sediments (grey) and the expected composition of the quadratic-mean, depth-dependent-precision Dirichlet fit as depth increases (blue), with red points a quarter, half and three quarters of the way along the depth range.)
+\alttext(A ternary triangle with sand at the bottom left, silt at the bottom right and clay at the top. Grey points spread from near the sand corner toward the middle of the silt–clay edge. The blue path starts in the lower part of the triangle at about 60% sand and curves up to the silt–clay edge, ending at roughly equal silt and clay; the samples cluster around it.)
+
 >> Practical guidance
 
 - Model the precision explicitly and test covariates in it by likelihood ratio. Variable dispersion is common in compositional data, and ignoring it invalidates the inference for the mean model even when the mean itself is well estimated.

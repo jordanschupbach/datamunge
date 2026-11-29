@@ -459,6 +459,93 @@ Gamma .3:
 \caption(An exact eight-point ring construction shows that nonlinear radial structure can move into or out of the leading component as the kernel scale changes.)
 \alttext(Two embeddings of four inner and four outer axis-aligned points are coloured by ring. Small gamma preserves an angular two-axis pattern; at gamma point three the leading coordinate separates ring radii. Tables list the input and leading spectra.)
 
+>> What each kernel component measures in input space
+
+A kernel principal component is a direction in feature space, so its
+score is a function of the input point. `plot_projection_contours` takes
+any batch projector, here one that wraps `KernelPCA::transform`, and fills
+contours of each component's score over the input plane.
+`plot_eigen_spectrum` shows how the centred kernel's eigenvalues are
+shared. The data are two concentric rings, which no linear projection can
+separate.
+
+```{cpp, id=kernel_pca_rings, file="figures/kernel_pca_rings.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    // Two concentric rings of 60 points, radii 1 and 3, with a small deterministic wobble.
+    std::vector<double> x, y;
+    std::vector<std::string> ring;
+    for (double r : {1.0, 3.0})
+        for (int i = 0; i < 60; ++i) {
+            const double t = 2 * std::numbers::pi * i / 60, rr = r + 0.08 * std::sin(7 * t);
+            x.push_back(rr * std::cos(t)), y.push_back(rr * std::sin(t)), ring.push_back(r == 1.0 ? "inner ring" : "outer ring");
+        }
+    dm::dstruct::DataFrame d;
+    d.add_column("x", x);
+    d.add_column("y", y);
+    s::KernelPCAOptions o;
+    o.n_components = 3;
+    o.kernel = "rbf";
+    o.gamma = 0.5;
+    const s::KernelPCA m(d, {"x", "y"}, o);
+    const s::BatchProjector project = [&](const dm::linalg::DenseMatrix<double>& p) {
+        dm::dstruct::DataFrame g;
+        g.add_column("x", p.col(0));
+        g.add_column("y", p.col(1));
+        return m.transform(g);
+    };
+    auto spectrum = s::plot_eigen_spectrum(m.all_eigenvalues(), 10, 2, "RBF kernel spectrum (gamma 0.5)");
+    auto contours = s::plot_projection_contours(project, x, y, {0, 1}, ring, 60);
+    std::println("{}.\n", spectrum.subtitle_text());
+    double total = 0;
+    for (double v : m.all_eigenvalues()) total += std::max(0.0, v);
+    std::print("Leading eigenvalue shares:");
+    for (std::size_t q = 0; q < 5; ++q) std::print(" {:.2f}%", 100 * m.all_eigenvalues()[q] / total);
+    std::println(".\n");
+    std::println("| Component | Inner-ring mean score | Outer-ring mean score | Contour range |\n| ---: | ---: | ---: | --- |");
+    for (std::size_t c = 0; c < 2; ++c) {
+        double in = 0, out = 0;
+        for (std::size_t i = 0; i < 120; ++i) (i < 60 ? in : out) += m.embedding()(i, c) / 60;
+        std::println("| {} | {:.3f} | {:.3f} | {} |", c + 1, in, out, contours.panel(c).subtitle_text());
+    }
+    dm::graphics::RLayout::create(1, 3).add(spectrum).add(contours.panel(0)).add(contours.panel(1)).size(1600, 500).fit_panels()
+        .save_svg("build/kernel_pca_rings.svg");
+}
+```
+// result_begin: markdown
+first 2 explain 28.94%; 119 of 120 eigenvalues positive.
+
+Leading eigenvalue shares: 16.04% 12.90% 12.90% 7.12% 7.12%.
+
+| Component | Inner-ring mean score | Outer-ring mean score | Contour range |
+| ---: | ---: | ---: | --- |
+| 1 | 0.365 | -0.365 | range -0.374 to 0.589 over the window |
+| 2 | 0.000 | -0.000 | range -0.646 to 0.647 over the window |
+\image(figures/kernel_pca_rings.svg)
+// result_end
+\caption(RBF kernel PCA (gamma 0.5) of two concentric 60-point rings. Left: each of the first ten eigenvalues as a share of the positive total (bars) and the cumulative share (line). Middle and right: filled contours of the first and second component scores over the input plane, with the rings on top; warm colours are positive scores and cool colours negative.)
+\alttext(Left: a tallest first bar near 16%, then two equal bars near 13%, then pairs of equal smaller bars, with the cumulative line reaching about 82% at ten components. Middle: the first component forms a warm disc centred on the origin, covering the inner ring, while the outer ring lies in the cool background. Right: the second component is warm in a lobe at the lower left of the inner ring and cool in a lobe at its upper right, split by a diagonal line through the centre.)
+
+The first kernel component separates the rings, which linear PCA
+cannot do. Its score is a radial bump centred on the inner ring, with
+mean score 0.365 on the inner ring and −0.365 on the outer. The second
+component's score is +/− lobes across the inner ring, and its mean is
+zero on both rings. Its eigenvalue share (12.90%) matches the third's to
+the two decimals shown, and the next two shares also match (7.12% each).
+Apart from the small wobble, the rings are symmetric under rotation, so
+the eigenvalues come in near-equal pairs whose components differ mainly
+by a rotation. Within such a pair the orientation of the lobes is close
+to arbitrary, and the diagonal split shown here should not be read as a
+preferred direction. The spectrum is spread out: two components carry 28.94% of the
+positive eigenvalue total, and 119 of the 120 eigenvalues are positive.
+This is a reminder that eigenvalue share is not separation. The single
+component that separates the rings carries only 16.04%.
+
+
 > Iris measurements
 
 >> Raw-centimetre kernels and the linear-PCA identity

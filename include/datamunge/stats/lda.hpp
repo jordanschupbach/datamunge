@@ -119,6 +119,14 @@ class LDA {
   /// @return Owned-lifetime borrowed const reference, invalid after model destruction.
   /// @see LDA
   [[nodiscard]] const std::vector<std::string>& predictor_names() const { return predictor_names_; }
+  /// @brief Name of the categorical response column in the fitted formula.
+  /// @return Borrowed name, valid for the model lifetime.
+  /// @par Example
+  /// @code
+  /// const auto d = dm::datasets::iris();
+  /// std::println("{}", dm::stats::LDA(d, "Species ~ Petal.Length + Petal.Width").response_name()); // Species
+  /// @endcode
+  [[nodiscard]] const std::string& response_name() const { return formula_.response_name(); }
   /// @brief Return usable fitted row count after null exclusions.
   /// @return Actual fitted count.
   /// @see LDA

@@ -17,6 +17,7 @@ error.
 
 ```{cpp, id=gap-statistic-reference-box, file="figures/gap_statistic_curve.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/cluster_plots.hpp>
 #include <datamunge/stats/gap_statistic.hpp>
 
 #include <filesystem>
@@ -40,28 +41,13 @@ int main() {
     std::println("The rule selects {} clusters.\n", fit.selected_clusters);
     std::println("| Clusters | Observed log dispersion | Reference mean log dispersion | Gap | Simulation error |");
     std::println("| ---: | ---: | ---: | ---: | ---: |");
-    std::vector<double> counts, gap, lower, upper;
     for (const auto& row : fit.entries) {
         std::println("| {} | {:.3f} | {:.3f} | {:.3f} | {:.3f} |",
             row.clusters, row.log_dispersion, row.reference_mean_log_dispersion,
             row.gap, row.simulation_error);
-        counts.push_back(row.clusters);
-        gap.push_back(row.gap);
-        lower.push_back(row.gap - row.simulation_error);
-        upper.push_back(row.gap + row.simulation_error);
     }
-    const auto chosen = fit.selected_clusters - 1;
-    auto plot = dm::graphics::RPlot::create();
-    plot.line(counts, gap, "", {29, 95, 154}, 2.6)
-        .error_bars(counts, lower, upper, .12, {29, 95, 154}, 1.6)
-        .points(counts, gap, "", {29, 95, 154}, 4)
-        .points({counts[chosen]}, {gap[chosen]}, "Selected count", {176, 74, 44}, 6)
-        .title("Gap statistic across candidate counts")
-        .x_label("Number of clusters").y_label("Gap")
-        .x_ticks({1, 2, 3, 4}, {"1", "2", "3", "4"})
-        .x_limits(.75, 4.25).y_limits(-1.22, 2.88).size(740, 420);
     std::filesystem::create_directories("build");
-    plot.save_svg("build/gap_statistic_curve.svg");
+    dm::stats::plot_gap_statistic(fit).save_svg("build/gap_statistic_curve.svg");
 }
 ```
 // result_begin: markdown
@@ -75,8 +61,8 @@ The rule selects 2 clusters.
 | 4 | 1.327 | 3.034 | 1.708 | 0.136 |
 \image(figures/gap_statistic_curve.svg)
 // result_end
-\caption(Bars extend one simulation error above and below each gap. The orange point marks the selected count.)
-\alttext(The gap rises from below zero at one cluster to a peak at two. The gaps for three and four clusters are lower. Two clusters are selected.)
+\caption(Left: the observed log within-cluster dispersion and the mean over the 80 reference datasets, with bars of one simulation error on the reference. Right: their difference, the gap, with the same bars; the orange point marks the selected count.)
+\alttext(Left: the observed log dispersion drops from 6.72 at one cluster to 2.21 at two and then declines slowly to 1.33 at four; the reference curve declines steadily from 5.87 to 3.03 and lies above the observed curve from two clusters on. Right: the gap rises from minus 0.84 at one cluster to a peak of 2.27 at two, then falls to 1.76 and 1.71. Two clusters are selected.)
 
 The sharp improvement from one to two clusters is much larger than
 the improvement seen in the uniform samples. The subsequent counts

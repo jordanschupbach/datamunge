@@ -4,9 +4,11 @@
 #include <datamunge/stats/point_pattern.hpp>
 
 #include <datamunge/linalg/cholesky.hpp>
+#include <datamunge/random/random.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <stdexcept>
 #include <utility>
@@ -357,6 +359,151 @@ double poisson_process_intensity(const PoissonProcessFit& fit, const PointCovari
     for (std::size_t k = 0; k < z.size(); ++k)
         s += fit.coefficients[k] * z[k];
     return std::exp(s);
+}
+
+namespace {
+/// @brief Distance from (x, y) to the window boundary.
+double boundary_distance(const RectangleWindow& w, double x, double y) {
+    return std::min({x - w.xmin, w.xmax - x, y - w.ymin, w.ymax - y});
+}
+
+/// @brief Reduced-sample estimate from (distance, boundary distance) pairs.
+std::vector<double> reduced_sample(const std::vector<std::pair<double, double>>& db, const std::vector<double>& r) {
+    std::vector<double> out;
+    for (double v : r) {
+        std::size_t risk = 0, hit = 0;
+        for (const auto& [d, b] : db)
+            if (b >= v) ++risk, hit += d <= v;
+        out.push_back(risk ? static_cast<double>(hit) / static_cast<double>(risk)
+                           : std::numeric_limits<double>::quiet_NaN());
+    }
+    return out;
+}
+
+/// @brief Nearest-point distance from (x, y), skipping index skip.
+double nearest(const linalg::DenseMatrix<double>& p, double x, double y, std::size_t skip) {
+    double best = std::numeric_limits<double>::infinity();
+    for (std::size_t j = 0; j < p.rows(); ++j)
+        if (j != skip) best = std::min(best, std::hypot(p(j, 0) - x, p(j, 1) - y));
+    return best;
+}
+} // namespace
+
+std::vector<double> nearest_neighbour_g(const linalg::DenseMatrix<double>& points, const RectangleWindow& window,
+                                        const std::vector<double>& r) {
+    validate(points, window, r);
+    std::vector<std::pair<double, double>> db;
+    for (std::size_t i = 0; i < points.rows(); ++i)
+        db.emplace_back(nearest(points, points(i, 0), points(i, 1), i),
+                        boundary_distance(window, points(i, 0), points(i, 1)));
+    return reduced_sample(db, r);
+}
+
+std::vector<double> empty_space_f(const linalg::DenseMatrix<double>& points, const RectangleWindow& window,
+                                  const std::vector<double>& r, std::size_t grid) {
+    validate(points, window, r);
+    if (grid < 2) throw std::invalid_argument("empty_space_f: grid must be at least 2");
+    std::vector<std::pair<double, double>> db;
+    const double dx = (window.xmax - window.xmin) / static_cast<double>(grid);
+    const double dy = (window.ymax - window.ymin) / static_cast<double>(grid);
+    for (std::size_t i = 0; i < grid; ++i)
+        for (std::size_t j = 0; j < grid; ++j) {
+            const double x = window.xmin + (static_cast<double>(i) + 0.5) * dx;
+            const double y = window.ymin + (static_cast<double>(j) + 0.5) * dy;
+            db.emplace_back(nearest(points, x, y, points.rows()), boundary_distance(window, x, y));
+        }
+    return reduced_sample(db, r);
+}
+
+linalg::DenseMatrix<double> simulate_csr(std::size_t n, const RectangleWindow& window, std::uint64_t seed) {
+    if (!(window.xmax > window.xmin) || !(window.ymax > window.ymin) || !std::isfinite(window.area()))
+        throw std::invalid_argument("simulate_csr: the window must have positive finite area");
+    random::SplitMix64 rng(seed);
+    linalg::DenseMatrix<double> p(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        p(i, 0) = window.xmin + (window.xmax - window.xmin) * rng.uniform01();
+        p(i, 1) = window.ymin + (window.ymax - window.ymin) * rng.uniform01();
+    }
+    return p;
+}
+
+/// @brief Helpers private to this file.
+namespace {
+/// @brief The selected summary function of a point pattern at each distance in r.
+std::vector<double> summary_values(const linalg::DenseMatrix<double>& p, const RectangleWindow& w,
+                                   const std::vector<double>& r, PointPatternSummary s, EdgeCorrection c) {
+    switch (s) {
+    case PointPatternSummary::k: return ripley_k(p, w, r, c);
+    case PointPatternSummary::l: return besag_l(p, w, r, c);
+    case PointPatternSummary::g: return nearest_neighbour_g(p, w, r);
+    case PointPatternSummary::f: return empty_space_f(p, w, r);
+    }
+    throw std::invalid_argument("csr_envelope: unknown summary");
+}
+} // namespace
+
+PointPatternEnvelope csr_envelope(const linalg::DenseMatrix<double>& points, const RectangleWindow& window,
+                                  const std::vector<double>& r, PointPatternSummary summary,
+                                  std::size_t simulations, std::uint64_t seed, EdgeCorrection correction) {
+    validate(points, window, r);
+    if (simulations == 0) throw std::invalid_argument("csr_envelope: need at least one simulation");
+    PointPatternEnvelope e;
+    e.summary = summary, e.r = r, e.simulations = simulations;
+    e.observed = summary_values(points, window, r, summary, correction);
+    const double lambda = static_cast<double>(points.rows()) / window.area();
+    for (double v : r) {
+        const double area = std::numbers::pi * v * v;
+        e.theoretical.push_back(summary == PointPatternSummary::k   ? area
+                                : summary == PointPatternSummary::l ? v
+                                                                    : 1 - std::exp(-lambda * area));
+    }
+    e.lower.assign(r.size(), std::numeric_limits<double>::infinity());
+    e.upper.assign(r.size(), -std::numeric_limits<double>::infinity());
+    random::SplitMix64 seeds(seed);
+    for (std::size_t s = 0; s < simulations; ++s) {
+        const auto sim = summary_values(simulate_csr(points.rows(), window, seeds.next_u64()), window, r, summary,
+                                        correction);
+        for (std::size_t k = 0; k < r.size(); ++k)
+            if (std::isfinite(sim[k])) e.lower[k] = std::min(e.lower[k], sim[k]), e.upper[k] = std::max(e.upper[k], sim[k]);
+    }
+    for (std::size_t k = 0; k < r.size(); ++k)
+        if (!std::isfinite(e.lower[k])) e.lower[k] = e.upper[k] = std::numeric_limits<double>::quiet_NaN();
+    return e;
+}
+
+std::vector<std::vector<double>> kernel_intensity(const linalg::DenseMatrix<double>& points,
+                                                  const RectangleWindow& window, const std::vector<double>& x,
+                                                  const std::vector<double>& y, const KernelIntensityOptions& options) {
+    if (!(window.xmax > window.xmin) || !(window.ymax > window.ymin) || !std::isfinite(window.area()))
+        throw std::invalid_argument("kernel_intensity: the window must have positive finite area");
+    if (points.rows() == 0 || points.cols() != 2) throw std::invalid_argument("kernel_intensity: need an n-by-2 matrix of points");
+    for (std::size_t i = 0; i < points.rows(); ++i)
+        if (!(points(i, 0) >= window.xmin && points(i, 0) <= window.xmax && points(i, 1) >= window.ymin &&
+              points(i, 1) <= window.ymax))
+            throw std::invalid_argument("kernel_intensity: all points must lie inside the window");
+    if (x.empty() || y.empty()) throw std::invalid_argument("kernel_intensity: empty grid");
+    const double sigma = std::isnan(options.bandwidth)
+                             ? std::min(window.xmax - window.xmin, window.ymax - window.ymin) / 8
+                             : options.bandwidth;
+    if (!(sigma > 0) || !std::isfinite(sigma)) throw std::invalid_argument("kernel_intensity: bandwidth must be positive");
+    const auto phi = [](double z) { return 0.5 * std::erfc(-z / std::numbers::sqrt2); };
+    const double norm = 1 / (2 * std::numbers::pi * sigma * sigma);
+    std::vector<std::vector<double>> z(x.size(), std::vector<double>(y.size()));
+    for (std::size_t i = 0; i < x.size(); ++i)
+        for (std::size_t j = 0; j < y.size(); ++j) {
+            double s = 0;
+            for (std::size_t k = 0; k < points.rows(); ++k) {
+                const double dx = x[i] - points(k, 0), dy = y[j] - points(k, 1);
+                s += norm * std::exp(-(dx * dx + dy * dy) / (2 * sigma * sigma));
+            }
+            if (options.edge_correction) {
+                const double ex = phi((window.xmax - x[i]) / sigma) - phi((window.xmin - x[i]) / sigma);
+                const double ey = phi((window.ymax - y[j]) / sigma) - phi((window.ymin - y[j]) / sigma);
+                s /= std::max(ex * ey, 1e-12);
+            }
+            z[i][j] = s;
+        }
+    return z;
 }
 
 } // namespace datamunge::stats

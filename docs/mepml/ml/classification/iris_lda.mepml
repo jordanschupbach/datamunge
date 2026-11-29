@@ -433,6 +433,37 @@ The two petal measurements alone classify 96% of the training flowers correctly,
 against 98% for all four; the six errors all sit near the line between
 ~versicolor~ and ~virginica~.
 
+>> Class ellipses against the equal-covariance assumption
+
+LDA assumes every species has the same covariance matrix. Drawing each
+species' own 95% normal ellipse over the decision regions shows how far the
+data are from that assumption.
+
+```{cpp, id=iris-lda-ellipses, file="figures/iris_lda_ellipses.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const dm::stats::LDA petals(iris, "Species ~ Petal.Length + Petal.Width");
+    dm::stats::plot_discriminant_regions(petals, iris).save_svg("build/iris_lda_ellipses.svg");
+}
+```
+// result_begin: markdown
+\image(figures/iris_lda_ellipses.svg)
+// result_end
+\caption(The petal LDA's decision regions with each species' own 95% normal-theory ellipse, from that species' sample mean and covariance.)
+\alttext(Petal width against petal length over three shaded regions separated by two straight lines. A small blue ellipse encloses the setosa flowers at petal length 1 to 1.9 and width 0.1 to 0.6. A larger, tilted red ellipse encloses versicolor around length 4.3 and width 1.3. A wider green ellipse encloses virginica around length 5.6 and width 2.0. The red and green ellipses overlap between lengths 4.5 and 5.2.)
+
+The three ellipses differ clearly in size: setosa's is much smaller than
+virginica's. LDA nevertheless gives straight boundaries, because it uses the
+pooled covariance. The cost is small here, since setosa is far from the other
+species. The versicolor–virginica errors fall where those two ellipses
+overlap, so no boundary can separate those species completely on these two
+measurements.
+
+
 > Conclusion
 
 The four measurements separate ~setosa~ from the other species completely, and

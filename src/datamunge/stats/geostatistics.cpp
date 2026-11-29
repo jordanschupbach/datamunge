@@ -623,4 +623,12 @@ KrigingCrossValidation kriging_cross_validation(const linalg::DenseMatrix<double
     return cv;
 }
 
+linalg::DenseMatrix<double> grid_coordinates(const std::vector<double>& x, const std::vector<double>& y) {
+    if (x.empty() || y.empty()) throw std::invalid_argument("grid_coordinates: empty grid");
+    linalg::DenseMatrix<double> g(x.size() * y.size(), 2);
+    for (std::size_t i = 0; i < x.size(); ++i)
+        for (std::size_t j = 0; j < y.size(); ++j) g(i * y.size() + j, 0) = x[i], g(i * y.size() + j, 1) = y[j];
+    return g;
+}
+
 } // namespace datamunge::stats

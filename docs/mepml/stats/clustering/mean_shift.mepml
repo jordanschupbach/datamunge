@@ -74,4 +74,86 @@ With bandwidth 0.42, the mode near −2.21 attracts four observations,
 and the mode near 1.34 attracts three. With bandwidth 4, all
 observations reach the mode near −0.86.
 
+> Follow the paths in two dimensions
+
+In two dimensions the method can be drawn whole. `plot_mean_shift` shades
+the plane by the *basin* that a start at each point would reach. It draws
+contours of the kernel density, the path from every observation to its
+mode, and the modes themselves. The data are the 272 Old Faithful
+eruptions: eruption length and waiting time to the next eruption, each
+standardised.
+
+```{cpp, id=mean-shift-basins, file="figures/mean-shift-basins.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/datasets/datasets.hpp>
+#include <datamunge/stats/mean_shift.hpp>
+#include <datamunge/stats/mean_shift_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    const auto faithful = dm::datasets::faithful();
+    const auto e = faithful.get_column<double>("eruptions").values(), w = faithful.get_column<double>("waiting").values();
+    // Standardise both columns so one isotropic bandwidth fits both.
+    const auto standardise = [](const std::vector<double>& v) {
+        double m = 0, s = 0;
+        for (double a : v) m += a;
+        m /= v.size();
+        for (double a : v) s += (a - m) * (a - m);
+        s = std::sqrt(s / (v.size() - 1));
+        std::vector<double> z;
+        for (double a : v) z.push_back((a - m) / s);
+        return z;
+    };
+    const auto ze = standardise(e), zw = standardise(w);
+    dm::linalg::DenseMatrix<double> x(ze.size(), 2);
+    for (std::size_t i = 0; i < ze.size(); ++i) x(i, 0) = ze[i], x(i, 1) = zw[i];
+    std::filesystem::create_directories("build");
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    for (const double h : {0.15, 0.6}) {
+        auto plot = dm::stats::plot_mean_shift(x, h, {.resolution = 50, .x_label = "eruption length (SD)", .y_label = "waiting time (SD)"});
+        const auto fit = dm::stats::fit_mean_shift(x, h);
+        std::println("{}.\n", plot.subtitle_text());
+        std::println("| Mode | Eruption (SD) | Waiting (SD) |\n| ---: | ---: | ---: |");
+        for (std::size_t k = 0; k < fit.modes.rows(); ++k)
+            std::println("| {} | {:.2f} | {:.2f} |", k + 1, fit.modes(k, 0), fit.modes(k, 1));
+        std::println("");
+        layout.add(plot);
+    }
+    layout.size(1300, 560).fit_panels().save_svg("build/mean-shift-basins.svg");
+}
+```
+// result_begin: markdown
+bandwidth 0.15: 3 modes holding 169, 97, 6 observations; paths take up to 130 steps.
+
+| Mode | Eruption (SD) | Waiting (SD) |
+| ---: | ---: | ---: |
+| 1 | 0.82 | 0.77 |
+| 2 | -1.39 | -1.30 |
+| 3 | -0.07 | -0.35 |
+
+bandwidth 0.6: 2 modes holding 175, 97 observations; paths take up to 22 steps.
+
+| Mode | Eruption (SD) | Waiting (SD) |
+| ---: | ---: | ---: |
+| 1 | 0.74 | 0.68 |
+| 2 | -1.29 | -1.24 |
+
+\image(figures/mean-shift-basins.svg)
+// result_end
+\caption(Gaussian mean shift on standardised Old Faithful eruption length and waiting time, with bandwidth 0.15 (left) and 0.6 (right). Shading is the basin a start at that point reaches; grey curves are kernel-density contours; thin dark lines are the paths from each observation; large dark points are the modes.)
+\alttext(Left: three shaded basins. A red basin at the lower left holds a group of short, quickly followed eruptions; a blue basin at the upper right holds long eruptions with long waits; a narrow green band between them holds six points around a third mode near (−0.07, −0.35). Contours are wrinkled. Right: two basins split by a diagonal boundary, with smooth oval contours around two modes near (−1.29, −1.24) and (0.74, 0.68).)
+
+With bandwidth 0.6, the 272 eruptions split into the two familiar groups:
+97 short eruptions with short waits, with a mode at (−1.29, −1.24) SD, and
+175 long eruptions with long waits, with a mode at (0.74, 0.68). Every path
+reaches its mode within 22 steps. At a quarter of that width, 0.15, the
+density surface is rougher. A third mode appears at (−0.07, −0.35) in the
+sparse gap between the groups and collects six eruptions. The short-eruption
+basin still holds 97, and the long-eruption basin falls from 175 to 169.
+The longest path takes 130 steps.
+
+
 [Carreira-Perpiñán (2007)|https://doi.org/10.1109/TPAMI.2007.1057]

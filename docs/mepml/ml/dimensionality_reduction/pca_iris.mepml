@@ -617,6 +617,266 @@ int main() {
 \caption(Frozen training preprocessing makes a projection independent of the other rows in its query batch.)
 \alttext(Training scores and thirty test projections share one two-axis plot. Training and test reconstruction RMS curves share the fitted training metric. Tables contrast fitted and unused test means and report all prefix errors.)
 
+>> Biplot, loadings, retained components and outliers
+
+The figures below come from `datamunge/stats/multivariate_plots.hpp` and use
+the scaled fit above.
+
+```{cpp, id=pca-biplot, file="figures/pca_iris_biplot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    const auto d = dm::datasets::iris();
+    const st::PCA fit(d, {"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"});
+    std::filesystem::create_directories("build");
+    std::vector<std::string> species;
+    for (auto i : fit.kept_row_indices())
+        species.push_back(d.string_at("Species", i));
+    st::plot_biplot(fit, species, st::BiplotScaling::correlation).save_svg("build/pca_iris_biplot.svg");
+}
+```
+// result_begin: markdown
+\image(figures/pca_iris_biplot.svg)
+// result_end
+\caption(Correlation biplot of the scaled iris PCA: standardized scores of the first two components coloured by species, and each measurement as an arrow. Arrow lengths and angles approximate the standard deviations and correlations of the scaled measurements, and all arrows are stretched by one stated factor.)
+\alttext(Scatter of 150 flowers. Setosa (blue) forms a tight vertical band near PC1 = −1.3; versicolor (red) and virginica (green) overlap to the right, between 0 and 2. From the origin, Petal.Length and Petal.Width point almost exactly right, Sepal.Length points right and somewhat up, and Sepal.Width points up and to the left.)
+
+The biplot shows the scores plot and the loadings together. The species
+separate along PC1, which is mainly petal size. The two petal arrows almost
+coincide, because the scaled petal length and width are almost perfectly
+correlated. Sepal width is nearly orthogonal to them, so it carries
+information that the petals do not. That information is what PC2 measures.
+
+```{cpp, id=pca-loadings, file="figures/pca_iris_loadings.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    const auto d = dm::datasets::iris();
+    const st::PCA fit(d, {"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"});
+    std::filesystem::create_directories("build");
+    st::plot_pca_loadings(fit, 2).save_svg("build/pca_iris_loadings.svg");
+}
+```
+// result_begin: markdown
+\image(figures/pca_iris_loadings.svg)
+// result_end
+\caption(Loadings of the first two components as bars and as a heatmap, and the correlation circle: the correlation of each scaled measurement with PC1 and PC2.)
+\alttext(Four panels. PC1 (73.0% of the variance): Sepal.Length 0.52, Sepal.Width −0.27 (red), Petal.Length 0.58, Petal.Width 0.56. PC2 (22.9%): Sepal.Width 0.92, Sepal.Length 0.38, the petal loadings near zero. The heatmap repeats these values. In the correlation circle, the two petal arrows lie almost on the unit circle at the right, Sepal.Length at about (0.89, 0.36) and Sepal.Width at about (−0.46, 0.88).)
+
+```{cpp, id=pca-explained, file="figures/pca_iris_explained.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    const auto d = dm::datasets::iris();
+    const st::PCA fit(d, {"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"});
+    std::filesystem::create_directories("build");
+    const auto e = st::explained_variance(fit, 500, 0.95, 1);
+    std::println("Parallel-analysis eigenvalues (95%): {:.3f} {:.3f} {:.3f} {:.3f}",
+                 e.parallel[0], e.parallel[1], e.parallel[2], e.parallel[3]);
+    st::plot_explained_variance(e).save_svg("build/pca_iris_explained.svg");
+}
+```
+// result_begin: markdown
+Parallel-analysis eigenvalues (95%): 1.294 1.119 0.997 0.902
+\image(figures/pca_iris_explained.svg)
+// result_end
+\caption(Left, the eigenvalues as bars with the broken-stick expectation and the 95% quantile of eigenvalues after independently permuting each scaled column (parallel analysis). Right, individual and cumulative shares of the variance.)
+\alttext(Left: bars of 2.92, 0.91, 0.15 and 0.02. The grey broken-stick line falls from 2.08 to 0.25 and the red parallel-analysis line from 1.29 to 0.90; only the first bar exceeds both. Right: bars of 0.73, 0.23, 0.04 and 0.005, and a cumulative line through 73%, 96%, 99% and 100%.)
+
+Two common rules both keep one component. Parallel analysis asks whether an
+eigenvalue is larger than it would be if the four measurements were
+unrelated: the second eigenvalue, 0.91, is below its permutation reference of
+1.12. The broken-stick rule compares each share with a random division of
+the total variance. These rules ask whether a component reflects correlation
+between the variables; a component can fail them and still be worth keeping.
+PC2 adds 23% of the variance, and it is the only component that carries sepal
+width.
+
+```{cpp, id=pca-outliers, file="figures/pca_iris_outliers.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/multivariate_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    const auto d = dm::datasets::iris();
+    const st::PCA fit(d, {"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"});
+    std::filesystem::create_directories("build");
+    std::vector<std::string> rows;
+    for (auto i : fit.kept_row_indices())
+        rows.push_back(std::to_string(i + 1));
+    st::plot_pca_outliers(st::pca_distances(fit, 2), rows).save_svg("build/pca_iris_outliers.svg");
+}
+```
+// result_begin: markdown
+\image(figures/pca_iris_outliers.svg)
+// result_end
+\caption(Outlier map for a two-component PCA: each flower's score distance (within the PC1–PC2 plane, in standard deviations) against its orthogonal distance (to that plane). Red lines are the 97.5% cut-offs; flowers beyond either are labelled with their row number.)
+\alttext(Scatter of 150 points with the vertical cut-off at score distance 2.72 and the horizontal cut-off at orthogonal distance 0.75. Eight flowers (rows 63, 101, 107, 115, 122, 123, 137 and 149) lie above the horizontal line with ordinary score distances. Four (16, 61, 118 and 132) lie right of the vertical line with small orthogonal distances. No point is beyond both.)
+
+A flower can be unusual in two ways. One with a large score distance is
+extreme within the plane of the first two components; these are *good
+leverage* points, such as the very large virginica flowers 118 and 132. One
+with a large orthogonal distance is poorly reconstructed by two components,
+usually because its petal measurements do not follow the strong petal
+length–width relationship. With 150 flowers and 97.5% cut-offs, about four
+false alarms per axis are expected, so these flags call for a look at the
+data rather than for removing flowers.
+
+>> Reconstruction error on 8 × 8 digit images
+
+Reconstruction is easiest to judge on data that can be looked at.
+`reconstruction_error_curve` takes any model's reconstruction function and
+returns the relative squared error for each number of retained components.
+`plot_reconstruction_error` compares the curves for training and held-out
+data. `plot_image_grid` puts the original observations next to their
+reconstructions. Here PCA is fitted to the first 1,500 of the 1,797 digit
+images and judged on the remaining 297.
+
+```{cpp, id=pca_digits_reconstruction, file="figures/pca_digits_reconstruction.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/reconstruction_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto digits = dm::datasets::digits();
+    std::vector<std::string> pixels;
+    for (int q = 0; q < 64; ++q) pixels.push_back(std::format("pixel_{}", q));
+    // The first 1,500 images fit the model; the remaining 297 are held out.
+    const auto part = [&](std::size_t from, std::size_t to, dm::linalg::DenseMatrix<double>& m) {
+        dm::dstruct::DataFrame f;
+        m = dm::linalg::DenseMatrix<double>(to - from, 64);
+        for (std::size_t c = 0; c < 64; ++c) {
+            std::vector<double> v;
+            for (std::size_t i = from; i < to; ++i) v.push_back(digits.double_at(pixels[c], i)), m(i - from, c) = v.back();
+            f.add_column(pixels[c], v);
+        }
+        return f;
+    };
+    dm::linalg::DenseMatrix<double> xtrain, xtest;
+    const auto train = part(0, 1500, xtrain), test = part(1500, digits.nrows(), xtest);
+    const s::PCA pca(train, pixels, {true, false});  // centred, unscaled pixel intensities
+    std::vector<std::size_t> ks;
+    for (std::size_t k = 0; k <= 64; k += (k < 32 ? 1 : 4)) ks.push_back(k);
+    const auto tr = s::reconstruction_error_curve("training (1,500)", xtrain, [&](std::size_t k) { return pca.reconstruct(train, k); }, ks);
+    const auto te = s::reconstruction_error_curve("held out (297)", xtest, [&](std::size_t k) { return pca.reconstruct(test, k); }, ks);
+    auto curve = s::plot_reconstruction_error({tr, te}, 0.1);
+    std::println("{}.\n", curve.subtitle_text());
+    std::println("| k | training | held out |\n| ---: | ---: | ---: |");
+    for (std::size_t q = 0; q < ks.size(); ++q)
+        if (ks[q] == 0 || ks[q] == 2 || ks[q] == 8 || ks[q] == 20 || ks[q] == 40 || ks[q] == 64)
+            std::println("| {} | {:.4f} | {:.4f} |", ks[q], tr.relative_error[q], te.relative_error[q]);
+    curve.size(900, 480).save_svg("build/pca_digits_reconstruction.svg");
+}
+```
+// result_begin: markdown
+below 10%: training (1,500) k = 21; held out (297) k = 22.
+
+| k | training | held out |
+| ---: | ---: | ---: |
+| 0 | 1.0000 | 1.0234 |
+| 2 | 0.7161 | 0.7283 |
+| 8 | 0.3240 | 0.3505 |
+| 20 | 0.1049 | 0.1175 |
+| 40 | 0.0118 | 0.0126 |
+| 64 | 0.0000 | 0.0000 |
+\image(figures/pca_digits_reconstruction.svg)
+// result_end
+\caption(Relative squared reconstruction error of centred PCA on 8 × 8 digit images, against the number of retained components, for the 1,500 training images and the 297 held-out images. The grey line marks 10%.)
+\alttext(Two nearly overlapping curves fall steeply from about 1 at zero components, pass 0.3 near ten components and reach the 10% line in the low twenties, then approach zero by about 48 components; the held-out curve lies slightly above the training curve throughout.)
+
+Each pixel's mean alone (k = 0) leaves all of the training variation, and
+2.3% more than all of it on held-out images (1.0234), whose mean differs
+slightly. Two components remove 28% of the squared error, eight remove 68%,
+and twenty about 90% (training 0.1049, held out 0.1175). The error first
+drops below 10% at 21 components for the training images and at 22 for the
+held-out ones. The held-out curve stays only slightly above the training
+curve (0.0126 against 0.0118 at forty components), so PCA's directions
+carry over well to new images of the same digits.
+
+
+
+The image grid shows what those error levels look like. Each row is one
+held-out digit: the original, then its reconstruction from 2, 8 and 20
+components, all on one grey scale (dark = high intensity).
+
+```{cpp, id=pca_digits_images, file="figures/pca_digits_images.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/reconstruction_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto digits = dm::datasets::digits();
+    std::vector<std::string> pixels;
+    for (int q = 0; q < 64; ++q) pixels.push_back(std::format("pixel_{}", q));
+    const auto part = [&](std::size_t from, std::size_t to) {
+        dm::dstruct::DataFrame f;
+        for (const auto& name : pixels) {
+            std::vector<double> v;
+            for (std::size_t i = from; i < to; ++i) v.push_back(digits.double_at(name, i));
+            f.add_column(name, v);
+        }
+        return f;
+    };
+    const auto train = part(0, 1500), test = part(1500, digits.nrows());
+    const s::PCA pca(train, pixels, {true, false});  // the fit above
+    // The first four held-out digits: original, then 2, 8 and 20 components.
+    const std::vector<std::size_t> levels{2, 8, 20};
+    std::vector<dm::linalg::DenseMatrix<double>> rec;
+    for (auto k : levels) rec.push_back(pca.reconstruct(test, k));
+    std::vector<std::vector<double>> images;
+    std::vector<std::string> titles;
+    std::println("| Held-out row | Digit | RMS error, k = 2 | k = 8 | k = 20 |\n| ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t i = 0; i < 4; ++i) {
+        std::vector<double> original;
+        for (const auto& name : pixels) original.push_back(test.double_at(name, i));
+        images.push_back(original);
+        titles.push_back(std::format("digit {}: original", digits.double_at("digit", 1500 + i)));
+        std::print("| {} | {} |", 1501 + i, digits.double_at("digit", 1500 + i));
+        for (std::size_t l = 0; l < levels.size(); ++l) {
+            const auto r = rec[l].row(i);
+            double sse = 0;
+            for (std::size_t c = 0; c < 64; ++c) sse += (r[c] - original[c]) * (r[c] - original[c]);
+            std::print(" {:.2f} |", std::sqrt(sse / 64));
+            images.push_back(r);
+            titles.push_back(std::format("k = {}", levels[l]));
+        }
+        std::println("");
+    }
+    s::plot_image_grid(images, 8, titles, 4).size(900, 940).fit_panels().save_svg("build/pca_digits_images.svg");
+}
+```
+// result_begin: markdown
+| Held-out row | Digit | RMS error, k = 2 | k = 8 | k = 20 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1501 | 1 | 4.69 | 2.27 | 1.24 |
+| 1502 | 7 | 3.48 | 2.21 | 0.93 |
+| 1503 | 4 | 2.75 | 2.13 | 1.06 |
+| 1504 | 6 | 3.15 | 1.78 | 1.21 |
+\image(figures/pca_digits_images.svg)
+// result_end
+\caption(The first four held-out digit images (a 1, a 7, a 4 and a 6), each shown as the original and as reconstructed from 2, 8 and 20 principal components, on one shared grey scale with dark meaning high intensity.)
+\alttext(Four rows of four small pixel images. With two components every digit is a vague blurred blob; with eight the strokes become recognisable but smeared; with twenty each reconstruction closely resembles its original in the first column.)
+
+Two components give much the same blurred blob for every digit. By eight components the 7 and the 6 can be
+recognised, and by twenty all four closely match their originals. The
+root-mean-square pixel error for these four images falls from 2.75–4.69
+at k = 2 to 1.78–2.27 at k = 8 and 0.93–1.24 at k = 20, on an intensity
+scale of 0 to 16. With two components the 1 has the largest error of the
+four (4.69).
+
+
 > Conclusion
 
 The first two standardized Iris components retain 95.8132% of training energy,

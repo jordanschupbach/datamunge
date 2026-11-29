@@ -186,6 +186,202 @@ The figure shows why the robust interval is preferred. As \(h\) grows past the M
 
 The fuzzy design adds a second source of error. The Wald ratio divides the outcome jump by the first-stage jump (0.5 here). Bias in the numerator passes straight into the ratio, and the ratio's sampling distribution is skewed. The conventional estimate is biased by +0.050, a quarter of the true effect, and covers 83% of the time. The robust bias-corrected interval, which applies the delta method to both corrected jumps, covers 91%.
 
+>> Plotting one sample
+
+`plot_rd` draws the binned means with the local linear fits on each
+side, and the estimate with its robust interval as the bandwidth is
+scaled from half to twice the MSE-optimal value. The sample is one draw
+of 500 observations from the sharp design.
+
+```{cpp, id=rd-plot, file="figures/rd-plot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/rd_plots.hpp>
+#include <datamunge/causal/rdd.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::causal::RdEstimate;
+using dm::causal::RdKernel;
+using dm::causal::RdOptions;
+using dm::causal::RdVariance;
+
+// Lee (2008) House election data fitted by fifth-order polynomials on each side of the cutoff.
+double mean_left(double x) {
+    return 0.48 + x * (1.27 + x * (7.18 + x * (20.21 + x * (21.54 + x * 7.33))));
+}
+double mean_right(double x) {
+    return 0.52 + x * (0.84 + x * (-3.00 + x * (7.99 + x * (-9.01 + x * 3.56))));
+}
+
+struct Sample {
+    std::vector<double> x, y, take_up, y_fuzzy;
+};
+
+Sample draw(dm::random::SplitMix64& rng, int n) {
+    Sample s;
+    for (int i = 0; i < n; ++i) {
+        // Beta(2, 4) is the second smallest of five uniforms.
+        std::array<double, 5> u;
+        for (double& v : u)
+            v = rng.uniform01();
+        std::ranges::sort(u);
+        const double x = 2 * u[1] - 1;
+        s.x.push_back(x);
+        s.y.push_back((x < 0 ? mean_left(x) : mean_right(x)) + 0.1295 * rng.normal());
+        const double t = rng.uniform01() < (x < 0 ? 0.2 : 0.7);
+        s.take_up.push_back(t);
+        // Untreated means follow the two curves without their jump; every effect is 0.2.
+        const double base = x < 0 ? mean_left(x) : mean_right(x) - 0.04;
+        s.y_fuzzy.push_back(base + 0.2 * t + 0.1295 * rng.normal());
+    }
+    return s;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(31);
+    const Sample s = draw(rng, 500);
+    const auto fit = dm::causal::regression_discontinuity(s.y, s.x);
+    std::println("Jump {:.4f}; robust 95% CI [{:.4f}, {:.4f}]; h = {:.3f}; {} and {} observations within h.",
+                 fit.conventional.estimate, fit.robust.lower, fit.robust.upper, fit.h_left, fit.effective_left,
+                 fit.effective_right);
+    std::filesystem::create_directories("build");
+    dm::causal::plot_rd(s.y, s.x, {}, 20).save_svg("build/rd-plot.svg");
+}
+```
+// result_begin: markdown
+Jump 0.0389; robust 95% CI [-0.0981, 0.1684]; h = 0.115; 35 and 30 observations within h.
+\image(figures/rd-plot.svg)
+// result_end
+\caption(One sample of 500 from the sharp design: outcome means in 20 bins on each side of the cutoff with the local linear fits within the MSE-optimal bandwidth and the estimated jump in red (left), and the estimate with its robust 95% interval at bandwidths from 0.5 to 2 times the optimum (right).)
+\alttext(Left: grey binned means fall from 0.3 at −1 to about 0.14 near −0.75, then rise steadily to about 0.55 at the cutoff and continue upwards, scattered between 0.5 and 0.86, on the right. Two short blue line segments, each spanning 0.115 on either side of 0, meet the cutoff at about 0.54 and 0.58; a short red bar joins them. Subtitle: jump 0.0389; robust 95% CI [−0.0981, 0.168]; h = 0.115. Right: six estimates between 0.033 and 0.052 at bandwidths from 0.057 to 0.23, each with a vertical interval that includes zero; the intervals shorten from about −0.16 to 0.25 at the smallest bandwidth to −0.07 to 0.14 at the largest.)
+
+The jump is barely visible among the binned means, which is typical of
+a 0.04 effect with noise SD 0.13 and only 35 and 30 observations within
+\(h\). The local fits use only those observations; the binned means
+further away show the shape of the curves but do not enter the estimate.
+The estimate is stable across bandwidths, between 0.033 and 0.052, and
+the robust intervals shrink as \(h\) grows. With this sample size none
+excludes zero. A sensitivity panel like this is what the practical
+guidance below asks for: a conclusion that holds only at one bandwidth
+should not be trusted.
+
+
+>> Checking for manipulation
+
+`rd_density_test` is McCrary's (2008) test for a jump in the density of
+the running variable at the cutoff, and `plot_rd_density` draws its
+histogram and local linear fits. With samples of 2,000 from the running
+variable above, the program estimates the test's rejection rate with no
+manipulation and when half of the units within 0.1 below the cutoff move
+to the mirror-image point above it.
+
+```{cpp, id=rd-density, file="figures/rd-density.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/rd_plots.hpp>
+#include <datamunge/causal/rdd.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::causal::RdEstimate;
+using dm::causal::RdKernel;
+using dm::causal::RdOptions;
+using dm::causal::RdVariance;
+
+// Lee (2008) House election data fitted by fifth-order polynomials on each side of the cutoff.
+double mean_left(double x) {
+    return 0.48 + x * (1.27 + x * (7.18 + x * (20.21 + x * (21.54 + x * 7.33))));
+}
+double mean_right(double x) {
+    return 0.52 + x * (0.84 + x * (-3.00 + x * (7.99 + x * (-9.01 + x * 3.56))));
+}
+
+struct Sample {
+    std::vector<double> x, y, take_up, y_fuzzy;
+};
+
+Sample draw(dm::random::SplitMix64& rng, int n) {
+    Sample s;
+    for (int i = 0; i < n; ++i) {
+        // Beta(2, 4) is the second smallest of five uniforms.
+        std::array<double, 5> u;
+        for (double& v : u)
+            v = rng.uniform01();
+        std::ranges::sort(u);
+        const double x = 2 * u[1] - 1;
+        s.x.push_back(x);
+        s.y.push_back((x < 0 ? mean_left(x) : mean_right(x)) + 0.1295 * rng.normal());
+        const double t = rng.uniform01() < (x < 0 ? 0.2 : 0.7);
+        s.take_up.push_back(t);
+        // Untreated means follow the two curves without their jump; every effect is 0.2.
+        const double base = x < 0 ? mean_left(x) : mean_right(x) - 0.04;
+        s.y_fuzzy.push_back(base + 0.2 * t + 0.1295 * rng.normal());
+    }
+    return s;
+}
+
+// Manipulation: a share of the units just below the cutoff move just above it.
+std::vector<double> manipulate(std::vector<double> x, dm::random::SplitMix64& rng, double share) {
+    for (double& v : x)
+        if (v < 0 && v > -0.1 && rng.uniform01() < share) v = -v;
+    return x;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(32);
+    for (const double share : {0.0, 0.5}) {
+        int reject = 0;
+        for (int r = 0; r < 500; ++r) {
+            const auto x = manipulate(draw(rng, 2000).x, rng, share);
+            reject += dm::causal::rd_density_test(x).p_value < 0.05;
+        }
+        std::println("Share moved {:.1f}: test rejects at 5% in {:.3f} of 500 samples.\n", share, reject / 500.0);
+    }
+    const auto clean = draw(rng, 2000).x;
+    const auto moved = manipulate(draw(rng, 2000).x, rng, 0.5);
+    auto left = dm::causal::plot_rd_density(dm::causal::rd_density_test(clean));
+    left.title("No manipulation");
+    auto right = dm::causal::plot_rd_density(dm::causal::rd_density_test(moved));
+    right.title("Half of the units in (−0.1, 0) moved above 0");
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 2).add(left).add(right).size(1200, 420).fit_panels().save_svg("build/rd-density.svg");
+}
+```
+// result_begin: markdown
+Share moved 0.0: test rejects at 5% in 0.068 of 500 samples.
+
+Share moved 0.5: test rejects at 5% in 1.000 of 500 samples.
+
+\image(figures/rd-density.svg)
+// result_end
+\caption(McCrary density test on samples of 2,000 from the running variable: without manipulation (left) and when half of the units in (−0.1, 0) are moved to the mirror point above the cutoff (right); bars are the test's histogram, blue lines its local linear density fits within the bandwidth, and the red bar the estimated jump.)
+\alttext(Left: a histogram rising from 0 at −1 to about 1.2 near −0.5 and falling to near 0 by 0.8; the two blue fits meet the cutoff at about 0.81 and 0.75, a small drop. Subtitle: log jump −0.071 (SE 0.151), z = −0.47, p = 0.640; h = 0.273. Right: the bars just below 0 drop to about 0.2 to 0.5, and those just above rise to about 1.0; the blue fits meet the cutoff at about 0.2 on the left and 1.1 on the right, joined by a long red bar. Subtitle: log jump 1.710 (SE 0.239), z = 7.17, p = 0.000; h = 0.247.)
+
+Moving units across the cutoff leaves a hole just below it and a
+heap just above, and the test detects it in every one of 500 samples.
+Without manipulation it rejects in 6.8% of samples at the 5% level, close
+to nominal given a Monte Carlo SE of about 1 percentage point. Real
+manipulation is usually subtler than in this example, and the test has
+limited power when only a few units sort. A density that is continuous
+at the cutoff is necessary for the design but not sufficient: units can
+also sort on a characteristic without changing the density.
+
+
 >> Practical guidance
 
 - Report the local linear estimate at the MSE-optimal bandwidth together with the robust bias-corrected interval (the default in `regression_discontinuity` and in `rdrobust`). Never pair the bias-corrected estimate with the conventional standard error.

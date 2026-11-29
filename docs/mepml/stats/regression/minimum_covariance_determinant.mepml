@@ -73,4 +73,53 @@ Row 4 sits outside the original six-row subset and falls within the
 cutoff. Reweighting includes it in the final estimate. Rows 8 and 9
 stay out of the fit and have much larger distances.
 
+> See masking in a larger sample
+
+A tight cluster of outliers inflates the classical covariance in its own
+direction, and can then hide inside it. Here 60 correlated measurements are
+joined by eight readings from a faulty instrument, which go against the
+correlation.
+
+```{cpp, id=mcd-masking, file="figures/mcd_masking.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/multivariate_plots.hpp>
+#include <cmath>
+#include <filesystem>
+
+int main() {
+    using namespace datamunge;
+    linalg::DenseMatrix<double> x(68,2);
+    std::vector<std::string> source;
+    for (std::size_t r = 0; r < 60; ++r) {
+        const double i = r + 1, u = std::sin(1.37*i)+.5*std::cos(2.71*i), v = std::cos(.83*i)*.6;
+        x(r,0) = 10+u;
+        x(r,1) = 20+.9*u+v*.5;
+        source.push_back("instrument");
+    }
+    for (std::size_t r = 60; r < 68; ++r) {
+        const double i = r - 59;
+        x(r,0) = 11.2+.08*std::sin(3*i);
+        x(r,1) = 18.9+.08*std::cos(2*i);
+        source.push_back("faulty");
+    }
+    std::filesystem::create_directories("build");
+    stats::plot_mahalanobis(x, source).save_svg("build/mcd_masking.svg");
+}
+```
+// result_begin: markdown
+\image(figures/mcd_masking.svg)
+// result_end
+\caption(Left: each reading's classical Mahalanobis distance against its robust distance from the MCD fit, coloured by source; grey lines mark the cut-off √χ²(2, 0.975). Right: the classical squared distances against χ²(2) quantiles.)
+\alttext(Left: 60 red instrument points have classical distances below 2 and robust distances below 4. The eight blue faulty points sit at classical distances 2.4 to 2.8 but robust distances 12 to 13, far above the horizontal cut-off at 2.72; only one is beyond the vertical cut-off. Right: the classical squared distances follow the red line up to about 4, then a group of eight points bends away below 8.)
+
+The faulty readings are clear outliers, yet the classical distances put
+seven of the eight inside the cut-off: the cluster has pulled the classical
+mean and covariance towards itself. The MCD fit ignores the cluster, so its
+distances single the faulty readings out at roughly four times the cut-off.
+The robust fit also flags seven ordinary readings just above the cut-off.
+These sit at the edge of the main cloud, which is expected when a robust
+covariance is estimated from the tightest part of the data, so borderline
+robust flags deserve a look rather than removal. The QQ plot shows the
+cluster as a step, but nothing in it marks those points as wrong.
+
+
 [Rousseeuw and Van Driessen, A Fast Algorithm for the Minimum Covariance Determinant Estimator|https://doi.org/10.1080/00401706.1999.10485670]

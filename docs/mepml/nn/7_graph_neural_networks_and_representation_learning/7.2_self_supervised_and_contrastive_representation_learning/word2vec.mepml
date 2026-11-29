@@ -98,6 +98,84 @@ int main() {
 \caption(Held-out binary logistic loss for the two word prediction objectives.)
 \alttext(Two lines show held-out negative sampling loss for CBOW and skip-gram by epoch.)
 
+>> Where the words end up
+
+A low loss does not show what the vectors learned.
+`plot_embedding_projector` draws the 12 trained input vectors (8 dimensions)
+on their first two principal components, coloured by topic. Word A1 is
+topic A's most frequent word, A4 its rarest. The most frequent word of each
+topic is ringed and linked to its three nearest words by cosine distance in
+the full 8-dimensional space. A link drawn across the plot therefore means
+that the 2-D view separates words that are close. For larger vocabularies
+the same function takes t-SNE or UMAP coordinates in place of PCA.
+
+```{cpp, id=word2vec_projector, file="figures/word2vec_projector.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/embedding_projector.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace st = dm::stats;
+  // Word w belongs to topic w / 4; within a topic, w % 4 is its frequency rank (1 = most frequent).
+  std::vector<std::string> topics, names;
+  for (int w = 0; w < 12; ++w) {
+    topics.push_back(std::format("topic {}", "ABC"[w / 4]));
+    names.push_back(std::format("{}{}", "ABC"[w / 4], w % 4 + 1));
+  }
+  auto layout = dm::graphics::RLayout::create(1, 2);
+  std::println("| model | query | 3 nearest words (cosine distance) |\n| :--- | :--- | :--- |");
+  for (const std::string model : {"cbow", "skipgram"}) {
+    n::Tensor input;
+    for (const auto& [k, v] : n::load_npz("build/word2vec_" + model + ".npz"))
+      if (k == "input") input = v;
+    std::vector<std::vector<double>> vectors;
+    for (int w = 0; w < 12; ++w) vectors.push_back(n::select(input, 0, w).to_vector<double>());
+    for (std::size_t q : {0, 4, 8}) {
+      std::string list;
+      for (auto j : st::embedding_neighbours(vectors, q, 3)) {
+        double dot = 0, a = 0, b = 0;
+        for (int d = 0; d < 8; ++d) dot += vectors[q][d] * vectors[j][d], a += vectors[q][d] * vectors[q][d], b += vectors[j][d] * vectors[j][d];
+        list += std::format("{}{} ({:.2f})", list.empty() ? "" : ", ", names[j], 1 - dot / std::sqrt(a * b));
+      }
+      std::println("| {} | {} | {} |", model, names[q], list);
+    }
+    auto p = st::plot_embedding_projector(vectors, {.groups = topics, .names = names, .queries = {0, 4, 8}, .k = 3,
+                                                    .title = (model == "cbow" ? "CBOW" : "Skip-gram") + std::string(" input embeddings")});
+    std::println("| {} | all | {} |", model, p.subtitle_text());
+    layout.add(p);
+  }
+  std::filesystem::create_directories("build");
+  layout.size(1300, 560).fit_panels().save_svg("build/word2vec_projector.svg");
+}
+```
+// result_begin: markdown
+| model | query | 3 nearest words (cosine distance) |
+| :--- | :--- | :--- |
+| cbow | A1 | A3 (0.02), A4 (0.04), A2 (0.04) |
+| cbow | B1 | B2 (0.02), B3 (0.02), B4 (0.03) |
+| cbow | C1 | C2 (0.03), C3 (0.03), C4 (0.03) |
+| cbow | all | PCA (96.1% of variance); 3-NN same group: 8-D 100.0%, 2-D 100.0% |
+| skipgram | A1 | A4 (0.01), A2 (0.01), A3 (0.02) |
+| skipgram | B1 | B3 (0.01), B2 (0.01), B4 (0.04) |
+| skipgram | C1 | C3 (0.00), C2 (0.01), C4 (0.01) |
+| skipgram | all | PCA (97.7% of variance); 3-NN same group: 8-D 100.0%, 2-D 100.0% |
+\image(figures/word2vec_projector.svg)
+// result_end
+\caption(The 12 trained 8-dimensional input word vectors on their first two principal components, coloured by topic, for CBOW (left) and skip-gram (right). Ringed words A1, B1 and C1 are linked to their three nearest words by cosine distance in 8 dimensions.)
+\alttext(Two scatter plots, each with three tight clusters of four points: blue topic A, red topic B and green topic C. Every grey link stays within its own cluster. The skip-gram clusters are drawn more compactly than the CBOW clusters.)
+
+Both objectives recover the topics exactly. For every word, its three
+nearest words in the full 8-dimensional space are the other three words of
+its topic (100% agreement), and the 2-D view keeps that (also 100%).
+Two components hold 96.1% of the variance for CBOW and 97.7% for
+skip-gram, so the plane hides little. Within a topic the words are almost
+interchangeable: the nearest words of A1, B1 and C1 are at cosine distances
+of 0.00 to 0.04. Their order does not follow word frequency (CBOW puts A3
+nearest A1). That fits a corpus in which every word of a topic appears in
+the same contexts. The vectors have learned topic membership and nothing
+finer, which is all this corpus contains.
+
+
 > Reference
 
 - [Mikolov et al. (2013), Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546).

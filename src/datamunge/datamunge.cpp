@@ -4,6 +4,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <datamunge/datamunge.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/datasets/datasets.hpp>
 
 namespace datamunge {
@@ -3285,8 +3286,7 @@ std::vector<double> INLAMixedModel::predict(const DataFrame& newdata) const { re
 namespace datamunge {
 namespace {
 /// @brief Class colors shared by region fills and observed-label overlays.
-constexpr graphics::RGB colors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178}};
+const std::vector<graphics::RGBA>& colors = graphics::class_palette();
 
 /// @brief Cached integer-width objective evaluated only on a separate validation partition.
 struct WidthObjective final : optim::ArbitraryFunction {
@@ -3446,16 +3446,60 @@ graphics::RPlot MLPClassifierSearch::plot_decision_regions(std::size_t grid_reso
     index.push_back(static_cast<std::size_t>(std::find(model_->classes().begin(), model_->classes().end(), label) - model_->classes().begin()));
   auto plot = graphics::RPlot::create();
   std::vector<graphics::RGB> fills;
-  for (std::size_t k = 0; k < model_->classes().size(); ++k) fills.push_back(graphics::tint(colors[k % 6], 0.84));
+  for (std::size_t k = 0; k < model_->classes().size(); ++k) fills.push_back(graphics::tint(graphics::class_color(k), 0.84));
   std::size_t cell = 0;
   graphics::add_class_regions(plot, [&](double, double) { return index[cell++]; }, box, grid_resolution, fills);
   for (std::size_t k = 0; k < model_->classes().size(); ++k) {
     std::vector<double> px, py;
     for (std::size_t i = 0; i < x.size(); ++i) if (labels[i] == model_->classes()[k]) { px.push_back(x[i]); py.push_back(y[i]); }
-    plot.points(px, py, model_->classes()[k], colors[k % 6], 4.0);
+    plot.points(px, py, model_->classes()[k], graphics::class_color(k), 4.0).marker(graphics::class_marker(k));
   }
   plot.title("MLP decision regions").set_subtitle("Bayesian width search: " + std::to_string(best_hidden_nodes_) + " hidden nodes; development observations")
       .x_label(x_feature_).y_label(y_feature_);
   return plot;
 }
 } // namespace datamunge
+
+namespace datamunge {
+
+// Uniform-name and diagnostic-panel forwarders of the binding facades.
+datamunge::graphics::RLayout DecisionTreeClassifier::plot_diagnostics() const { return tree_.plot_diagnostics(); }
+datamunge::graphics::RLayout DecisionTreeRegressor::plot_diagnostics() const { return tree_.plot_diagnostics(); }
+datamunge::graphics::RLayout ElasticNet::plot_diagnostics() const { return net_.plot_diagnostics(); }
+datamunge::graphics::RLayout GBMClassifier::plot_diagnostics() const { return gbm_.plot_diagnostics(); }
+datamunge::graphics::RLayout GBMRegressor::plot_diagnostics() const { return gbm_.plot_diagnostics(); }
+datamunge::graphics::RLayout GLM::plot_diagnostics() const { return glm_.plot_diagnostics(); }
+datamunge::graphics::RLayout GaussianProcessRegression::plot_diagnostics() const { return gpr_.plot_diagnostics(); }
+datamunge::graphics::RLayout KNNClassifier::plot_diagnostics() const { return knn_.plot_diagnostics(); }
+datamunge::graphics::RLayout KNNRegressor::plot_diagnostics() const { return knn_.plot_diagnostics(); }
+datamunge::graphics::RLayout KernelRegression::plot_diagnostics() const { return kernel_regression_.plot_diagnostics(); }
+datamunge::graphics::RLayout LM::plot_diagnostics() const { return lm_.plot_diagnostics(); }
+datamunge::graphics::RLayout Lasso::plot_diagnostics() const { return lasso_.plot_diagnostics(); }
+datamunge::graphics::RLayout NaiveBayesClassifier::plot_diagnostics() const { return nb_.plot_diagnostics(); }
+datamunge::graphics::RLayout RandomForestClassifier::plot_diagnostics() const { return forest_.plot_diagnostics(); }
+datamunge::graphics::RLayout RandomForestRegressor::plot_diagnostics() const { return forest_.plot_diagnostics(); }
+datamunge::graphics::RLayout Ridge::plot_diagnostics() const { return ridge_.plot_diagnostics(); }
+datamunge::graphics::RLayout XGBoostClassifier::plot_diagnostics() const { return xgb_.plot_diagnostics(); }
+datamunge::graphics::RLayout XGBoostRegressor::plot_diagnostics() const { return xgb_.plot_diagnostics(); }
+datamunge::graphics::RPlot DecisionTreeClassifier::plot_importance(std::size_t top) const { return tree_.plot_importance(top); }
+datamunge::graphics::RPlot DecisionTreeRegressor::plot_importance(std::size_t top) const { return tree_.plot_importance(top); }
+datamunge::graphics::RPlot DecisionTreeRegressor::plot_residuals() const { return tree_.plot_residuals(); }
+datamunge::graphics::RPlot ElasticNet::plot_residuals() const { return net_.plot_residuals(); }
+datamunge::graphics::RPlot GBMClassifier::plot_importance(std::size_t top) const { return gbm_.plot_importance(top); }
+datamunge::graphics::RPlot GBMRegressor::plot_importance(std::size_t top) const { return gbm_.plot_importance(top); }
+datamunge::graphics::RPlot GBMRegressor::plot_residuals() const { return gbm_.plot_residuals(); }
+datamunge::graphics::RPlot GLM::plot_residuals() const { return glm_.plot_residuals(); }
+datamunge::graphics::RPlot GaussianProcessRegression::plot_residuals() const { return gpr_.plot_residuals(); }
+datamunge::graphics::RPlot KNNRegressor::plot_residuals() const { return knn_.plot_residuals(); }
+datamunge::graphics::RPlot KernelRegression::plot_residuals() const { return kernel_regression_.plot_residuals(); }
+datamunge::graphics::RPlot LM::plot_residuals() const { return lm_.plot_residuals(); }
+datamunge::graphics::RPlot Lasso::plot_residuals() const { return lasso_.plot_residuals(); }
+datamunge::graphics::RPlot RandomForestClassifier::plot_importance(std::size_t top) const { return forest_.plot_importance(top); }
+datamunge::graphics::RPlot RandomForestRegressor::plot_importance(std::size_t top) const { return forest_.plot_importance(top); }
+datamunge::graphics::RPlot RandomForestRegressor::plot_residuals() const { return forest_.plot_residuals(); }
+datamunge::graphics::RPlot Ridge::plot_residuals() const { return ridge_.plot_residuals(); }
+datamunge::graphics::RPlot XGBoostClassifier::plot_importance(std::size_t top) const { return xgb_.plot_importance(top); }
+datamunge::graphics::RPlot XGBoostRegressor::plot_importance(std::size_t top) const { return xgb_.plot_importance(top); }
+datamunge::graphics::RPlot XGBoostRegressor::plot_residuals() const { return xgb_.plot_residuals(); }
+
+}  // namespace datamunge

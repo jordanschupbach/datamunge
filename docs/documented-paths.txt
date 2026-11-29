@@ -716,6 +716,8 @@ include/datamunge/nn/capsule_models.hpp
 include/datamunge/algorithms/decision_tree_induction.hpp
 include/datamunge/algorithms/id3_diagnostics.hpp
 src/datamunge/algorithms/id3_diagnostics.cpp
+include/datamunge/algorithms/decision_tree_diagram.hpp
+src/datamunge/algorithms/decision_tree_diagram.cpp
 include/datamunge/nn/detection_components.hpp
 include/datamunge/nn/detection_evaluation.hpp
 include/datamunge/nn/detection_scene_models.hpp
@@ -995,6 +997,8 @@ include/datamunge/nn/classification_analysis.hpp
 include/datamunge/nn/image_overlap.hpp
 include/datamunge/plot/diagram.hpp
 src/datamunge/plot/diagram.cpp
+include/datamunge/plot/tree_diagram.hpp
+src/datamunge/plot/tree_diagram.cpp
 include/datamunge/linalg/matrix.hpp
 src/datamunge/linalg/matrix.cpp
 include/datamunge/format/matrix.hpp

@@ -89,6 +89,61 @@ int main() {
 | Nested | 1.218 | 0.357 | 0.041 |
 // result_end
 
+>> How the variance divides in the nested design
+
+Each estimated variance can be expressed as a share of the total. Four sites
+say little about a between-site variance, so the shares get intervals from a
+parametric bootstrap: simulate new responses from the fitted model, refit, and
+take percentiles of the refitted shares.
+
+```{cpp, id=variance-shares, file="figures/crossed_nested_variance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/mixed_model_plots.hpp>
+#include <datamunge/stats/variance_components.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const double first_effect[]{-1.1, .2, -.6, 1.5};
+    const double plot_effect[]{.3,-.6,.4, .2,.8,-.7, -.9,.4,.3, .7,-.4,-.2};
+    linalg::DenseMatrix<double> fixed(24, 2, 1);
+    linalg::DenseMatrix<double> site(24, 4), plot(24, 12);
+    std::vector<double> y;
+    for (int a = 0; a < 4; ++a)
+        for (int b = 0; b < 3; ++b)
+            for (const double t : {-1.,1.}) {
+                const auto row = y.size();
+                fixed(row, 1) = t;
+                site(row, a) = 1;
+                plot(row, 3*a + b) = 1;
+                y.push_back(2 + .7*t + first_effect[a] + plot_effect[3*a + b] + .24*std::cos(3*a + 2*b + t));
+            }
+    const auto fit = stats::fit_variance_components(fixed, y, {site, plot});
+    const auto shares = stats::variance_shares(fit, fixed, {site, plot}, {"site", "plot within site"}, 400, 0.95, 7);
+    for (std::size_t k = 0; k < shares.names.size(); ++k)
+        std::println("- {}: {:.0f}% [{:.0f}%, {:.0f}%]", shares.names[k], 100 * shares.shares[k],
+                     100 * shares.lower[k], 100 * shares.upper[k]);
+    std::filesystem::create_directories("build");
+    stats::plot_variance_components(shares).save_svg("build/crossed_nested_variance.svg");
+}
+```
+// result_begin: markdown
+- site: 75% [0%, 95%]
+- plot within site: 22% [4%, 92%]
+- residual: 3% [1%, 13%]
+\image(figures/crossed_nested_variance.svg)
+// result_end
+\caption(Shares of the total variance in the nested fit, with 95% percentile intervals from 400 parametric-bootstrap refits.)
+\alttext(Three horizontal bars. Site: 75%, interval from 0 to 0.95. Plot within site: 22%, interval from 0.04 to 0.92. Residual: 3%, interval from 0.01 to 0.13.)
+
+The residual share is well determined: 24 rows and 12 plots pin down the
+noise. The split between sites and plots is not. With four sites, a bootstrap
+refit can put almost all of the group variation in either block, so both
+intervals cover most of the range. A design meant to estimate the site
+variance needs more sites, not more plots per site.
+
+
 For conditional predictions, supply new rows of the random designs
 in the same block and column order. An all-zero row gives a new group
 the population-average random effect.

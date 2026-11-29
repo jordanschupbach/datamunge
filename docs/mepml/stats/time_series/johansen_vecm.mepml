@@ -127,4 +127,59 @@ The rows without drift show a second issue. Following statsmodels, the "constant
 
 For the single fit, the estimated relation \(\hat\beta=(1,-1.015,0.015)\) is very close to the truth. Its standard errors (0.02) are small because \(\hat\beta\) is superconsistent and converges at rate \(T\), not \(\sqrt T\). The loadings recover the adjustment mechanism: \(y_2\) moves toward \(y_1\) at about a quarter of the gap per period (\(\hat\alpha_2=0.25\), \(t\approx3.2\)), while the loadings of \(y_1\) and \(y_3\) are not significant. The data therefore identify \(y_1\) as the weakly exogenous driver. Eigenvalues, trace and maximum-eigenvalue statistics, critical values, \(\alpha\), \(\beta\), \(\Gamma\), deterministic coefficients, \(\hat\Sigma_u\), log likelihoods, standard errors and forecasts match statsmodels' `coint_johansen` and `VECM` for all seven deterministic specifications. One exception: when the rank and the number of free \(\beta\) rows both exceed one, statsmodels lays out the \(\beta\) standard errors in permuted order, and `fit_vecm` follows Lütkepohl's row-by-column layout instead.
 
+> Equilibrium error and adjustment
+
+`plot_cointegration` draws the three things a fitted VECM claims: levels
+that wander, an equilibrium error \(\beta^\top y_t\) that does not, and the
+adjustment coefficients \(\alpha\) that pull the system back toward it. The
+series is a fresh draw of 250 periods from the model above, in which only
+\(y_2\) responds to the gap.
+
+```{cpp, id=vecm-panels, file="figures/vecm-panels.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/time_series_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    // y1 and y3 are independent random walks with drift 0.2; y2 = y1 + an AR(1) gap.
+    std::mt19937_64 random(81);
+    std::normal_distribution<double> z;
+    dm::linalg::DenseMatrix<double> y(250, 3);
+    double trend = 0, other = 0, gap = 0;
+    for (std::size_t t = 0; t < 250; ++t) {
+        trend += .2 + z(random);
+        other += .2 + z(random);
+        gap = .7 * gap + .8 * z(random);
+        y(t, 0) = trend;
+        y(t, 1) = trend + gap;
+        y(t, 2) = other;
+    }
+    const auto m = dm::stats::fit_vecm(y, {.rank = 1, .lagged_differences = 1});
+    std::println("β = (1, {:.3f}, {:.3f}); α = ({:.3f}, {:.3f}, {:.3f}).", m.beta(1, 0), m.beta(2, 0),
+                 m.alpha(0, 0), m.alpha(1, 0), m.alpha(2, 0));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_cointegration(y, m, {"y1", "y2", "y3"}).save_svg("build/vecm-panels.svg");
+}
+```
+// result_begin: markdown
+β = (1, -0.955, -0.059); α = (0.037, 0.344, 0.075).
+\image(figures/vecm-panels.svg)
+// result_end
+\caption(A fresh 250-period draw from the cointegrated system: the three levels, the estimated equilibrium error y1 − 0.955 y2 − 0.059 y3 with its ADF statistic, and the adjustment coefficients α with 95% intervals.)
+\alttext(Top: y1 (blue) and y2 (red) rise together from 0 to about 80, almost on top of each other, while y3 (green) drifts separately to about 60. Middle: the equilibrium error fluctuates around zero between −3 and 3 with no trend; ADF −5.67 against a Dickey–Fuller 5% value of −2.87. Bottom: horizontal 95% intervals for α: y1 0.04 (−0.09 to 0.17), y2 0.34 (0.17 to 0.52) and y3 0.08 (−0.06 to 0.21); only y2's excludes zero.)
+
+The three panels match the simulation. The two wandering levels y1 and y2
+stay together, and their weighted difference looks stationary. Only y2 adjusts
+(\(\hat\alpha_2=0.34\), true 0.3). Its coefficient is positive because y2 enters
+\(\beta\) with a negative sign: when y2 is above y1, the error is negative and
+\(\alpha_2z_{t-1}\) pulls y2 down. The intervals for y1 and y3 cover zero, as
+they should for variables that never respond to the gap. The ADF statistic
+of −5.67 is beyond even the Engle–Granger 5% value for three variables
+(about −3.74), which allows for \(\beta\) being estimated.
+
+
 [Engle and Granger (1987)|https://doi.org/10.2307/1913236] · [Johansen (1991)|https://doi.org/10.2307/2938278] · [Osterwald-Lenum (1992)|https://doi.org/10.1111/j.1468-0084.1992.tb00013.x] · [Lütkepohl (2005)|https://doi.org/10.1007/978-3-540-27752-1]

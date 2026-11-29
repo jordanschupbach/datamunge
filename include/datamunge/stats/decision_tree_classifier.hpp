@@ -9,6 +9,7 @@
 #include <datamunge/plot/diagram.hpp>
 #include <datamunge/random/random.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/tree_structure.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -108,6 +109,19 @@ class DecisionTreeClassifier {
     ///        \f$(n_{\text{node}}/n)\Delta\f$, normalised to sum to 1.
     /// @return One value per predictor_names() entry.
     [[nodiscard]] std::vector<double> feature_importance() const;
+    /// @brief Draws feature_importance() as sorted horizontal bars (stats::plot_feature_importance()).
+    /// @param top Show at most this many predictors (0 shows all).
+    /// @return The plot.
+    /// @see stats::plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_feature_importance(std::size_t top = 0) const;
+
+    /// @brief The uniform name for plot_feature_importance(): the same figure with the same argument.
+    /// @param top Draw only the @p top most important predictors; 0 draws all.
+    /// @return The importance bar chart.
+    /// @par Example
+    /// See plot_feature_importance().
+    /// @see plot_feature_importance()
+    [[nodiscard]] graphics::RPlot plot_importance(std::size_t top = 0) const { return plot_feature_importance(top); }
 
     /// @brief Resubstitution predictions: the leaf class of each training row.
     [[nodiscard]] const std::vector<std::string>& fitted_classes() const { return fitted_classes_; }
@@ -116,6 +130,13 @@ class DecisionTreeClassifier {
     /// @brief Resubstitution confusion matrix: rows are the actual class, columns the predicted
     ///        class, both in classes() order.
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
+
+    /// @brief The standard diagnostic panel: the training confusion matrix and predictor importance.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix(), plot_feature_importance()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
 
     /// @brief Summary in the style of R's `print(tree)`: call, classes, the tree as an indented
     ///        list of splits, importance and training accuracy.
@@ -166,19 +187,31 @@ class DecisionTreeClassifier {
     /// @endcode
     [[nodiscard]] dstruct::DataFrame node_frame() const;
 
-    /// @brief Draw the actual fitted CART nodes and branches as an owned native diagram.
-    /// Labels show node id, the stored threshold or predicted leaf class, sample
-    /// count and the fitted Gini/entropy impurity. Thresholds use shortest round-trip
-    /// decimal text; no model is refit or inferred from predictions. Left edges
-    /// mean <=; right edges mean >. Leaves retain depth-first left-to-right order,
-    /// with parents centred over their descendant leaves. Long labels wrap using
-    /// Diagram's native font metrics; exceptionally long words can expand boxes.
-    /// Layout uses O(node_count()) temporary storage without recursive traversal.
-    /// The node cap is checked before layout allocation. The model is unchanged;
-    /// the returned diagram owns its labels and may outlive the model. No file I/O.
+    /// @brief The fitted tree as model-independent nodes, in the model's own node order.
+    ///
+    /// Feature indices refer to predictor_names(); for a classifier, `value` is the predicted class index into classes() and `class_counts` holds the training rows per class.
+    /// @return The nodes; node 0 is the root.
+    /// @par Example
+    /// @code
+    /// const dm::stats::DecisionTreeClassifier t(dm::datasets::iris(), "Species ~ Petal.Length", {.max_depth = 1});
+    /// std::println("{} {}", t.tree_nodes().size(), t.tree_nodes()[0].threshold); // 3 2.45
+    /// @endcode
+    /// @see plot_tree(), plot_tree_partition()
+    [[nodiscard]] std::vector<BinaryTreeNode> tree_nodes() const;
+
+    /// @brief Draw the actual fitted CART tree: the decision at each node and the prediction at each leaf.
+    /// Each internal node names its split predictor, and its two branches carry the
+    /// decision (left "≤ threshold", right "> threshold"). Each leaf names its predicted
+    /// class on a tint of that class's colour. Every node shows its training count,
+    /// its Gini or entropy impurity, and a stacked bar of its training class mix,
+    /// keyed by a class legend. Thresholds use the shortest exact decimal of at most
+    /// four significant digits, otherwise four rounded digits. Leaves keep depth-first
+    /// left-to-right order, with parents centred over their children
+    /// (graphics::tree_diagram()). The model is unchanged and is not refit; the
+    /// returned diagram owns its labels and may outlive the model. No file I/O.
     /// Concurrent const calls are safe when the model is not assigned or destroyed.
     /// @param max_nodes Optional complete-node cap, default 255; zero disables only this cap.
-    /// @return Editable diagram, with root at the top and class-coloured leaves.
+    /// @return Editable diagram, with the root at the top and class-coloured leaves.
     /// @throws std::length_error If the complete fitted tree exceeds a nonzero cap.
     /// @throws std::logic_error If no fitted nodes remain, for example after moving the model.
     /// @throws std::bad_alloc If owned labels or layout storage cannot be allocated.
@@ -186,12 +219,12 @@ class DecisionTreeClassifier {
     /// @code
     /// const dm::stats::DecisionTreeClassifier tree(dm::datasets::iris(), "Species ~ .", {.max_depth=1});
     /// const auto picture=tree.plot_tree();
-    /// std::print("{}\n",picture.to_svg().find("n=150")!=std::string::npos); // true
+    /// std::print("{}\n",picture.to_svg().find("n = 150")!=std::string::npos); // true
     /// @endcode
     /// @par References
     /// - L. Breiman, J. H. Friedman, R. A. Olshen and C. J. Stone (1984).
     ///   Classification and Regression Trees. https://www.routledge.com/Classification-and-Regression-Trees/Breiman-Friedman-Stone-Olshen/p/book/9780412048418/
-    /// @see node_frame(), graphics::Diagram, plot_classification()
+    /// @see node_frame(), graphics::tree_diagram(), plot_classification()
     [[nodiscard]] graphics::Diagram plot_tree(std::size_t max_nodes=255) const;
 
     /// @brief Scatter of @p data in the (x_feature, y_feature) plane, coloured by true class, with

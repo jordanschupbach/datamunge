@@ -271,6 +271,72 @@ perfect observed accuracy has not identified the target function on its entire
 Boolean domain. If such examples were presented for further learning, Winnow
 would update again; the reported probes deliberately freeze the model.
 
+> The weights as an image
+
+Winnow is a linear classifier, \(\hat y=[w\cdot x\ge\theta]\), with one
+weight per pixel. The scatter above orders the weights by index. Laying
+them out on the 8 by 8 pixel grid shows where in the image the promotions
+and demotions happened. All weights start at 1 (log₂ 0). Promotion doubles
+the weights of the active pixels after a missed positive, and demotion
+halves them after a false positive.
+
+```{cpp, id=winnow-weight-image, file="figures/winnow-weight-image.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/heatmap.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto digits = dm::datasets::digits();
+    auto predictors = digits.columns();
+    predictors.erase(std::remove(predictors.begin(), predictors.end(), "digit"), predictors.end());
+    const auto [train, test] = dm::stats::train_test_split(digits, 0.3, 42);
+    const auto fit = dm::algorithms::winnow_fit(
+        dm::algorithms::winnow_disjunction_data(train, predictors, {"pixel_27", "pixel_28"}));
+    // Row-major pixel j sits at row j / 8, column j % 8, as in the images.
+    std::vector<std::vector<double>> image(8, std::vector<double>(8));
+    std::vector<std::vector<std::string>> text(8, std::vector<std::string>(8));
+    std::size_t up = 0, down = 0;
+    for (std::size_t r = 0; r < fit.weights.nrows(); ++r) {
+        const auto j = static_cast<std::size_t>(fit.weights.double_at("index", r));
+        const double lw = fit.weights.double_at("log2_weight", r);
+        image[j / 8][j % 8] = lw;
+        text[j / 8][j % 8] = std::format("{:g}", lw);
+        up += lw > 0, down += lw < 0;
+    }
+    std::println("Threshold {} (log2 {}); {} weights above their initial value 1, {} below, {} unchanged.",
+                 fit.model.threshold, std::log2(fit.model.threshold), up, down, 64 - up - down);
+    std::vector<std::string> idx;
+    for (int k = 0; k < 8; ++k) idx.push_back(std::to_string(k));
+    auto plot = dm::graphics::heatmap(image, {.row_labels = idx, .col_labels = idx, .diverging = true, .center = 0,
+                                              .cell_text = text, .color_bar_label = "log2 weight"});
+    // Outline the two target pixels (row 3, columns 3 and 4).
+    for (double c : {3.0, 4.0})
+        plot.segments({c - 0.5, c + 0.5, c + 0.5, c - 0.5}, {3.5, 3.5, 4.5, 4.5}, {c + 0.5, c + 0.5, c - 0.5, c - 0.5},
+                      {3.5, 4.5, 4.5, 3.5}, dm::RGB{17, 24, 39}, 3.0);
+    plot.title("Final Winnow weights in pixel layout").subtitle("log2 weight; outlined: target pixels 27 and 28")
+        .x_label("column").y_label("row").size(640, 560);
+    plot.save_svg("build/winnow-weight-image.svg");
+}
+```
+// result_begin: markdown
+Threshold 64 (log2 6); 26 weights above their initial value 1, 12 below, 26 unchanged.
+\image(figures/winnow-weight-image.svg)
+// result_end
+\caption(The 64 final Winnow weights for the pixel-27-or-pixel-28 target, as log₂ weight on the 8 × 8 pixel grid (row-major pixel j at row j / 8, column j mod 8). Red cells were promoted on balance and blue cells demoted; outlined: the two target pixels.)
+\alttext(An 8 by 8 grid of cells labelled with integers from minus 3 to 6. The two outlined centre cells in row 3, columns 3 and 4, are dark red with value 6. Nearby cells in the centre and upper rows are light red with values 1 to 3. Scattered light blue cells with values minus 1 to minus 3 appear mainly in rows 2 to 5. The leftmost and rightmost columns are all 0.)
+
+Only the two target pixels reach \(\log_2 w=6\), that is \(w=64=\theta\).
+That is enough, as the probes above show, only when both are on. Of the
+other 62 weights, 26 rose above 1, 12 fell below it and 26 never changed.
+The unchanged ones include the whole left and right border columns. A weight
+moves only when its pixel is on during a mistake, so the weights record
+which pixels were active in the misclassified training images. The promoted
+cells cluster around the centre of the digit, near the target pixels; the
+demoted ones lie at the sides of that region. The image shows that a
+mistake bound with logarithmic dependence on dimension still lets irrelevant
+weights grow. Here the largest irrelevant ones reach \(2^3=8\).
+
+
 > Adding attributes while keeping the target fixed
 
 The next experiment orders the two relevant pixels first and then adds other

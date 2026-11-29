@@ -2,6 +2,8 @@
 /// @brief AdaBoostClassifier: formula resolution, prediction, margins, history and region plots.
 
 #include <datamunge/stats/adaboost_classifier.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -40,6 +42,16 @@ AdaBoostClassifier::AdaBoostClassifier(const dstruct::DataFrame& data, const std
         y[i] = cd.labels[i] == classes_[1] ? 1 : -1;
     }
     model_ = algorithms::adaboost_train(X, y, options_.n_rounds);
+}
+
+std::vector<std::vector<int>> AdaBoostClassifier::round_predictions(const dstruct::DataFrame& data, std::vector<int>& labels) const {
+    std::vector<std::vector<double>> X;
+    std::vector<std::size_t> rows;
+    design(data, true, X, labels, rows);
+    std::vector<std::vector<int>> out(model_.stumps.size(), std::vector<int>(X.size(), 0));
+    for (std::size_t t = 0; t < model_.stumps.size(); ++t)
+        for (std::size_t i = 0; i < X.size(); ++i) out[t][i] = model_.stumps[t].classify(X[i]);
+    return out;
 }
 
 void AdaBoostClassifier::design(const dstruct::DataFrame& data, bool require_response,
@@ -180,7 +192,7 @@ dstruct::DataFrame AdaBoostClassifier::feature_importance() const {
 graphics::RPlot AdaBoostClassifier::plot_decision_regions(const dstruct::DataFrame& data) const {
     if (predictor_names_.size() != 2)
         throw std::logic_error("AdaBoostClassifier::plot_decision_regions: the model must have exactly 2 predictors");
-    const graphics::RGB colors[2] = {{37, 99, 235}, {220, 38, 38}};
+    const auto& colors = graphics::class_palette();
     double x_lo = feature_min_[0], x_hi = feature_max_[0], y_lo = feature_min_[1], y_hi = feature_max_[1];
     const double x_pad = 0.05 * std::max(x_hi - x_lo, 1e-9), y_pad = 0.05 * std::max(y_hi - y_lo, 1e-9);
     x_lo -= x_pad, x_hi += x_pad, y_lo -= y_pad, y_hi += y_pad;
@@ -231,6 +243,14 @@ graphics::RPlot AdaBoostClassifier::plot_decision_regions(const dstruct::DataFra
         plot.points(px, py, classes_[static_cast<std::size_t>(k)], colors[k], 3.5);
     }
     return plot;
+}
+
+
+graphics::RPlot AdaBoostClassifier::plot_feature_importance(std::size_t top) const {
+    const auto table = feature_importance();
+    auto plot = stats::plot_feature_importance(table.get_column("importance").values(),
+        table.get_column<std::string>("feature").values(), {}, {}, top);
+    return plot.title("AdaBoost feature importance").x_label("Share of stump votes");
 }
 
 } // namespace datamunge::stats

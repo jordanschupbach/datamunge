@@ -391,6 +391,84 @@ Top row: held-out digits 0 through 9, first occurrence of each class. Bottom row
 \caption(Ten original held-out images and their aligned reconstructions. A fixed grayscale scale [0,1] and integer enlargement of three are used for both rows.)
 \alttext(A two-row contact sheet with original digits ordered zero through nine above their corresponding reconstructions.)
 
+>> Best and worst reconstructions
+
+The first digit of each class is not a typical case. `plot_reconstructions`
+ranks all 200 held-out images by their own MSE and shows the five best and
+the five worst. Under each reconstruction is its MSE, and under each
+difference map its rank. The difference row shows where the pixels were
+lost.
+
+```{cpp, id=undercomplete_best_worst, file="figures/undercomplete_best_worst.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/reconstruction_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  std::map<std::string, n::Tensor> a;
+  for (const auto& [k, v] : n::load_npz("build/undercomplete_results.npz")) a.emplace(k, v);
+  const auto rows = [](const n::Tensor& t) {
+    const auto v = t.to_vector<double>();
+    std::vector<std::vector<double>> out;
+    for (std::size_t i = 0; i < v.size() / 784; ++i) out.emplace_back(v.begin() + i * 784, v.begin() + (i + 1) * 784);
+    return out;
+  };
+  const auto input = rows(a.at("test_input")), output = rows(a.at("test_reconstruction"));
+  const auto labels = a.at("test_labels").to_vector<int>();
+  std::vector<std::string> names;
+  for (int d : labels) names.push_back(std::format("digit {}", d));
+  const auto e = g::reconstruction_errors(input, output);
+  // Mean error by digit class, to see whether the worst cases share a class.
+  std::println("| digit | images | mean MSE |\n| ---: | ---: | ---: |");
+  for (int d = 0; d < 10; ++d) {
+    double s = 0;
+    int c = 0;
+    for (std::size_t i = 0; i < e.size(); ++i)
+      if (labels[i] == d) s += e[i], ++c;
+    std::println("| {} | {} | {:.4f} |", d, c, s / c);
+  }
+  std::print("\nShown, best to worst:");
+  for (auto i : g::select_reconstructions(e, 10, g::ReconstructionSelection::BestAndWorst)) std::print(" {} ({:.4f})", labels[i], e[i]);
+  std::println(".");
+  std::filesystem::create_directories("build");
+  g::plot_reconstructions(input, output, 28, 28, {.labels = names, .count = 10, .select = g::ReconstructionSelection::BestAndWorst,
+                                                 .title = "Five best and five worst held-out reconstructions"})
+      .save_svg("build/undercomplete_best_worst.svg");
+}
+```
+// result_begin: markdown
+| digit | images | mean MSE |
+| ---: | ---: | ---: |
+| 0 | 20 | 0.0572 |
+| 1 | 20 | 0.0293 |
+| 2 | 20 | 0.0660 |
+| 3 | 20 | 0.0452 |
+| 4 | 20 | 0.0490 |
+| 5 | 20 | 0.0516 |
+| 6 | 20 | 0.0513 |
+| 7 | 20 | 0.0484 |
+| 8 | 20 | 0.0648 |
+| 9 | 20 | 0.0404 |
+
+Shown, best to worst: 1 (0.0185) 1 (0.0218) 1 (0.0227) 1 (0.0227) 1 (0.0246) 2 (0.1001) 8 (0.1003) 4 (0.1041) 8 (0.1063) 0 (0.1114).
+\image(figures/undercomplete_best_worst.svg)
+// result_end
+\caption(The five held-out digits with the lowest and the five with the highest reconstruction MSE (of 200). Rows: input, reconstruction (captioned with its MSE) and absolute difference on a shared 0-to-1 heat scale (captioned with the error rank).)
+\alttext(Ten columns. The five best are all thin 1s whose reconstructions are blurry, wide shapes; their difference maps are faint. The five worst are a 2, an 8, a 4, an 8 and a 0, all wide or bold digits, whose difference maps are bright along the strokes the reconstruction missed.)
+
+Low MSE does not mean a good reconstruction. All five best cases are
+1s, with MSE 0.0185 to 0.0246, yet their reconstructions are blurry shapes
+that do not look like the thin stroke. A 1 has few ink pixels, so even a
+poor guess leaves little squared error. The 1s are the easiest class
+overall, with mean MSE 0.0293 against 0.0503 for all images. The worst
+cases are wide, bold digits (MSE 0.100 to 0.111), and their difference maps
+reach the full scale of 1 where whole strokes are missing. The 2s (0.0660)
+and the 8s (0.0648) have the highest class means. Per-sample error
+shows which inputs the code cannot hold. The mean alone hides
+how strongly it depends on how much ink a digit has.
+
+
 > Conclusion
 
 A strict bottleneck constrains the rank of the smooth reconstruction map. The hand example checks

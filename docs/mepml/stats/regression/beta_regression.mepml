@@ -55,4 +55,51 @@ At the same temperature, the predicted mean is the same for both
 processes. Process B's larger fitted precision gives it a smaller
 standard deviation.
 
+> Draw the fitted bands and the residuals
+
+The mean of a beta regression says nothing about spread, so the fitted mean
+alone hides the precision model. Drawing the central 50% and 90% of the fitted
+beta distribution around the mean shows both parts: here the bands for process
+B are narrower at every temperature. Standardized weighted residuals
+(Espinheira, Ferrari and Cribari-Neto) compare logit-transformed responses with
+their fitted mean and variance. They should look like standard normal noise.
+
+```{cpp, id=beta-diagnostics, file="figures/beta_regression_diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const std::vector<double> response{.12,.26,.20,.31, .42,.34,.47,.40,
+                                       .55,.51,.70,.64, .71,.79,.76,.88};
+    const double temperature[]{-1, -.4, .4, 1};
+    linalg::DenseMatrix<double> mean_design(response.size(), 2, 1);
+    linalg::DenseMatrix<double> precision_design(response.size(), 2, 1);
+    for (std::size_t i = 0; i < response.size(); ++i) {
+        mean_design(i, 1) = temperature[i / 4];
+        precision_design(i, 1) = i % 4 >= 2;
+    }
+    const auto fit = stats::beta_regression(mean_design, precision_design, response);
+    auto a = stats::plot_beta_regression(fit, mean_design, precision_design, response, 1, "Temperature", {1, 0});
+    auto b = stats::plot_beta_regression(fit, mean_design, precision_design, response, 1, "Temperature", {1, 1});
+    graphics::Plot band_a = a.panel(0), band_b = b.panel(0);
+    band_a.title("Process A"), band_b.title("Process B");
+    std::filesystem::create_directories("build");
+    graphics::RLayout::create(2, 2).add(band_a).add(band_b).add(a.panel(1)).add(a.panel(2))
+        .size(1150, 900).fit_panels().save_svg("build/beta_regression_diagnostics.svg");
+    const auto r = stats::beta_weighted_residuals(fit, response);
+    double largest = 0;
+    for (double v : r) largest = std::max(largest, std::abs(v));
+    std::println("The largest standardized weighted residual is {:.2f} in absolute value.", largest);
+}
+```
+// result_begin: markdown
+The largest standardized weighted residual is 1.93 in absolute value.
+\image(figures/beta_regression_diagnostics.svg)
+// result_end
+
+\caption(Top: fitted mean transmission against temperature with the central 50% and 90% of the fitted beta distribution, for process A (left) and process B (right); all 16 films are shown in both panels. Bottom: standardized weighted residuals against the linear predictor, and their normal QQ plot.)
+\alttext(Top: both panels show the same rising mean curve; the shaded bands are visibly narrower for process B. Bottom left: residuals scatter around zero within about plus or minus two. Bottom right: the residuals follow the identity line.)
+
 [Cribari-Neto and Zeileis, Beta Regression in R|https://doi.org/10.18637/jss.v034.i02]

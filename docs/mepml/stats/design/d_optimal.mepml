@@ -124,4 +124,57 @@ The D-optimal runs fall where a quadratic needs them. They sit at the vertices o
 
 The 10-run design is not symmetric in \(x_1\) and \(x_2\), even though the region is. Its mirror image has the same determinant, and exact D-optimal designs are often not unique. The last line shows the estimability check: six runs on only five distinct points cannot identify six parameters. On the 3 × 3 and 3 × 3 × 3 grids, the D, A and G criteria agree with `AlgDesign::optFederov` in R, and exchange reaches the best determinant that `optFederov` found.
 
+
+> Prediction variance over the square
+
+`stats::plot_design_variance()` compares designs by their scaled prediction
+variance \(N f(x)^\top(F^\top F)^{-1}f(x)\) for the full quadratic. Over the
+unconstrained square, it compares the face-centred central composite design
+with a 10-run D-optimal design chosen from a 21 × 21 grid. The
+fraction-of-design-space curve sorts the variance over the region. A lower and
+flatter curve predicts better everywhere, not only at the design points.
+
+```{cpp, id=design-variance, file="figures/design_prediction_variance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/d_optimal.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace stats = datamunge::stats;
+    using Matrix = datamunge::linalg::DenseMatrix<double>;
+    std::vector<std::pair<double, double>> grid;
+    for (int i = 0; i <= 20; ++i)
+        for (int j = 0; j <= 20; ++j) grid.push_back({-1 + .1 * i, -1 + .1 * j});
+    Matrix candidates(grid.size(), 6);
+    for (std::size_t r = 0; r < grid.size(); ++r) {
+        const auto [a, b] = grid[r];
+        const double row[6]{1, a, b, a * b, a * a, b * b};
+        for (std::size_t c = 0; c < 6; ++c) candidates(r, c) = row[c];
+    }
+    const auto best = stats::d_optimal_design(candidates, 10, {.starts = 50});
+    Matrix d_opt(best.rows.size(), 2);
+    for (std::size_t r = 0; r < best.rows.size(); ++r) d_opt(r, 0) = grid[best.rows[r]].first, d_opt(r, 1) = grid[best.rows[r]].second;
+    const auto fcd = stats::central_composite_design(2, {.axial = stats::AxialDistance::face_centered});
+    const auto model = stats::DesignModel::second_order;
+    std::println("| Design | Runs | SPV at centre | SPV at a corner |");
+    std::println("| --- | ---: | ---: | ---: |");
+    for (const auto& [name, runs] : {std::pair{"D-optimal", d_opt}, std::pair{"face-centred CCD", fcd.runs}})
+        std::println("| {} | {} | {:.2f} | {:.2f} |", name, runs.rows(), stats::scaled_prediction_variance(runs, model, {0, 0}),
+                     stats::scaled_prediction_variance(runs, model, {1, 1}));
+    std::filesystem::create_directories("build");
+    stats::plot_design_variance({{"D-optimal", d_opt}, {"face-centred CCD", fcd.runs}}, model)
+        .size(1200, 470).fit_panels().save_svg("build/design_prediction_variance.svg");
+}
+```
+// result_begin: markdown
+| Design | Runs | SPV at centre | SPV at a corner |
+| --- | ---: | ---: | ---: |
+| D-optimal | 10 | 5.59 | 4.98 |
+| face-centred CCD | 12 | 2.50 | 9.50 |
+\image(figures/design_prediction_variance.svg)
+// result_end
+\caption(Left: scaled prediction variance of the 10-run D-optimal design over the square, with its runs. Right: fraction-of-design-space curves of the D-optimal design and the face-centred CCD.)
+\alttext(Left: contours lowest in the middle and rising toward the edges between runs; white-ringed points sit at corners, edge midpoints and near the centre. Right: two rising curves, with the CCD curve lower than the D-optimal curve over most of the region.)
+
 [Fedorov (1972)|https://www.sciencedirect.com/book/9780122507502] · [Atkinson, Donev and Tobias (2007)|https://doi.org/10.1093/oso/9780199296590.001.0001] · [R AlgDesign|https://cran.r-project.org/package=AlgDesign]

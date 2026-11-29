@@ -199,4 +199,97 @@ Coefficients, the full covariance of the coefficients and \(\log\sigma\), the sc
 - on the `lung` data for the Weibull, exponential, log-normal and log-logistic distributions
 - on a simulated sample that mixes exact, right-, left- and interval-censored times, fitted with `Surv(type = "interval2")`
 
+> Check the error distribution
+
+`plot_aft_check` tests a fitted distribution directly. It standardizes the
+residuals \(e_i=(\log t_i-x_i^\top\hat\beta)/\hat\sigma\), keeping each one
+censored when its time is, and compares their Kaplan–Meier curve with the
+error survival function the model assumes. The right panel transforms the
+Kaplan–Meier estimate by the inverse of that function, which puts the points
+on the identity line when the distribution is right. For the log-logistic
+model the transform is \(\log\{(1-S)/S\}\). The sample has 400 subjects
+from the simulation above.
+
+```{cpp, id=aft-check-loglogistic, file="figures/aft-check-loglogistic.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::CensoredTime;
+
+int main() {
+    // The simulation above: log T = 1 + 0.5 x + 0.6 * logistic error, censoring uniform on (0, 12).
+    std::mt19937_64 random(8);
+    std::uniform_real_distribution<double> u(0, 1);
+    std::vector<CensoredTime> times;
+    dm::linalg::DenseMatrix<double> x(400, 1);
+    for (std::size_t i = 0; i < 400; ++i) {
+        x(i, 0) = i % 2;
+        const double v = u(random), t = std::exp(1 + .5 * x(i, 0) + .6 * std::log(v / (1 - v))), c = 12 * u(random);
+        times.push_back(t <= c ? CensoredTime::exact(t) : CensoredTime::right(c));
+    }
+    std::filesystem::create_directories("build");
+    const auto fit = dm::stats::fit_aft(times, x, {.distribution = dm::stats::AftDistribution::loglogistic});
+    dm::stats::plot_aft_check(fit, times, x).save_svg("build/aft-check-loglogistic.svg");
+}
+```
+// result_begin: markdown
+\image(figures/aft-check-loglogistic.svg)
+// result_end
+\caption(Residual check of the log-logistic AFT fit: Kaplan–Meier curve of the standardized residuals against the logistic error survival (left), and its probability plot (right).)
+\alttext(Left: the blue Kaplan–Meier step curve of the residuals lies on the red logistic survival curve from 1 down to about 0.15, where follow-up ends. Right: points of log((1 − S)/S) against the residual fall on the red identity line from about −5 to 1.7, with one early point at −7.6 below it.)
+
+The residual curve follows the assumed logistic survival function to the
+end of follow-up, and the probability plot is straight with slope one. The
+single point off the line is the first event, where the Kaplan–Meier estimate
+moves by one subject in 400.
+
+
+> The same check for the wrong distribution
+
+A Weibull fit to the same data assumes extreme-value errors, with
+transform \(\log(-\log S)\).
+
+```{cpp, id=aft-check-weibull, file="figures/aft-check-weibull.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::CensoredTime;
+
+int main() {
+    // The simulation above: log T = 1 + 0.5 x + 0.6 * logistic error, censoring uniform on (0, 12).
+    std::mt19937_64 random(8);
+    std::uniform_real_distribution<double> u(0, 1);
+    std::vector<CensoredTime> times;
+    dm::linalg::DenseMatrix<double> x(400, 1);
+    for (std::size_t i = 0; i < 400; ++i) {
+        x(i, 0) = i % 2;
+        const double v = u(random), t = std::exp(1 + .5 * x(i, 0) + .6 * std::log(v / (1 - v))), c = 12 * u(random);
+        times.push_back(t <= c ? CensoredTime::exact(t) : CensoredTime::right(c));
+    }
+    std::filesystem::create_directories("build");
+    const auto fit = dm::stats::fit_aft(times, x, {.distribution = dm::stats::AftDistribution::weibull});
+    dm::stats::plot_aft_check(fit, times, x).save_svg("build/aft-check-weibull.svg");
+}
+```
+// result_begin: markdown
+\image(figures/aft-check-weibull.svg)
+// result_end
+\caption(The same residual check for a Weibull AFT fit to the same data, which assumes extreme-value errors that the data do not have.)
+\alttext(Left: the blue Kaplan–Meier curve of the residuals stays above the red Weibull error survival curve between residuals −4 and −1.5, then falls below it between −1.5 and 0. Right: log(−log S) against the residual bends away from the identity line, falling below it for residuals under −2.)
+
+The Weibull residuals depart from the assumed curve systematically. The
+data have a heavier left tail than an extreme-value error allows, so the
+probability plot curves below the line for short times. The AIC comparison in
+the table above prefers the log-logistic fit for the same reason; the check
+shows where the Weibull model fails, not only that it fits worse.
+
+
 [Kalbfleisch and Prentice (2002)|https://doi.org/10.1002/9781118032985] · [Wei (1992)|https://doi.org/10.1002/sim.4780111409]

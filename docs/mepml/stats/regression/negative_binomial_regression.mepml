@@ -80,4 +80,85 @@ The dispersion search refits the mean coefficients at each candidate
 dispersion. It also evaluates the Poisson limit, where the extra
 variance is zero.
 
+> Check the variance assumption
+
+A Poisson model forces the variance to equal the mean. Two figures show whether
+the data agree. A hanging rootogram hangs a bar of height
+$\sqrt{\text{observed frequency}}$ from the curve of
+$\sqrt{\text{expected frequency}}$ at each count, so a bar that ends above or
+below zero marks a count the model gets wrong. A mean–variance plot groups
+observations with similar fitted means and compares their average squared
+residual with each model's variance function. The example simulates 400 counts
+with a log-linear mean and NB2 dispersion 0.6, and fits a Poisson GLM and a
+negative binomial model to them.
+
+```{cpp, id=nb-variance-check, file="figures/negative_binomial_variance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/glm_plots.hpp>
+#include <datamunge/stats/negative_binomial_regression.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+int main() {
+    using namespace datamunge;
+    const std::size_t n = 400;
+    const double alpha = 0.6;
+    std::mt19937_64 rng(2024);
+    std::vector<double> x(n), y(n);
+    std::vector<std::size_t> counts(n);
+    linalg::DenseMatrix<double> design(n, 2, 1);
+    for (std::size_t i = 0; i < n; ++i) {
+        x[i] = -1 + 2.0 * i / (n - 1);
+        const double mu = std::exp(1.2 + 0.9 * x[i]);
+        const double rate = std::gamma_distribution<double>(1 / alpha, alpha * mu)(rng);
+        counts[i] = std::poisson_distribution<std::size_t>(rate)(rng);
+        y[i] = static_cast<double>(counts[i]);
+        design(i, 1) = x[i];
+    }
+    dstruct::DataFrame data;
+    data.add_column("x", x);
+    data.add_column("y", y);
+    const stats::GLM poisson(data, "y ~ x", {.family = stats::GLMFamily::Poisson});
+    const auto nb = stats::negative_binomial_regression(design, counts);
+
+    const auto roots = stats::plot_rootograms({
+        stats::rootogram(counts, stats::poisson_probabilities(poisson.fitted_values()), "Poisson", 25),
+        stats::rootogram(counts, stats::negative_binomial_probabilities(nb.fitted, nb.dispersion),
+                         "Negative binomial", 25)});
+    const auto groups = stats::mean_variance(y, nb.fitted, 10);
+    const auto mv = stats::plot_mean_variance(groups, {
+        {"Poisson: μ", [](double m) { return m; }},
+        {std::format("NB2: μ + {:.2f}μ²", nb.dispersion), [&](double m) { return m + nb.dispersion * m * m; }}});
+    std::filesystem::create_directories("build");
+    graphics::RLayout::create(1, 3).add(roots.panel(0)).add(roots.panel(1)).add(mv)
+        .size(1500, 480).fit_panels().save_svg("build/negative_binomial_variance.svg");
+
+    std::println("| Model | Dispersion | Log likelihood | Zeros expected (observed {}) |",
+                 std::count(counts.begin(), counts.end(), 0));
+    std::println("| --- | ---: | ---: | ---: |");
+    double zp = 0, zn = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        zp += std::exp(-poisson.fitted_values()[i]);
+        zn += std::pow(1 / (1 + nb.dispersion * nb.fitted[i]), 1 / nb.dispersion);
+    }
+    std::println("| Poisson | 0 | {:.1f} | {:.1f} |", -poisson.aic() / 2 + 2, zp);
+    std::println("| Negative binomial | {:.3f} | {:.1f} | {:.1f} |", nb.dispersion, nb.log_likelihood, zn);
+}
+```
+// result_begin: markdown
+| Model | Dispersion | Log likelihood | Zeros expected (observed 65) |
+| --- | ---: | ---: | ---: |
+| Poisson | 0 | -1185.0 | 21.1 |
+| Negative binomial | 0.646 | -958.2 | 67.4 |
+\image(figures/negative_binomial_variance.svg)
+// result_end
+
+\caption(Left and centre: hanging rootograms for the Poisson and negative binomial fits on a common scale. Right: average squared residual against fitted mean in ten groups, on log–log axes, with each model's variance function.)
+\alttext(In the Poisson rootogram the bar at zero hangs well below the axis and the bars for mid-range counts end above it, a wave pattern. In the negative binomial rootogram all bars end close to zero. In the mean–variance plot the grouped points lie well above the Poisson line and close to the steeper NB2 curve.)
+
+The Poisson fit expects far fewer zeros than were observed and too many
+moderate counts, the wave that overdispersion leaves in a rootogram. The
+grouped variances lie well above the Poisson line and close to the NB2 curve,
+which grows with the square of the mean.
+
 [MASS negative binomial regression reference|https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/glm.nb.html]

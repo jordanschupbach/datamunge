@@ -862,6 +862,134 @@ predictors reach 95–98%. Here the fix is free because every predictor carries
 some information. With noise predictors, as above, standardisation would give
 the noise full weight.
 
+>> Training and validation error against k
+
+Leave-one-out accuracy uses every flower once. A validation curve instead
+separates the two errors that k trades off. `knn_validation_curve` refits
+a model on nine tenths of the flowers for each k from 1 to 60. It records
+the error on those training rows and on the held-out tenth. The petal model
+is shown beside a harder sepal-only model.
+`plot_validation_curve` draws both, with the validation standard error. It
+marks the best k and the largest k within one standard error of it, since
+larger k is the simpler, smoother rule.
+
+```{cpp, id=knn-error-k, file="figures/knn-error-k.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/margin_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    std::vector<double> ks;
+    for (int k = 1; k <= 60; ++k) ks.push_back(k);
+    const std::vector<std::pair<std::string, std::string>> models{
+        {"petals", "Species ~ Petal.Length + Petal.Width"}, {"sepals", "Species ~ Sepal.Length + Sepal.Width"}};
+    std::vector<dm::stats::ValidationCurve> curves;
+    for (const auto& [name, formula] : models)
+        curves.push_back(dm::stats::knn_validation_curve(iris, formula, ks, {}, 10, 3));
+    std::println("| k | petals: training | petals: validation | sepals: training | sepals: validation |");
+    std::println("| ---: | ---: | ---: | ---: | ---: |");
+    for (int k : {1, 5, 15, 30, 60})
+        std::println("| {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} |", k, curves[0].train_mean[k - 1], curves[0].valid_mean[k - 1],
+                     curves[1].train_mean[k - 1], curves[1].valid_mean[k - 1]);
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    for (std::size_t m = 0; m < 2; ++m) {
+        const auto& vc = curves[m];
+        std::println("\n{}: lowest validation error {:.4f} (SE {:.4f}) at k = {}; one-standard-error choice k = {}.",
+                     models[m].first, vc.valid_mean[vc.best], vc.valid_se[vc.best], ks[vc.best], ks[vc.one_se]);
+        layout.add(dm::stats::plot_validation_curve(vc, "k (number of neighbours)")
+                       .title(std::format("{}: error against k", models[m].first))
+                       .y_label("misclassification error"));
+    }
+    layout.size(1300, 500).fit_panels().save_svg("build/knn-error-k.svg");
+}
+```
+// result_begin: markdown
+| k | petals: training | petals: validation | sepals: training | sepals: validation |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.0126 | 0.0267 | 0.0741 | 0.2867 |
+| 5 | 0.0311 | 0.0267 | 0.1593 | 0.2400 |
+| 15 | 0.0378 | 0.0400 | 0.2015 | 0.2333 |
+| 30 | 0.0385 | 0.0400 | 0.2007 | 0.2000 |
+| 60 | 0.0370 | 0.0333 | 0.2156 | 0.2200 |
+
+petals: lowest validation error 0.0267 (SE 0.0204) at k = 1; one-standard-error choice k = 60.
+
+sepals: lowest validation error 0.1800 (SE 0.0487) at k = 31; one-standard-error choice k = 60.
+\image(figures/knn-error-k.svg)
+// result_end
+\caption(Ten-fold training error (blue) and validation error ± one standard error (red) against k, for standardised k-NN on the two petal measurements (left) and the two sepal measurements (right). Red vertical line: lowest validation error. Grey: the largest k within one standard error of it.)
+\alttext(Two line charts of misclassification error against k from 1 to 60. Left, petals: both curves stay between about 0.01 and 0.06, with the validation error mostly at 0.04 and its error bars overlapping everywhere. Right, sepals: training error starts near 0.07 at k = 1 and rises to about 0.2 by k = 15. Validation error starts near 0.29, falls to its minimum of 0.18 at k = 31 and stays near 0.2 to 0.25. Lines mark k = 31 and k = 60.)
+
+The two models show the two halves of the trade-off. With sepals the
+classes overlap. At k = 1 the training error is 0.074, but the validation
+error is 0.287: a single neighbour memorises noise. Larger k averages it
+away. By k = 30 the training and validation errors meet at about 0.20, and
+the lowest validation error, 0.180, is at k = 31. With petals the species
+barely overlap, so k hardly matters. The validation error stays between
+0.027 and 0.06 for every k, and its standard error (0.020 at k = 1) is as
+large as the differences. For both models the one-standard-error rule picks
+k = 60, the end of the grid, so it says only that more smoothing costs
+nothing detectable here. The rule is no reason to prefer k = 60 over the
+leave-one-out choice of 15 used above.
+
+
+>> One query and its neighbours
+
+The leave-one-out tables summarise thousands of votes. `plot_neighbors`
+shows a single one: a flower with petals 4.9 cm long and 1.6 cm wide,
+which sits where *versicolor* and *virginica* overlap. It is classified by
+the chosen petal model (k = 15, standardised). The neighbours and their
+distances come from `kneighbors()`. Distances are measured on the
+standardised scale, so the neighbourhood is a circle in standard-deviation
+units. `feature_scales()` converts it to the ellipse drawn in centimetres.
+
+```{cpp, id=knn-neighbours, file="figures/knn-neighbours.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/margin_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto iris = dm::datasets::iris();
+    const dm::stats::KNNClassifier knn(iris, "Species ~ Petal.Length + Petal.Width", {.k = 15});
+    dm::dstruct::DataFrame query;
+    query.add_column("Petal.Length", std::vector<double>{4.9});
+    query.add_column("Petal.Width", std::vector<double>{1.6});
+    const auto nb = knn.kneighbors(query);
+    const auto detail = knn.predict_detail(query);
+    std::print("Model prediction: {}; vote shares", detail.class_label[0]);
+    for (std::size_t c = 0; c < knn.classes().size(); ++c)
+        std::print("{} {} {:.3f}", c == 0 ? "" : ",", knn.classes()[c], detail.vote_share[0][c]);
+    std::println(".");
+    std::println("\nDistance units: {:.3f} cm of petal length, {:.3f} cm of petal width; 15th-neighbour distance {:.3f}.",
+                 knn.feature_scales()[0], knn.feature_scales()[1], nb.distance[0].back());
+    const auto layout = dm::stats::plot_neighbors(
+        iris.get_column<double>("Petal.Length").values(), iris.get_column<double>("Petal.Width").values(),
+        iris.get_column<std::string>("Species").values(), 4.9, 1.6, nb.index[0], nb.distance[0],
+        {.x_scale = knn.feature_scales()[0], .y_scale = knn.feature_scales()[1],
+         .x_label = "Petal.Length", .y_label = "Petal.Width", .zoom = 4});
+    layout.save_svg("build/knn-neighbours.svg");
+}
+```
+// result_begin: markdown
+Model prediction: versicolor; vote shares setosa 0.000, versicolor 0.800, virginica 0.200.
+
+Distance units: 1.759 cm of petal length, 0.760 cm of petal width; 15th-neighbour distance 0.263.
+\image(figures/knn-neighbours.svg)
+// result_end
+\caption(The 15 nearest training flowers to a query flower with petals 4.9 cm × 1.6 cm, under the standardised petal model with k = 15 (left, zoomed to four neighbourhood radii), and their vote (right). The ellipse is the 15th-neighbour distance, 0.263 standard-deviation units, drawn in centimetres. Spokes join the query (black cross) to each neighbour; neighbours are drawn large.)
+\alttext(Left: a scatter of petal width against petal length around the query cross at (4.9, 1.6). Faint red versicolor flowers lie below and to the left and faint green virginica flowers above and to the right. A grey ellipse about 0.9 cm wide and 0.4 cm tall surrounds the query. Spokes run to the large neighbour markers: mostly red, with green ones at the upper left and lower right. Right: a bar chart of vote shares, zero for setosa, 0.8 for versicolor and 0.2 for virginica.)
+
+Twelve of the 15 votes are for *versicolor* and three for *virginica*,
+so the flower is labelled *versicolor* with share 0.8. This matches the
+model's own `predict_detail` output above. Because standardisation divides
+petal length by 1.759 cm and petal width by only 0.760 cm, the neighbourhood
+reaches about 2.3 times as far in length as in width. A centimetre of width
+counts for more than a centimetre of length. Fewer than 15 large markers are
+visible because iris measurements are recorded to 0.1 cm and several
+neighbours share coordinates.
+
+
 > Conclusion
 
 The \(k\)-nearest-neighbour rule needs no model, only a distance, and the theory

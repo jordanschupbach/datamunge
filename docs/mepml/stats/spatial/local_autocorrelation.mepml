@@ -171,6 +171,73 @@ Without adjustment, both statistics find about 60–67% of the cells inside the 
 
 \(G_i^*\) is the more powerful detector of these spots. It includes the cell's own value, so a shifted cell inside a shifted neighbourhood counts twice, and its analytic \(z\)-score is not limited by the \(1/1000\) resolution of 999 permutations, which matters once p-values are compared with BH's thresholds of \(0.05k/400\). Local Moran answers a different question. It needs a cell and its neighbours to deviate together relative to the global mean, it also detects spatial outliers (high-low and low-high), and its conditional-permutation p-value makes no normality assumption. The map shows the typical appearance of a real spot under \(G_i^*\): a coherent block of large \(|z|\) at each disc, surrounded by scattered moderate values from the noise. Its edges are blurred because border cells average over neighbours both inside and outside.
 
+> Moran scatterplot and cluster map
+
+`plot_lisa` draws one map from the simulation: the Moran scatterplot,
+coloured by significant local Moran cluster, and the LISA cluster map with
+one square per cell. It uses rook weights and 999 conditional permutations,
+with unadjusted p-values below 0.05, the most common setting in practice.
+
+```{cpp, id=lisa-map, file="figures/lisa-map.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/spatial_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    constexpr int side = 20, n = side * side;
+    Matrix xy(n, 2);
+    std::vector<double> v(n);
+    dm::random::SplitMix64 rng(7);
+    for (int c = 0; c < n; ++c) {
+        const double x = c % side, y = c / side;
+        xy(c, 0) = x, xy(c, 1) = y;
+        // Hot disc around (5, 5) and cold disc around (14, 14), radius 3, shift 1.5.
+        v[c] = rng.normal() + 1.5 * (std::hypot(x - 5, y - 5) <= 3) - 1.5 * (std::hypot(x - 14, y - 14) <= 3);
+    }
+    const auto rook = dm::stats::distance_band_weights(xy, 0, 1.0);
+    const dm::stats::LocalStatisticOptions options{.permutations = 999, .seed = 3};
+    const auto local = dm::stats::local_morans_i(v, rook, options);
+    int hh = 0, ll = 0, outliers = 0, hh_hot = 0, ll_cold = 0;
+    for (int c = 0; c < n; ++c) {
+        if (local[c].permutation_p_value >= 0.05) continue;
+        const double x = c % side, y = c / side;
+        const auto q = local[c].quadrant;
+        if (q == dm::stats::LisaQuadrant::high_high) ++hh, hh_hot += std::hypot(x - 5, y - 5) <= 3;
+        else if (q == dm::stats::LisaQuadrant::low_low) ++ll, ll_cold += std::hypot(x - 14, y - 14) <= 3;
+        else ++outliers;
+    }
+    std::println("Significant cells: {} high-high ({} inside the hot disc), {} low-low ({} inside the cold "
+                 "disc), {} outliers; each disc has 29 cells.", hh, hh_hot, ll, ll_cold, outliers);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_lisa(xy, v, rook, options, 0.05, 1).save_svg("build/lisa-map.svg");
+}
+```
+// result_begin: markdown
+Significant cells: 25 high-high (18 inside the hot disc), 27 low-low (17 inside the cold disc), 12 outliers; each disc has 29 cells.
+\image(figures/lisa-map.svg)
+// result_end
+\caption(Moran scatterplot (left) and LISA cluster map (right) for one 20 × 20 lattice with a hot disc around (5, 5) and a cold disc around (14, 14), using rook weights and 999 conditional permutations; cells with unadjusted local Moran p < 0.05 are coloured by quadrant.)
+\alttext(Left: a cloud of 400 mostly grey points with a red fitted line of slope 0.207. Red high-high points sit in the upper right, dark blue low-low points in the lower left, and a few pale outliers lie in the other two quadrants. Right: a solid red block of high-high cells covering most of the hot disc, around x = 3 to 7, y = 3 to 8, and a broken dark blue block of low-low cells around x = 8 to 16, y = 9 to 17. Elsewhere there are scattered single coloured cells: a few red and pale-red cells near the top-left, and pale-blue low-high cells beside the clusters and at the edges.)
+
+The two discs appear as the two largest clusters. Of 25 high-high cells,
+18 are in the hot disc, and of 27 low-low cells, 17 are in the cold disc.
+Each disc has 29 cells, so a few of its edge cells are missed. The other
+cells are not all false. Rook neighbours of a disc share its lag, so
+clusters spill one cell beyond the disc edge. The isolated cells far from
+both discs are the false positives expected from 400 unadjusted tests at the
+5% level, as the first table quantified. The 12 outliers include low-high
+cells next to the hot cluster, which are ordinary cells pulled up by the
+disc around them. The scatterplot shows that Moran's I (0.207) summarises
+both clusters together: the red and blue points supply most of the slope.
+
+
 >> Practical guidance
 
 - Report local statistics with a multiplicity adjustment, either the false discovery rate or a stricter \(\alpha\) chosen in advance. An unadjusted LISA map of noise always contains clusters.

@@ -12,6 +12,7 @@ settings that violate the order are averaged with those weights.
 ```{cpp, id=isotonic-success-rate, file="figures/isotonic_success_rate.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/isotonic_regression.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
 #include <filesystem>
 #include <print>
 
@@ -21,26 +22,14 @@ int main() {
     const std::vector<double> rate{.20,.25,.20,.75,.50,.80,.70};
     const auto fit = stats::fit_isotonic(setting, rate,
         {.weights = {5,12,5,12,8,10,10}});
-    std::vector<double> step_x, step_y;
     std::println("| First setting | Last setting | Fitted rate |");
     std::println("| ---: | ---: | ---: |");
-    for (const auto& block : fit.blocks()) {
+    for (const auto& block : fit.blocks())
         std::println("| {:.0f} | {:.0f} | {:.3f} |", block.first_x, block.last_x, block.level);
-        if (!step_y.empty()) {
-            step_x.push_back(block.first_x);
-            step_y.push_back(step_y.back());
-        }
-        step_x.push_back(block.first_x);
-        step_y.push_back(block.level);
-    }
-    step_x.push_back(setting.back());
-    step_y.push_back(fit.predict(setting.back()));
     std::println("\nAt an intermediate setting of 4.5, the fitted rate is {:.3f}.", fit.predict(4.5));
 
     std::filesystem::create_directories("build");
-    graphics::RPlot::create()
-        .line(step_x, step_y, "Monotone fit", {29, 78, 216}, 2.5)
-        .points(setting, rate, "Batch rates", {180, 83, 9}, 5)
+    stats::plot_isotonic(setting, rate, fit)
         .title("Weighted isotonic fit").x_label("Setting").y_label("Success rate")
         .y_limits(0, 1).size(740, 420).save_svg("build/isotonic_success_rate.svg");
 }
@@ -56,7 +45,7 @@ int main() {
 At an intermediate setting of 4.5, the fitted rate is 0.650.
 \image(figures/isotonic_success_rate.svg)
 // result_end
-\caption(The weighted fit pools the two batches at setting 2 and the adjacent settings 3–4 and 5–6.)
+\caption(`stats::plot_isotonic()` draws the step fit, a thick bar over each block and shading behind each pooled block. The weighted fit pools the two batches at setting 2 and the adjacent settings 3–4 and 5–6.)
 \alttext(Seven observed rates surround four increasing fitted plateaus. The plateau between settings 3 and 5 is at 0.65.)
 
 The step stays constant until the first observed setting of the next

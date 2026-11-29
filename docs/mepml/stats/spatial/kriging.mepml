@@ -197,6 +197,100 @@ Inside the data region all five predictors are practically equivalent: RMSE 0.63
 
 Extrapolation separates them. Ordinary kriging assumes a constant mean, so beyond the data its predictions revert to the GLS mean. In the figure the red curve flattens right of \(x=15\) while the true field keeps rising. Its intervals reach only 81% coverage with the true variogram, and the mean squared z-score of 2.1 shows they are too narrow. The fitted variogram gives somewhat better coverage (87%) for the wrong reason: the unremoved trend inflates the empirical variogram, which widens the intervals. Universal kriging extrapolates the linear trend and accounts for its estimation uncertainty through the \(u^\top(X^\top C^{-1}X)^{-1}u\) term. That term widens the blue band as the target moves away from the data, and it brings coverage to 94% with the true residual variogram and 92% with the fitted one. A 16-nearest-neighbour ordinary kriging partly mimics a trend by re-estimating the mean locally, and its coverage of 92% matches universal kriging with a fitted variogram. It cannot, however, continue the trend beyond the data.
 
+> Prediction and standard-error maps
+
+`plot_kriging` maps one ordinary-kriging fit over a grid built by
+`grid_coordinates`. As in the simulation, 150 observations cover the region
+\(x<15\) and none cover \(15\le x\le20\). The field has an exponential
+covariance (scale 3, nugget 0.1) and a trend \(0.15x\). The variogram is
+fitted to the data.
+
+```{cpp, id=krige-maps, file="figures/krige-maps.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/spatial_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <functional>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+// Gaussian field with correlation rho(dx, dy) plus a nugget, by Cholesky.
+std::vector<double> field(dm::random::SplitMix64& rng, const Matrix& xy,
+                          const std::function<double(double, double)>& rho, double nugget) {
+    const std::size_t n = xy.rows();
+    std::vector<double> l(n * n, 0.0), out(n, 0.0);
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j <= i; ++j) {
+            double s = rho(xy(i, 0) - xy(j, 0), xy(i, 1) - xy(j, 1)) + (i == j ? 1e-10 : 0);
+            for (std::size_t k = 0; k < j; ++k) s -= l[i * n + k] * l[j * n + k];
+            l[i * n + j] = i == j ? std::sqrt(s) : s / l[j * n + j];
+        }
+    std::vector<double> z(n);
+    for (double& v : z) v = rng.normal();
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t k = 0; k <= i; ++k) out[i] += l[i * n + k] * z[k];
+        out[i] += std::sqrt(nugget) * rng.normal();
+    }
+    return out;
+}
+
+Matrix uniform_points(dm::random::SplitMix64& rng, std::size_t n, double side) {
+    Matrix xy(n, 2);
+    for (std::size_t i = 0; i < n; ++i) xy(i, 0) = side * rng.uniform01(), xy(i, 1) = side * rng.uniform01();
+    return xy;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(4);
+    Matrix xy(150, 2);
+    for (std::size_t i = 0; i < 150; ++i) xy(i, 0) = 15 * rng.uniform01(), xy(i, 1) = 20 * rng.uniform01();
+    auto z = field(rng, xy, [](double dx, double dy) { return std::exp(-std::hypot(dx, dy) / 3); }, 0.1);
+    for (std::size_t i = 0; i < z.size(); ++i) z[i] += 0.15 * xy(i, 0);
+    std::vector<double> bounds;
+    for (int k = 0; k <= 12; ++k) bounds.push_back(0.8 * k);
+    const auto model = dm::stats::fit_variogram(dm::stats::empirical_variogram(xy, z, {.boundaries = bounds}),
+                                                {.kind = dm::stats::VariogramModelKind::exponential})
+                           .model;
+    std::vector<double> gx, gy;
+    for (int k = 0; k <= 50; ++k) gx.push_back(0.4 * k), gy.push_back(0.4 * k);
+    const auto k = dm::stats::ordinary_kriging(xy, z, dm::stats::grid_coordinates(gx, gy), model);
+    double se_in = 0, se_out = 0;
+    int n_in = 0, n_out = 0;
+    for (std::size_t i = 0; i < gx.size(); ++i)
+        for (std::size_t j = 0; j < gy.size(); ++j)
+            (gx[i] < 15 ? (se_in += std::sqrt(k.variance[i * gy.size() + j]), ++n_in)
+                        : (se_out += std::sqrt(k.variance[i * gy.size() + j]), ++n_out));
+    std::println("Fitted nugget {:.3f}, sill {:.3f}, scale {:.2f}. Mean kriging SE: {:.3f} where x < 15, {:.3f} "
+                 "beyond.", model.nugget, model.nugget + model.partial_sill, model.range, se_in / n_in,
+                 se_out / n_out);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_kriging(xy, z, gx, gy, k).save_svg("build/krige-maps.svg");
+}
+```
+// result_begin: markdown
+Fitted nugget 0.000, sill 9.936, scale 31.39. Mean kriging SE: 0.498 where x < 15, 1.184 beyond.
+\image(figures/krige-maps.svg)
+// result_end
+\caption(Ordinary-kriging predictions (left) and standard errors (right) on a 51 × 51 grid over the 20 × 20 region, from 150 observations in x < 15 (black dots), with an exponential variogram fitted to the raw data.)
+\alttext(Left: predictions range from about −1.5 to 4. Low values fill the lower-left quarter and high values a patch near x = 10 to 14, y = 0 to 4. Right of x = 15, where there are no observations, the map is a single flat band near 2.3. Right: standard errors are lowest, below 0.4, in small pale islands around the observations, and between 0.4 and 0.6 elsewhere in x < 15. They rise in vertical bands from x = 15 to 1.71 at the right edge.)
+
+The maps show where kriging is interpolating and where it is
+extrapolating. Inside the sampled region, the standard error depends only on
+the distance to the nearest observations. Past \(x=15\), it grows steadily
+(mean 1.18, against 0.50 inside), and the prediction relaxes to a constant.
+Ordinary kriging assumes a constant mean, so it cannot continue the
+\(0.15x\) trend into the empty strip. That is the bias that universal
+kriging removes in the table above. The trend also distorts the fitted
+variogram: with nugget 0, sill 9.9 and scale 31 it describes a trend, not
+the scale-3 correlation. Detrend before fitting, as the universal-kriging
+rows of the table do.
+
+
 >> Practical guidance
 
 - Use ordinary kriging for interpolation within a dense network. Use universal kriging, or kriging of residuals, when a covariate or coordinate trend is real and predictions extend beyond the data or into sparse areas.

@@ -184,4 +184,41 @@ Aoql average_outgoing_quality_limit(const AttributePlan& plan, std::size_t lot_s
     return {best, at};
 }
 
+/// @brief Acceptance, sampling and outgoing-quality measures of a double sampling plan.
+DoublePerformance double_plan_performance(const DoublePlan& plan, double p, std::size_t lot_size,
+                                          const SamplingOptions& options) {
+    if (plan.n1 == 0 || plan.n2 == 0) throw std::invalid_argument("double_plan_performance: sample sizes must be positive");
+    if (plan.c1 > plan.c2 || plan.r1 <= plan.c1)
+        throw std::invalid_argument("double_plan_performance: need c1 <= c2 and r1 > c1");
+    if (options.model == SamplingModel::hypergeometric)
+        throw std::invalid_argument("double_plan_performance: use the binomial or Poisson model");
+    const bool poisson = options.model == SamplingModel::poisson;
+    if (!(p >= 0) || (!poisson && p > 1)) throw std::invalid_argument("double_plan_performance: quality out of range");
+    if (lot_size != 0 && lot_size < plan.n1 + plan.n2)
+        throw std::invalid_argument("double_plan_performance: lot size must be at least n1 + n2");
+    const auto cdf = [&](std::size_t n, long long c) {
+        if (c < 0) return 0.0;
+        return poisson ? poisson_cdf(static_cast<std::size_t>(c), static_cast<double>(n) * p)
+                       : binomial_cdf(n, static_cast<std::size_t>(c), p);
+    };
+    DoublePerformance out;
+    out.accept_first = cdf(plan.n1, static_cast<long long>(plan.c1));
+    double second_accept = 0;
+    for (std::size_t d = plan.c1 + 1; d < plan.r1; ++d) {
+        const double pd = cdf(plan.n1, static_cast<long long>(d)) - cdf(plan.n1, static_cast<long long>(d) - 1);
+        out.second_sample += pd;
+        if (d <= plan.c2) second_accept += pd * cdf(plan.n2, static_cast<long long>(plan.c2 - d));
+    }
+    out.acceptance = out.accept_first + second_accept;
+    out.asn = static_cast<double>(plan.n1) + static_cast<double>(plan.n2) * out.second_sample;
+    if (lot_size != 0) {
+        const double N = static_cast<double>(lot_size);
+        const double uninspected = out.accept_first * (N - static_cast<double>(plan.n1)) +
+                                   second_accept * (N - static_cast<double>(plan.n1 + plan.n2));
+        out.aoq = p * uninspected / N;
+        out.ati = N - uninspected;
+    }
+    return out;
+}
+
 } // namespace datamunge::stats

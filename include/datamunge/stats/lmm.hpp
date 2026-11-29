@@ -180,6 +180,65 @@ public:
     ///        conditional means of the random effects given the data.
     /// @return One vector of \f$q\f$ effects per group, in group_labels() order.
     [[nodiscard]] const std::vector<std::vector<double>>& random_effects() const { return random_effects_; }
+
+    /// @brief Conditional variances of the random effects given the data, at the estimated
+    ///        fixed effects and variance parameters: the diagonal of
+    ///        \f$\hat\sigma^2(G-GZ_g^\top M_g^{-1}Z_gG)\f$ with \f$G=\Lambda\Lambda^\top\f$.
+    ///
+    /// These are lme4's `condVar` values; they ignore the uncertainty in \f$\hat\beta\f$ and
+    /// the variance parameters, so intervals built from them are slightly too narrow.
+    /// @return One vector of \f$q\f$ variances per group, in group_labels() order.
+    /// @par Example
+    /// @code
+    /// dm::dstruct::DataFrame d;
+    /// d.add_column("y", std::vector<double>{1, 2, 3, 5, 6, 7, 2, 3, 4});
+    /// d.add_column("g", std::vector<std::string>{"a", "a", "a", "b", "b", "b", "c", "c", "c"});
+    /// const dm::stats::LMM m(d, "y ~ 1 + (1 | g)");
+    /// std::println("{}", m.random_effect_conditional_variances()[0][0] < m.random_effect_covariance()(0, 0)); // true
+    /// @endcode
+    /// @par References
+    /// - D. Bates, M. Mächler, B. Bolker and S. Walker (2015). "Fitting Linear Mixed-Effects Models
+    ///   Using lme4". Journal of Statistical Software 67(1). doi:10.18637/jss.v067.i01
+    [[nodiscard]] const std::vector<std::vector<double>>& random_effect_conditional_variances() const {
+        return conditional_variances_;
+    }
+
+    /// @brief Borrows the response in row order.
+    /// @return \f$y\f$ for the rows used.
+    [[nodiscard]] const std::vector<double>& response() const { return response_; }
+
+    /// @brief Group of each row used in the fit.
+    /// @return Indices into group_labels(), one per row.
+    [[nodiscard]] const std::vector<std::size_t>& row_groups() const { return group_index_; }
+
+    /// @brief Population (marginal) fitted values \f$X\hat\beta\f$, without the random effects.
+    /// @return One value per row.
+    [[nodiscard]] std::vector<double> marginal_fitted_values() const;
+
+    /// @brief Unpooled estimates of each group's random effects: least squares of the marginal
+    ///        residuals \f$y_g-X_g\hat\beta\f$ on \f$Z_g\f$.
+    ///
+    /// Comparing them with random_effects() shows the shrinkage: groups with little data move most
+    /// towards zero.
+    /// @return One vector of \f$q\f$ estimates per group; NaN where \f$Z_g\f$ is rank deficient.
+    /// @par Example
+    /// @code
+    /// dm::dstruct::DataFrame d;
+    /// d.add_column("y", std::vector<double>{1, 2, 3, 5, 6, 7, 2, 3, 4});
+    /// d.add_column("g", std::vector<std::string>{"a", "a", "a", "b", "b", "b", "c", "c", "c"});
+    /// const dm::stats::LMM m(d, "y ~ 1 + (1 | g)");
+    /// const auto ls = m.group_least_squares_effects();
+    /// std::println("{}", std::abs(m.random_effects()[1][0]) < std::abs(ls[1][0])); // true
+    /// @endcode
+    [[nodiscard]] std::vector<std::vector<double>> group_least_squares_effects() const;
+
+    /// @brief Profiled residual variance \f$\hat\sigma^2_\theta\f$ at given relative covariance
+    ///        parameters (divisor \f$n-p\f$ for REML, \f$n\f$ for ML).
+    /// @param theta Entries of \f$\Lambda\f$, as theta().
+    /// @return The variance.
+    /// @throws std::invalid_argument If @p theta has the wrong length.
+    /// @see deviance_at()
+    [[nodiscard]] double residual_variance_at(const std::vector<double>& theta) const;
     /// @brief BLUPs as a table: the grouping column, `n` (rows in the group) and one column per
     ///        random effect, named as random_effect_names().
     /// @return One row per group.
@@ -276,6 +335,7 @@ private:
 
     linalg::DenseMatrix<double>      random_effect_covariance_; ///< \f$\hat\Sigma\f$.
     std::vector<std::vector<double>> random_effects_;           ///< BLUPs, one vector per group.
+    std::vector<std::vector<double>> conditional_variances_;    ///< Conditional variances of the BLUPs.
 
     double      sigma2_{0.0};       ///< \f$\hat\sigma^2\f$.
     double      sigma_{0.0};        ///< \f$\hat\sigma\f$.

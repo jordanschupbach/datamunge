@@ -211,4 +211,131 @@ Totals, means, ratios and domain estimates with their standard errors match `sur
 - `nhanes` (stratified clusters, with missing cholesterol handled as a domain);
 - a stratum with one PSU under `survey.lonely.psu = "certainty"`.
 
+>> Domain estimates from one sample
+
+`plot_survey_domains` draws the design-based interval for each domain
+beside the interval that treats the students as independent, using one
+sample from the population with \(\rho=0.2\).
+
+```{cpp, id=survey-domains, file="figures/survey-domains.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/survey.hpp>
+#include <datamunge/stats/survey_plots.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <format>
+#include <numeric>
+#include <print>
+#include <random>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::stats::SurveyDesign;
+
+struct Population {
+    std::vector<double> y;
+    std::vector<bool> rural;
+};
+const int regions = 4, schools = 60, students = 40, take_schools = 8, take_students = 10;
+
+Population make_population(double icc, std::mt19937_64& random) {
+    std::normal_distribution<double> z;
+    std::uniform_real_distribution<double> u(0, 1);
+    Population p;
+    for (int h = 0; h < regions; ++h)
+        for (int s = 0; s < schools; ++s) {
+            const double school = std::sqrt(icc * 100) * z(random);
+            const bool rural_school = u(random) < .25;
+            for (int k = 0; k < students; ++k) {
+                const bool rural = u(random) < (rural_school ? .6 : .05);
+                p.rural.push_back(rural);
+                p.y.push_back(50 + 3 * h + school + (rural ? 5 : 0) +
+                              std::sqrt((1 - icc) * 100) * z(random));
+            }
+        }
+    return p;
+}
+
+int main() {
+    // One stratified two-stage sample from a population with intra-class correlation 0.2.
+    std::mt19937_64 random(12);
+    const auto pop = make_population(0.2, random);
+    std::vector<int> school_ids(schools), student_ids(students);
+    std::iota(school_ids.begin(), school_ids.end(), 0);
+    std::iota(student_ids.begin(), student_ids.end(), 0);
+    SurveyDesign design{.lonely_psu = dm::stats::LonelyPsu::certainty};
+    const double w = double(schools) / take_schools * students / take_students;
+    std::vector<double> y;
+    std::vector<int> region;
+    std::vector<bool> rural;
+    for (int h = 0; h < regions; ++h) {
+        std::ranges::shuffle(school_ids, random);
+        for (int c = 0; c < take_schools; ++c) {
+            std::ranges::shuffle(student_ids, random);
+            for (int k = 0; k < take_students; ++k) {
+                const std::size_t i = (std::size_t(h) * schools + school_ids[c]) * students + student_ids[k];
+                y.push_back(pop.y[i]), region.push_back(h), rural.push_back(pop.rural[i]);
+                design.weights.push_back(w), design.strata.push_back(h), design.clusters.push_back(school_ids[c]);
+                design.population_psus.push_back(schools);
+            }
+        }
+    }
+    // Domains: the four regions, then rural and urban students.
+    std::vector<std::vector<bool>> domains;
+    std::vector<std::string> names;
+    std::vector<double> truth;
+    const auto add = [&](const std::string& name, auto in_sample, auto in_population) {
+        std::vector<bool> d;
+        for (std::size_t i = 0; i < y.size(); ++i) d.push_back(in_sample(i));
+        double s = 0, n = 0;
+        for (std::size_t i = 0; i < pop.y.size(); ++i)
+            if (in_population(i)) s += pop.y[i], n += 1;
+        domains.push_back(d), names.push_back(name), truth.push_back(s / n);
+    };
+    for (int h = 0; h < regions; ++h)
+        add(std::format("Region {}", h + 1), [&](std::size_t i) { return region[i] == h; },
+            [&](std::size_t i) { return int(i / (schools * students)) == h; });
+    add("Rural", [&](std::size_t i) { return bool(rural[i]); }, [&](std::size_t i) { return bool(pop.rural[i]); });
+    add("Urban", [&](std::size_t i) { return !rural[i]; }, [&](std::size_t i) { return !pop.rural[i]; });
+    SurveyDesign naive{.weights = design.weights};
+    std::println("| Domain | Design mean [95% CI] | Naive 95% CI | Design effect | Population mean |");
+    std::println("| --- | ---: | ---: | ---: | ---: |");
+    for (std::size_t d = 0; d < domains.size(); ++d) {
+        const auto e = dm::stats::survey_mean(design, y, domains[d]);
+        const auto n = dm::stats::survey_mean(naive, y, domains[d]);
+        std::println("| {} | {:.2f} [{:.2f}, {:.2f}] | [{:.2f}, {:.2f}] | {:.2f} | {:.2f} |", names[d], e.estimate, e.lower,
+                     e.upper, n.lower, n.upper, std::pow(e.standard_error / n.standard_error, 2), truth[d]);
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_survey_domains(design, y, domains, names, truth, "Mean score")
+        .size(860, 520)
+        .save_svg("build/survey-domains.svg");
+}
+```
+// result_begin: markdown
+| Domain | Design mean [95% CI] | Naive 95% CI | Design effect | Population mean |
+| --- | ---: | ---: | ---: | ---: |
+| Region 1 | 50.68 [47.75, 53.61] | [48.46, 52.90] | 1.74 | 50.50 |
+| Region 2 | 55.42 [52.15, 58.69] | [53.28, 57.56] | 2.34 | 53.11 |
+| Region 3 | 56.47 [54.33, 58.61] | [54.61, 58.32] | 1.33 | 57.05 |
+| Region 4 | 62.52 [59.02, 66.02] | [60.30, 64.74] | 2.49 | 60.09 |
+| Rural | 58.12 [54.39, 61.84] | [55.55, 60.68] | 2.11 | 59.42 |
+| Urban | 55.74 [54.05, 57.44] | [54.46, 57.03] | 1.75 | 54.17 |
+\image(figures/survey-domains.svg)
+// result_end
+\caption(Domain means of one stratified two-stage sample of 320 students (intra-class correlation 0.2): design-based 95% intervals (blue), intervals that treat the students as independent (grey, below), and the population values (red ticks).)
+\alttext(Six rows: Regions 1 to 4 (80 students each), Rural (71) and Urban (249). Every blue interval is wider than the grey one below it. Region 2's grey interval, 53.28 to 57.56, misses the population value 53.11, while its blue interval, 52.15 to 58.69, covers it; Region 4's grey interval, 60.30 to 64.74, misses 60.09, while its blue interval, 59.02 to 66.02, covers it. In Urban, the population value 54.17 lies just left of the grey interval (54.46 to 57.03) but inside the blue one (54.05 to 57.44). Subtitle: median design effect 1.93.)
+
+Ignoring the clustering understates every domain's uncertainty:
+the design effects range from 1.33 (Region 3) to 2.49 (Region 4), with a
+median of 1.93, so the naive standard errors are 13–37% too small. In this
+sample that changes conclusions. The naive intervals miss the population
+mean in Region 2, Region 4 and Urban, while the design-based intervals
+cover all six. A domain inherits the clustering of the whole sample,
+because its students still come from a few schools.
+
+
 [Lumley (2004)|https://doi.org/10.18637/jss.v009.i08] · [Wolter (2007)|https://doi.org/10.1007/978-0-387-35099-8]

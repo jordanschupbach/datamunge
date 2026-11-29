@@ -1,6 +1,9 @@
 #include <datamunge/optim/multi_objective.hpp>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <stdexcept>
 
 namespace datamunge::optim {
 
@@ -13,6 +16,56 @@ bool dominates(const std::vector<double>& a, const std::vector<double>& b) {
         if (a[k] < b[k]) strictly_better_somewhere = true;
     }
     return strictly_better_somewhere;
+}
+
+namespace {
+/// Area dominated by 2-D points (already strictly inside the reference box).
+double hypervolume_2d(std::vector<std::array<double, 2>> p, double r0, double r1) {
+    std::sort(p.begin(), p.end());
+    double area = 0, floor = r1;
+    for (const auto& q : p)
+        if (q[1] < floor) area += (r0 - q[0]) * (floor - q[1]), floor = q[1];
+    return area;
+}
+} // namespace
+
+double hypervolume(const std::vector<std::vector<double>>& objectives, const std::vector<double>& reference) {
+    const std::size_t m = reference.size();
+    if (m != 2 && m != 3) throw std::invalid_argument("hypervolume: exact hypervolume supports 2 or 3 objectives");
+    for (double r : reference)
+        if (!std::isfinite(r)) throw std::invalid_argument("hypervolume: non-finite reference");
+    std::vector<std::vector<double>> inside;
+    for (const auto& y : objectives) {
+        if (y.size() != m) throw std::invalid_argument("hypervolume: objective length differs from the reference");
+        bool in = true;
+        for (std::size_t k = 0; k < m; ++k) {
+            if (!std::isfinite(y[k])) throw std::invalid_argument("hypervolume: non-finite objective");
+            in = in && y[k] < reference[k];
+        }
+        if (in) inside.push_back(y);
+    }
+    if (m == 2) {
+        std::vector<std::array<double, 2>> p;
+        for (const auto& y : inside) p.push_back({y[0], y[1]});
+        return hypervolume_2d(std::move(p), reference[0], reference[1]);
+    }
+    // Sweep along the third objective: between consecutive levels the dominated slice is the 2-D
+    // hypervolume of every point at or below the lower level.
+    std::sort(inside.begin(), inside.end(), [](const auto& a, const auto& b) { return a[2] < b[2]; });
+    double volume = 0;
+    std::vector<std::array<double, 2>> slice;
+    for (std::size_t i = 0; i < inside.size(); ++i) {
+        slice.push_back({inside[i][0], inside[i][1]});
+        const double next = i + 1 < inside.size() ? inside[i + 1][2] : reference[2];
+        if (next > inside[i][2]) volume += hypervolume_2d(slice, reference[0], reference[1]) * (next - inside[i][2]);
+    }
+    return volume;
+}
+
+double hypervolume(const std::vector<ParetoPoint>& points, const std::vector<double>& reference) {
+    std::vector<std::vector<double>> y;
+    for (const auto& p : points) y.push_back(p.objectives);
+    return hypervolume(y, reference);
 }
 
 std::vector<ParetoPoint> non_dominated_front(const std::vector<ParetoPoint>& points) {

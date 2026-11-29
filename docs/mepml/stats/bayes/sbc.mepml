@@ -238,6 +238,163 @@ Mean-field ADVI fails SBC for both slopes, with p-values below \(10^{-6}\) and t
 
 The main table also shows why SBC p-values must be read with care. With nine tests, a few small values are expected by chance: the exact sampler, which is correct by construction, reaches \(p=0.018\) for \(\beta_0\) with this seed. One full-rank test reaches \(p=0.0005\), while the ECDF test for the same parameter gives 0.24. The repeat runs show neither effect recurring: the smallest p-value over the three coefficients is between 0.015 and 0.44 for both algorithms over four further seeds. A true miscalibration, like mean-field ADVI's, gives tiny p-values every time and a histogram shape that matches a mechanism. An isolated small p-value calls for more replications, not a conclusion.
 
+>> Rank histograms and ECDF differences
+
+`plot_sbc` draws, for each parameter, the rank histogram with the 99%
+range of a uniform bin count, and the ECDF of the scaled ranks minus the
+uniform CDF with a simultaneous 95% band. The run repeats mean-field ADVI
+from the table, with the same seed. The program prints the share of
+replications in which the true value ranks among the lowest and highest
+five of the 100 positions.
+
+```{cpp, id=sbc-plots, file="figures/sbc-plots.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/bayes/advi.hpp>
+#include <datamunge/bayes/predictive_plots.hpp>
+#include <datamunge/bayes/sbc.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cmath>
+#include <filesystem>
+#include <format>
+#include <print>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace dm = datamunge;
+using Vec = std::vector<double>;
+using Draws = std::vector<Vec>;
+
+constexpr std::size_t n = 20, p = 3, L = 99;
+std::array<std::array<double, p>, n> X;
+
+// Posterior N(V X'y, V) with V = (X'X + I)^{-1}; returns the mean and the Cholesky of V.
+struct Gaussian {
+    Vec mean;
+    std::array<double, p * p> chol{};
+};
+Gaussian exact_posterior(const Vec& y) {
+    std::array<double, p * p> a{};
+    Vec b(p, 0.0);
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t r = 0; r < p; ++r) {
+            b[r] += X[i][r] * y[i];
+            for (std::size_t c = 0; c < p; ++c)
+                a[r * p + c] += X[i][r] * X[i][c];
+        }
+    for (std::size_t r = 0; r < p; ++r)
+        a[r * p + r] += 1;
+    // Invert the precision by Gauss-Jordan elimination.
+    std::array<double, p * p> v{};
+    for (std::size_t r = 0; r < p; ++r)
+        v[r * p + r] = 1;
+    for (std::size_t c = 0; c < p; ++c) {
+        const double piv = a[c * p + c];
+        for (std::size_t k = 0; k < p; ++k)
+            a[c * p + k] /= piv, v[c * p + k] /= piv;
+        for (std::size_t r = 0; r < p; ++r)
+            if (r != c) {
+                const double f = a[r * p + c];
+                for (std::size_t k = 0; k < p; ++k)
+                    a[r * p + k] -= f * a[c * p + k], v[r * p + k] -= f * v[c * p + k];
+            }
+    }
+    Gaussian g{Vec(p, 0.0)};
+    for (std::size_t r = 0; r < p; ++r)
+        for (std::size_t c = 0; c < p; ++c)
+            g.mean[r] += v[r * p + c] * b[c];
+    for (std::size_t j = 0; j < p; ++j)
+        for (std::size_t i = j; i < p; ++i) {
+            double s = v[i * p + j];
+            for (std::size_t k = 0; k < j; ++k)
+                s -= g.chol[i * p + k] * g.chol[j * p + k];
+            g.chol[i * p + j] = i == j ? std::sqrt(s) : s / g.chol[j * p + j];
+        }
+    return g;
+}
+
+struct LogPosterior : dm::optim::DifferentiableFunction {
+    Vec y;
+    double evaluate(const Vec& t) override {
+        double s = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            const double e = y[i] - X[i][0] * t[0] - X[i][1] * t[1] - X[i][2] * t[2];
+            s -= 0.5 * e * e;
+        }
+        return s - 0.5 * (t[0] * t[0] + t[1] * t[1] + t[2] * t[2]);
+    }
+    Vec gradient(const Vec& t) override {
+        Vec g{-t[0], -t[1], -t[2]};
+        for (std::size_t i = 0; i < n; ++i) {
+            const double e = y[i] - X[i][0] * t[0] - X[i][1] * t[1] - X[i][2] * t[2];
+            for (std::size_t j = 0; j < p; ++j)
+                g[j] += e * X[i][j];
+        }
+        return g;
+    }
+};
+
+
+int main() {
+    dm::random::SplitMix64 design(5);
+    for (auto& row : X) {
+        const double z = design.normal();
+        row = {1.0, z, 0.9 * z + std::sqrt(0.19) * design.normal()};
+    }
+    const auto prior = [](dm::random::SplitMix64& g) { return Vec{g.normal(), g.normal(), g.normal()}; };
+    const auto simulate = [](const Vec& t, dm::random::SplitMix64& g) {
+        Vec y(n);
+        for (std::size_t i = 0; i < n; ++i)
+            y[i] = X[i][0] * t[0] + X[i][1] * t[1] + X[i][2] * t[2] + g.normal();
+        return y;
+    };
+    const auto mean_field = [](const Vec& y, dm::random::SplitMix64& g) {
+        LogPosterior lp;
+        lp.y = y;
+        return dm::bayes::advi(lp, {0.0, 0.0, 0.0},
+                               {.family = dm::bayes::AdviFamily::mean_field, .max_iterations = 4000,
+                                .output_draws = L, .seed = g.next_u64()})
+            .draws;
+    };
+    const auto r = dm::bayes::simulation_based_calibration(prior, simulate, mean_field,
+                                                           {.replications = 1000, .bins = 20, .seed = 77});
+    for (const auto& q : r.parameters) {
+        const double low = std::ranges::count_if(q.ranks, [](std::size_t k) { return k < 5; }) / 1000.0;
+        const double high = std::ranges::count_if(q.ranks, [](std::size_t k) { return k > L - 5; }) / 1000.0;
+        std::println("Lowest five ranks {:.3f}, highest five {:.3f}.\n", low, high);
+    }
+    std::filesystem::create_directories("build");
+    dm::bayes::plot_sbc(r, {"β0", "β1", "β2"}).save_svg("build/sbc-plots.svg");
+}
+```
+// result_begin: markdown
+Lowest five ranks 0.054, highest five 0.049.
+
+Lowest five ranks 0.213, highest five 0.210.
+
+Lowest five ranks 0.223, highest five 0.221.
+
+\image(figures/sbc-plots.svg)
+// result_end
+\caption(Simulation-based calibration of mean-field ADVI for the three regression coefficients over 1,000 replications: rank histograms in 20 bins with the 99% range of a uniform bin count (left), and ECDF minus uniform CDF of the scaled ranks with a simultaneous 95% band (right).)
+\alttext(Top row, β0: histogram bars between 0.74 and 1.37, all inside or at the edge of the grey range; the ECDF difference stays between −0.01 and 0.03, inside the band throughout (outside at 0 of 100 points). Middle and bottom rows, β1 and β2: the first and last bins have densities above 4, while the inner bins are mostly 0.4 to 0.8, below the grey range; the ECDF difference rises to about 0.17 near 0.08, crosses zero at 0.5 and falls to about −0.16 to −0.17 near 0.9, outside the band at 84 of 100 points.)
+
+The two slopes have U-shaped rank histograms: the true value is among the
+lowest five ranks in 21% to 22% of replications, and among the highest five in another 21% to 22%,
+against 5% expected for each. The ECDF difference shows the same thing
+as a rise then a fall, outside the simultaneous band at most points,
+which is the pattern for posteriors that are too narrow. Its symmetry,
+with the crossing at 0.5, shows that the approximation is not shifted.
+The intercept's ranks are uniform. In this design the slopes are strongly
+correlated with each other and the intercept is not, and a mean-field
+approximation, which ignores that correlation, understates the variance
+of exactly the correlated parameters.
+
+
 >> Practical guidance
 
 - Simulate from the same prior and likelihood that the fitting code assumes. SBC tests the consistency of the whole pipeline, so a mismatch shows up as a failure.

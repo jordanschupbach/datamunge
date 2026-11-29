@@ -123,6 +123,81 @@ Original180 rows, lambda.01,100 epochs, seed1: 18000 actual updates, training ac
 \caption(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
 \alttext(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
 
+> The training trace: objective, violations and errors
+
+The run above records full-data diagnostics after every epoch. These are the
+primal objective \(\tfrac{\lambda}{2}\lVert W\rVert^2+\tfrac1n\sum_i\max_c(s_c+[c\ne y_i])-s_{y_i}\)
+and its two parts, plus the number of training errors and the number of
+*margin violations*: rows whose loss-augmented best class is not their own
+class by a margin of 1, so that their hinge term is positive. Cutting-plane
+solvers maintain a working set of such violated constraints. This trainer
+instead samples rows stochastically (Pegasos), and a sampled row changes the
+weights through its hinge only if it is a violator. The violation count
+therefore plays the role of the working set here. `trace_panels` draws
+these diagnostics by epoch.
+
+```{cpp, id=structured_svm-trace, file="figures/structured_svm-trace.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/trace_panels.hpp>
+
+int main() {
+    namespace a = dm::algorithms;
+    std::filesystem::create_directories("build");
+    const auto d = a::structured_svm_example_cohort();
+    a::StructuredSVMParameters p;
+    p.lambda = .01;
+    p.epochs = 100;
+    p.seed = 1;
+    const auto run = a::structured_svm_run(d.features, d.labels, 3, p);
+    std::vector<double> epoch, value, reg, hinge, violations, errors;
+    for (const auto& e : run.epochs) {
+        epoch.push_back(static_cast<double>(e.epoch));
+        value.push_back(e.objective.value), reg.push_back(e.objective.regularizer), hinge.push_back(e.objective.mean_hinge);
+        violations.push_back(static_cast<double>(e.objective.violations));
+        errors.push_back(static_cast<double>(d.labels.size() - e.objective.correct));
+    }
+    std::println("| epoch | objective | regulariser | mean hinge | margin violations | training errors |");
+    std::println("| ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t k : {0, 1, 2, 5, 10, 25, 50, 100})
+        std::println("| {} | {:.5f} | {:.5f} | {:.5f} | {} | {} |", k, value[k], reg[k], hinge[k], violations[k], errors[k]);
+    // Plot epochs 1-100: the zero model at epoch 0 (in the table) would flatten every panel.
+    const auto tail = [](const std::vector<double>& v) { return std::vector<double>(v.begin() + 1, v.end()); };
+    dm::graphics::trace_panels(tail(epoch),
+                               {{"Primal objective", "value",
+                                 {{"objective", tail(value)}, {"regulariser", tail(reg)}, {"mean hinge", tail(hinge)}}},
+                                {"Margin violations", "training rows", {{"", tail(violations)}}},
+                                {"Training errors", "training rows", {{"", tail(errors)}}}},
+                               "epoch")
+        .save_svg("build/structured_svm-trace.svg");
+}
+```
+// result_begin: markdown
+| epoch | objective | regulariser | mean hinge | margin violations | training errors |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 1.00000 | 0.00000 | 1.00000 | 180 | 120 |
+| 1 | 0.37034 | 0.36631 | 0.00403 | 1 | 0 |
+| 2 | 0.09452 | 0.09452 | 0.00000 | 0 | 0 |
+| 5 | 0.03931 | 0.03710 | 0.00221 | 2 | 0 |
+| 10 | 0.02310 | 0.02134 | 0.00175 | 1 | 0 |
+| 25 | 0.01603 | 0.01160 | 0.00443 | 6 | 0 |
+| 50 | 0.01220 | 0.00980 | 0.00240 | 3 | 0 |
+| 100 | 0.01126 | 0.00924 | 0.00202 | 5 | 0 |
+\image(figures/structured_svm-trace.svg)
+// result_end
+\caption(Full-data diagnostics after each of epochs 1 to 100 of the original run (180 rows, three classes, \(\lambda=0.01\), seed 1). Left: the primal objective and its regulariser and mean-hinge parts. Middle: training rows with a positive hinge (margin violations). Right: training errors. Epoch 0, the zero model, is in the table.)
+\alttext(Three line charts against epoch. Left: the objective falls from 0.37 at epoch 1 to about 0.02 by epoch 10 and flattens near 0.011; the regulariser follows it closely and the mean hinge stays near zero with small bumps. Middle: the violation count jumps between 0 and 10, with spikes to 10 at epochs 4 and 26 and 9 near 72, and ends at 5. Right: a flat line at zero errors.)
+
+After the first epoch the data are separated: there are no training errors
+at any later epoch. Yet the margin constraints are never all met for long.
+The violation count is zero in only 5 of the 100 epochs and jumps to as many
+as 10. This happens because each Pegasos step multiplies every weight by
+\(1-1/t\) before it adds a subgradient. Shrinking the weights pushes
+correctly classified rows back inside the margin until a sampled violator
+restores them. The objective is the steadier signal. From epoch 1 to epoch
+100 it falls from 0.370 to 0.0113, almost all of it regulariser. The few
+violating rows contribute a mean hinge of only 0.002.
+
+
 > Explicit controls
 
 ```{cpp, results="markdown", file="figures/structured_svm_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}

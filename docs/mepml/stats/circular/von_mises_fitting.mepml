@@ -144,6 +144,113 @@ The exact MLE and Fisher's approximation agree to within 0.01 everywhere, so the
 
 Near uniformity the fit is misleading. With \(\mu\) estimated, \(\bar R\) is always positive, so the uncorrected \(\hat\kappa\) is never 0. Uniform data of size 20 give an average \(\hat\kappa\) of 0.41, and a finite Wald interval for a non-existent mean direction in 84% of samples. The vanishing-resultant flag (Rayleigh \(p>0.05\)) catches 95% of these samples. At \(\kappa=0.25\) the flag is still raised 90% of the time, and the Wald intervals that do exist cover only 76%: the reported direction is noise around \(\mu\), and the interval does not know it. The bias-corrected estimate reaches the boundary \(\hat\kappa=0\) in 37% of uniform samples, a second, more conservative signal. Only from \(\kappa\approx1\) (where \(n\bar R^2\approx4.6\)) does the flag become rare and the interval approach nominal coverage.
 
+>> Look at the directions before fitting
+
+`plot_circular` draws a rose diagram and a kernel density estimate
+around the circle, with the mean resultant vector, the confidence arc of
+the mean direction and the fitted von Mises density. The first sample
+is von Mises.
+
+```{cpp, id=circular-unimodal, file="figures/circular-unimodal.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/circular.hpp>
+#include <datamunge/stats/circular_plots.hpp>
+
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+const double deg = std::numbers::pi / 180;
+
+int main() {
+    // Bearings (radians clockwise from north) of 60 animals homing towards 60°.
+    const auto x = dm::stats::von_mises_sample(60, 60 * deg, 2.5, 11);
+    const auto fit = dm::stats::von_mises_fit(x);
+    const auto rayleigh = dm::stats::rayleigh_test(x);
+    const auto s = dm::stats::circular_summary(x);
+    std::println("n = {}, R = {:.3f}, Rayleigh p = {:.2g}; von Mises fit: mean {:.1f}°, kappa {:.2f}; kernel "
+                 "concentration {:.1f}.",
+                 x.size(), s.resultant_length, rayleigh.p_value, std::fmod(fit.mean_direction / deg + 360, 360),
+                 fit.concentration, dm::stats::circular_kde_concentration(x));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_circular(x, {.bins = 18, .compass = true})
+        .size(1200, 600)
+        .fit_panels()
+        .save_svg("build/circular-unimodal.svg");
+}
+```
+// result_begin: markdown
+n = 60, R = 0.790, Rayleigh p = 5.4e-17; von Mises fit: mean 72.1°, kappa 2.76; kernel concentration 12.2.
+\image(figures/circular-unimodal.svg)
+// result_end
+\caption(Sixty simulated bearings from a von Mises distribution with mean 60° and κ = 2.5. Left: rose diagram with 20° sectors (area proportional to count), the mean resultant vector and the 95% arc for the mean direction. Right: von Mises kernel density drawn outside the unit circle, the data as dots inside it, and the fitted von Mises density (red dashed).)
+\alttext(Left: a compass rose with N at the top. Grey sectors are concentrated between north-east and south-east, the largest just north of east, with a few small sectors to the west and south. A blue arrow of length 0.79 points to 72°, with a thick blue arc from 63° to 81° just outside the circle. Subtitle: mean 72°, R = 0.79. Right: dots cluster on the eastern side of the circle; the black kernel density curve bulges to the east and almost coincides with the red dashed von Mises curve all round. Subtitle: von Mises κ = 2.76; legend: kernel density ν = 12.2.)
+
+For von Mises data the two curves agree, and the summary is adequate:
+mean 72° with 95% arc 63° to 81°, R = 0.79 and κ̂ = 2.76. The true mean
+direction, 60°, lies just outside the arc; with a 95% interval this
+happens in one sample in twenty.
+
+
+
+
+The second sample is a bimodal mixture, which the von Mises model cannot
+represent.
+
+```{cpp, id=circular-bimodal, file="figures/circular-bimodal.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/circular.hpp>
+#include <datamunge/stats/circular_plots.hpp>
+
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+const double deg = std::numbers::pi / 180;
+
+int main() {
+    // A bimodal sample: 42 animals heading towards 60° and 18 in the opposite direction, 240°.
+    auto x = dm::stats::von_mises_sample(42, 60 * deg, 4.0, 12);
+    for (const double a : dm::stats::von_mises_sample(18, 240 * deg, 4.0, 13))
+        x.push_back(a);
+    const auto fit = dm::stats::von_mises_fit(x);
+    const auto rayleigh = dm::stats::rayleigh_test(x);
+    const auto s = dm::stats::circular_summary(x);
+    std::println("n = {}, R = {:.3f}, Rayleigh p = {:.2g}; von Mises fit: mean {:.1f}°, kappa {:.2f}; kernel "
+                 "concentration {:.1f}.",
+                 x.size(), s.resultant_length, rayleigh.p_value, std::fmod(fit.mean_direction / deg + 360, 360),
+                 fit.concentration, dm::stats::circular_kde_concentration(x));
+    std::filesystem::create_directories("build");
+    dm::stats::plot_circular(x, {.bins = 18, .compass = true})
+        .size(1200, 600)
+        .fit_panels()
+        .save_svg("build/circular-bimodal.svg");
+}
+```
+// result_begin: markdown
+n = 60, R = 0.386, Rayleigh p = 0.00013; von Mises fit: mean 57.4°, kappa 0.84; kernel concentration 3.5.
+\image(figures/circular-bimodal.svg)
+// result_end
+\caption(Sixty simulated bearings, 42 from a von Mises distribution at 60° and 18 at the opposite direction, 240°, both with κ = 4. Panels as in the previous figure.)
+\alttext(Left: two groups of sectors, a large one towards the north-east and a smaller one towards the south-west, with little in between. The blue arrow is short (R = 0.39) and points to 57°, with the arc from 41° to 74°. Right: dots form two clusters on opposite sides of the circle. The black kernel curve has a main lobe to the north-east and a smaller bulge to the south-west; the red dashed von Mises curve is a nearly round, slightly off-centre circle with no second lobe.)
+
+Here the numerical summaries mislead. The Rayleigh test rejects
+uniformity (p = 0.00013), and the fit reports a mean of 57° with a
+narrow arc. But R = 0.39 does not describe a moderately concentrated
+population. It describes two tight groups pulling against each other.
+The von Mises fit (κ̂ = 0.84) assigns density 0.058 per radian at 240°,
+where 18 of the 60 animals headed. The kernel estimate there is 0.150,
+and higher still with less smoothing. The plug-in kernel concentration
+(ν = 3.5) is derived for von Mises data and oversmooths this sample, so
+the second mode looks weaker than it is. Look at the rose diagram before
+using a unimodal summary or a test that assumes one; for bimodal
+data, consider a mixture or an axial analysis (doubling the angles).
+
+
 >> Practical guidance
 
 - Report \(\hat\mu\), \(\hat\kappa\) and the profile interval for \(\kappa\). An interval reaching 0 means uniformity is consistent with the data, and then \(\hat\mu\) should not be interpreted.

@@ -153,6 +153,80 @@ When the confounding is quadratic, balancing the means is not enough. Logistic I
 
 The plain HC0 standard error treats the weights as fixed. For balancing weights this is conservative, because estimating the weights removes the outcome variation that the covariates explain (coverage 99%). Adding the balanced covariates to the weighted outcome regression (`weighted_effect` with covariates) leaves the estimate unchanged under exact balance, but takes that explained variation out of the residuals. Its standard error equals the empirical SD in the linear case, with 95.2% coverage. With extreme weights, the sandwich becomes unreliable in the other direction. With only 41 effective controls the adjusted error is too small (coverage 87%), as robust errors generally are with few effective observations. A bootstrap that repeats the weighting, or reporting the effective sample size next to the interval, is prudent when weights are this concentrated.
 
+>> The weights themselves
+
+`plot_weights` draws each group's weights on a log scale with its
+effective sample size. For one dataset from the quadratic scenario, it
+compares the logistic odds weights, with their 99th percentile as a
+truncation candidate, with the entropy-balancing weights on means and
+squares. Both methods are ATT weightings: treated units keep weight 1.
+
+```{cpp, id=ebal-weights, file="figures/ebal-weights.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/balance_plots.hpp>
+#include <datamunge/causal/matching.hpp>
+#include <datamunge/causal/weighting.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    // One dataset from the quadratic scenario.
+    dm::random::SplitMix64 rng(5);
+    const std::size_t n = 600;
+    Matrix x(n, 3);
+    std::vector<int> a(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double x1 = rng.normal(), x2 = rng.normal(), x3 = rng.uniform01() < 0.5;
+        x(i, 0) = x1, x(i, 1) = x2, x(i, 2) = x3;
+        const double lp = -1 + 0.8 * x1 + 0.5 * x2 - 0.5 * x3 + 0.8 * (x1 * x1 - 1);
+        a[i] = rng.uniform01() < 1 / (1 + std::exp(-lp));
+    }
+    const auto ps = dm::causal::propensity_scores(a, x);
+    std::vector<double> ipw(n);
+    for (std::size_t i = 0; i < n; ++i) ipw[i] = a[i] ? 1.0 : ps[i] / (1 - ps[i]);
+    const auto eb = dm::causal::entropy_balance(a, x, {.moments = 2});
+    // Truncation candidate: the 99th percentile of the control IPW weights.
+    std::vector<double> control;
+    for (std::size_t i = 0; i < n; ++i)
+        if (!a[i]) control.push_back(ipw[i]);
+    std::ranges::sort(control);
+    const double p99 = control[static_cast<std::size_t>(0.99 * (control.size() - 1))];
+    std::println("99th percentile of control IPW weights {:.2f}; largest {:.2f}.", p99, control.back());
+    std::filesystem::create_directories("build");
+    auto left = dm::causal::plot_weights(ipw, a, {p99});
+    left.title("Logistic IPW (odds weights)");
+    auto right = dm::causal::plot_weights(eb.weights, a);
+    right.title("Entropy balancing, means + squares");
+    dm::graphics::RLayout::create(1, 2).add(left).add(right).size(1200, 400).fit_panels()
+        .save_svg("build/ebal-weights.svg");
+}
+```
+// result_begin: markdown
+99th percentile of control IPW weights 1.09; largest 1.79.
+\image(figures/ebal-weights.svg)
+// result_end
+\caption(Weights of 162 treated units and 438 controls in one dataset with quadratic confounding, on a log10 scale: logistic odds weights with their 99th percentile, 1.09, as a red truncation line (left), and entropy-balancing weights on means and squares (right).)
+\alttext(Left: treated weights all equal 1. Control weights spread from about 0.03 to 1.8, mostly between 0.06 and 1, with 5 above the red line at 1.09. Subtitle: ESS: controls 301 of 438. Right: treated weights equal 1; control weights spread from about 0.02 to 35, with a handful above 10. Subtitle: ESS: controls 47.4 of 438.)
+
+The weight plot shows the cost of each method's balance, not whether
+the balance is right. The logistic odds weights look benign, with an
+effective sample size of 301 and nothing that truncation at the 99th
+percentile would change much; but the table above shows that they leave
+a bias of 2.2, because the propensity model omits \(x_1^2\). Balancing
+the squares as well removes the bias, and the weight plot shows how: a
+few controls with extreme \(x_1\) receive weights up to about 35, and the
+438 controls count as about 47. Truncating those weights would bring
+back part of the bias. Reading the weights together with the balance
+table is what makes this trade-off visible.
+
+
 >> Practical guidance
 
 - Balance at least the means of every confounder, and add squares (`moments = 2`) or interactions for strong continuous confounders. Check the balance of moments that were not constrained.

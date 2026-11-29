@@ -330,4 +330,23 @@ KrigingCrossValidation kriging_cross_validation(const linalg::DenseMatrix<double
                                                 const linalg::DenseMatrix<double>& trend = {},
                                                 const KrigingOptions& options = {});
 
+/// @brief Prediction targets on a regular grid, x-major: row i·ny + j holds (x[i], y[j]).
+///
+/// This ordering makes the kriging output reshape directly into the z[i][j] layout of
+/// RPlot::image() and contour plots.
+/// @param x Grid x coordinates.
+/// @param y Grid y coordinates.
+/// @return An (nx·ny)-by-2 matrix of coordinates.
+/// @throws std::invalid_argument If x or y is empty.
+/// @par Example
+/// @code
+/// const auto g = dm::stats::grid_coordinates({0.0, 1.0}, {5.0, 6.0, 7.0});
+/// std::println("{} {} {}", g.rows(), g(4, 0), g(4, 1)); // 6 1 6
+/// @endcode
+/// @par References
+/// - E. J. Pebesma (2004). "Multivariable geostatistics in S: the gstat package". *Computers &
+///   Geosciences* 30(7), 683-691. doi:10.1016/j.cageo.2004.03.012
+/// @see ordinary_kriging(), plot_kriging()
+linalg::DenseMatrix<double> grid_coordinates(const std::vector<double>& x, const std::vector<double>& y);
+
 } // namespace datamunge::stats

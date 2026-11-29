@@ -327,6 +327,53 @@ class GLM {
   /// @brief Original zero-based row indices of retained training rows.
   /// @return Borrowed indices aligned to fitted_values() and all residuals, excluding zero-trial groups.
   [[nodiscard]] const std::vector<std::size_t>& kept_rows() const { return fitted_rows_; }
+  /// @brief The retained responses on the mean scale: the outcome itself, or the success proportion for grouped binomial rows.
+  /// @return Borrowed values aligned to fitted_values().
+  /// @par Example
+  /// @code
+  /// dm::dstruct::DataFrame d;
+  /// d.add_column("x", std::vector<double>{0, 1, 2, 3});
+  /// d.add_column("y", std::vector<double>{1, 3, 2, 5});
+  /// const dm::stats::GLM fit(d, "y ~ x", {.family = dm::stats::GLMFamily::Poisson});
+  /// std::println("{}", fit.response()[1]); // 3
+  /// @endcode
+  /// @see prior_weights()
+  [[nodiscard]] const std::vector<double>& response() const { return response_; }
+  /// @brief The prior weight of each retained row: its case weight times its number of trials.
+  /// @return One weight per retained row (all ones for an unweighted ungrouped fit).
+  /// @par Example
+  /// @code
+  /// dm::dstruct::DataFrame d;
+  /// d.add_column("x", std::vector<double>{0, 1, 2});
+  /// d.add_column("s", std::vector<double>{1, 2, 4});
+  /// d.add_column("n", std::vector<double>{5, 5, 5});
+  /// const dm::stats::GLM fit(d, "s ~ x", {.family = dm::stats::GLMFamily::Binomial, .trials_column = "n"});
+  /// std::println("{}", fit.prior_weights()[0]); // 5
+  /// @endcode
+  /// @see response()
+  [[nodiscard]] std::vector<double> prior_weights() const {
+    return prior_weights_.empty() ? std::vector<double>(response_.size(), 1.0) : prior_weights_;
+  }
+  /// @brief The resolved design: terms, coefficient names, factor levels and contrast coding.
+  ///
+  /// `design().build_matrix(data, true)` rebuilds the model matrix the fit used.
+  /// @return The design resolved from the fitting data.
+  /// @par Example
+  /// @code
+  /// const auto mt = dm::datasets::mtcars();
+  /// const dm::stats::GLM fit(mt, "am ~ wt", {.family = dm::stats::GLMFamily::Binomial});
+  /// std::println("{}", fit.design().build_matrix(mt, true).X.cols()); // 2
+  /// @endcode
+  [[nodiscard]] const DesignInfo& design() const { return design_; }
+  /// @brief The validated options the model was fitted with (family, link, weight and trials columns).
+  /// @return Borrowed options; pass them to a new GLM to refit the same model to other data.
+  /// @par Example
+  /// @code
+  /// const auto mt = dm::datasets::mtcars();
+  /// const dm::stats::GLM fit(mt, "carb ~ hp", {.family = dm::stats::GLMFamily::Poisson});
+  /// std::println("{}", fit.options().family == dm::stats::GLMFamily::Poisson); // true
+  /// @endcode
+  [[nodiscard]] const GLMOptions& options() const { return options_; }
 
   /// @brief Returns one row per accepted IRLS update and its coefficient vector.
   /// @return Owned columns iteration (one-based), deviance, relative_change, step_fraction
@@ -414,6 +461,20 @@ class GLM {
   /// @par Example
   /// See save_diagnostic_plots().
   [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+  /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+  /// @return Residuals against fitted values.
+  /// @par Example
+  /// See plot_residuals_vs_fitted().
+  /// @see plot_residuals_vs_fitted()
+  [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+  /// @brief The standard diagnostic panel: R's four `plot.glm` panels: residuals against fitted values, normal Q–Q, scale–location and residuals against leverage.
+  /// @return A layout of those figures (see graphics::diagnostic_panels()).
+  /// @par Example
+  /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+  /// @see plot_residuals_vs_fitted(), plot_normal_qq(), plot_scale_location(), plot_residuals_vs_leverage()
+  [[nodiscard]] graphics::RLayout plot_diagnostics() const;
   /// @brief Normal-quantile plot of standardized deviance residuals; not a binomial normality test.
   /// @return Owned editable plot; no rendering or I/O occurs.
   /// @par Example

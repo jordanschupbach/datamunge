@@ -64,6 +64,20 @@ struct BirchPartition {
     [[nodiscard]] std::vector<std::size_t> predict(const linalg::DenseMatrix<double>& observations) const;
 };
 
+/// @brief One cluster-feature entry of a BIRCH tree, as listed by Birch::tree_entries().
+/// @par Example
+/// @code
+/// const dm::stats::BirchTreeEntry e{.depth = 1};
+/// std::println("{}", e.leaf); // false
+/// @endcode
+struct BirchTreeEntry {
+    BirchFeature feature;      ///< Summary of every observation below this entry.
+    std::size_t depth{};       ///< 0 for entries of the root node, increasing downward.
+    std::size_t parent{static_cast<std::size_t>(-1)}; ///< Index of the parent entry, or SIZE_MAX for root entries.
+    bool leaf{};               ///< True for a leaf subcluster (an entry of a leaf node).
+    std::size_t leaf_index{static_cast<std::size_t>(-1)}; ///< Position among leaf_summaries() for a leaf entry.
+};
+
 /// @brief Stores a balanced BIRCH tree of streaming cluster features.
 /// Observations are processed in row order without retaining raw rows.
 /// A leaf is absorbed only if its combined RMS radius stays within the
@@ -118,6 +132,21 @@ public:
     /// std::println("{}", tree.leaf_summaries()[0].count); // 2
     /// @endcode
     [[nodiscard]] std::vector<BirchFeature> leaf_summaries() const;
+
+    /// @brief Every cluster-feature entry of the tree in depth-first preorder.
+    ///
+    /// A non-leaf entry summarises a child node, whose entries follow it with this entry's index
+    /// as their parent. Leaf entries appear in the order of leaf_summaries().
+    /// @return Entries; empty for an empty tree.
+    /// @par Example
+    /// @code
+    /// dm::stats::Birch tree(1, {.threshold = .2, .branching_factor = 2});
+    /// tree.partial_fit(dm::linalg::DenseMatrix<double>(3, 1, {0, 4, 8}));
+    /// const auto e = tree.tree_entries();
+    /// std::println("{} {}", tree.height(), e.size()); // 2 5
+    /// @endcode
+    /// @see leaf_summaries(), plot_birch_tree()
+    [[nodiscard]] std::vector<BirchTreeEntry> tree_entries() const;
 
     /// @brief Clusters the leaf summaries by Ward's increase in within-cluster sum of squares.
     /// The merge criterion uses original observation counts as weights.

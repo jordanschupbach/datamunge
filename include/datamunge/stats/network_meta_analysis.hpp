@@ -7,6 +7,7 @@
 #include <datamunge/linalg/dense_matrix.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace datamunge::stats {
@@ -142,5 +143,50 @@ struct NetworkMetaAnalysis {
 /// @endcode
 NetworkMetaAnalysis network_meta_analysis(const std::vector<NetworkStudy>& studies,
                                           const NetworkMetaOptions& options = {});
+
+/// @brief Rank probabilities and SUCRA of the treatments in a network meta-analysis.
+struct NetworkRanking {
+    /// probability(i, r): probability that treatment i has rank r + 1 (rank 1 is best).
+    linalg::DenseMatrix<double> probability;
+    /// cumulative(i, r): probability that treatment i is among the best r + 1.
+    linalg::DenseMatrix<double> cumulative;
+    std::vector<double> sucra;     ///< Surface under the cumulative ranking curve, in [0, 1].
+    std::vector<double> mean_rank; ///< Expected rank (1 is best).
+    std::size_t draws{};           ///< Monte Carlo draws used.
+};
+
+/// @brief Rank probabilities and SUCRA by simulation from the approximate normal sampling
+/// distribution of the treatment effects.
+///
+/// The effects \f$d_i\f$ relative to `reference` are drawn from a multivariate normal with means
+/// estimate(i, reference) and covariances reconstructed from the pairwise standard errors,
+/// \f$\mathrm{Cov}(d_i,d_j)=\{\mathrm{Var}(d_i)+\mathrm{Var}(d_j)-\mathrm{Var}(d_i-d_j)\}/2\f$, which
+/// is exact for a network fitted by network_meta_analysis(). Ties have probability zero. SUCRA
+/// is \f$\sum_{r<T}\mathrm{cum}_{ir}/(T-1)\f$; its frequentist analogue is the P-score, which it
+/// approaches as the number of draws grows (Rücker and Schwarzer 2015).
+/// @param estimates Common- or random-effects estimates from network_meta_analysis().
+/// @param larger_is_better Rank larger effects first.
+/// @param draws Monte Carlo draws.
+/// @param seed Random seed.
+/// @return The ranking.
+/// @throws std::invalid_argument For fewer than 2 treatments, zero draws, or a standard-error
+///         matrix that does not give a positive semidefinite covariance.
+/// @par Example
+/// @code
+/// dm::stats::NetworkEstimates e;
+/// e.estimate = dm::linalg::DenseMatrix<double>(2, 2, {0, 1, -1, 0});
+/// e.standard_error = dm::linalg::DenseMatrix<double>(2, 2, {0, 1e-6, 1e-6, 0});
+/// std::println("{:.2f}", dm::stats::network_rankings(e).sucra[0]); // 1.00
+/// @endcode
+/// @par References
+/// - G. Salanti, A. E. Ades and J. P. A. Ioannidis (2011). "Graphical methods and numerical
+///   summaries for presenting results from multiple-treatment meta-analysis". *Journal of
+///   Clinical Epidemiology* 64(2), 163-171. doi:10.1016/j.jclinepi.2010.03.016
+/// - G. Rücker and G. Schwarzer (2015). "Ranking treatments in frequentist network
+///   meta-analysis works without resampling methods". *BMC Medical Research Methodology* 15, 58.
+///   doi:10.1186/s12874-015-0060-8
+/// @see network_meta_analysis(), plot_network_ranking()
+NetworkRanking network_rankings(const NetworkEstimates& estimates, bool larger_is_better = true,
+                                std::size_t draws = 20000, std::uint64_t seed = 1);
 
 } // namespace datamunge::stats

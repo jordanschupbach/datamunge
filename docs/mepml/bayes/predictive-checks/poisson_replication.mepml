@@ -84,6 +84,122 @@ Observed maximum 11. Replicated proportion at least as large 0.000.
 \caption(Observed counts versus the fitted mean, and two predictive checks with observed statistics marked by vertical lines.)
 \alttext(Observed counts versus the fitted mean, and two predictive checks with observed statistics marked by vertical lines.)
 
+>> The whole distribution and two test statistics
+
+`plot_ppc_density` compares the observed distribution of counts with the
+replicated ones, and `plot_ppc_statistic` draws one test statistic. The
+4,000 replicated datasets are drawn as above, with a new seed.
+
+```{cpp, id=pois-ppc, file="figures/pois-ppc.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/predictive_plots.hpp>
+
+namespace b = datamunge::bayes;
+
+const std::vector<double> y{0, 0, 0, 1, 0, 2, 0, 1, 0, 11, 0, 1, 0, 3, 0};
+
+// 4,000 replicated datasets: a rate from the Gamma(2 + total, 1 + n) posterior, then 15 counts.
+b::Replicates replicate() {
+    const double total = std::accumulate(y.begin(), y.end(), 0.0);
+    std::mt19937_64 rng(7);
+    std::gamma_distribution<double> rate(2 + total, 1. / (1 + y.size()));
+    b::Replicates out;
+    for (int r = 0; r < 4000; ++r) {
+        std::poisson_distribution<int> count(rate(rng));
+        std::vector<double> d;
+        for (std::size_t i = 0; i < y.size(); ++i) d.push_back(count(rng));
+        out.push_back(std::move(d));
+    }
+    return out;
+}
+
+int main() {
+    const auto yrep = replicate();
+    const auto zeros = [](const std::vector<double>& d) { return double(std::ranges::count(d, 0.0)); };
+    const auto maximum = [](const std::vector<double>& d) { return *std::ranges::max_element(d); };
+    auto z = b::plot_ppc_statistic(y, yrep, zeros, "number of zeros");
+    auto m = b::plot_ppc_statistic(y, yrep, maximum, "maximum");
+    std::println("{}\n\n{}", z.subtitle_text(), m.subtitle_text());
+    std::filesystem::create_directories("build");
+    datamunge::graphics::RLayout::create(1, 3)
+        .add(b::plot_ppc_density(y, yrep, 50, true))
+        .add(z)
+        .add(m)
+        .size(1400, 440)
+        .fit_panels()
+        .save_svg("build/pois-ppc.svg");
+}
+```
+// result_begin: markdown
+observed 9; Pr(T(y_rep) ≥ T(y)) = 0.021 over 4000 replicates
+
+observed 11; Pr(T(y_rep) ≥ T(y)) = 0.000 over 4000 replicates
+\image(figures/pois-ppc.svg)
+// result_end
+\caption(Posterior predictive checks of the homogeneous Poisson model with 4,000 replicated datasets: share of each count value (left), number of zeros (centre) and maximum count (right); red lines mark the observed statistics.)
+\alttext(Left: pale bars show the observed shares: 0.6 zeros, 0.2 ones, and about 0.07 each of 2, 3 and 11. Black points with vertical lines show the replicated medians and 90% intervals: zeros about 0.27 (0.07 to 0.53), ones 0.33, twos 0.2, and close to zero from 4 upward. The observed share of zeros is above its interval and the bar at 11 has no replicated support. Centre: a histogram of replicated zero counts peaking at 4, with the observed 9 in the upper tail (p = 0.021). Right: replicated maxima mostly 2 to 5, with the observed 11 beyond nearly all of them (p = 0.000).)
+
+The left panel shows both failures at once. The data have more zeros
+than the model predicts and one count far larger than it predicts. A
+single rate of about 1.3 cannot produce both. The test statistics
+quantify each failure separately: 2.1% of replicates have at least nine
+zeros, and almost none reach a maximum of 11. A model with
+extra-Poisson variation, such as a negative binomial or a zero-inflated
+model, is needed.
+
+
+>> Predictive intervals by exposure
+
+`plot_predictive_intervals` draws the 50% and 90% predictive intervals of
+each count with the observed count.
+
+```{cpp, id=pois-intervals, file="figures/pois-intervals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/bayes/predictive_plots.hpp>
+
+namespace b = datamunge::bayes;
+
+const std::vector<double> y{0, 0, 0, 1, 0, 2, 0, 1, 0, 11, 0, 1, 0, 3, 0};
+
+// 4,000 replicated datasets: a rate from the Gamma(2 + total, 1 + n) posterior, then 15 counts.
+b::Replicates replicate() {
+    const double total = std::accumulate(y.begin(), y.end(), 0.0);
+    std::mt19937_64 rng(7);
+    std::gamma_distribution<double> rate(2 + total, 1. / (1 + y.size()));
+    b::Replicates out;
+    for (int r = 0; r < 4000; ++r) {
+        std::poisson_distribution<int> count(rate(rng));
+        std::vector<double> d;
+        for (std::size_t i = 0; i < y.size(); ++i) d.push_back(count(rng));
+        out.push_back(std::move(d));
+    }
+    return out;
+}
+
+int main() {
+    const auto yrep = replicate();
+    const auto plot = b::plot_predictive_intervals(y, yrep, {}, "Exposure");
+    std::println("{}", plot.subtitle_text());
+    std::filesystem::create_directories("build");
+    plot.save_svg("build/pois-intervals.svg");
+}
+```
+// result_begin: markdown
+1 of 15 observations outside their 90% interval (red)
+\image(figures/pois-intervals.svg)
+// result_end
+\caption(Posterior predictive 50% (dark blue) and 90% (light blue) intervals of each of the 15 counts, with the observed counts; counts outside their 90% interval are red.)
+\alttext(Fifteen identical intervals: the 50% interval runs from 0 to 2 and the 90% interval from 0 to 3 or 4. Fourteen observed counts, between 0 and 3, lie inside their intervals. The count of 11 at exposure 10 is red, far above its interval.)
+
+Only one count lies outside its 90% interval, below the 10% expected
+by chance. Counting points outside their intervals therefore does not
+show the misfit. The intervals are wide enough to cover the many zeros
+one at a time, but the distribution check above shows that, together,
+they are more numerous than the model predicts. The interval plot does
+identify the observation the model cannot explain: exposure 10, the
+count of 11.
+
+
 > Reference
 
 Stan User’s Guide 2.19, sections 1.14 and 1.16.

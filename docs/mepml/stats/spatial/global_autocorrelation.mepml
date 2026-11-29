@@ -139,6 +139,57 @@ With normal values, every calibration holds its level to within Monte Carlo erro
 
 The power curves start at the nominal level for white noise and rise as the correlation range grows relative to the spacing of the points. The mean nearest-neighbour distance here is about 0.7. Moran's \(I\) is slightly more powerful than Geary's \(C\) at every range, as expected for a Gaussian field. \(I\) responds to similarity in the deviations from the global mean, which a smooth field produces, while \(C\) responds to local differences and is relatively more sensitive to local, short-range structure. Both tests measure global association only. A significant \(I\) does not show where the clustering is, and a pattern with clusters of opposite sign can cancel. The local statistics in the next report address this.
 
+> The neighbour graph
+
+Every result above depends on the weights. `plot_weights_graph` draws the
+5-nearest-neighbour graph used in the simulation, for one set of 80 random
+locations in the 10 × 10 square, next to a distance band of radius 1.2 for
+the same locations.
+
+```{cpp, id=weights-graph, file="figures/weights-graph.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/spatial_plots.hpp>
+
+#include <filesystem>
+#include <print>
+
+namespace dm = datamunge;
+
+int main() {
+    dm::random::SplitMix64 rng(40);
+    dm::linalg::DenseMatrix<double> xy(80, 2);
+    for (std::size_t i = 0; i < 80; ++i) xy(i, 0) = 10 * rng.uniform01(), xy(i, 1) = 10 * rng.uniform01();
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    layout.add(dm::stats::plot_weights_graph(xy, dm::stats::knn_weights(xy, 5), "5 nearest neighbours"))
+        .add(dm::stats::plot_weights_graph(xy, dm::stats::distance_band_weights(xy, 0, 1.2), "Distance band 1.2"))
+        .size(1300, 640)
+        .fit_panels();
+    std::println("{}\n\n{}", layout.panel(0).subtitle_text(), layout.panel(1).subtitle_text());
+    std::filesystem::create_directories("build");
+    layout.save_svg("build/weights-graph.svg");
+}
+```
+// result_begin: markdown
+80 locations; 243 links (86 one-way); mean 5.00 neighbours; 0 isolated
+
+80 locations; 114 links (0 one-way); mean 2.85 neighbours; 9 isolated
+\image(figures/weights-graph.svg)
+// result_end
+\caption(Neighbour graphs for 80 random locations in a 10 × 10 square: 5-nearest-neighbour weights (left) and a distance band of radius 1.2 (right). Grey segments are mutual links, red ones one-way links, and red rings mark locations without neighbours.)
+\alttext(Left: a connected web of 243 links in which every location has exactly five neighbours. 86 links are red (one-way), many of them long links from sparse areas into denser groups, such as from (0, 5.8) and (1.3, 5.6) up to the cluster near (2, 8). Right: 114 grey links joining only nearby locations, forming separate groups, with nine circled isolated locations spread around the square, mostly near the edges.)
+
+The two definitions give very different graphs for the same locations. The
+k-nearest-neighbour graph is always connected locally: every location has
+five neighbours, however far away they are, and the asymmetry (86 one-way
+links) comes from points in sparse areas reaching into dense ones. The
+distance band treats every location alike in distance, but leaves nine
+locations with no neighbours and splits the rest into groups. Moran's I is
+undefined at isolated locations, and they break row standardization, so a
+distance band must be wide enough to connect everything. That is the usual
+reason for preferring k-nearest neighbours with irregular locations, as in
+this report's simulation.
+
+
 >> Practical guidance
 
 - Choose the weights for substantive reasons (contiguity, a distance band matching the scale of interaction, k nearest neighbours for irregular densities) before looking at the result, and report them. The test answers "autocorrelated at this scale".

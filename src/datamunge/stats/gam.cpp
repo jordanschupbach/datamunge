@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
 
 namespace datamunge::stats {
@@ -135,6 +136,49 @@ std::vector<double> working_fit(const linalg::DenseMatrix<double>& design,
         if (!std::isfinite(result[j])) throw std::runtime_error("GAM: nonfinite coefficient");
     }
     return result;
+}
+
+/// @brief Inverse penalized information and weighted Gram matrix at a fitted iterate.
+/// @param design Training model matrix.
+/// @param penalty Fixed coefficient penalty.
+/// @param state Fitted iterate.
+/// @param family Response family.
+/// @return {(X'WX + S)^{-1}, X'WX}, both p by p.
+/// @throws std::runtime_error If the penalized information is not positive definite.
+std::pair<linalg::DenseMatrix<double>, linalg::DenseMatrix<double>> penalized_inverse(
+    const linalg::DenseMatrix<double>& design, const linalg::DenseMatrix<double>& penalty, const Iterate& state,
+    GLMFamily family) {
+    const auto p = design.cols();
+    linalg::DenseMatrix<long double> gram(p, p);
+    for (std::size_t i = 0; i < design.rows(); ++i) {
+        const auto g = detail::glm_link_derivative(family, state.mu[i]);
+        const long double weight = 1.L / g / g / detail::glm_variance(family, state.mu[i]);
+        for (std::size_t j = 0; j < p; ++j) {
+            const auto weighted = weight * design(i, j);
+            if (weighted == 0) continue;
+            for (std::size_t k = 0; k <= j; ++k) gram(j, k) += weighted * design(i, k);
+        }
+    }
+    linalg::DenseMatrix<double> xwx(p, p);
+    std::vector<long double> scales(p);
+    for (std::size_t j = 0; j < p; ++j) {
+        for (std::size_t k = 0; k <= j; ++k) xwx(j, k) = xwx(k, j) = static_cast<double>(gram(j, k));
+        scales[j] = std::sqrt(gram(j, j) + penalty(j, j));
+    }
+    linalg::DenseMatrix<long double> h(p, p);
+    for (std::size_t j = 0; j < p; ++j)
+        for (std::size_t k = 0; k <= j; ++k)
+            h(j, k) = h(k, j) = (gram(j, k) + penalty(j, k)) / scales[j] / scales[k];
+    const auto factor = linalg::cholesky(h);
+    if (!factor.ok) throw std::runtime_error("GAM: penalized information is not positive definite");
+    linalg::DenseMatrix<double> inverse(p, p);
+    for (std::size_t c = 0; c < p; ++c) {
+        std::vector<long double> e(p, 0.0L);
+        e[c] = 1;
+        const auto column = factor.solve(e);
+        for (std::size_t r = 0; r < p; ++r) inverse(r, c) = static_cast<double>(column[r] / scales[r] / scales[c]);
+    }
+    return {inverse, xwx};
 }
 
 /// @brief Checks a family and returns a finite starting intercept.
@@ -394,8 +438,90 @@ AdditiveModel::AdditiveModel(const std::vector<double>& y, const std::vector<std
             break;
         }
     }
+    // Bayesian covariance (X'WX + S)^{-1} * dispersion and per-coefficient effective degrees of
+    // freedom diag((X'WX + S)^{-1} X'WX) at the converged iterate (Wood 2017, section 6.10).
+    const auto [inverse, xwx] = penalized_inverse(design, penalty, state, family_);
+    edf_.assign(p, 0.0);
+    for (std::size_t j = 0; j < p; ++j)
+        for (std::size_t k = 0; k < p; ++k) edf_[j] += inverse(j, k) * xwx(k, j);
+    const double total_edf = std::accumulate(edf_.begin(), edf_.end(), 0.0);
+    dispersion_ = 1;
+    if (family_ == GLMFamily::Gaussian || family_ == GLMFamily::Gamma) {
+        double pearson = 0;
+        for (std::size_t i = 0; i < y.size(); ++i)
+            pearson += (y[i] - state.mu[i]) * (y[i] - state.mu[i]) / detail::glm_variance(family_, state.mu[i]);
+        const double residual_df = static_cast<double>(y.size()) - total_edf;
+        dispersion_ = residual_df > 0 ? pearson / residual_df : std::numeric_limits<double>::quiet_NaN();
+    }
+    covariance_ = linalg::DenseMatrix<double>(p, p);
+    for (std::size_t j = 0; j < p; ++j)
+        for (std::size_t k = 0; k < p; ++k) covariance_(j, k) = dispersion_ * inverse(j, k);
+    response_ = y;
+    predictors_ = predictors;
+    eta_ = std::move(state.eta);
     fitted_ = std::move(state.mu);
     deviance_ = state.deviance;
+}
+
+std::vector<double> AdditiveModel::smooth_se(std::size_t term, const std::vector<double>& x) const {
+    if (term >= terms_.size()) throw std::invalid_argument("GAM: invalid term index");
+    const auto& stored = terms_[term];
+    std::vector<double> result;
+    result.reserve(x.size());
+    for (double value : x) {
+        const auto row = term_row(stored, value);
+        long double v = 0;
+        for (std::size_t j = 0; j < row.size(); ++j)
+            for (std::size_t k = 0; k < row.size(); ++k)
+                v += static_cast<long double>(row[j]) * covariance_(stored.offset + j, stored.offset + k) * row[k];
+        result.push_back(std::sqrt(static_cast<double>(std::max(v, 0.0L))));
+    }
+    return result;
+}
+
+double AdditiveModel::effective_degrees_of_freedom() const {
+    return std::accumulate(edf_.begin(), edf_.end(), 0.0);
+}
+
+double AdditiveModel::term_edf(std::size_t term) const {
+    if (term >= terms_.size()) throw std::invalid_argument("GAM: invalid term index");
+    const auto& t = terms_[term];
+    const auto width = term_row(t, t.lower).size();
+    return std::accumulate(edf_.begin() + static_cast<std::ptrdiff_t>(t.offset),
+                           edf_.begin() + static_cast<std::ptrdiff_t>(t.offset + width), 0.0);
+}
+
+double AdditiveModel::tensor_edf(std::size_t tensor) const {
+    if (tensor >= tensor_terms_.size()) throw std::invalid_argument("GAM: invalid tensor index");
+    const auto& t = tensor_terms_[tensor];
+    return std::accumulate(edf_.begin() + static_cast<std::ptrdiff_t>(t.offset),
+                           edf_.begin() + static_cast<std::ptrdiff_t>(t.offset + t.centers.size()), 0.0);
+}
+
+const std::vector<double>& AdditiveModel::predictor(std::size_t column) const {
+    if (column >= predictors_.size()) throw std::invalid_argument("GAM: invalid predictor index");
+    return predictors_[column];
+}
+
+std::vector<std::size_t> AdditiveModel::tensor_predictors(std::size_t tensor) const {
+    if (tensor >= tensor_terms_.size()) throw std::invalid_argument("GAM: invalid tensor index");
+    return tensor_terms_[tensor].predictors;
+}
+
+std::vector<double> AdditiveModel::working_residuals() const {
+    std::vector<double> r(response_.size());
+    for (std::size_t i = 0; i < r.size(); ++i)
+        r[i] = (response_[i] - fitted_[i]) * detail::glm_link_derivative(family_, fitted_[i]);
+    return r;
+}
+
+std::vector<double> AdditiveModel::deviance_residuals() const {
+    std::vector<double> r(response_.size());
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        const double d = std::max(0.0, detail::glm_unit_deviance(family_, response_[i], fitted_[i]));
+        r[i] = (response_[i] >= fitted_[i] ? 1.0 : -1.0) * std::sqrt(d);
+    }
+    return r;
 }
 
 std::vector<double> AdditiveModel::smooth(std::size_t term, const std::vector<double>& x) const {

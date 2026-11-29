@@ -189,6 +189,246 @@ The simulation shows three weaknesses of the standard analysis with few studies:
 
 With 30 studies all three estimators behave well and both prediction intervals approach 92–93%.
 
+>> Plots of the BCG meta-analysis
+
+`plot_forest` draws each trial's risk ratio and interval, with a
+square sized by its random-effects weight, the pooled diamond and the
+prediction interval.
+
+```{cpp, id=bcg-forest, file="figures/bcg-forest.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/meta_analysis.hpp>
+#include <datamunge/stats/meta_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // BCG trials: vaccinated cases, non-cases, control cases, non-cases (metafor dat.bcg).
+    const double bcg[13][4] = {{4, 119, 11, 128},         {6, 300, 29, 274},
+                               {3, 228, 11, 209},         {62, 13536, 248, 12619},
+                               {33, 5036, 47, 5761},      {180, 1361, 372, 1079},
+                               {8, 2537, 10, 619},        {505, 87886, 499, 87892},
+                               {29, 7470, 45, 7232},      {17, 1699, 65, 1600},
+                               {186, 50448, 141, 27197},  {5, 2493, 3, 2338},
+                               {27, 16886, 29, 17825}};
+    const std::vector<std::string> names{
+        "Aronson 1948",         "Ferguson & Simes 1949", "Rosenthal 1960", "Hart & Sutherland 1977",
+        "Frimodt-Moller 1973",  "Stein & Aronson 1953",  "Vandiviere 1973", "TPT Madras 1980",
+        "Coetzee & Berjak 1968", "Rosenthal 1961",       "Comstock 1974",  "Comstock & Webster 1969",
+        "Comstock 1976"};
+    std::vector<double> y, v, a, n1, c, n0;
+    for (const auto& t : bcg) {
+        a.push_back(t[0]), n1.push_back(t[0] + t[1]), c.push_back(t[2]), n0.push_back(t[2] + t[3]);
+        y.push_back(std::log((t[0] / n1.back()) / (t[2] / n0.back())));
+        v.push_back(1 / t[0] - 1 / n1.back() + 1 / t[2] - 1 / n0.back());
+    }
+    const auto re = dm::stats::random_effects_meta(y, v);
+    std::filesystem::create_directories("build");
+    std::println("REML: risk ratio {:.3f} [{:.3f}, {:.3f}], prediction interval [{:.3f}, {:.3f}].",
+                 std::exp(re.estimate), std::exp(re.lower), std::exp(re.upper), std::exp(re.prediction_lower),
+                 std::exp(re.prediction_upper));
+    dm::stats::plot_forest(y, v, re, names, true, "Risk ratio (log scale)")
+        .size(820, 560)
+        .save_svg("build/bcg-forest.svg");
+}
+```
+// result_begin: markdown
+REML: risk ratio 0.489 [0.344, 0.696], prediction interval [0.155, 1.549].
+\image(figures/bcg-forest.svg)
+// result_end
+\caption(Forest plot of the 13 BCG vaccine trials: risk ratios with 95% intervals on a log scale, squares sized by REML random-effects weight (in parentheses), the pooled random-effects diamond and the 95% prediction interval.)
+\alttext(Thirteen rows of risk ratios with horizontal intervals on a log axis from about 0.07 to 7, with a vertical line at 1 and a faint red line at the pooled 0.489. Most estimates lie between 0.2 and 0.8; TPT Madras 1980 (10.2%) sits at 1.01 with a narrow interval, Comstock & Webster 1969 (3.8%) at 1.56 with a very wide one. A red diamond spans 0.344 to 0.696 around 0.489, and a red prediction bar below it spans 0.155 to 1.549. Subtitle: pooled 0.489 [0.344, 0.696]; τ² = 0.313, I² = 92%.)
+
+The forest plot shows the two answers a random-effects analysis gives.
+The diamond says the average trial found the vaccine halved the risk
+(0.489 [0.344, 0.696]). The prediction interval says a new trial could
+find anything from an 85% reduction to a 55% increase (0.155 to 1.549).
+The squares show why the weights even out: the four largest trials each
+carry only 9.7–10.2% of the weight, although TPT Madras alone enrolled
+nearly half of all participants (49%).
+
+
+
+Four more plots examine asymmetry and heterogeneity. `plot_funnel`
+draws a contour-enhanced funnel plot, `plot_baujat` each trial's
+contribution to Q against its influence, `plot_galbraith` the radial
+plot, and `plot_labbe` the vaccinated against the unvaccinated risk.
+
+```{cpp, id=bcg-diagnostics, file="figures/bcg-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/meta_analysis.hpp>
+#include <datamunge/stats/meta_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // BCG trials: vaccinated cases, non-cases, control cases, non-cases (metafor dat.bcg).
+    const double bcg[13][4] = {{4, 119, 11, 128},         {6, 300, 29, 274},
+                               {3, 228, 11, 209},         {62, 13536, 248, 12619},
+                               {33, 5036, 47, 5761},      {180, 1361, 372, 1079},
+                               {8, 2537, 10, 619},        {505, 87886, 499, 87892},
+                               {29, 7470, 45, 7232},      {17, 1699, 65, 1600},
+                               {186, 50448, 141, 27197},  {5, 2493, 3, 2338},
+                               {27, 16886, 29, 17825}};
+    const std::vector<std::string> names{
+        "Aronson 1948",         "Ferguson & Simes 1949", "Rosenthal 1960", "Hart & Sutherland 1977",
+        "Frimodt-Moller 1973",  "Stein & Aronson 1953",  "Vandiviere 1973", "TPT Madras 1980",
+        "Coetzee & Berjak 1968", "Rosenthal 1961",       "Comstock 1974",  "Comstock & Webster 1969",
+        "Comstock 1976"};
+    std::vector<double> y, v, a, n1, c, n0;
+    for (const auto& t : bcg) {
+        a.push_back(t[0]), n1.push_back(t[0] + t[1]), c.push_back(t[2]), n0.push_back(t[2] + t[3]);
+        y.push_back(std::log((t[0] / n1.back()) / (t[2] / n0.back())));
+        v.push_back(1 / t[0] - 1 / n1.back() + 1 / t[2] - 1 / n0.back());
+    }
+    const auto re = dm::stats::random_effects_meta(y, v);
+    std::filesystem::create_directories("build");
+    const auto ce = dm::stats::common_effect_meta(y, v);
+    const auto egger = dm::stats::egger_test(y, v);
+    std::println("Common effect: risk ratio {:.3f}, Q = {:.1f} on {} df. Egger slope {:.3f}, p = {:.3f}.",
+                 std::exp(ce.estimate), ce.q, ce.k - 1, egger.slope, egger.p_value);
+    auto layout = dm::graphics::RLayout::create(2, 2);
+    layout.add(dm::stats::plot_funnel(y, v, re, true))
+        .add(dm::stats::plot_baujat(y, v, names))
+        .add(dm::stats::plot_galbraith(y, v, names))
+        .add(dm::stats::plot_labbe(a, n1, c, n0, std::exp(re.estimate), true))
+        .size(1200, 920)
+        .fit_panels();
+    layout.save_svg("build/bcg-diagnostics.svg");
+}
+```
+// result_begin: markdown
+Common effect: risk ratio 0.650, Q = 152.2 on 12 df. Egger slope -2.112, p = 0.189.
+\image(figures/bcg-diagnostics.svg)
+// result_end
+\caption(Diagnostics of the BCG meta-analysis: contour-enhanced funnel plot (top left), Baujat plot (top right), Galbraith plot (bottom left) and L'Abbé plot on log10 risks (bottom right).)
+\alttext(Top left: trials plotted by risk ratio (log axis) against standard error, increasing downwards, over grey shading for p < 0.10, 0.05 and 0.01 against no effect; red lines form the pseudo 95% funnel around the pooled 0.49. Many trials lie in the dark (p < 0.01) region to the left; one small trial lies far right at 1.56 with SE 0.73. Top right: most trials cluster near the origin; TPT Madras 1980 sits at Q contribution 49 and influence 35, Hart & Sutherland 1977 at 51 and 4.6, Stein & Aronson 1953 at 18 and 5.7, Rosenthal 1961 at 12 and 0.3. Bottom left: standardized effects against precision with a blue common-effect line of slope −0.43 and a ±2 band; six red points lie outside it, labelled Vandiviere 1973, Ferguson & Simes 1949, Rosenthal 1961, Hart & Sutherland 1977, Stein & Aronson 1953 and TPT Madras 1980 (the only one above). Bottom right: circles for vaccinated against unvaccinated risk from about 0.001 to 0.26 on log axes, with most circles below the grey diagonal and near a red line at the pooled risk ratio 0.489.)
+
+The four plots locate the heterogeneity (Q = 152 on 12 df). The Baujat
+plot singles out TPT Madras: it contributes 49 to Q and, more than any
+other trial, moves the common-effect estimate. Without it the common
+risk ratio would be 0.476 rather than 0.650. Hart & Sutherland contribute
+as much to Q but move the result much less. The Galbraith plot shows the
+direction: five of the six trials outside the band protect more than the
+common effect, and only TPT Madras protects less. The funnel plot has
+many small trials in the dark region on the protective side, but its
+asymmetry is not significant (Egger slope −2.11, p = 0.19). A
+small-study pattern here would be confounded with the real source of
+heterogeneity, which is latitude: the strongly protective trials ran
+far from the equator (see the meta-regression report). The L'Abbé plot
+shows that baseline risks span more than two orders of magnitude, and
+that the pooled risk ratio line follows the trials across that range.
+
+
+
+`plot_leave_one_out` refits without each trial in turn, and
+`plot_cumulative_meta` adds the trials in order of publication year.
+
+```{cpp, id=bcg-sensitivity, file="figures/bcg-sensitivity.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/meta_analysis.hpp>
+#include <datamunge/stats/meta_plots.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // BCG trials: vaccinated cases, non-cases, control cases, non-cases (metafor dat.bcg).
+    const double bcg[13][4] = {{4, 119, 11, 128},         {6, 300, 29, 274},
+                               {3, 228, 11, 209},         {62, 13536, 248, 12619},
+                               {33, 5036, 47, 5761},      {180, 1361, 372, 1079},
+                               {8, 2537, 10, 619},        {505, 87886, 499, 87892},
+                               {29, 7470, 45, 7232},      {17, 1699, 65, 1600},
+                               {186, 50448, 141, 27197},  {5, 2493, 3, 2338},
+                               {27, 16886, 29, 17825}};
+    const std::vector<std::string> names{
+        "Aronson 1948",         "Ferguson & Simes 1949", "Rosenthal 1960", "Hart & Sutherland 1977",
+        "Frimodt-Moller 1973",  "Stein & Aronson 1953",  "Vandiviere 1973", "TPT Madras 1980",
+        "Coetzee & Berjak 1968", "Rosenthal 1961",       "Comstock 1974",  "Comstock & Webster 1969",
+        "Comstock 1976"};
+    std::vector<double> y, v, a, n1, c, n0;
+    for (const auto& t : bcg) {
+        a.push_back(t[0]), n1.push_back(t[0] + t[1]), c.push_back(t[2]), n0.push_back(t[2] + t[3]);
+        y.push_back(std::log((t[0] / n1.back()) / (t[2] / n0.back())));
+        v.push_back(1 / t[0] - 1 / n1.back() + 1 / t[2] - 1 / n0.back());
+    }
+    // Order by publication year for the cumulative analysis.
+    std::vector<std::size_t> order(y.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::ranges::stable_sort(order, [&](std::size_t i, std::size_t j) {
+        return names[i].substr(names[i].size() - 4) < names[j].substr(names[j].size() - 4);
+    });
+    std::vector<double> yo, vo;
+    std::vector<std::string> no;
+    for (auto i : order) yo.push_back(y[i]), vo.push_back(v[i]), no.push_back(names[i]);
+    std::println("| Added | Studies | Risk ratio [95% CI] |");
+    std::println("| --- | ---: | ---: |");
+    for (std::size_t j = 1; j < yo.size(); ++j) {
+        const auto m = dm::stats::random_effects_meta({yo.begin(), yo.begin() + j + 1}, {vo.begin(), vo.begin() + j + 1});
+        std::println("| {} | {} | {:.3f} [{:.3f}, {:.3f}] |", no[j], j + 1, std::exp(m.estimate), std::exp(m.lower),
+                     std::exp(m.upper));
+    }
+    std::filesystem::create_directories("build");
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    layout.add(dm::stats::plot_leave_one_out(y, v, {}, names, true))
+        .add(dm::stats::plot_cumulative_meta(yo, vo, {}, no, true))
+        .size(1400, 600)
+        .fit_panels();
+    layout.save_svg("build/bcg-sensitivity.svg");
+}
+```
+// result_begin: markdown
+| Added | Studies | Risk ratio [95% CI] |
+| --- | ---: | ---: |
+| Ferguson & Simes 1949 | 2 | 0.266 [0.134, 0.527] |
+| Stein & Aronson 1953 | 3 | 0.378 [0.234, 0.612] |
+| Rosenthal 1960 | 4 | 0.367 [0.238, 0.568] |
+| Rosenthal 1961 | 5 | 0.332 [0.225, 0.492] |
+| Coetzee & Berjak 1968 | 6 | 0.378 [0.262, 0.546] |
+| Comstock & Webster 1969 | 7 | 0.406 [0.279, 0.590] |
+| Frimodt-Moller 1973 | 8 | 0.454 [0.309, 0.669] |
+| Vandiviere 1973 | 9 | 0.421 [0.286, 0.618] |
+| Comstock 1974 | 10 | 0.456 [0.320, 0.649] |
+| Comstock 1976 | 11 | 0.493 [0.347, 0.699] |
+| Hart & Sutherland 1977 | 12 | 0.452 [0.317, 0.643] |
+| TPT Madras 1980 | 13 | 0.489 [0.344, 0.696] |
+\image(figures/bcg-sensitivity.svg)
+// result_end
+\caption(Sensitivity of the REML random-effects risk ratio for the BCG trials. Left: leave-one-out estimates with 95% intervals, the faint red line at the estimate from all 13 trials (0.489), the largest shift in red. Right: cumulative estimates as trials are added by publication year.)
+\alttext(Left: thirteen intervals labelled 'without' each trial, all centred between 0.452 and 0.533 and all ending below 1; the row without Hart & Sutherland 1977 is red and centred furthest right, at 0.533. Right: the first row, Aronson 1948 alone, has an interval crossing 1. From the second row (adding Ferguson & Simes 1949, red, 0.266) onwards every interval lies below 1; the estimates drift right from 0.27 to about 0.49 as later trials are added.)
+
+Under the random-effects model no single trial decides the result: the
+leave-one-out estimates range only from 0.452 (without TPT Madras) to
+0.533 (without Hart & Sutherland), and every interval excludes 1. TPT
+Madras dominated the common-effect fit, but here it carries only 10% of
+the weight. The cumulative plot shows that the evidence was significant
+from 1949, with two trials, and that the estimate has drifted towards
+less protection since. Up to 1968 the cumulative estimate stayed
+between 0.27 and 0.38; the trials added from 1969 onwards raised it to
+0.49. A drift like this is what a cumulative analysis is meant to reveal,
+but here it mostly reflects latitude rather than time: the trials started
+before 1969 ran at 42–55° from the equator, and most of the later ones
+at 13–33°.
+
+
 >> Practical guidance
 
 - Prefer REML or Paule–Mandel for \(\tau^2\). DerSimonian–Laird is acceptable with many studies and is what much of the literature reports. Avoid ML with few studies.

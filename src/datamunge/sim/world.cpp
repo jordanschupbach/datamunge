@@ -23,8 +23,8 @@ struct RuntimeBody {
   bool         sleeping{false}; ///< Whether integration is currently suspended.
   mutable bool transform_valid{
       false}; ///< Whether world COM/inverse-inertia caches match the full key.
-  mutable Vec3 cache_position{},
-      cache_com{}; ///< Reference pose and local COM used by the transform cache.
+  mutable Vec3 cache_position{}; ///< Reference position used by the transform cache.
+  mutable Vec3 cache_com{};      ///< Local centre of mass used by the transform cache.
   mutable Quaternion cache_rotation{}; ///< Orientation used by the transform cache.
   mutable Vec3       world_center{};   ///< Cached world COM for point Jacobians.
 };

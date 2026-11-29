@@ -143,6 +143,13 @@ class NaiveBayesClassifier {
     /// @brief Resubstitution confusion matrix.
     /// @return Counts; rows observed, columns predicted, both in classes() order.
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
+
+    /// @brief The standard diagnostic panel: the training confusion matrix.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
     /// @brief Exact leave-one-out prediction of each training row.
     /// @return \f$n\f$ labels.
     [[nodiscard]] const std::vector<std::string>& loo_fitted_classes() const { return loo_fitted_classes_; }

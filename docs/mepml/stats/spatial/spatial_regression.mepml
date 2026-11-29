@@ -172,6 +172,87 @@ Under the lag process, OLS is badly biased for every quantity of interest. Its s
 
 Under the error process, OLS stays unbiased, but its intervals are too narrow (87% coverage), and it is less precise than SEM (SD 0.079 against 0.064). SEM is unbiased and correctly calibrated. Fitting SAR to error-generated data is again harmful. Its \(\beta\) is biased down to 0.87 and its impacts overstate the total effect at 1.33, because it attributes to spillovers a correlation that lives only in the disturbance. Both LR tests reject the nonspatial model under either process, so they detect spatial dependence but not its form. The AIC comparison of the two fitted models picks the true one in 97.5–99.5% of data sets.
 
+> Mapping the residuals
+
+The usual way to find out that a regression needs a spatial term is to map
+its residuals. `plot_spatial_residuals` draws them on the lattice with a
+Moran scatterplot. The data are one draw from the error model above
+(\(\lambda=0.5\)); the figure shows the OLS residuals, and the table
+compares Moran's I of the residuals of all three fits.
+
+```{cpp, id=sar-residuals, file="figures/sar-residuals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/spatial_plots.hpp>
+#include <datamunge/stats/spatial_regression.hpp>
+
+#include <filesystem>
+#include <print>
+#include <vector>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+constexpr std::size_t side = 15, n = side * side;
+
+// (I - r W)^{-1} v by fixed-point iteration (converges for |r| < 1, row-standardised W).
+std::vector<double> filter_inverse(const Matrix& w, double r, const std::vector<double>& v) {
+    std::vector<double> y = v;
+    for (int it = 0; it < 80; ++it) {
+        std::vector<double> next = v;
+        for (std::size_t i = 0; i < n; ++i)
+            for (std::size_t j = 0; j < n; ++j)
+                if (w(i, j) != 0) next[i] += r * w(i, j) * y[j];
+        y = next;
+    }
+    return y;
+}
+
+int main() {
+    Matrix xy(n, 2);
+    for (std::size_t c = 0; c < n; ++c)
+        xy(c, 0) = static_cast<double>(c % side), xy(c, 1) = static_cast<double>(c / side);
+    const auto rook = dm::stats::distance_band_weights(xy, 0, 1);
+    const auto w = dm::stats::row_standardize(rook);
+    dm::random::SplitMix64 rng(77);
+    std::vector<double> z(n), e(n);
+    for (std::size_t i = 0; i < n; ++i) z[i] = rng.normal(), e[i] = rng.normal();
+    const auto x1 = filter_inverse(w, 0.6, z), u = filter_inverse(w, 0.5, e);
+    Matrix x(n, 2);
+    std::vector<double> y(n);
+    for (std::size_t i = 0; i < n; ++i) x(i, 0) = 1, x(i, 1) = x1[i], y[i] = 1 + x1[i] + u[i];
+    const auto ols = dm::stats::spatial_error_regression(y, x, w, {.lower = -1e-9, .upper = 1e-9});
+    const auto sar = dm::stats::spatial_lag_regression(y, x, w);
+    const auto sem = dm::stats::spatial_error_regression(y, x, w);
+    std::println("| Fit | Moran's I of residuals | Permutation p |\n| --- | ---: | ---: |");
+    for (const auto& [name, f] : {std::pair{"OLS", &ols}, {"Spatial lag", &sar}, {"Spatial error", &sem}}) {
+        const auto m = dm::stats::morans_i(f->residuals, w, {.permutations = 999, .seed = 1});
+        std::println("| {} | {:.3f} | {:.3f} |", name, m.statistic, m.permutation_p_value);
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_spatial_residuals(xy, ols.residuals, rook, 1, "OLS residuals").save_svg("build/sar-residuals.svg");
+}
+```
+// result_begin: markdown
+| Fit | Moran's I of residuals | Permutation p |
+| --- | ---: | ---: |
+| OLS | 0.235 | 0.001 |
+| Spatial lag | 0.072 | 0.064 |
+| Spatial error | -0.001 | 0.461 |
+\image(figures/sar-residuals.svg)
+// result_end
+\caption(OLS residuals for one draw from the spatial error model (λ = 0.5) on the 15 × 15 lattice, as a choropleth on a diverging scale centred at zero (left), and their Moran scatterplot with rook weights (right).)
+\alttext(Left: a grid of 225 cells in pale to mid blues and reds. Same-coloured cells form patches, such as a reddish band around x = 11 to 13, y = 5 to 9, reddish cells along the bottom rows near x = 4 to 8, and a bluish group near x = 0 to 2, y = 1 to 4; one dark blue cell sits at (14, 4). The subtitle gives Moran's I 0.235, permutation p = 0.001. Right: a cloud of points with a red line of slope 0.235 through the origin; the upper-right and lower-left quadrants hold more points than the other two.)
+
+The patches on the map are what the error model's spatially correlated
+disturbance leaves in OLS residuals, and Moran's I of 0.235 (\(p=0.001\))
+confirms them. The table shows what the two spatial fits do with them. The
+error model's innovations have no autocorrelation left (\(I=-0.001\)),
+because it models exactly this structure. The lag model removes most of it
+(\(I=0.072\), \(p=0.064\)), because \(\rho Wy\) can absorb correlated
+errors too, which is why residual maps and Moran's I alone cannot choose
+between the two models. Comparing the two fitted models by AIC, as
+above, does.
+
+
 >> Practical guidance
 
 - Decide between lag and error models on substantive grounds first. A lag model says outcomes influence each other, while an error model says omitted spatially structured factors affect the outcome. The fitted parameters answer different questions.

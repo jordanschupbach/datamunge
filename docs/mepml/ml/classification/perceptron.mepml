@@ -237,6 +237,145 @@ int main() {
 \caption(Actual producing counts or states; no timing or statistical-quality inference.)
 \alttext(Actual producing counts or states; no timing or statistical-quality inference.)
 
+> Weights and boundary on real data
+
+The fixtures above check the update rule. Here the rule is applied to
+real data. On sepal length and width, *setosa* and *versicolor* iris are
+linearly separable, so the perceptron convergence theorem promises a
+separating \((w,b)\) after finitely many updates. A logistic regression
+on the same data has no finite maximum-likelihood fit, because the
+likelihood keeps rising as the coefficients grow. Firth's penalised
+likelihood gives finite coefficients. `plot_linear_boundary` draws both
+boundaries \(w\cdot x+b=0\), each with its unit normal \(w/\lVert w\rVert\)
+pointing to the *versicolor* side. `plot_linear_weights` compares the two
+weight vectors after scaling each to unit length.
+
+```{cpp, id=perceptron-weights, file="figures/perceptron-weights.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/firth_logistic.hpp>
+#include <datamunge/stats/margin_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    // Setosa (-1) against versicolor (+1) on the two sepal measurements.
+    const auto iris = dm::datasets::iris();
+    std::vector<std::vector<double>> X;
+    std::vector<int> y;
+    std::vector<double> length, width, success;
+    for (std::size_t i = 0; i < iris.nrows(); ++i) {
+        const auto species = iris.string_at("Species", i);
+        if (species == "virginica") continue;
+        length.push_back(iris.double_at("Sepal.Length", i));
+        width.push_back(iris.double_at("Sepal.Width", i));
+        X.push_back({length.back(), width.back()});
+        y.push_back(species == "versicolor" ? 1 : -1);
+        success.push_back(y.back() > 0);
+    }
+    const auto perceptron = dm::algorithms::perceptron_train(X, y, 1000);
+    dm::linalg::DenseMatrix<double> design(X.size(), 3);
+    for (std::size_t i = 0; i < X.size(); ++i) design(i, 0) = 1, design(i, 1) = X[i][0], design(i, 2) = X[i][1];
+    // Firth's penalty keeps the logistic coefficients finite on separable data.
+    const auto logistic = dm::stats::firth_logistic(design, success, {.profile_intervals = false});
+    std::println("| model | w(Sepal.Length) | w(Sepal.Width) | b | notes |");
+    std::println("| :--- | ---: | ---: | ---: | :--- |");
+    std::println("| perceptron | {:.1f} | {:.1f} | {:.1f} | converged {} after {} epochs, {} updates |", perceptron.weights[0],
+                 perceptron.weights[1], perceptron.bias, perceptron.converged, perceptron.epochs_run, perceptron.total_mistakes);
+    std::println("| Firth logistic | {:.3f} | {:.3f} | {:.3f} | penalised maximum likelihood |", logistic.coefficients[1],
+                 logistic.coefficients[2], logistic.coefficients[0]);
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    layout.add(dm::stats::plot_linear_boundary(
+        length, width, y,
+        {{"perceptron", perceptron.weights[0], perceptron.weights[1], perceptron.bias},
+         {"Firth logistic", logistic.coefficients[1], logistic.coefficients[2], logistic.coefficients[0]}},
+        "Sepal.Length", "Sepal.Width", "setosa", "versicolor"));
+    layout.add(dm::stats::plot_linear_weights(
+        {"Sepal.Length", "Sepal.Width"},
+        {{"perceptron", perceptron.weights}, {"Firth logistic", {logistic.coefficients[1], logistic.coefficients[2]}}}));
+    layout.size(1200, 520).fit_panels().save_svg("build/perceptron-weights.svg");
+}
+```
+// result_begin: markdown
+| model | w(Sepal.Length) | w(Sepal.Width) | b | notes |
+| :--- | ---: | ---: | ---: | :--- |
+| perceptron | 79.8 | -101.4 | -126.0 | converged true after 721 epochs, 1562 updates |
+| Firth logistic | 9.732 | -8.897 | -24.508 | penalised maximum likelihood |
+\image(figures/perceptron-weights.svg)
+// result_end
+\caption(Left: setosa (blue) and versicolor (red) iris on sepal length and width, equal axis scales, with the perceptron (black) and Firth logistic (orange) boundaries and their unit normals pointing to the versicolor side. Right: the two weight vectors divided by their lengths.)
+\alttext(Left: a scatter with blue setosa points in the upper left and red versicolor points in the lower right. Two lines separate them, a black one with a shallower slope and an orange one with a steeper slope, crossing near (5, 2.7). Short arrows from each line point down and to the right. Right: grouped bars for the two predictors. Sepal.Length is positive for both models, about 0.62 for the perceptron and 0.74 for Firth logistic. Sepal.Width is negative, about minus 0.79 and minus 0.68.)
+
+Both rules separate the training data with no errors, but they are
+different rules. The perceptron stops at the first separating line it
+reaches. After 721 epochs and 1562 updates, that line passes very close to
+one *setosa* flower (the low point near 4.5, 2.3). The Firth fit balances
+all the points and gives a steeper line. The weights show the same
+difference: the unit-length vectors have cosine 0.987, so the normals
+differ by about 9°. Both say longer and narrower sepals point to
+*versicolor*. The raw scales are not comparable: the perceptron's
+\(\lVert w\rVert\) is about 129 only because it accumulated 1562
+updates, and multiplying \((w,b)\) by any positive constant leaves the
+rule unchanged.
+
+
+> How the perceptron got there
+
+The weights above are the end of a long online run. `perceptron_trace`
+records every visit, and `plot_online_learning` draws three views of the run
+against the number of examples seen. The first is the running count of
+mistakes. The second is the raw weights, with the bias treated as a third
+weight. The third is the cosine between the current weight vector and the
+final one, which tracks the direction of the rule independently of its
+scale.
+
+```{cpp, id=perceptron-online, file="figures/perceptron-online.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/margin_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    // The same setosa-versus-versicolor sepal data as above.
+    const auto iris = dm::datasets::iris();
+    std::vector<std::vector<double>> X;
+    std::vector<int> y;
+    for (std::size_t i = 0; i < iris.nrows(); ++i) {
+        const auto species = iris.string_at("Species", i);
+        if (species == "virginica") continue;
+        X.push_back({iris.double_at("Sepal.Length", i), iris.double_at("Sepal.Width", i)});
+        y.push_back(species == "versicolor" ? 1 : -1);
+    }
+    const auto trace = dm::algorithms::perceptron_trace(X, y, 1000);
+    std::vector<char> mistake;
+    std::vector<std::vector<double>> weights;
+    for (const auto& v : trace.visits) {
+        mistake.push_back(v.updated);
+        weights.push_back({v.weights[0], v.weights[1], v.bias});
+    }
+    const auto layout = dm::stats::plot_online_learning(
+        mistake, weights, {.weight_names = {"Sepal.Length", "Sepal.Width", "bias"}, .examples_per_epoch = X.size()});
+    std::println("{} examples seen ({} epochs of {}). {}. {}.", trace.visits.size(), trace.model.epochs_run, X.size(),
+                 layout.panel(0).subtitle_text(), layout.panel(2).subtitle_text());
+    layout.save_svg("build/perceptron-online.svg");
+}
+```
+// result_begin: markdown
+72100 examples seen (721 epochs of 100). 1562 mistakes; last at example 71942 (epoch 720). cosine ≥ 0.99 from example 38957 on.
+\image(figures/perceptron-online.svg)
+// result_end
+\caption(The perceptron's online run on the 100 setosa and versicolor flowers (sepal length and width), over 72,100 examples seen in 721 epochs. Left: cumulative mistakes. Middle: the two weights and the bias after each example. Right: the cosine between the current and final \((w_1,w_2,b)\); grey line at 0.99.)
+\alttext(Three line charts against examples seen, from 0 to about 72,000. Left: cumulative mistakes rise almost linearly from 0 to about 1560. Middle: the Sepal.Length weight rises quickly and then slowly to about 80, the Sepal.Width weight falls to about minus 100, and the bias declines steadily to about minus 125. Right: the cosine jumps from near 0 to above 0.8 within the first few thousand examples, then creeps up to the grey 0.99 line by about 39,000 and stays there.)
+
+The run does not slow down. Mistakes accumulate at an almost constant rate,
+about two per epoch, until the last one at example 71,942 in epoch 720.
+The certifying mistake-free pass follows. Novikoff's bound limits the number
+of mistakes to \((R/\gamma)^2\), where \(\gamma\) is the best achievable
+margin. The steady rate is consistent with a small margin. The final
+perceptron line passes within 0.001 cm of one *setosa* flower, the low point
+in the boundary figure above. The direction settles long before the mistakes stop. The cosine
+with the final \((w,b)\) stays at or above 0.99 from example 38,957
+(epoch 390) on. The remaining 330 epochs of updates make small adjustments
+and grow the norm to 180, which has no effect on the predictions.
+
+
 > API and interpretation
 
 All four blocks are complete editable C++ programs. Numerical tables retain raw

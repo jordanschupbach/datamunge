@@ -10,6 +10,15 @@ namespace datamunge::optim {
 ParallelTempering::ParallelTempering(ParallelTemperingOptions options) : options_(options) {}
 
 double ParallelTempering::optimize(ArbitraryFunction& function, std::vector<double>& coordinates) const {
+    return run(function, coordinates, nullptr);
+}
+
+double ParallelTempering::optimize(ArbitraryFunction& function, std::vector<double>& coordinates, TemperingHistory& history) const {
+    history = {};
+    return run(function, coordinates, &history);
+}
+
+double ParallelTempering::run(ArbitraryFunction& function, std::vector<double>& coordinates, TemperingHistory* history) const {
     if (options_.num_replicas < 2)
         throw std::invalid_argument("ParallelTempering: num_replicas must be at least 2");
     if (options_.final_temperature <= 0.0)
@@ -37,6 +46,11 @@ double ParallelTempering::optimize(ArbitraryFunction& function, std::vector<doub
         temperature[i] = t_max * std::pow(t_min / t_max, exponent);
     }
 
+    if (history) history->temperatures = temperature;
+    std::vector<std::size_t> identity(num_replicas);
+    for (std::size_t i = 0; i < num_replicas; ++i) identity[i] = i;
+    std::vector<char> accepted_now(num_replicas, 0);
+
     // All replicas start at the caller's initial point.
     std::vector<std::vector<double>> current(num_replicas, coordinates);
     std::vector<double> current_value(num_replicas);
@@ -63,7 +77,9 @@ double ParallelTempering::optimize(ArbitraryFunction& function, std::vector<doub
 
             const double candidate_value = function.evaluate(candidate);
             const double delta = candidate_value - current_value[i];
-            if (delta < 0.0 || uniform01(rng) < std::exp(-delta / std::max(t_i, 1e-12))) {
+            const bool accept = delta < 0.0 || uniform01(rng) < std::exp(-delta / std::max(t_i, 1e-12));
+            accepted_now[i] = accept ? 1 : 0;
+            if (accept) {
                 current[i] = std::move(candidate);
                 current_value[i] = candidate_value;
                 if (current_value[i] < best_value) {
@@ -81,11 +97,20 @@ double ParallelTempering::optimize(ArbitraryFunction& function, std::vector<doub
                 const double log_accept =
                     (1.0 / t_i - 1.0 / t_next) * (current_value[i] - current_value[i + 1]);
                 const double accept_prob = std::min(1.0, std::exp(log_accept));
-                if (uniform01(rng) < accept_prob) {
+                const bool exchanged = uniform01(rng) < accept_prob;
+                if (exchanged) {
                     std::swap(current[i], current[i + 1]);
                     std::swap(current_value[i], current_value[i + 1]);
+                    std::swap(identity[i], identity[i + 1]);
                 }
+                if (history) history->swaps.push_back({sweep, i, accept_prob, exchanged});
             }
+        }
+        if (history) {
+            history->accepted.push_back(accepted_now);
+            history->value.push_back(current_value);
+            history->replica.push_back(identity);
+            history->best_value.push_back(best_value);
         }
     }
 

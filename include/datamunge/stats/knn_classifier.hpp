@@ -119,6 +119,13 @@ class KNNClassifier {
     /// @return Counts; rows are the observed class and columns the predicted class, both in
     ///         classes() order.
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
+
+    /// @brief The standard diagnostic panel: the confusion matrix of fitted_classes() against the training labels.
+    /// @return A layout of those figures (see graphics::diagnostic_panels()).
+    /// @par Example
+    /// `model.plot_diagnostics().save("diagnostics.svg")` draws all panels of a fitted model.
+    /// @see confusion_matrix(), stats::plot_confusion_matrix()
+    [[nodiscard]] graphics::RLayout plot_diagnostics() const;
     /// @brief Leave-one-out accuracy for every \f$k=1,\dots,K\f$ at once, with this model's metric,
     ///        voting and standardisation.
     ///
@@ -131,9 +138,24 @@ class KNNClassifier {
     /// @par Example
     /// @code
     /// const dm::stats::KNNClassifier knn(dm::datasets::iris(), "Species ~ Petal.Length + Petal.Width");
-    /// std::print("{:.4f}\n", knn.loo_accuracy_path(15)[4]);  // 0.9667, the same as k = 5
+    /// // Element 4 is the k = 5 leave-one-out accuracy.
+    /// std::print("{:.4f}\n", knn.loo_accuracy_path(15)[4]);  // 0.9667
     /// @endcode
     [[nodiscard]] std::vector<double> loo_accuracy_path(std::size_t max_k) const;
+
+    /// @brief The distance unit of each predictor: its training standard deviation (divisor n)
+    ///        when standardising, otherwise 1.
+    /// A kneighbors() distance d spans d × feature_scales()[j] in raw units of predictor j, so a
+    /// neighbourhood that is a circle on the standardised scale is an axis-aligned ellipse in raw
+    /// units (for the Euclidean metric).
+    /// @return One scale per predictor, in predictor_names() order.
+    /// @par Example
+    /// @code
+    /// const dm::stats::KNNClassifier knn(dm::datasets::iris(), "Species ~ Petal.Length", {.standardize = false});
+    /// std::println("{}", knn.feature_scales()[0]); // 1
+    /// @endcode
+    /// @see kneighbors(), stats::plot_neighbors()
+    [[nodiscard]] const std::vector<double>& feature_scales() const { return scaling_.scale; }
 
     /// @brief The k nearest training rows of each row of @p newdata.
     /// @param newdata  Rows to query; needs the predictor columns.

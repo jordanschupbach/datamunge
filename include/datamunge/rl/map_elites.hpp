@@ -102,6 +102,22 @@ class MapElites {
   /// @return Borrowed cells with empty optionals for unoccupied bins. Insertion can replace an elite.
   [[nodiscard]] const std::vector<std::optional<Elite>>& cells() const { return cells_; }
 
+  /// @brief Number of cells along each behaviour axis.
+  /// @return {bins on axis 0, bins on axis 1}.
+  /// @par Example
+  /// @code
+  /// std::print("{}\n",dm::rl::MapElites({8,4},{1.,1.}).bins()[1]); // 4
+  /// @endcode
+  [[nodiscard]] std::array<std::size_t,2> bins() const { return bins_; }
+
+  /// @brief Width of one cell along each behaviour axis (the last cell is open-ended).
+  /// @return {width on axis 0, width on axis 1}.
+  /// @par Example
+  /// @code
+  /// std::print("{}\n",dm::rl::MapElites({8,4},{0.25,0.5}).widths()[0]); // 0.25
+  /// @endcode
+  [[nodiscard]] std::array<double,2> widths() const { return widths_; }
+
  private:
   std::array<std::size_t,2> bins_;     ///< Cell count for each behavior axis.
   std::array<double,2> widths_;       ///< Spatial width of cells on each axis.

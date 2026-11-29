@@ -444,16 +444,128 @@ Variant1 restored epoch15: validation mIoU 0.593094; test pixel accuracy 0.93512
 \caption(All compact U-Net encoder,decoder,up-convolution and class-score leaves fit 256 visible Adam updates. Validation mean IoU selects the checkpoint; there is no BN state.)
 \alttext(All compact U-Net encoder,decoder,up-convolution and class-score leaves fit 256 visible Adam updates. Validation mean IoU selects the checkpoint; there is no BN state.)
 
-The compact model has 485,844 learned scalars. Validation mean IoU is still rising
-at the last epoch, so epoch 16 is selected with validation mean IoU .564009; test pixel
-accuracy is .923299 and mean IoU .629215. Background IoU is .998191, but circle IoU is
-only .288039, compared with .628234 for rectangles and .602395 for triangles. High pixel
-accuracy therefore does not imply equally strong foreground-class recognition, and this
-short fit has not converged.
+The compact model has 485,844 learned scalars. Validation mean IoU rises to
+0.593094 at epoch 15 and falls to 0.486481 at epoch 16 while the training loss keeps
+falling, so epoch 15 is restored. Its test pixel accuracy is 0.935120 and mean IoU
+0.664712. Background IoU is 0.997504, but circle IoU is only 0.308363, compared with
+0.691559 for rectangles and 0.661420 for triangles. High pixel accuracy therefore does
+not imply equally strong foreground-class recognition. The jump and drop in the last
+epochs also show that this short fit has not settled.
 
 \image(figures/unet_predictions_1.png)
 \caption(Each row shows one actual test image,its truth mask and the compact U-Net prediction after validation-selected restoration. Colors and pixel ranges match the fitting-data preview; mistakes are retained.)
 \alttext(Four held-out U-Net image/truth/prediction triples.)
+
+>> Masks over the images, and the errors
+
+The contact sheet above shows the masks beside the images.
+`plot_segmentation_overlays` draws each mask over its image instead, so
+boundaries can be compared with the shapes themselves. A fourth column marks
+every wrongly labelled pixel in red. The printed lines count the wrong pixels
+of each image by true and predicted class.
+
+```{cpp, id=unet_overlays, file="figures/unet_overlays.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/vision_overlays.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  // Test images regenerated with the same seed; masks saved by the training block.
+  const auto test = n::models::TensorSegmentationShapes(16, 96, 33);
+  std::map<std::string, n::Tensor> saved;
+  for (const auto& [k, v] : n::load_npz("build/unet_pixels_0.npz")) saved.emplace(k, v);
+  const auto truth = saved.at("truth").to_vector<int>(), prediction = saved.at("prediction").to_vector<int>();
+  const std::vector<std::string> names{"background", "circle", "rectangle", "triangle"};
+  const auto pixels = test.images.to_vector<double>();
+  std::vector<g::SheetImage> images;
+  std::vector<std::vector<int>> t, p;
+  const std::size_t P = 96 * 96;
+  for (std::size_t i = 0; i < 4; ++i) {
+    images.push_back({96, 96, 3, std::vector<double>(pixels.begin() + i * P * 3, pixels.begin() + (i + 1) * P * 3), ""});
+    t.emplace_back(truth.begin() + i * P, truth.begin() + (i + 1) * P);
+    p.emplace_back(prediction.begin() + i * P, prediction.begin() + (i + 1) * P);
+    // Which classes each wrong pixel confuses, truth → prediction.
+    std::map<std::pair<int, int>, int> wrong;
+    for (std::size_t k = 0; k < P; ++k)
+      if (t[i][k] != p[i][k]) ++wrong[{t[i][k], p[i][k]}];
+    std::print("image {}:", i);
+    for (const auto& [pair, count] : wrong) std::print(" {}→{} {}", names[pair.first], names[pair.second], count);
+    std::println("");
+  }
+  std::filesystem::create_directories("build");
+  g::plot_segmentation_overlays(images, t, p,
+                                {.class_names = names, .colours = {{0, 0, 0}, {239, 68, 68}, {34, 197, 94}, {59, 130, 246}},
+                                 .title = "Restored U-Net on the first four test images"})
+      .save_svg("build/unet_overlays.svg");
+}
+```
+// result_begin: markdown
+image 0: background→circle 5 background→rectangle 2 circle→rectangle 224 circle→triangle 21 rectangle→circle 494 rectangle→triangle 60
+image 1: background→circle 2 background→rectangle 5 background→triangle 1 rectangle→circle 196 rectangle→triangle 64 triangle→circle 110 triangle→rectangle 211
+image 2: background→triangle 9 rectangle→circle 10 rectangle→triangle 5
+image 3: background→circle 2 background→rectangle 1 background→triangle 11 circle→rectangle 32 circle→triangle 42 rectangle→background 2 rectangle→circle 422 rectangle→triangle 56
+\image(figures/unet_overlays.svg)
+// result_end
+\caption(The first four test images, their true masks and the restored U-Net's predicted masks drawn over them (circle red, rectangle green, triangle blue), and the wrongly labelled pixels in red. Tiles are pooled from 96 to 48 pixels for drawing; pixel accuracies use all 96 × 96 pixels.)
+\alttext(Four rows of four square tiles. The image tiles show grey shapes on black. In the prediction tiles, red circle colour spills into green rectangles in rows 1 and 4, and a triangle in row 2 is mostly coloured red and green. The error tiles have red patches only inside the shapes, never in the black background. Row 3, a lone rectangle, is almost error free.)
+
+Almost all errors are confusions between shapes, not between shape and
+background. Over the four images, 38 background pixels are given a shape
+label and 2 rectangle pixels are labelled background. Another 1947 pixels are confused between shapes. The commonest error is a rectangle
+called a circle: 1122 pixels over the four images, against 256 circles
+called rectangles. In the first and last images the circle label spills
+across the boundary into the overlapping rectangle. In the second image
+most of the triangle is called rectangle (211 pixels) or circle (110). A
+lone rectangle (third row) is almost perfect at 99.7%. Overlap is where
+the model fails, and the labels it invents there are mostly circle.
+
+
+>> Per-class IoU
+
+`class_iou` recomputes IoU per class from the saved masks of all 16 test
+images. `plot_class_iou` draws the values as bars, with their mean as the
+red line.
+
+```{cpp, id=unet_class_iou, file="figures/unet_class_iou.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/vision_overlays.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  namespace g = dm::graphics;
+  // Test images regenerated with the same seed; masks saved by the training block.
+  const auto test = n::models::TensorSegmentationShapes(16, 96, 33);
+  std::map<std::string, n::Tensor> saved;
+  for (const auto& [k, v] : n::load_npz("build/unet_pixels_0.npz")) saved.emplace(k, v);
+  const auto truth = saved.at("truth").to_vector<int>(), prediction = saved.at("prediction").to_vector<int>();
+  const std::vector<std::string> names{"background", "circle", "rectangle", "triangle"};
+  const auto per_class = g::class_iou(truth, prediction, 4);
+  std::print("Per-class IoU over all 16 test images:");
+  for (std::size_t c = 0; c < 4; ++c) std::print(" {} {:.6f}", names[c], per_class[c]);
+  auto plot = g::plot_class_iou(per_class, names, "Per-class IoU of the restored U-Net (16 test images)");
+  std::println(".\n\n{}.", plot.subtitle_text());
+  std::filesystem::create_directories("build");
+  plot.size(760, 420).save_svg("build/unet_class_iou.svg");
+}
+```
+// result_begin: markdown
+Per-class IoU over all 16 test images: background 0.997504 circle 0.308363 rectangle 0.691559 triangle 0.661420.
+
+mean IoU 0.665 over 4 classes; lowest circle 0.308.
+\image(figures/unet_class_iou.svg)
+// result_end
+\caption(Intersection over union per class over all pixels of the 16 test images, with the mean over the four classes.)
+\alttext(Four blue bars: background near 1.0, circle about 0.31, rectangle about 0.69 and triangle about 0.66, with a red mean line at about 0.665.)
+
+The values match the training block's per-class IoU exactly: background
+0.9975, circle 0.3084, rectangle 0.6916 and triangle 0.6614, with mean
+0.665. The pixel accuracy of 0.935 is dominated by the background. Its
+IoU is near 1, so it lifts the mean well above the three shape classes.
+Circles are worst. The overlays above suggest why: the model labels many
+rectangle pixels as circle. Every such false circle pixel enlarges the
+circle union without adding to its intersection.
+
 
 > Native confusion matrices
 

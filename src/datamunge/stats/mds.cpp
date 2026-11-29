@@ -2,6 +2,7 @@
 /// @brief Classical scaling, spectral diagnostics, distance residuals and embedding plots.
 
 #include <datamunge/stats/mds.hpp>
+#include <datamunge/plot/palette.hpp>
 
 #include <datamunge/linalg/eigen.hpp>
 
@@ -20,9 +21,7 @@ namespace datamunge::stats {
 namespace {
 
 /// @brief Group colours, recycled in sorted label order.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 /// @brief Copies distinct labels in sorted order.
 /// @param labels Group labels.
@@ -226,7 +225,7 @@ graphics::RPlot MDS::plot_embedding(const std::vector<std::string>& group_labels
             xs.push_back(embedding_(i, dimension_x));
             ys.push_back(embedding_(i, dimension_y));
         }
-        plot.points(xs, ys, groups[g], kSeriesColors[g % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, groups[g], graphics::class_color(g)).marker(graphics::class_marker(g));
     }
     plot.title("Multidimensional Scaling")
         .x_label("Dim" + std::to_string(dimension_x + 1))

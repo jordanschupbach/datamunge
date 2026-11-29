@@ -201,6 +201,150 @@ Both families get the posterior means right to within a few thousandths, and bot
 
 The mean-field intercept is fine because centred predictors leave it almost uncorrelated with the slopes. The underdispersion is selective: it affects exactly the parameters whose posterior dependence the family cannot express, and summaries such as ELBO traces or predictive checks of the mean do not reveal it. Neither run met the strict tolerance of 0.001 within 10,000 iterations, because the ELBO is itself a 100-draw estimate whose noise sets a floor on the relative change. A looser tolerance stops earlier, at the cost of a less settled fit.
 
+>> Diagnostic plots
+
+`plot_variational` draws the ELBO trace and compares each variational
+marginal with a reference sample. Here the reference is 20,000 exact
+posterior draws, and the fit is the mean-field run above (same seed and
+options).
+
+```{cpp, id=advi-diagnostics, file="figures/advi-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/bayes/advi.hpp>
+#include <datamunge/bayes/inference_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+using Vec = std::vector<double>;
+
+struct Regression : dm::optim::DifferentiableFunction {
+    std::vector<std::array<double, 3>> x;
+    Vec y;
+    // log p(beta, sigma | y) = -(n + 1) log sigma - RSS / (2 sigma^2) + const.
+    double evaluate(const Vec& t) override {
+        double rss = 0;
+        for (std::size_t i = 0; i < y.size(); ++i) {
+            const double e = y[i] - t[0] * x[i][0] - t[1] * x[i][1] - t[2] * x[i][2];
+            rss += e * e;
+        }
+        return -(double(y.size()) + 1) * std::log(t[3]) - rss / (2 * t[3] * t[3]);
+    }
+    Vec gradient(const Vec& t) override {
+        Vec g(4, 0.0);
+        double rss = 0;
+        for (std::size_t i = 0; i < y.size(); ++i) {
+            const double e = y[i] - t[0] * x[i][0] - t[1] * x[i][1] - t[2] * x[i][2];
+            rss += e * e;
+            for (int j = 0; j < 3; ++j)
+                g[j] += e * x[i][j] / (t[3] * t[3]);
+        }
+        g[3] = -(double(y.size()) + 1) / t[3] + rss / (t[3] * t[3] * t[3]);
+        return g;
+    }
+};
+
+// Inverse of a 3 x 3 symmetric matrix by cofactors.
+std::array<double, 9> inverse3(const std::array<double, 9>& a) {
+    std::array<double, 9> c{};
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j) {
+            const int r0 = (i + 1) % 3, r1 = (i + 2) % 3, c0 = (j + 1) % 3, c1 = (j + 2) % 3;
+            c[j * 3 + i] = a[r0 * 3 + c0] * a[r1 * 3 + c1] - a[r0 * 3 + c1] * a[r1 * 3 + c0];
+        }
+    const double det = a[0] * c[0] + a[1] * c[3] + a[2] * c[6];
+    for (double& v : c)
+        v /= det;
+    return c;
+}
+
+int main() {
+    dm::random::SplitMix64 rng(40);
+    Regression model;
+    const std::size_t n = 40;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double z1 = rng.normal(), z2 = 0.9 * z1 + std::sqrt(1 - 0.81) * rng.normal();
+        model.x.push_back({1.0, z1, z2});
+        model.y.push_back(1 + 0.5 * z1 - 0.3 * z2 + 0.8 * rng.normal());
+    }
+    // Exact draws: sigma^2 = nu s^2 / chi^2_nu, then beta ~ N(bhat, sigma^2 (X'X)^{-1}).
+    std::array<double, 9> xtx{};
+    std::array<double, 3> xty{};
+    for (std::size_t i = 0; i < n; ++i)
+        for (int a = 0; a < 3; ++a) {
+            xty[a] += model.x[i][a] * model.y[i];
+            for (int b = 0; b < 3; ++b) xtx[a * 3 + b] += model.x[i][a] * model.x[i][b];
+        }
+    const auto v = inverse3(xtx);
+    std::array<double, 3> bhat{};
+    for (int a = 0; a < 3; ++a)
+        for (int b = 0; b < 3; ++b) bhat[a] += v[a * 3 + b] * xty[b];
+    double rss = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        double e = model.y[i];
+        for (int a = 0; a < 3; ++a) e -= model.x[i][a] * bhat[a];
+        rss += e * e;
+    }
+    const double nu = double(n) - 3;
+    std::array<double, 9> l{};  // Cholesky of (X'X)^{-1}
+    for (int r = 0; r < 3; ++r)
+        for (int c = 0; c <= r; ++c) {
+            double s = v[r * 3 + c];
+            for (int k = 0; k < c; ++k) s -= l[r * 3 + k] * l[c * 3 + k];
+            l[r * 3 + c] = r == c ? std::sqrt(s) : s / l[c * 3 + c];
+        }
+    dm::random::SplitMix64 exact_rng(9);
+    std::vector<Vec> exact;
+    for (int s = 0; s < 20000; ++s) {
+        double chi2 = 0;
+        for (int k = 0; k < int(nu); ++k) chi2 += std::pow(exact_rng.normal(), 2);
+        const double sigma = std::sqrt(rss / chi2);
+        const double z[3]{exact_rng.normal(), exact_rng.normal(), exact_rng.normal()};
+        Vec row(4);
+        for (int r = 0; r < 3; ++r) {
+            row[r] = bhat[r];
+            for (int k = 0; k <= r; ++k) row[r] += sigma * l[r * 3 + k] * z[k];
+        }
+        row[3] = sigma;
+        exact.push_back(row);
+    }
+    std::vector<dm::bayes::ParameterSupport> supports(4);
+    supports[3] = dm::bayes::ParameterSupport::positive();
+    const auto fit = dm::bayes::advi(model, {0.0, 0.0, 0.0, 1.0},
+                                     {.family = dm::bayes::AdviFamily::mean_field, .supports = supports,
+                                      .gradient_samples = 5, .tolerance = 0.001, .output_draws = 20000, .seed = 8});
+    std::println("ELBO evaluations {}: first {:.2f}, at 2,000 iterations {:.2f}, last {:.2f}.", fit.elbo_history.size(),
+                 fit.elbo_history.front(), fit.elbo_history[19], fit.elbo_history.back());
+    std::filesystem::create_directories("build");
+    dm::bayes::plot_variational(fit, {"beta0", "beta1", "beta2", "sigma"}, exact).save_svg("build/advi-diagnostics.svg");
+}
+```
+// result_begin: markdown
+ELBO evaluations 100: first -17.33, at 2,000 iterations -17.54, last -17.17.
+\image(figures/advi-diagnostics.svg)
+// result_end
+\caption(Mean-field ADVI diagnostics for the regression with correlated predictors: the ELBO estimated every 100 iterations (top left), and the variational marginal (red) against 20,000 exact posterior draws (black) for each parameter.)
+\alttext(Top left: 100 ELBO estimates fluctuate between about −17.9 and −17.0 throughout the 10,000 iterations, with no trend; subtitle: tolerance not met; final ELBO −17.17. Marginal panels: for beta0 and sigma the red and black densities nearly coincide, with SD ratios 0.97 and 0.98. For beta1 and beta2 the red density is about three times as tall and a third as wide as the black one, centred in the same place; SD ratios 0.34 and 0.36.)
+
+The ELBO trace shows why the run never met its tolerance: the
+optimisation had reached its plateau before the first evaluation at
+iteration 100, and what remains is noise of about ±0.4 in a 100-draw ELBO
+estimate. The trace cannot show whether the approximation is good. The
+marginal comparison can: the variational posterior of each slope is about
+a third as wide as the exact one, while the intercept and \(\sigma\) are
+right. The two slopes are the parameters with a strong posterior
+correlation. A reference sample is rarely available, but even a short MCMC
+run is enough to reveal an SD ratio of 0.34.
+
+
 >> Practical guidance
 
 - Declare every constraint with `ParameterSupport`. The Gaussian is fitted on the unconstrained scale, so a positive parameter's approximation is log-normal.

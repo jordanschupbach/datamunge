@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <datamunge/linalg/dense.hpp>
+#include <datamunge/plot/palette.hpp>
 #include <datamunge/stats/lda.hpp>
 #include <iomanip>
 #include <iostream>
@@ -566,7 +567,7 @@ graphics::RPlot LDA::plot_discriminants(bool decision_regions) const {
       xs.push_back(all_x[i]);
       ys.push_back(all_y[i]);
     }
-    plot.points(xs, ys, classes_[c], class_color(c));
+    plot.points(xs, ys, classes_[c], class_color(c)).marker(graphics::class_marker(c));
   }
 
   plot.title("Linear Discriminant Analysis")
@@ -604,7 +605,7 @@ graphics::RPlot LDA::plot_decision_regions() const {
       xs.push_back(all_x[i]);
       ys.push_back(all_y[i]);
     }
-    plot.points(xs, ys, classes_[c], class_color(c));
+    plot.points(xs, ys, classes_[c], class_color(c)).marker(graphics::class_marker(c));
   }
   plot.title("LDA decision regions").x_label(predictor_names_[0]).y_label(predictor_names_[1]);
   return plot;

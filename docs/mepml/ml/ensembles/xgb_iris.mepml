@@ -156,6 +156,65 @@ mean log loss \(\log3\), Brier score \(2/3\), and tie-broken accuracy
 \(1/3\). Probabilities are fitted softmax outputs, not verified calibrated
 posteriors.
 
+>> Inspecting fitted trees
+
+The derivation above gives each leaf the weight \(-G/(H+\lambda)\) and
+each split its gain. `tree_nodes(round, class)` returns those values for
+any fitted tree, and `plot_tree_nodes` draws the tree with its gains
+and weights.
+
+```{cpp, id=xgb-member, file="figures/xgb-member.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto [development, test] = dm::stats::train_test_split(dm::datasets::iris(), 0.2, 42, "Species");
+    const auto [train, validation] = dm::stats::train_test_split(development, 0.25, 43, "Species");
+    dm::stats::XGBoostClassifierOptions options;
+    options.n_trees = 100, options.max_depth = 2, options.learning_rate = 0.1;
+    const dm::stats::XGBoostClassifier model(train, "Species ~ .", options);
+    std::println("| Round | Class | Root question | Root gain | Leaf weights |");
+    std::println("| ---: | :--- | :--- | ---: | :--- |");
+    for (const std::size_t round : {0uz, 99uz})
+        for (std::size_t k = 0; k < model.classes().size(); ++k) {
+            const auto nodes = model.tree_nodes(round, k);
+            std::string weights;
+            for (const auto& n : nodes)
+                if (n.leaf) weights += std::format("{}{:.3f}", weights.empty() ? "" : ", ", n.value);
+            std::println("| {} | {} | {} | {} | {} |", round + 1, model.classes()[k],
+                         nodes[0].leaf ? std::string("(leaf)")
+                                       : std::format("{} ≤ {:.3g}", model.predictor_names()[nodes[0].feature], nodes[0].threshold),
+                         nodes[0].leaf ? std::string("–") : std::format("{:.2f}", nodes[0].impurity), weights);
+        }
+    dm::stats::plot_tree_nodes(model.tree_nodes(0, 2), model.predictor_names(),
+                               {.title = "Round 1, virginica score", .value_name = "weight", .show_gain = true})
+        .save_svg("build/xgb-member.svg");
+}
+```
+// result_begin: markdown
+| Round | Class | Root question | Root gain | Leaf weights |
+| ---: | :--- | :--- | ---: | :--- |
+| 1 | setosa | Petal.Length ≤ 2.35 | 40.04 | 2.609, -1.395 |
+| 1 | versicolor | Petal.Length ≤ 2.35 | 10.01 | -1.304, 2.384, -1.292 |
+| 1 | virginica | Petal.Length ≤ 4.95 | 35.91 | -1.376, -0.545, 2.585 |
+| 100 | setosa | (leaf) | – | -0.001 |
+| 100 | versicolor | Sepal.Length ≤ 5.85 | 0.01 | -0.056, 0.057 |
+| 100 | virginica | (leaf) | – | 0.000 |
+\image(figures/xgb-member.svg)
+// result_end
+\caption(The virginica tree of the first XGBoost round, with each split's regularised gain and each leaf's weight \(-G/(H+\lambda)\) before the learning rate is applied.)
+\alttext(A tree with three leaves. The root splits Petal.Length at 4.95 with gain 35.9; flowers above it get weight 2.585. Below it, Petal.Width splits at 1.45 with gain 0.224, giving weights −1.376 and −0.5455.)
+
+The first round's root gains are large (40.04 for setosa, 10.01 for
+versicolor and 35.91 for virginica). By round 100 the setosa and
+virginica trees are single leaves with weights of −0.001 and 0.000,
+and the versicolor tree's one split has gain 0.01. Little is left to
+learn on the training rows. In the validation table below, accuracy is
+already 0.933 at round 10, and the log loss is lowest at round 17 (0.232)
+and slightly higher by round 100 (0.255).
+
+
 > Training and validation curves from the same fitted trees
 
 For illustration, first fix lambda at one and fit the entire 100-round
@@ -167,6 +226,7 @@ The iris data have no omitted rows.
 
 ```{cpp, results="markdown", file="figures/xgb_iris_paths.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
 int main() {
   const auto [development,test] = dm::stats::train_test_split(dm::datasets::iris(),0.2,42,"Species");
   const auto [train,validation] = dm::stats::train_test_split(development,0.25,43,"Species");
@@ -176,12 +236,12 @@ int main() {
   std::print("Validation stages:\n\n{}\n",valid.take_rows({0,10,20,50,100}).to_md(6));
   std::print("\nTraining final stage:\n\n{}\n",training.tail(1).to_md(6));
   std::filesystem::create_directories("build");
-  dm::graphics::RPlot::create().line(training.get_column("round").values(),training.get_column("mean_log_loss").values(),
-      "training",dm::RGB{37,99,235},2)
-      .line(valid.get_column("round").values(),valid.get_column("mean_log_loss").values(),"validation",dm::RGB{220,38,38},2)
-      .title("Fixed lambda = 1: training loss and validation loss diverge")
-      .x_label("completed boosting rounds").y_label("mean log loss")
-      .size(1000,480).save_svg("build/xgb_iris_paths.svg");
+  const auto stop = dm::stats::early_stopping(valid.get_column("mean_log_loss").values(), 10);
+  std::print("\nEarly stopping with patience 10: best round {}, stopped at round {}.\n", stop.best, stop.stop);
+  dm::stats::plot_boosting_curves(training.get_column("mean_log_loss").values(), valid.get_column("mean_log_loss").values(),
+                                  {.patience = 10, .metric = "mean log loss",
+                                   .title = "Fixed lambda = 1: training and validation log loss"})
+      .size(1000, 480).save_svg("build/xgb_iris_paths.svg");
 }
 ```
 // result_begin: markdown
@@ -202,10 +262,19 @@ Training final stage:
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 100 | 90 | 90 | 0 | 1 | 0.038867 | 0.006592 |
 
+
+Early stopping with patience 10: best round 17, stopped at round 27.
 \image(figures/xgb_iris_paths.svg)
 // result_end
-\caption(Staged losses for a model fitted to 90 training flowers. The validation labels only score fixed trees. These curves do not use the reserved final test partition.)
-\alttext(Two log-loss curves falling from the three-class prior baseline. Training loss keeps declining while validation loss levels off and rises modestly.)
+\caption(Staged log losses for a model fitted to 90 training flowers (`plot_boosting_curves`). The green line marks the lowest validation loss and the grey line the round at which early stopping with patience 10 would end training. The validation labels only score fixed trees. These curves do not use the reserved final test partition.)
+\alttext(Two log-loss curves over rounds 0 to 100, both starting at 1.10, the three-class prior baseline. Training loss falls steadily towards about 0.04. Validation loss falls to its minimum of 0.232 at round 17, marked by a green line and point, then rises slightly and levels off near 0.255. A grey line at round 27 marks where patience 10 stops.)
+
+Early stopping with a patience of 10 rounds would end training at round
+27 and keep the round-17 model, after fitting just over a quarter of the
+100-round budget. By round 100 the training loss is 0.039 while the
+validation loss is 0.255. The selection below instead fits all 100 rounds
+for each lambda and takes the validation minimum, which gives the same
+answer whenever the minimum comes before the patience rule stops.
 
 >> Selecting lambda and the stopping round on validation only
 
@@ -280,8 +349,8 @@ int main() {
   auto layout = dm::graphics::RLayout::create(1,2);
   layout.add(final_model.plot_classification(test,"Petal.Length","Petal.Width")
       .title("Final test: four-feature predictions").size(750,500));
-  layout.add(dm::graphics::RPlot::barplot(final_model.feature_importance(),final_model.predictor_names(),"gain share")
-      .title("Development-fit split gains").y_label("normalised gain").size(750,500));
+  layout.add(final_model.plot_feature_importance()
+      .title("Development-fit split gains").x_label("normalised gain").size(750,500));
   std::filesystem::create_directories("build");layout.size(1500,500).save_svg("build/xgb_iris_test.svg");
 }
 ```
@@ -316,6 +385,96 @@ is not a replacement for the held-out result. A single flower changes this
 test accuracy by 3.33 percentage points, and one split does not quantify
 variation over other splits or populations. Softmax probabilities have not
 been separately calibrated.
+
+>> Five ways to rank the measurements
+
+XGBoost reports several importances, and they need not agree. *Total
+gain* sums the gain of every split on a measurement, while *gain per
+split* averages it. *Cover per split* is the mean hessian sum of the
+flowers reaching those splits, a weighted count, and the *split count*
+is how often the measurement is used. *Permutation* importance is the
+drop in accuracy when one measurement is shuffled, here averaged over 20
+shuffles of the 120 development flowers. `importance_table` gives the
+first four, `permutation_importance` the last, and
+`plot_importance_comparison` sets them side by side.
+
+```{cpp, id=xgb-importance, file="figures/xgb-importance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto [development, test] = dm::stats::train_test_split(dm::datasets::iris(), 0.2, 42, "Species");
+    const auto [train, validation] = dm::stats::train_test_split(development, 0.25, 43, "Species");
+    dm::stats::XGBoostClassifierOptions options;
+    options.n_trees = 100, options.max_depth = 2, options.learning_rate = 0.1;
+    const auto search = dm::stats::xgboost_validation_search(train, validation, "Species ~ .", options);
+    const dm::stats::XGBoostClassifier model(development, "Species ~ .", search.selected_options);
+    const auto table = model.importance_table();
+    const auto names = model.predictor_names();
+    // Permutation importance: drop in development accuracy when one measurement is shuffled.
+    std::vector<std::vector<double>> rows(development.nrows());
+    std::vector<double> truth;
+    const auto& classes = model.classes();
+    for (std::size_t i = 0; i < development.nrows(); ++i) {
+        for (const auto& n : names) rows[i].push_back(development.double_at(n, i));
+        truth.push_back(std::ranges::find(classes, development.string_at("Species", i)) - classes.begin());
+    }
+    const auto predict = [&](const std::vector<std::vector<double>>& r) {
+        dm::dstruct::DataFrame f;
+        for (std::size_t j = 0; j < names.size(); ++j) {
+            std::vector<double> col;
+            for (const auto& row : r) col.push_back(row[j]);
+            f.add_column(names[j], col);
+        }
+        std::vector<double> out;
+        for (const auto& label : model.predict(f)) out.push_back(std::ranges::find(classes, label) - classes.begin());
+        return out;
+    };
+    const auto accuracy = [](const std::vector<double>& y, const std::vector<double>& p) {
+        double right = 0;
+        for (std::size_t i = 0; i < y.size(); ++i) right += y[i] == p[i];
+        return right / y.size();
+    };
+    const auto perm = dm::stats::permutation_importance(rows, truth, predict, accuracy, 20);
+    std::println("| predictor | total gain | gain per split | cover per split | splits | permutation (accuracy drop) |");
+    std::println("| :--- | ---: | ---: | ---: | ---: | ---: |");
+    const auto tg = table.numeric_column("total_gain").values(), g = table.numeric_column("gain").values(),
+               c = table.numeric_column("cover").values(), s = table.numeric_column("splits").values();
+    for (std::size_t j = 0; j < names.size(); ++j)
+        std::println("| {} | {:.1f} | {:.2f} | {:.2f} | {:.0f} | {:.3f} ± {:.3f} |", names[j], tg[j], g[j], c[j], s[j], perm.mean[j], perm.sd[j]);
+    dm::stats::plot_importance_comparison(names, {{"Total gain", tg, {}}, {"Gain per split", g, {}}, {"Cover per split", c, {}},
+                                                  {"Split count", s, {}}, {"Permutation", perm.mean, perm.sd}})
+        .save_svg("build/xgb-importance.svg");
+}
+```
+// result_begin: markdown
+| predictor | total gain | gain per split | cover per split | splits | permutation (accuracy drop) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Sepal.Length | 2.6 | 0.13 | 3.80 | 20 | 0.020 ± 0.009 |
+| Sepal.Width | 0.0 | 0.00 | 0.00 | 0 | 0.000 ± 0.000 |
+| Petal.Length | 351.1 | 2.01 | 9.90 | 175 | 0.501 ± 0.046 |
+| Petal.Width | 282.3 | 3.17 | 9.92 | 89 | 0.150 ± 0.026 |
+\image(figures/xgb-importance.svg)
+// result_end
+\caption(Five importances of the four iris measurements for the XGBoost model refitted on the 120 development flowers, each scaled to its largest value. Predictors follow the total-gain order. Permutation bars carry ±1 SD over 20 shuffles.)
+\alttext(Five small horizontal bar charts with rows Petal.Length, Petal.Width, Sepal.Length and Sepal.Width. Total gain: 1, 0.80, 0.01 and 0. Gain per split: 0.63, 1, 0.04 and 0. Cover per split: 1, 1, 0.38 and 0. Split count: 1, 0.51, 0.11 and 0. Permutation: about 0.91, 0.27, 0.04 and 0, with small whiskers.)
+
+All five measures agree that Sepal.Width is never used and that the
+petal measurements dominate, but they disagree about the two petal
+measurements. Petal.Length has the most total gain (351 against 282)
+because it is split on twice as often (175 splits against 89). Each
+Petal.Width split gains more on average (3.17 against 2.01). Cover per
+split is the same for both (9.90 and 9.92), so their splits see the same
+amount of hessian weight. The permutation importance separates them
+most: shuffling Petal.Length lowers development accuracy by 0.501,
+shuffling Petal.Width by only 0.150. The two are strongly correlated,
+and the model leans on Petal.Length for what they share. Gain-based
+measures describe how the trees were built. Permutation importance
+describes what the fitted model needs, and for correlated predictors it
+depends on which one the trees happened to prefer.
+
 
 > Computational and modelling limits
 

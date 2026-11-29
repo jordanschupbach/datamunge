@@ -417,6 +417,148 @@ seed=123, offspring=40
 \caption(Population size and seed are explicit experimental factors with different evaluation costs.)
 \alttext(Five declared seeds are compared at six and forty offspring. The complete table retains objective values, callback counts and returned coordinates, including any local minima.)
 
+>> Performance profile over twenty problems
+
+Single runs compare solvers one surface at a time. A performance
+profile summarises many problems at once. Here there are twenty: sixteen
+two-dimensional quadratics, with condition number 1, 10, 100 or 1000,
+aligned or rotated by π/4, from two starts, and Rosenbrock from four
+starts. A run counts as solved when it first evaluates a point with
+f ≤ 10⁻⁶ f(x₀); its cost is the number of evaluations up to then.
+Each solver keeps its defaults. PSO searches the box [−6, 6]².
+`performance_ratios` divides each cost by the best on that problem, and
+`plot_performance_profile` draws, for each factor τ, the share of
+problems a solver solves within τ times the best cost.
+
+```{cpp, id=opt_derivative_profile, file="figures/opt_derivative_profile.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+namespace o = dm::optim;
+
+// Counts evaluations and remembers the first one that reaches the target value.
+struct Counted : o::ArbitraryFunction {
+  o::ArbitraryFunction& f;
+  double target;
+  std::size_t calls = 0, hit = 0;
+  Counted(o::ArbitraryFunction& g, double t) : f(g), target(t) {}
+  double evaluate(const std::vector<double>& x) override {
+    const double v = f.evaluate(x);
+    ++calls;
+    if (hit == 0 && v <= target) hit = calls;
+    return v;
+  }
+};
+
+int main() {
+  // 16 quadratics (condition 1, 10, 100, 1000; aligned or rotated; two starts) and Rosenbrock from 4 starts. Every minimum is 0.
+  std::vector<std::unique_ptr<o::ArbitraryFunction>> problems;
+  std::vector<std::vector<double>> starts;
+  std::vector<std::string> names;
+  for (double k : {1.0, 10.0, 100.0, 1000.0})
+    for (double angle : {0.0, std::numbers::pi / 4})
+      for (std::vector<double> x0 : {std::vector<double>{3, -4}, std::vector<double>{-5, 2}}) {
+        problems.push_back(std::make_unique<o::QuadraticObjective>(std::vector<double>{1, k}, std::vector<double>{0, 0}, 0, angle));
+        starts.push_back(x0), names.push_back(std::format("quadratic κ={}{}", k, angle > 0 ? " rotated" : ""));
+      }
+  for (std::vector<double> x0 : {std::vector<double>{-1.2, 1}, std::vector<double>{2, 2}, std::vector<double>{-2, -1}, std::vector<double>{0, 3}}) {
+    problems.push_back(std::make_unique<o::SmoothBenchmark>("rosenbrock"));
+    starts.push_back(x0), names.push_back("rosenbrock");
+  }
+  const std::vector<std::string> solvers{"Nelder–Mead", "CMA-ES", "PSO", "annealing"};
+  // Solved: f ≤ 10⁻⁶ f(x₀) (every minimum is 0); cost = evaluations until then; NaN if never.
+  std::vector<std::vector<double>> cost(problems.size(), std::vector<double>(solvers.size(), NAN));
+  std::vector<std::size_t> spent(solvers.size(), 0);
+  for (std::size_t p = 0; p < problems.size(); ++p) {
+    const double target = 1e-6 * problems[p]->evaluate(starts[p]);
+    for (std::size_t s = 0; s < solvers.size(); ++s) {
+      Counted f(*problems[p], target);
+      auto x = starts[p];
+      if (s == 0) o::NelderMead().optimize(f, x);
+      if (s == 1) o::CMAES().optimize(f, x);
+      if (s == 2) o::PSO().optimize(f, x, {-6, -6}, {6, 6});
+      if (s == 3) o::SimulatedAnnealing().optimize(f, x);
+      if (f.hit) cost[p][s] = double(f.hit);
+      spent[s] += f.calls;
+    }
+  }
+  std::println("| problem | start | {} |", solvers[0] + " | " + solvers[1] + " | " + solvers[2] + " | " + solvers[3]);
+  std::println("| --- | --- | ---: | ---: | ---: | ---: |");
+  for (std::size_t p = 0; p < problems.size(); ++p) {
+    std::print("| {} | ({:g}, {:g}) |", names[p], starts[p][0], starts[p][1]);
+    for (double c : cost[p]) std::print(" {} |", std::isfinite(c) ? std::format("{:g}", c) : "—");
+    std::println("");
+  }
+  std::println("\nTotal evaluations spent (to each solver's own stop): {}.", spent);
+  const auto r = o::performance_ratios(cost);
+  for (std::size_t s = 0; s < solvers.size(); ++s) {
+    std::size_t within4 = 0;
+    std::vector<double> rs;
+    for (const auto& row : r) within4 += row[s] <= 4, rs.push_back(row[s]);
+    std::ranges::sort(rs);
+    std::println("{}: within a factor 4 of the best on {} of 20; median ratio {:.3g}; largest finite ratio {:.3g}.", solvers[s], within4,
+                 0.5 * (rs[9] + rs[10]), [&] { double m = 1; for (double v : rs) if (std::isfinite(v)) m = std::max(m, v); return m; }());
+  }
+  std::filesystem::create_directories("build");
+  auto plot = o::plot_performance_profile(solvers, cost, {.cost_label = "evaluation count", .title = "Evaluations to reduce f a millionfold on 20 problems"});
+  std::println("{}.", plot.subtitle_text());
+  plot.save_svg("build/opt_derivative_profile.svg");
+}
+```
+// result_begin: markdown
+| problem | start | Nelder–Mead | CMA-ES | PSO | annealing |
+| --- | --- | ---: | ---: | ---: | ---: |
+| quadratic κ=1 | (3, -4) | 46 | 184 | 1329 | — |
+| quadratic κ=1 | (-5, 2) | 51 | 228 | 1324 | — |
+| quadratic κ=1 rotated | (3, -4) | 46 | 184 | 1329 | — |
+| quadratic κ=1 rotated | (-5, 2) | 51 | 228 | 1324 | — |
+| quadratic κ=10 | (3, -4) | 45 | 222 | 1106 | 2950 |
+| quadratic κ=10 | (-5, 2) | 49 | 228 | 1266 | — |
+| quadratic κ=10 rotated | (3, -4) | 49 | 228 | 715 | — |
+| quadratic κ=10 rotated | (-5, 2) | 55 | 236 | 715 | 649 |
+| quadratic κ=100 | (3, -4) | 46 | 178 | 1047 | — |
+| quadratic κ=100 | (-5, 2) | 56 | 346 | 1288 | — |
+| quadratic κ=100 rotated | (3, -4) | 53 | 211 | 1128 | 1009 |
+| quadratic κ=100 rotated | (-5, 2) | 44 | 288 | 1097 | — |
+| quadratic κ=1000 | (3, -4) | 47 | 170 | 280 | 3391 |
+| quadratic κ=1000 | (-5, 2) | 52 | 371 | 280 | 2941 |
+| quadratic κ=1000 rotated | (3, -4) | 53 | 302 | 1336 | 1037 |
+| quadratic κ=1000 rotated | (-5, 2) | 54 | 302 | 1336 | 4721 |
+| rosenbrock | (-1.2, 1) | 188 | 630 | 2895 | — |
+| rosenbrock | (2, 2) | 73 | 497 | 1102 | — |
+| rosenbrock | (-2, -1) | 107 | 854 | 1673 | 2551 |
+| rosenbrock | (0, 3) | 64 | 759 | 1495 | — |
+
+Total evaluations spent (to each solver's own stop): [3194, 15518, 85220, 200020].
+Nelder–Mead: within a factor 4 of the best on 20 of 20; median ratio 1; largest finite ratio 1.
+CMA-ES: within a factor 4 of the best on 6 of 20; median ratio 4.65; largest finite ratio 11.9.
+PSO: within a factor 4 of the best on 0 of 20; median ratio 23.2; largest finite ratio 28.9.
+annealing: within a factor 4 of the best on 0 of 20; median ratio inf; largest finite ratio 87.4.
+best / solved: Nelder–Mead 100% / 100%, CMA-ES 0% / 100%, PSO 0% / 100%, annealing 0% / 40%.
+\image(figures/opt_derivative_profile.svg)
+// result_end
+\caption(Performance profile of four derivative-free solvers with default settings on 20 two-dimensional problems (16 quadratics and Rosenbrock from 4 starts). The cost is the number of evaluations until f first falls to 10⁻⁶ of its starting value. Each curve gives the share of problems a solver solves within a factor τ of the fewest evaluations any solver needed.)
+\alttext(Four step curves against τ from 1 to about 87 on a log2 axis. Nelder–Mead (blue) is at 1 from τ = 1. CMA-ES (red) starts at 0, rises between τ ≈ 3.5 and 12 and reaches 1. PSO (green) rises between τ ≈ 6 and 29 and reaches 1. Annealing (orange) rises slowly from τ ≈ 12 and ends at 0.4.)
+
+On these smooth two-dimensional problems the profile has a clear
+order. Nelder–Mead needs the fewest evaluations on all 20 problems:
+44 to 56 on the quadratics, 64 to 188 on Rosenbrock. CMA-ES solves
+every problem as well, but within a factor 4 of the simplex on only 6
+of them; its median ratio is 4.65 and its largest 11.9. PSO also solves
+all 20, with median ratio 23.2 and largest 28.9. Its 40 particles cost
+40 evaluations per iteration, whatever the surface. Annealing with its
+default unit steps reaches the target on only 8 of the 20 problems
+(40%), at up to 87.4 times the best cost. The total spend differs even
+more than the profile suggests, because each solver runs on to its own
+stopping rule: 3194 evaluations for Nelder–Mead over all 20 problems,
+15518 for CMA-ES, 85220 for PSO and 200020 for annealing, which always
+runs its full 10000 proposals. The κ = 1 rows are identical with and
+without rotation, as they should be for an isotropic bowl. The profile
+says nothing about multimodal surfaces, where in the earlier basin
+scan the simplex stops on Rastrigin at 24.87, near (2.98, −3.98),
+next to its start (3, −4).
+
+
 > Conclusions and references
 
 The one-step simplex calculation provides an exact implementation control.

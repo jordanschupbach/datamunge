@@ -96,6 +96,57 @@ int main() {
 The cross-validation score is -0.3264. The selected bandwidth is inside the search interval.
 // result_end
 
+>> Compare the bandwidths and see the variability
+
+The two selectors pick similar bandwidths for this skewed sample. Drawing the
+densities over a wider range of bandwidths shows what they trade off, and
+plotting the LSCV score against the bandwidth shows how flat the criterion is
+near its minimum. The second figure draws the Sheather–Jones density reflected
+at zero, with a 90% bootstrap band.
+
+```{cpp, id=bandwidth-comparison, file="figures/kde_bandwidths.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/smoother_plots.hpp>
+#include <filesystem>
+
+int main() {
+    using namespace datamunge::stats;
+    const std::vector<double> sample{.01, .04, .09, .18, .25, .31, .48, .57,
+                                     .81, 1.08, 1.47, 2.13, 2.61, 3.58};
+    const auto sj = kde_sheather_jones_bandwidth(sample);
+    std::filesystem::create_directories("build");
+    plot_bandwidths(sample, {.1, sj, 1.2}, {"narrow", "Sheather–Jones", "wide"})
+        .save_svg("build/kde_bandwidths.svg");
+}
+```
+// result_begin: markdown
+\image(figures/kde_bandwidths.svg)
+// result_end
+\caption(Densities at a narrow bandwidth, the Sheather–Jones bandwidth and a wide one (left), and the LSCV score against bandwidth with the three bandwidths and the LSCV minimum marked (right).)
+\alttext(Left: the narrow density has many spikes, the Sheather–Jones density is a smooth skewed curve, and the wide density is a broad hump that spills below zero. Right: the LSCV score falls steeply from small bandwidths to a shallow minimum near 0.36, then rises slowly; the Sheather–Jones point lies close to the minimum.)
+
+```{cpp, id=kde-band, file="figures/kde_band.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/smoother_plots.hpp>
+#include <filesystem>
+
+int main() {
+    using namespace datamunge::stats;
+    const std::vector<double> sample{.01, .04, .09, .18, .25, .31, .48, .57,
+                                     .81, 1.08, 1.47, 2.13, 2.61, 3.58};
+    const GaussianKernelDensity kde(sample, kde_sheather_jones_bandwidth(sample), KdeBoundary{0});
+    std::filesystem::create_directories("build");
+    plot_kde(kde, 400, .9, 7).save_svg("build/kde_band.svg");
+}
+```
+// result_begin: markdown
+\image(figures/kde_band.svg)
+// result_end
+\caption(The Sheather–Jones density reflected at zero, with a rug of the sample and a 90% bootstrap band.)
+\alttext(A density that is highest at zero and decays to the right, with a wide shaded band near zero and a rug of 14 ticks, most of them below 1.5. A red vertical line marks the boundary at zero.)
+
+The bootstrap band is widest near zero, where most of the sample lies and each
+resample changes the reflected mass the most. With 14 observations the band is
+wide everywhere: the density's shape is only roughly determined.
+
 [Reflection|https://doi.org/10.1080/03610928508828965] ·
 [Sheather–Jones|https://doi.org/10.1111/j.2517-6161.1991.tb01857.x] ·
 [Least-squares cross-validation|https://doi.org/10.1093/biomet/71.2.353]

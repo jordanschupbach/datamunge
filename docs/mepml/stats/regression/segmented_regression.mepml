@@ -15,6 +15,7 @@ and use asymptotic likelihood-ratio calibration.
 
 ```{cpp, id=fit-breakpoints, file="figures/segmented_regression.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
 #include <datamunge/stats/segmented_regression.hpp>
 #include <algorithm>
 #include <cmath>
@@ -47,16 +48,8 @@ int main() {
                      fit.slopes[j], fit.slopes[j + 1]);
     }
 
-    std::vector<double> vertices{fit.origin, fit.breakpoints[0], fit.breakpoints[1], position.back()};
-    std::vector<double> heights{fit.value_at_origin};
-    for (std::size_t j = 0; j < fit.slopes.size(); ++j)
-        heights.push_back(heights.back() + fit.slopes[j] * (vertices[j + 1] - vertices[j]));
     std::filesystem::create_directories("build");
-    graphics::RPlot::create()
-        .line(vertices, heights, "Fitted segments", {29, 78, 216}, 2.5)
-        .points(position, signal, "Observations", {51, 65, 85}, 5)
-        .abline_v(fit.breakpoints[0], {100, 116, 139}, 1)
-        .abline_v(fit.breakpoints[1], {100, 116, 139}, 1)
+    stats::plot_segmented(position, signal, fit)
         .title("Continuous segmented regression").x_label("Position").y_label("Signal")
         .size(740, 420).save_svg("build/segmented_regression.svg");
 }
@@ -68,8 +61,8 @@ int main() {
 | 2 | 21.595 | [21.458, 21.731] | -0.701 | 0.902 |
 \image(figures/segmented_regression.svg)
 // result_end
-\caption(The three fitted segments meet at the estimated breakpoints.)
-\alttext(A blue line rises to the first breakpoint near 8.3, descends to the second near 21.6, and then rises. Points lie close to each segment.)
+\caption(`stats::plot_segmented()` draws the three fitted segments meeting at the estimated breakpoints (red lines), with each 95% profile-likelihood interval shaded.)
+\alttext(A blue line rises to the first breakpoint near 8.3, descends to the second near 21.6, and then rises. Points lie close to each segment. Narrow pink bands around each breakpoint show the intervals.)
 
 The joint search uses several deterministic starting configurations.
 Each step searches one breakpoint over its feasible range, so the

@@ -306,6 +306,80 @@ counts. Fresh coverage checks pass all 55 definitions, compiled public examples
 and representative clangd hovers. This is a generated algorithm study; an
 unrelated dataset would not clarify its assignment mechanism.
 
+> A twelve-by-twelve assignment
+
+The three-worker example fits in a table. For twelve workers and
+twelve tasks with costs drawn from 1 to 40, `plot_assignment` draws the
+cost matrix as a heat map (darker is cheaper) and outlines the chosen
+cell in each row. A greedy rule, in which each worker in turn takes its
+cheapest free task, is printed for comparison.
+
+```{cpp, id=hungarian_twelve, file="figures/hungarian_twelve.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  // Twelve workers and tasks; integer costs 1 to 40.
+  std::mt19937_64 rng(4);
+  std::uniform_int_distribution<int> u(1, 40);
+  const std::size_t n = 12;
+  std::vector<std::vector<double>> c(n, std::vector<double>(n));
+  for (auto& r : c)
+    for (auto& v : r) v = u(rng);
+  const auto best = dm::algorithms::hungarian(c);
+  // Greedy: each worker in turn takes its cheapest free task.
+  std::vector<std::size_t> greedy(n);
+  std::vector<char> used(n, 0);
+  double greedy_cost = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    std::size_t k = n;
+    for (std::size_t j = 0; j < n; ++j)
+      if (!used[j] && (k == n || c[i][j] < c[i][k])) k = j;
+    used[k] = 1, greedy[i] = k, greedy_cost += c[i][k];
+  }
+  double row_minima = 0;
+  for (const auto& r : c) row_minima += std::ranges::min(r);
+  std::println("Hungarian cost {}; greedy cost {}; sum of row minima {} (a lower bound).", best.cost, greedy_cost, row_minima);
+  std::size_t worst = 0;
+  for (std::size_t i = 1; i < n; ++i)
+    if (c[i][greedy[i]] > c[worst][greedy[worst]]) worst = i;
+  std::println("Greedy's dearest pick: worker {} takes task {} at cost {}; the optimum gives that worker task {} at cost {}.", worst, greedy[worst],
+               c[worst][greedy[worst]], best.assignment[worst], c[worst][best.assignment[worst]]);
+  std::println("Largest cost in the optimal assignment: {}.", [&] {
+    double m = 0;
+    for (std::size_t i = 0; i < n; ++i) m = std::max(m, c[i][best.assignment[i]]);
+    return m;
+  }());
+  std::filesystem::create_directories("build");
+  auto p = dm::optim::plot_assignment(c, best.assignment, {.title = "Optimal assignment of 12 workers to 12 tasks"});
+  std::println("{}.", p.subtitle_text());
+  std::println("Greedy: {}.", dm::optim::plot_assignment(c, greedy).subtitle_text());
+  p.save_svg("build/hungarian_twelve.svg");
+}
+```
+// result_begin: markdown
+Hungarian cost 83; greedy cost 110; sum of row minima 46 (a lower bound).
+Greedy's dearest pick: worker 10 takes task 3 at cost 20; the optimum gives that worker task 4 at cost 4.
+Largest cost in the optimal assignment: 18.
+total cost 83; 12 of 12 rows matched; 4 at their cheapest column.
+Greedy: total cost 110; 12 of 12 rows matched; 6 at their cheapest column.
+\image(figures/hungarian_twelve.svg)
+// result_end
+\caption(The 12 × 12 cost matrix (integer costs 1 to 40, darker is cheaper, each cost printed in its cell) with the Hungarian assignment outlined in red: one cell in every row and every column.)
+\alttext(A twelve-by-twelve grid of coloured cells from dark purple (cheap) to yellow (expensive), each labelled with its cost. Twelve cells are outlined in red, one per row and per column: row 0 column 3 (cost 3), row 1 column 5 (9), row 2 column 8 (4), row 3 column 7 (8), row 4 column 6 (6), row 5 column 9 (1), row 6 column 2 (18), row 7 column 11 (8), row 8 column 1 (3), row 9 column 0 (12), row 10 column 4 (4) and row 11 column 10 (7).)
+
+The optimal assignment costs 83. Only 4 of the 12 workers get their
+cheapest task. The others give way where cheap cells share a column:
+column 4, for instance, holds costs 4, 1 and 2 for workers 2, 9 and
+11, and only worker 10 is given it. The largest cost the optimum
+accepts is 18, for worker 6. The greedy rule gives 6 workers their
+cheapest task and still costs 110, 27 more than the optimum. Its
+dearest pick is worker 10, who, coming late, takes task 3 at cost 20,
+while the optimum keeps task 4 at cost 4 free for that worker. The sum
+of row minima, 46, is a lower bound that no assignment reaches here,
+because those minima collide in columns.
+
+
 > What the checks establish
 
 The original optimum is preserved, the conflict example actually changes an

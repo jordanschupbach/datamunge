@@ -107,6 +107,146 @@ int main() {
 \caption(Validation loss and the class token’s attention over the image patches in one held-out digit.)
 \alttext(A validation loss curve is shown beside a four-by-four patch attention heatmap.)
 
+>> Attention per head and layer
+
+The model has two layers of three heads, each a 17×17 matrix over the
+class token and the 16 patches. `plot_attention_heads` draws all six for the
+first held-out digit on one colour scale, with queries in rows and keys in
+columns. Each subtitle gives the head's mean row entropy. Uniform attention
+over 17 tokens has log2(17) = 4.09 bits.
+
+```{cpp, id=mnist_vision_transformer_heads, file="figures/mnist_vision_transformer_heads.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/attention_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> a;
+  for (const auto& [k, v] : n::load_npz("build/mnist_vision_transformer.npz")) a.emplace(k, v);
+  // Every head of both layers for the first held-out digit: 17 tokens (class token + 16 patches).
+  std::vector<dm::graphics::AttentionHead> heads;
+  std::vector<std::string> tokens{"cls"};
+  for (int i = 0; i < 16; ++i) tokens.push_back(std::format("p{}", i));
+  std::println("| layer | head | mean entropy (bits) | class-token entropy | largest class-token weight |\n| ---: | ---: | ---: | ---: | :--- |");
+  for (int layer = 0; layer < 2; ++layer)
+    for (int h = 0; h < 3; ++h) {
+      const auto w = n::select(n::select(a.at("attention" + std::to_string(layer)), 0, 0), 0, h).to_vector<double>();
+      heads.push_back({std::format("layer {}, head {}", layer + 1, h + 1), w});
+      const std::vector<double> cls(w.begin(), w.begin() + 17);
+      const auto top = std::max_element(cls.begin(), cls.end()) - cls.begin();
+      std::println("| {} | {} | {:.2f} | {:.2f} | {:.3f} on {} |", layer + 1, h + 1, dm::graphics::attention_entropy(w, 17),
+                   dm::graphics::attention_entropy(cls, 17), cls[top], tokens[top]);
+    }
+  std::println("\nUniform attention over 17 tokens has entropy {:.2f} bits; the digit is a {}.", std::log2(17.0), a.at("labels").at({0}));
+  std::filesystem::create_directories("build");
+  dm::graphics::plot_attention_heads(heads, 17, 17, {.query_labels = tokens, .key_labels = tokens, .columns = 3})
+      .size(1500, 1000).fit_panels().save_svg("build/mnist_vision_transformer_heads.svg");
+}
+```
+// result_begin: markdown
+| layer | head | mean entropy (bits) | class-token entropy | largest class-token weight |
+| ---: | ---: | ---: | ---: | :--- |
+| 1 | 1 | 3.54 | 2.29 | 0.595 on p13 |
+| 1 | 2 | 3.19 | 1.20 | 0.836 on p5 |
+| 1 | 3 | 3.43 | 1.98 | 0.677 on p13 |
+| 2 | 1 | 3.72 | 3.79 | 0.125 on p12 |
+| 2 | 2 | 2.65 | 2.36 | 0.503 on p6 |
+| 2 | 3 | 3.18 | 2.75 | 0.363 on p14 |
+
+Uniform attention over 17 tokens has entropy 4.09 bits; the digit is a 9.
+\image(figures/mnist_vision_transformer_heads.svg)
+// result_end
+\caption(All six attention heads (two layers × three heads) for the first held-out digit, a 9. Rows are queries and columns keys over the class token (cls) and the 16 patches p0–p15 in raster order, on one colour scale from 0 to 0.903.)
+\alttext(Six 17×17 heatmaps in two rows of three, mostly dark purple. Layer 1 heads show a few brighter cells, including a bright class-token cell on p5 in head 2 and on p13 in heads 1 and 3. Layer 2 head 1 is almost evenly dark. Layer 2 head 2 has a few bright yellow and green cells, with many queries attending to p6, p9 or p14.)
+
+Heads in the same layer do different things. Layer 2, head 1 is close to
+uniform: its class-token row has entropy 3.79 bits against 4.09 for
+perfectly uniform attention over 17 tokens, and its largest class-token
+weight is 0.125. Layer 2, head 2 is the most selective (mean entropy 2.65
+bits, peak weight 0.903), with whole groups of queries reading from the
+same one or two keys. In layer 1, head 2 sends 0.836 of the class token's
+attention to a single patch, p5. Weights only show where a head reads,
+not how much that changes the output, and this model reaches only 157 of
+256 on the test set.
+
+
+>> Attention over the image and attention rollout
+
+The class token's row says which patches feed the classification. Here it
+is mapped back onto the image: each 7×7 patch is tinted by its weight
+(`expand_patch_map`), with one scale per row from zero to that row's
+largest weight. The last row is attention rollout, which combines both
+layers. It averages the heads, adds the residual connection as an identity
+and multiplies the layers, so it estimates how much each input patch
+reaches the final class token.
+
+```{cpp, id=mnist_vision_transformer_patch_attention, file="figures/mnist_vision_transformer_patch_attention.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/plot/attention_plots.hpp>
+#include <datamunge/plot/attribution_plots.hpp>
+
+int main() {
+  namespace n = dm::nn;
+  std::map<std::string, n::Tensor> a;
+  for (const auto& [k, v] : n::load_npz("build/mnist_vision_transformer.npz")) a.emplace(k, v);
+  // Rollout through both residual blocks (heads averaged, identity added, rows renormalised).
+  const auto rollout = n::attention_rollout({a.at("attention0"), a.at("attention1")});
+  const auto predicted = n::argmax(a.at("logits"), 1).to_vector<int>();
+  const auto labels = a.at("labels").to_vector<int>();
+  // The first eight held-out digits.
+  std::vector<std::vector<double>> inputs;
+  std::vector<std::string> names;
+  std::vector<dm::graphics::AttributionMethod> rows{{"layer 1, mean of heads", {}}, {"layer 2, mean of heads", {}}, {"rollout", {}}};
+  for (int i = 0; i < 8; ++i) {
+    inputs.push_back(n::select(a.at("pixels"), 0, i).to_vector<double>());
+    names.push_back(std::format("{} → {}", labels[i], predicted[i]));
+    for (int r = 0; r < 3; ++r) {
+      const auto source = r < 2 ? n::mean(n::select(a.at("attention" + std::to_string(r)), 0, i), {0}) : n::select(rollout.cumulative.back(), 0, i);
+      const auto cls = n::select(source, 0, 0).to_vector<double>();  // the class token's row
+      rows[r].maps.push_back(dm::graphics::expand_patch_map({cls.begin() + 1, cls.end()}, 4, 4, 28, 28));
+    }
+  }
+  // Share of the class token's attention that goes to patches (not to itself), averaged over 256 digits.
+  std::println("| map | class token's weight on itself | on the 16 patches | largest single patch | most frequent top patch |\n| :--- | ---: | ---: | ---: | :--- |");
+  for (int r = 0; r < 3; ++r) {
+    const auto source = r < 2 ? n::mean(a.at("attention" + std::to_string(r)), {1}) : rollout.cumulative.back();
+    const auto cls = n::select(source, 1, 0);  // [256, 17]
+    const auto self = n::mean(n::select(cls, 1, 0)).item();
+    const auto biggest = n::mean(n::max(n::slice_axis(cls, 1, 1, 17), {1})).item();
+    // Which patch most often gets the class token's largest weight?
+    std::vector<int> count(16, 0);
+    for (const auto top : n::argmax(n::slice_axis(cls, 1, 1, 17), 1).to_vector<int>()) ++count[top];
+    const auto mode = std::max_element(count.begin(), count.end()) - count.begin();
+    std::println("| {} | {:.3f} | {:.3f} | {:.3f} | p{} ({} of 256) |", rows[r].name, self, 1 - self, biggest, mode, count[mode]);
+  }
+  std::filesystem::create_directories("build");
+  dm::graphics::plot_attribution_overlays(inputs, 28, 28, rows, {.input_labels = names, .quantile = 1.0,
+                                          .title = "Class-token attention over the 7×7 patches", .value_label = "attention"})
+      .save_svg("build/mnist_vision_transformer_patch_attention.svg");
+}
+```
+// result_begin: markdown
+| map | class token's weight on itself | on the 16 patches | largest single patch | most frequent top patch |
+| :--- | ---: | ---: | ---: | :--- |
+| layer 1, mean of heads | 0.029 | 0.971 | 0.300 | p14 (106 of 256) |
+| layer 2, mean of heads | 0.024 | 0.976 | 0.214 | p13 (54 of 256) |
+| rollout | 0.271 | 0.729 | 0.115 | p13 (107 of 256) |
+\image(figures/mnist_vision_transformer_patch_attention.svg)
+// result_end
+\caption(The class token's attention to each 7×7 patch, tinted red over the first eight held-out digits (captioned true → predicted). Rows: layer 1 and layer 2 with heads averaged, and attention rollout through both layers. Each row has its own scale, from zero to its largest weight (given under the row name).)
+\alttext(Four rows of eight digits: 9, 8, 4, 5, 6, 0, 2, 8. In the layer 1 row a bottom-middle patch is bright red on most digits, regardless of the stroke. The layer 2 row is more spread out and differs between digits. The rollout row looks like a blend of the two, with a red bottom-middle patch on several digits.)
+
+Averaged over all 256 test digits, the class token gives 0.97 of its
+attention to patches in both layers, and almost none to itself. In layer
+1 its favourite patch is mostly fixed by position, not by the digit:
+p14, in the bottom row, gets the largest weight on 106 of 256 digits. Layer 2's top patch
+varies more (the most common, p13, wins on 54 digits). Rollout keeps
+0.271 of the mass on the class token itself, because each residual
+connection adds an identity. Its top patch is p13 on 107 digits, so the
+positional preference of layer 1 survives into the combined map.
+Two of the eight digits are misclassified (9 → 4 and 8 → 3).
+
+
 > Reference
 
 - [Dosovitskiy et al. (2021), An Image is Worth 16x16 Words](https://arxiv.org/abs/2010.11929).

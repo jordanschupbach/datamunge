@@ -144,4 +144,55 @@ struct CrossingProbabilities {
 [[nodiscard]] double drift_for_power(const std::vector<double>& fractions, const std::vector<double>& z,
                                      double power);
 
+/// @brief One-sided group-sequential design with efficacy boundaries from alpha spending and
+/// non-binding futility boundaries from beta spending.
+/// @par Example
+/// @code
+/// const auto d = dm::stats::group_sequential_futility({0.5, 1}, {}, {.alpha = 0.2});
+/// std::println("{:.4f}", d.futility.back() - d.efficacy.back()); // 0.0000
+/// @endcode
+/// @see group_sequential_futility()
+struct FutilityDesign {
+    std::vector<double> fractions;       ///< Information fractions \f$t_k\f$.
+    std::vector<double> efficacy;        ///< Upper boundaries \f$b_k\f$ (from alpha spending, ignoring futility).
+    std::vector<double> futility;        ///< Lower boundaries \f$a_k\le b_k\f$; \f$a_K=b_K\f$.
+    std::vector<double> cumulative_alpha; ///< \f$\alpha(t_k)\f$.
+    std::vector<double> cumulative_beta; ///< Probability of stopping for futility by look k under the drift.
+    AlphaSpending alpha_spending;        ///< Efficacy spending.
+    AlphaSpending beta_spending;         ///< Futility spending (its `alpha` field is the total β).
+    double drift{};                      ///< Drift \f$\theta\f$ at which power is \f$1-\beta\f$ with futility stopping.
+    double fixed_drift{};                ///< Drift \f$z_{1-\alpha}+z_{1-\beta}\f$ of the fixed-sample design.
+    double inflation{};                  ///< Maximum information relative to the fixed design, \f$(\theta/\theta_{fix})^2\f$.
+};
+
+/// @brief Efficacy and non-binding futility boundaries from alpha- and beta-spending functions,
+/// with the maximum information that gives power \f$1-\beta\f$.
+///
+/// The efficacy boundaries are group_sequential_boundaries() for `alpha_spending`; because they
+/// ignore futility stopping, the futility boundaries are non-binding (the trial may continue past
+/// one without inflating the type I error). For a drift \f$\theta\f$, each futility boundary
+/// \f$a_k\f$ solves \f$P_\theta(a_j<Z_j<b_j, j<k;\ Z_k<a_k)=\beta(t_k)-\beta(t_{k-1})\f$ by a
+/// stagewise density recursion on a Simpson grid; \f$a_k\f$ is capped at \f$b_k\f$. The drift is
+/// then chosen by bisection so that the probability of ending below \f$b_K\f$ at the last look
+/// exhausts β exactly, which makes \f$a_K=b_K\f$ (Jennison and Turnbull 2000, section 7.2).
+/// @param fractions Strictly increasing information fractions in (0, 1] ending at 1.
+/// @param alpha_spending Efficacy spending (one-sided α).
+/// @param beta_spending Futility spending; its `alpha` field is the total β in (0, 0.5).
+/// @return The design.
+/// @throws std::invalid_argument For invalid fractions or spending, or a last fraction below 1.
+/// @par Example
+/// @code
+/// const auto d = dm::stats::group_sequential_futility({1.0 / 3, 2.0 / 3, 1}, {}, {.alpha = 0.1});
+/// std::println("{:.3f} {:.4f}", d.efficacy[0], d.inflation); // 3.710 1.0594
+/// @endcode
+/// @par References
+/// - C. Jennison and B. W. Turnbull (2000). *Group Sequential Methods with Applications to
+///   Clinical Trials*. Chapman & Hall/CRC, chapters 7 and 19. doi:10.1201/9781584888581
+/// - K. M. Anderson (2024). *gsDesign: Group Sequential Design*. R package.
+///   https://cran.r-project.org/package=gsDesign
+/// @see group_sequential_boundaries(), plot_group_sequential()
+[[nodiscard]] FutilityDesign group_sequential_futility(const std::vector<double>& fractions,
+                                                       const AlphaSpending& alpha_spending,
+                                                       const AlphaSpending& beta_spending);
+
 } // namespace datamunge::stats

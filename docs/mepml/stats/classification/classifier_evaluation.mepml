@@ -1,0 +1,368 @@
+//? Title: Evaluating a Classifier from Its Predictions
+//? Subtitle: ROC, precision–recall, calibration, thresholds, costs and decision regions for any model
+//? Exports: both
+//? Lang: en-GB
+
+\abstract(
+A classifier is judged by what it predicts, not by how it was fitted. Every
+figure in this report takes only true labels and the model's scores, labels
+or class function, so the same calls serve a logistic regression, a
+discriminant analysis, a tree ensemble or a neural network. We fit two
+logistic regressions that separate Iris versicolor from virginica on held-out
+flowers, then a three-class linear discriminant analysis, and draw each
+figure from the fitted models. Each figure has a companion function that
+returns the plotted numbers, which the tests compare with directly computed
+rates.
+)
+
+\toc
+
+> Two binary models and a held-out split
+
+The 100 versicolor and virginica flowers are split by row parity into 50 for
+fitting and 50 for evaluation. The strong model uses both petal measurements.
+The weak model uses sepal width alone. Scores are the fitted probabilities of
+virginica on the held-out rows.
+
+```{cpp, results="markdown", file="figures/eval_binary.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    const auto species = iris.get_column<std::string>("Species").values();
+    const std::vector<std::string> cols{"Sepal.Width", "Petal.Length", "Petal.Width"};
+    dm::dstruct::DataFrame train, test;
+    std::vector<std::vector<double>> tr(4), te(4);
+    for (std::size_t i = 0; i < species.size(); ++i) {
+        if (species[i] == "setosa") continue;
+        auto& dst = (i % 2 == 0) ? tr : te;
+        for (std::size_t c = 0; c < 3; ++c) dst[c].push_back(iris.get_column(cols[c]).values()[i]);
+        dst[3].push_back(species[i] == "virginica");
+    }
+    for (std::size_t c = 0; c < 3; ++c) train.add_column(cols[c], tr[c]), test.add_column(cols[c], te[c]);
+    train.add_column("virginica", tr[3]), test.add_column("virginica", te[3]);
+    const s::GLMOptions logit{.family = s::GLMFamily::Binomial};
+    const s::GLM strong(train, "virginica ~ Petal.Length + Petal.Width", logit);
+    const s::GLM weak(train, "virginica ~ Sepal.Width", logit);
+    const std::vector<int> truth(te[3].begin(), te[3].end());
+    const std::vector<std::vector<double>> scores{strong.predict(test), weak.predict(test)};
+    const std::vector<std::string> names{"petals", "sepal width"};
+
+    for (std::size_t m = 0; m < 2; ++m) {
+        const auto roc = s::roc_curve(truth, scores[m]);
+        const auto pr = s::pr_curve(truth, scores[m]);
+        const auto cal = s::calibration_curve(truth, scores[m], 5);
+        const auto j = s::youden_index(roc);
+        std::print("- **{}**: AUC {:.3f}, average precision {:.3f}, ECE {:.3f}, Brier {:.3f}; Youden threshold {:.3f} "
+                   "(TPR {:.2f}, FPR {:.2f}).\n", names[m], roc.auc, pr.average_precision, cal.ece, cal.brier,
+                   roc.thresholds[j], roc.tpr[j], roc.fpr[j]);
+    }
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 2).size(1240, 980)
+        .add(s::plot_roc(truth, scores, {.names = names, .band = true}))
+        .add(s::plot_precision_recall(truth, scores, names))
+        .add(s::plot_calibration(truth, scores, names, 5))
+        .add(s::plot_thresholds(truth, scores[0]))
+        .fit_panels().save_svg("build/eval_binary.svg");
+}
+```
+// result_begin: markdown
+- **petals**: AUC 0.994, average precision 0.994, ECE 0.054, Brier 0.042; Youden threshold 0.892 (TPR 0.92, FPR 0.00).
+- **sepal width**: AUC 0.707, average precision 0.696, ECE 0.045, Brier 0.220; Youden threshold 0.560 (TPR 0.64, FPR 0.32).
+\image(figures/eval_binary.svg)
+// result_end
+\caption(Held-out evaluation of the two logistic regressions. Top left: ROC curves with DeLong intervals for each AUC in the legend, the Youden-optimal points and a pointwise Wilson band for the petal model. Top right: precision–recall steps with average precision and the prevalence line. Bottom left: reliability diagram in five bins with Wilson intervals, the expected calibration error in the legend and histograms of the predictions underneath. Bottom right: sensitivity, specificity, precision and F1 of the petal model against the threshold, with the F1-optimal threshold marked.)
+\alttext(Four panels. The petal model's ROC curve hugs the top-left corner while the sepal-width curve stays near the diagonal. Its precision stays near one across recall, well above the sepal-width steps. In the reliability diagram the petal model's points lie near the diagonal, with its predictions piled near zero and one, while the sepal-width predictions sit in the middle. The threshold panel shows sensitivity falling and specificity rising as the threshold increases, with F1 peaking in the middle.)
+
+> Targeting, error trade-off and separation
+
+Gains and lift ask how many positives the top-scored cases capture. The
+detection error trade-off curve plots misses against false alarms on
+normal-deviate axes. Binormal scores then give straight lines. The
+Kolmogorov–Smirnov plot shows the largest gap between the two classes' score
+distributions.
+
+```{cpp, file="figures/eval_gains.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    // Binormal scores: positives shifted by 1.5 standard deviations.
+    std::mt19937 gen(11);
+    std::normal_distribution<double> z;
+    std::vector<int> truth;
+    std::vector<double> a, b;
+    for (int i = 0; i < 1000; ++i) {
+        const int y = i % 4 == 0;
+        truth.push_back(y);
+        a.push_back(z(gen) + 1.5 * y);
+        b.push_back(z(gen) + 0.7 * y);
+    }
+    std::filesystem::create_directories("build");
+    s::plot_gains_lift(truth, {a, b}, {"shift 1.5", "shift 0.7"}).save_svg("build/eval_gains.svg");
+}
+```
+// result_begin:
+// \image(figures/eval_gains.svg)
+// result_end
+\caption(Cumulative gains and lift for two binormal scores with 25% positives, against the random and perfect targeting references.)
+\alttext(Two panels. In the gains panel both curves rise above the random diagonal, the stronger one higher, under a perfect-targeting line that reaches one at a quarter of cases. In the lift panel both curves start high on the left and fall towards one.)
+
+```{cpp, results="markdown", file="figures/eval_tradeoffs.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::mt19937 gen(11);
+    std::normal_distribution<double> z;
+    std::vector<int> truth;
+    std::vector<std::size_t> cls;
+    std::vector<double> a, b, pa;
+    for (int i = 0; i < 1000; ++i) {
+        const int y = i % 4 == 0;
+        truth.push_back(y), cls.push_back(y);
+        a.push_back(z(gen) + 1.5 * y);
+        b.push_back(z(gen) + 0.7 * y);
+    }
+    // Probabilities from the known binormal model: P(y = 1 | a) by Bayes' rule with prior 1/4.
+    for (double v : a) {
+        const double l1 = std::exp(-0.5 * (v - 1.5) * (v - 1.5)), l0 = std::exp(-0.5 * v * v);
+        pa.push_back(0.25 * l1 / (0.25 * l1 + 0.75 * l0));
+    }
+    const auto ks = s::ks_separation(truth, a);
+    const auto dc = s::decision_curve(truth, pa, {0.1, 0.2, 0.3});
+    std::print("KS distance {:.3f} at score {:.2f}. Net benefit at thresholds 10, 20, 30%: {:.3f}, {:.3f}, {:.3f} "
+               "(treat all: {:.3f}, {:.3f}, {:.3f}).\n", ks.statistic, ks.at_score, dc.net_benefit[0], dc.net_benefit[1],
+               dc.net_benefit[2], dc.treat_all[0], dc.treat_all[1], dc.treat_all[2]);
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(2, 3).size(1560, 900)
+        .add(s::plot_det(truth, {a, b}, {"shift 1.5", "shift 0.7"}))
+        .add(s::plot_ks(truth, a))
+        .add(s::plot_score_histograms(cls, a, {"negative", "positive"}, 30))
+        .add(s::plot_decision_curve(truth, {pa}, {"binormal model"}))
+        .add(s::plot_cost_curve(truth, {a, b}, {"shift 1.5", "shift 0.7"}))
+        .fit_panels().save_svg("build/eval_tradeoffs.svg");
+}
+```
+// result_begin: markdown
+KS distance 0.560 at score 0.64. Net benefit at thresholds 10, 20, 30%: 0.197, 0.152, 0.125 (treat all: 0.167, 0.062, -0.071).
+\image(figures/eval_tradeoffs.svg)
+// result_end
+\caption(Top row: detection error trade-off curves on probit axes, both classes' score ECDFs with the Kolmogorov–Smirnov gap, and score histograms by true class. Bottom row: the decision curve of the Bayes probabilities against treat-all and treat-none, and Drummond–Holte cost curves with the faint lines of every ROC point.)
+\alttext(Five panels. The DET curves are nearly straight lines, the stronger model lower. Two ECDFs separate with a vertical black segment at the widest gap. Two overlapping histograms are shifted apart. The decision curve stays above both references up to a threshold near one half. The two cost curves are lower envelopes of fans of faint lines, the stronger model lower everywhere.)
+
+> Three classes: matrices, metrics and one-vs-rest curves
+
+Linear discriminant analysis on all four measurements predicts the three
+species. The flowers are split by row parity as before.
+
+```{cpp, results="markdown", file="figures/eval_multiclass.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    dm::dstruct::DataFrame train, test;
+    const std::vector<std::string> cols{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    std::vector<std::vector<double>> tr(4), te(4);
+    std::vector<std::string> ytr, yte;
+    const auto species = iris.get_column<std::string>("Species").values();
+    for (std::size_t i = 0; i < species.size(); ++i) {
+        for (std::size_t c = 0; c < 4; ++c) (i % 2 ? te : tr)[c].push_back(iris.get_column(cols[c]).values()[i]);
+        (i % 2 ? yte : ytr).push_back(species[i]);
+    }
+    for (std::size_t c = 0; c < 4; ++c) train.add_column(cols[c], tr[c]), test.add_column(cols[c], te[c]);
+    train.add_column("Species", ytr), test.add_column("Species", yte);
+    const s::LDA lda(train, "Species ~ Sepal.Length + Sepal.Width + Petal.Length + Petal.Width");
+    const auto pred = lda.predict_detail(test);
+    std::vector<std::size_t> truth;
+    for (const auto& y : yte) truth.push_back(std::ranges::find(lda.classes(), y) - lda.classes().begin());
+    const auto roc = s::multiclass_roc(truth, pred.posterior, lda.classes());
+    const auto cm = s::confusion_matrix(yte, pred.class_label, lda.classes());
+    std::print("Held-out accuracy {:.1f}%; macro AUC {:.4f}, micro AUC {:.4f}.\n\n", 100 * cm.accuracy(), roc.macro_auc, roc.micro.auc);
+    std::print("| class | precision | recall | F1 | support |\n| :--- | ---: | ---: | ---: | ---: |\n");
+    for (const auto& m : s::class_metrics(cm))
+        std::print("| {} | {:.3f} | {:.3f} | {:.3f} | {} |\n", m.label, m.precision, m.recall, m.f1, m.support);
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 3).size(1600, 500)
+        .add(s::plot_confusion_matrix(yte, pred.class_label, true, lda.classes()))
+        .add(s::plot_class_metrics(yte, pred.class_label))
+        .add(s::plot_multiclass_roc(roc))
+        .fit_panels().save_svg("build/eval_multiclass.svg");
+}
+```
+// result_begin: markdown
+Held-out accuracy 96.0%; macro AUC 0.9979, micro AUC 0.9983.
+
+| class | precision | recall | F1 | support |
+| :--- | ---: | ---: | ---: | ---: |
+| setosa | 1.000 | 1.000 | 1.000 | 25 |
+| versicolor | 0.923 | 0.960 | 0.941 | 25 |
+| virginica | 0.958 | 0.920 | 0.939 | 25 |
+\image(figures/eval_multiclass.svg)
+// result_end
+\caption(Held-out LDA predictions. Left: the row-normalized confusion matrix with counts in brackets. Centre: precision, recall and F1 per species with the support in each label. Right: one-vs-rest ROC curves with micro and macro averages.)
+\alttext(Three panels. The confusion matrix is bright on the diagonal with one or two versicolor and virginica flowers swapped. The bars are near one for every species, lowest for versicolor and virginica. The ROC curves all reach the top-left corner.)
+
+> Decision regions for any classifier
+
+The region functions take the classifier as a function. A probability surface
+shades one class's probability and draws the boundary. A slice holds the other
+predictors at their training means. A principal-component view maps each grid
+point back to the four measurements before classifying it, and marks the
+misclassified training flowers.
+
+```{cpp, results="markdown", file="figures/eval_regions.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    const auto iris = dm::datasets::iris();
+    const std::vector<std::string> cols{"Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"};
+    const s::LDA lda(iris, "Species ~ Sepal.Length + Sepal.Width + Petal.Length + Petal.Width");
+    const s::LDA petals(iris, "Species ~ Petal.Length + Petal.Width");
+    const auto& classes = lda.classes();
+    auto posterior = [](const s::LDA& m, const std::vector<std::string>& names, const std::vector<double>& x) {
+        dm::dstruct::DataFrame row;
+        for (std::size_t k = 0; k < names.size(); ++k) row.add_column(names[k], std::vector<double>{x[k]});
+        return m.predict_detail(row).posterior[0];
+    };
+    auto argmax = [](const std::vector<double>& p) { return static_cast<std::size_t>(std::ranges::max_element(p) - p.begin()); };
+    const s::FeatureClassifier classify = [&](const std::vector<double>& x) { return argmax(posterior(lda, cols, x)); };
+
+    auto surface = s::plot_probability_surface(
+        [&](double a, double b) { return posterior(petals, {"Petal.Length", "Petal.Width"}, {a, b}); },
+        {0.5, 7.5, -0.2, 2.8}, {.class_index = 1, .resolution = 70});
+    surface.title("P(versicolor) from petals").x_label("Petal.Length").y_label("Petal.Width");
+
+    std::vector<double> mean(4, 0.0);
+    std::vector<std::vector<double>> rows(iris.nrows(), std::vector<double>(4));
+    for (std::size_t c = 0; c < 4; ++c) {
+        const auto v = iris.get_column(cols[c]).values();
+        for (std::size_t i = 0; i < v.size(); ++i) rows[i][c] = v[i], mean[c] += v[i] / v.size();
+    }
+    auto slice = s::plot_decision_regions_slice(classify, mean, 2, 3, {0.5, 7.5, -0.2, 2.8}, classes, 120, cols);
+
+    const auto species = iris.get_column<std::string>("Species").values();
+    std::vector<std::size_t> truth, predicted;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        truth.push_back(std::ranges::find(classes, species[i]) - classes.begin());
+        predicted.push_back(classify(rows[i]));
+    }
+    auto pca = s::plot_decision_regions_pca(rows, truth, classify, classes, 120);
+    // Overlay the errors at the same principal-component scores the region plot uses.
+    std::vector<double> pc1, pc2;
+    for (const auto& sr : pca.series())
+        if (sr.kind == dm::graphics::DataSeries::Kind::Scatter) pc1.insert(pc1.end(), sr.x.begin(), sr.x.end()), pc2.insert(pc2.end(), sr.y.begin(), sr.y.end());
+    std::vector<std::size_t> t_sorted, p_sorted;
+    for (std::size_t c = 0; c < classes.size(); ++c)
+        for (std::size_t i = 0; i < rows.size(); ++i)
+            if (truth[i] == c) t_sorted.push_back(truth[i]), p_sorted.push_back(predicted[i]);
+    const auto errors = s::add_misclassifications(pca, pc1, pc2, t_sorted, p_sorted);
+    std::print("Training flowers misclassified by four-measurement LDA: {} of {}.\n", errors, rows.size());
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 3).size(1650, 520).add(surface).add(slice).add(pca).fit_panels()
+        .save_svg("build/eval_regions.svg");
+}
+```
+// result_begin: markdown
+Training flowers misclassified by four-measurement LDA: 3 of 150.
+\image(figures/eval_regions.svg)
+// result_end
+\caption(Left: the petal-only LDA's probability of versicolor, shaded from blue (0) through white to red (1), with the three-class decision boundaries in black. Centre: the four-measurement LDA's regions over the petal measurements with both sepal measurements held at their means. Right: the same model's regions in the first two principal components of the four measurements, with every flower at its scores and the training errors ringed. The map classifies each flower's two-component reconstruction, so 7 flowers sit in another species' region although only 3 are misclassified.)
+\alttext(Three panels. The left shows a red band of high versicolor probability between blue regions for small and large petals, outlined by black boundary curves. The centre shows three coloured regions split by two nearly straight lines across the petal plane. The right shows three regions in principal-component space with coloured points, and a few ringed points near the versicolor–virginica boundary.)
+
+>> Six classifiers side by side
+
+Drawing several classifiers on one box shows how their assumptions shape
+the boundaries. `plot_classifier_comparison` draws one region panel per
+classifier on a shared box and rings each panel's errors. Below, six models
+are fitted to the 105 training flowers using the two petal measurements and
+drawn with the 45 held-out flowers. Any model with a `predict(DataFrame)`
+method becomes a plane classifier through a three-line adapter.
+
+```{cpp, id=eval-comparison, file="figures/eval-comparison.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+
+int main() {
+    namespace s = dm::stats;
+    std::filesystem::create_directories("build");
+    const auto [train, test] = s::train_test_split(dm::datasets::iris(), 0.3, 1, "Species");
+    const std::string f = "Species ~ Petal.Length + Petal.Width";
+    const std::vector<std::string> classes{"setosa", "versicolor", "virginica"};
+    // Any model with predict(DataFrame) -> class names becomes a plane classifier.
+    const auto plane = [&](const auto& model) {
+        return [&model, &classes](double u, double v) {
+            dm::dstruct::DataFrame row;
+            row.add_column("Petal.Length", std::vector<double>{u});
+            row.add_column("Petal.Width", std::vector<double>{v});
+            const auto p = model.predict(row)[0];
+            return static_cast<std::size_t>(std::ranges::find(classes, p) - classes.begin());
+        };
+    };
+    const s::LDA lda(train, f);
+    const s::NaiveBayesClassifier nb(train, f);
+    const s::KNNClassifier knn(train, f, {.k = 15});
+    const s::SVM svm(train, f);
+    const s::DecisionTreeClassifier tree(train, f, {.max_depth = 3});
+    const s::RandomForestClassifier forest(train, f, {.n_trees = 100, .seed = 1});
+    std::vector<double> x = test.get_column<double>("Petal.Length").values(), y = test.get_column<double>("Petal.Width").values();
+    std::vector<std::size_t> truth;
+    for (const auto& sp : test.get_column<std::string>("Species").values())
+        truth.push_back(static_cast<std::size_t>(std::ranges::find(classes, sp) - classes.begin()));
+    const auto layout = s::plot_classifier_comparison(
+        {{"LDA", plane(lda)}, {"Naive Bayes", plane(nb)}, {"k-NN (k = 15)", plane(knn)},
+         {"SVM (radial)", plane(svm)}, {"Tree (depth 3)", plane(tree)}, {"Random forest (100 trees)", plane(forest)}},
+        x, y, truth, classes,
+        {.box = std::array<double, 4>{0.5, 7.5, -0.2, 3.3}, .resolution = 100, .x_label = "Petal.Length", .y_label = "Petal.Width"});
+    const std::vector<std::function<std::size_t(double, double)>> models{plane(lda), plane(nb), plane(knn), plane(svm), plane(tree), plane(forest)};
+    std::println("| classifier | held-out errors (of {}) | misclassified flowers (length, width: true species) |\n| :--- | ---: | :--- |", x.size());
+    for (std::size_t i = 0; i < layout.panel_count(); ++i) {
+        std::string where;
+        for (std::size_t r = 0; r < x.size(); ++r)
+            if (const auto c = models[i](x[r], y[r]); c != truth[r])
+                where += std::format("{}({}, {}: {})", where.empty() ? "" : "; ", x[r], y[r], classes[truth[r]]);
+        const auto& sub = layout.panel(i).subtitle_text();
+        std::println("| {} | {} | {} |", layout.panel(i).title_text(), sub.substr(0, sub.find(' ')), where.empty() ? "–" : where);
+    }
+    layout.save_svg("build/eval-comparison.svg");
+}
+```
+// result_begin: markdown
+| classifier | held-out errors (of 45) | misclassified flowers (length, width: true species) |
+| :--- | ---: | :--- |
+| LDA | 1 | (5.1, 1.6: versicolor) |
+| Naive Bayes | 1 | (5.1, 1.6: versicolor) |
+| k-NN (k = 15) | 0 | – |
+| SVM (radial) | 0 | – |
+| Tree (depth 3) | 1 | (5.1, 1.6: versicolor) |
+| Random forest (100 trees) | 1 | (5.1, 1.6: versicolor) |
+\image(figures/eval-comparison.svg)
+// result_end
+\caption(Decision regions of six classifiers fitted to the 105 training flowers on petal length and width (cm), on one shared box. Points are the 45 held-out flowers coloured by true species; ringed points are misclassified.)
+\alttext(Six panels in two rows. LDA: three regions separated by two parallel straight lines. Naive Bayes: setosa is a small rounded region at the bottom left, versicolor a large rounded region around it, and virginica fills the rest of the plane, including the top. k-NN: wavy, roughly diagonal bands. SVM: a smooth curved versicolor band that wraps around the versicolor flowers. Tree and random forest: axis-aligned rectangles, with the tree's cut at petal length near 2.4 and 5 and width near 1.75. LDA, Naive Bayes, the tree and the forest each ring one versicolor flower at length 5.1 and width 1.6; k-NN and the SVM ring none.)
+
+Near the data, the six models agree. Away from it they extrapolate very
+differently. LDA's boundaries are straight lines. Naive Bayes fits one
+axis-aligned normal per species, and its regions are rounded. The tree and
+the forest cut the plane into axis-aligned rectangles, which extend straight
+out to the edges of the box. Take a flower with petals 1.5 cm long and 3 cm
+wide, unlike any iris. LDA calls it versicolor, the tree and the forest call
+it setosa, and Naive Bayes, k-NN and the SVM call it virginica.
+
+Held-out accuracy hardly separates them. Four of the models make exactly one
+error, and it is the same flower: a versicolor with petals 5.1 cm long and
+1.6 cm wide that sits among the virginica. k-NN with 15 neighbours and the
+radial SVM classify it correctly, because their boundaries bend around the
+versicolor cloud. With 45 test flowers, that difference is one flower. The
+models' choices for the empty parts of the plane are where they truly
+differ, and no held-out flower tests them.
+
+

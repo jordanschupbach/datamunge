@@ -120,4 +120,60 @@ complete patterns in the table strongly favor different classes. With every item
 missing, the row's posterior is the population proportions because
 the answer pattern provides no evidence about class membership.
 
+> Draw the class profiles
+
+The class sizes and every item-response probability from the fit above, by
+class.
+
+```{cpp, id=latent-class-profiles, file="figures/latent_class_profiles.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/psychometric_plots.hpp>
+#include <array>
+#include <filesystem>
+#include <utility>
+#include <vector>
+
+int main() {
+    namespace dm = datamunge;
+    const std::vector<std::size_t> levels{2, 2, 2, 3};
+    // Integer category weights, each item row sums to five within a class.
+    const std::array<std::array<int, 3>, 4> a{{{4, 1, 0}, {3, 2, 0}, {4, 1, 0}, {3, 1, 1}}};
+    const std::array<std::array<int, 3>, 4> b{{{1, 4, 0}, {1, 4, 0}, {1, 4, 0}, {1, 1, 3}}};
+    std::vector<std::int32_t> values;
+    for (std::size_t pattern = 0; pattern < 24; ++pattern) {
+        auto code = pattern;
+        std::array<std::int32_t, 4> row{};
+        int from_a = 3, from_b = 2;
+        for (std::size_t j = 0; j < row.size(); ++j) {
+            const auto category = code % levels[j];
+            code /= levels[j];
+            row[j] = static_cast<std::int32_t>(category);
+            from_a *= a[j][category];
+            from_b *= b[j][category];
+        }
+        for (int repeat = 0; repeat < from_a + from_b; ++repeat)
+            values.insert(values.end(), row.begin(), row.end());
+    }
+    const auto informative = values.size() / levels.size();
+    values.insert(values.end(), levels.size(), -1);
+    const dm::linalg::DenseMatrix<std::int32_t> responses(
+        informative + 1, levels.size(), std::move(values));
+    const auto fit = dm::stats::fit_latent_class_analysis(responses, levels);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_latent_class_profiles(fit, {"Item A", "Item B", "Item C", "Item D"},
+                                          {{"no", "yes"}, {"no", "yes"}, {"no", "yes"}, {"low", "mid", "high"}})
+        .save_svg("build/latent_class_profiles.svg");
+}
+```
+// result_begin: markdown
+\image(figures/latent_class_profiles.svg)
+// result_end
+\caption(The fitted two-class model: class proportions (left) and, for each item and response, the probability of that response in each class (right).)
+\alttext(Left: bars of 60% for class 1 and 40% for class 2. Right: a heatmap with nine rows (two responses for items A, B and C, three for item D) and two class columns. Class 1 has P(no) of 0.8, 0.6 and 0.8 for items A to C and P(low) of 0.6 for item D. Class 2 has P(yes) of 0.8 for items A to C and P(high) of 0.6 for item D. Item D's middle category has probability 0.2 in both classes.)
+
+The fit recovers the generating model exactly, because the frequencies were
+constructed from it: class 1 tends to answer no and low, class 2 yes and
+high. Item B separates the classes least (0.4 against 0.8 for yes), and the
+middle category of item D does not separate them at all.
+
+
 [Linzer and Lewis (2011)|https://www.jstatsoft.org/article/view/v042i10]

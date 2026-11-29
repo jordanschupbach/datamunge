@@ -115,4 +115,79 @@ The 90% interval for the geometric mean ratio, 0.91 to 1.15, lies inside 0.80 to
 
 For proportions, the two noninferiority tests behave similarly when the success rates are moderate. Near the upper end of the scale, the Wald variance is estimated from the data and is often too small. This makes the Wald test anti-conservative, with an exact size of 3.4% at a reference rate of 0.95. The Farrington–Manning test evaluates the variance at the restricted estimates on the null boundary and keeps its size close to 2.5%. Its restricted estimates and score interval agree with direct maximization of the binomial likelihood in R. Some outcomes have zero estimated variance, for example when every patient in both arms succeeds. In those cases the Wald statistic is undefined, and the enumeration counts them as non-rejections.
 
+>> Draw intervals against the margins
+
+`plot_equivalence` draws each 90% interval against the equivalence
+region and colours it by the TOST conclusion. Blue means equivalent
+(inside the margins), red not equivalent (outside them) and grey
+inconclusive (straddling a margin). The program simulates seven
+bioequivalence studies with different true ratios and sizes.
+
+```{cpp, id=equivalence-intervals, file="figures/equivalence-intervals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/equivalence.hpp>
+#include <datamunge/stats/equivalence_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <format>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // Five parallel-group bioequivalence studies of log AUC (SD 0.22) with different true ratios
+    // and sizes; margins 0.80 and 1.25 on the ratio scale.
+    struct Study { double ratio; std::size_t n; };
+    const std::vector<Study> studies{{1.02, 18}, {0.95, 40}, {1.10, 12}, {1.18, 15}, {1.40, 30}, {1.60, 24}, {1.08, 200}};
+    const dm::stats::TostOptions options{.lower_margin = std::log(.8), .upper_margin = std::log(1.25)};
+    std::mt19937_64 rng(5);
+    std::vector<dm::stats::EquivalenceInterval> rows;
+    std::println("| Study | True ratio | n per group | Ratio | 90% interval | TOST p | Equivalent |");
+    std::println("| ---: | ---: | ---: | ---: | --- | ---: | --- |");
+    for (std::size_t s = 0; s < studies.size(); ++s) {
+        std::normal_distribution<double> test(std::log(100 * studies[s].ratio), .22), ref(std::log(100.0), .22);
+        std::vector<double> t(studies[s].n), r(studies[s].n);
+        for (auto& v : t)
+            v = test(rng);
+        for (auto& v : r)
+            v = ref(rng);
+        const auto be = dm::stats::tost_mean_difference(t, r, options);
+        std::println("| {} | {:.2f} | {} | {:.3f} | [{:.3f}, {:.3f}] | {:.2g} | {} |", s + 1, studies[s].ratio,
+                     studies[s].n, std::exp(be.estimate), std::exp(be.conf_low), std::exp(be.conf_high), be.p_value,
+                     be.equivalent ? "yes" : "no");
+        rows.push_back({std::format("study {} (n = {})", s + 1, studies[s].n), be.estimate, be.conf_low, be.conf_high});
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_equivalence(rows, options.lower_margin, options.upper_margin, true, "Test / reference ratio of AUC")
+        .save_svg("build/equivalence-intervals.svg");
+}
+```
+// result_begin: markdown
+| Study | True ratio | n per group | Ratio | 90% interval | TOST p | Equivalent |
+| ---: | ---: | ---: | ---: | --- | ---: | --- |
+| 1 | 1.02 | 18 | 1.024 | [0.939, 1.116] | 0.00021 | yes |
+| 2 | 0.95 | 40 | 0.954 | [0.875, 1.041] | 0.0006 | yes |
+| 3 | 1.10 | 12 | 1.071 | [0.934, 1.228] | 0.033 | yes |
+| 4 | 1.18 | 15 | 1.079 | [0.948, 1.228] | 0.032 | yes |
+| 5 | 1.40 | 30 | 1.355 | [1.238, 1.484] | 0.93 | no |
+| 6 | 1.60 | 24 | 1.645 | [1.482, 1.826] | 1 | no |
+| 7 | 1.08 | 200 | 1.085 | [1.046, 1.126] | 4.8e-10 | yes |
+\image(figures/equivalence-intervals.svg)
+// result_end
+\caption(90% intervals for the test/reference ratio of AUC in seven simulated parallel-group bioequivalence studies, against the 0.80 to 1.25 equivalence region (shaded), with a line at ratio 1. Blue: equivalent; grey: inconclusive; red: not equivalent.)
+\alttext(Seven horizontal intervals, one per study, over a shaded band from 0.80 to 1.25. Studies 1 to 4 and 7 are blue and lie inside the band; study 3 (0.934 to 1.228) and study 4 (0.948 to 1.228) almost reach its upper edge, and study 7 (1.046 to 1.126) is narrow and lies entirely right of 1. Study 5 is grey and straddles the upper margin (1.238 to 1.484). Study 6 is red and lies entirely beyond it (1.482 to 1.826). Subtitle: 5 equivalent, 1 inconclusive, 1 not equivalent.)
+
+Equivalence and difference are separate questions, and the plot answers
+both. Study 7, with 200 per group, shows a ratio of 1.085 whose interval
+excludes 1. The formulations differ, yet they are equivalent, because
+the difference is far inside the margins. Study 4 has a true ratio of
+1.18, close to the margin, and was lucky: its estimate came out low, so
+its interval just fits inside. With an estimate near the truth, its
+interval would have crossed 1.25. Study 5, with a true ratio of 1.40, is
+inconclusive rather than non-equivalent, because its interval reaches
+just below the margin. Only study 6 is shown to be non-equivalent.
+
+
 [Schuirmann (1987)|https://doi.org/10.1007/BF01068419] · [Lakens (2017)|https://doi.org/10.1177/1948550617697177] · [Farrington and Manning (1990)|https://doi.org/10.1002/sim.4780091208] · [Miettinen and Nurminen (1985)|https://doi.org/10.1002/sim.4780040211]

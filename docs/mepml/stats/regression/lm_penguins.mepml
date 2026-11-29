@@ -961,6 +961,251 @@ The largest leverage, 0.10 for a Chinstrap in row 294, is about six times the
 average, but its residual is small. The largest Cook's distance is 0.026, far
 below 0.5, so no single penguin drives the fit.
 
+>> Term-level and influence plots
+
+The four diagnostic panels above check the model as a whole. The figures in this
+section look at single terms and single birds. All of them come from
+`dm::stats` functions that take the fitted `LM` and the data frame it was fitted
+on.
+
+The coefficient plot sets the three-measurement model beside the full model.
+Adding species raises the bill-length slope from about 4 to 41 g/mm and the
+bill-depth slope from 20 to 140 g/mm. It cuts the flipper slope from 50 to
+20 g/mm. Without species, flipper length stands in for the differences between
+species.
+
+```{cpp, results="markdown", file="figures/lm_penguins_coefficients.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    const dm::stats::LM measures(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm"),
+                                 penguins);
+    const auto a = dm::stats::coefficient_set(measures, "measurements only");
+    const auto b = dm::stats::coefficient_set(full, "with species");
+    std::print("| term | measurements only | with species |\n| :--- | ---: | ---: |\n");
+    for (std::size_t j = 0; j < 3; ++j)
+        std::print("| {} | {:.2f} | {:.2f} |\n", a.terms[j].term, a.terms[j].estimate, b.terms[j].estimate);
+    dm::stats::plot_coefficients({a, b}).title("Slopes with and without species").size(800, 420)
+        .save_svg("build/lm_penguins_coefficients.svg");
+}
+```
+// result_begin: markdown
+| term | measurements only | with species |
+| :--- | ---: | ---: |
+| bill_length_mm | 4.16 | 41.47 |
+| bill_depth_mm | 20.05 | 140.33 |
+| flipper_length_mm | 50.27 | 20.24 |
+\image(figures/lm_penguins_coefficients.svg)
+// result_end
+\caption(Coefficient estimates with 95% intervals for the three-measurement model (blue) and the full model with species (red).)
+\alttext(Rows for the five non-intercept terms. On this scale the three measurement slopes sit near zero, the bill slopes a little further right with species and the flipper slope a little further left. The species terms appear only for the full model, at about −510 and +930 g.)
+
+Added-variable plots regress the response and each column on all other columns
+and plot one set of residuals against the other. The slope of each panel is that
+coefficient, and every point's residual is its residual in the full model. A
+point far along the horizontal axis has leverage for that term alone.
+
+```{cpp, results="markdown", file="figures/lm_penguins_added_variable.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    const auto av = dm::stats::added_variables(full, penguins);
+    std::print("| term | added-variable slope | coefficient |\n| :--- | ---: | ---: |\n");
+    for (std::size_t j = 0; j < av.size(); ++j)
+        std::print("| {} | {:.4f} | {:.4f} |\n", av[j].term, av[j].slope, full.coefficients()[j + 1]);
+    dm::stats::plot_added_variables(full, penguins).size(1250, 760).fit_panels()
+        .save_svg("build/lm_penguins_added_variable.svg");
+}
+```
+// result_begin: markdown
+| term | added-variable slope | coefficient |
+| :--- | ---: | ---: |
+| bill_length_mm | 41.4684 | 41.4684 |
+| bill_depth_mm | 140.3284 | 140.3284 |
+| flipper_length_mm | 20.2410 | 20.2410 |
+| speciesChinstrap | -513.2470 | -513.2470 |
+| speciesGentoo | 934.8874 | 934.8874 |
+\image(figures/lm_penguins_added_variable.svg)
+// result_end
+\caption(Added-variable plots of the full model: body-mass residuals against each column's residuals after the other columns, with the least-squares line through the origin.)
+\alttext(Five scatter panels, one per coefficient, each a roughly elliptical cloud around the origin with a red line through it. The species panels show two tight clusters along the horizontal axis.)
+
+Component-plus-residual plots add each numeric term's fitted component back to
+the residuals. A lowess smooth that bends away from the straight component
+would show curvature that the linear term misses.
+
+```{cpp, results="markdown", file="figures/lm_penguins_component_residual.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    for (const auto& r : dm::stats::partial_residuals(full, penguins)) {
+        const auto s = dm::stats::lowess(r.x, r.partial);
+        double gap = 0;
+        for (std::size_t i = 0; i < s.x.size(); ++i) gap = std::max(gap, std::abs(s.y[i] - r.slope * s.x[i]));
+        std::print("{}: largest gap between lowess and the component line, {:.0f} g.\n", r.term, gap);
+    }
+    dm::stats::plot_component_residuals(full, penguins).size(1250, 400).fit_panels()
+        .save_svg("build/lm_penguins_component_residual.svg");
+}
+```
+// result_begin: markdown
+bill_length_mm: largest gap between lowess and the component line, 156 g.
+bill_depth_mm: largest gap between lowess and the component line, 125 g.
+flipper_length_mm: largest gap between lowess and the component line, 58 g.
+\image(figures/lm_penguins_component_residual.svg)
+// result_end
+\caption(Component-plus-residual plots for bill length, bill depth and flipper length, with the linear component (blue) and a lowess smooth (red).)
+\alttext(Three panels. In each, the red smooth stays close to the blue straight line across the range of the predictor, with small departures at the extremes.)
+
+The influence index plots put Cook's distance, DFFITS, leverage, studentized
+residuals and the DFBETAS of every coefficient in observation order. Each has its
+usual cut-off. The bubble plot combines leverage, studentized residual and
+Cook's distance. Labels are row numbers in the data.
+
+```{cpp, results="markdown", file="figures/lm_penguins_influence.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    std::vector<std::string> labels;
+    for (const auto r : full.fitted_rows()) labels.push_back(std::to_string(r + 1));
+    const auto m = dm::stats::influence_measures(full, penguins, labels);
+    const auto worst = std::ranges::max_element(m.cooks) - m.cooks.begin();
+    std::size_t flagged = 0;
+    for (const double c : m.cooks) flagged += c > 4.0 / m.cooks.size();
+    std::print("{} of {} birds exceed Cook's 4/n cut-off; the largest, row {}, has D = {:.3f}, "
+               "leverage {:.3f} and studentized residual {:.2f}.\n", flagged, m.cooks.size(), m.labels[worst],
+               m.cooks[worst], m.leverage[worst], m.studentized[worst]);
+    dm::stats::plot_influence_index(m).size(1350, 760).fit_panels().save_svg("build/lm_penguins_influence.svg");
+}
+```
+// result_begin: markdown
+9 of 342 birds exceed Cook's 4/n cut-off; the largest, row 82, has D = 0.026, leverage 0.022 and studentized residual 2.62.
+\image(figures/lm_penguins_influence.svg)
+// result_end
+\caption(Influence index plots of the full model: Cook's distance, DFFITS, leverage, studentized residuals and DFBETAS against row, with cut-offs in red, and the influence bubble plot (bottom right).)
+\alttext(Six panels of spikes along 342 rows. A handful of spikes in each panel cross the red cut-offs and are labelled; no single bird stands far out. The bubble plot shows small circles spread around zero residual, with a few larger circles at the edges.)
+
+Effect plots average the fitted mean over the other predictors: numeric ones at
+their means, and the three species with equal weight. The interaction plot
+fits flipper length separately within each species. Gentoo's line is steeper
+than the other two. The additive model's common flipper slope averages over a
+modest interaction.
+
+```{cpp, results="markdown", file="figures/lm_penguins_effects.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    const auto species = dm::stats::effect(full, penguins, "species");
+    for (std::size_t k = 0; k < species.levels.size(); ++k)
+        std::print("{}: {:.0f} g [{:.0f}, {:.0f}]\n", species.levels[k], species.estimate[k], species.lower[k], species.upper[k]);
+    const dm::stats::LM by_species(dm::formula("body_mass_g ~ flipper_length_mm * species"), penguins);
+    auto fig = dm::graphics::RLayout::create(2, 3);
+    for (const auto* column : {"bill_length_mm", "bill_depth_mm", "flipper_length_mm"})
+        fig.add(dm::stats::plot_effect(dm::stats::effect(full, penguins, column)));
+    fig.add(dm::stats::plot_effect(species));
+    fig.add(dm::stats::plot_interaction(by_species, penguins, "flipper_length_mm", "species"));
+    fig.size(1300, 760).fit_panels().save_svg("build/lm_penguins_effects.svg");
+}
+```
+// result_begin: markdown
+Adelie: 3968 g [3842, 4093]
+Chinstrap: 3454 g [3339, 3570]
+Gentoo: 4902 g [4737, 5068]
+\image(figures/lm_penguins_effects.svg)
+// result_end
+\caption(Effect plots of the three measurements and of species in the full model, with 95% bands or intervals, and the fitted flipper-length lines of each species from a model with their interaction.)
+\alttext(Three rising effect lines with narrow bands for bill length, bill depth and flipper length; species means with Gentoo highest; and three rising lines for Adelie, Chinstrap and Gentoo, with Gentoo's steeper than the other two.)
+
+The marginal means of species compare the three species at the same average
+bill and flipper measurements. Two arrows that do not overlap mark a difference
+that is significant after a Bonferroni adjustment.
+
+```{cpp, results="markdown", file="figures/lm_penguins_marginal_means.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    const auto c = dm::stats::marginal_means_comparison(full, penguins, "species");
+    std::print("| pair | Bonferroni p |\n| :--- | ---: |\n");
+    for (std::size_t i = 0; i < 3; ++i)
+        for (std::size_t j = i + 1; j < 3; ++j)
+            std::print("| {} – {} | {} |\n", c.levels[i], c.levels[j],
+                       c.p_values[i][j] < 1e-16 ? std::string("< 1e-16") : std::format("{:.2e}", c.p_values[i][j]));
+    dm::stats::plot_marginal_means(c).size(820, 360).save_svg("build/lm_penguins_marginal_means.svg");
+}
+```
+// result_begin: markdown
+| pair | Bonferroni p |
+| :--- | ---: |
+| Adelie – Chinstrap | 3.76e-09 |
+| Adelie – Gentoo | 3.77e-10 |
+| Chinstrap – Gentoo | < 1e-16 |
+\image(figures/lm_penguins_marginal_means.svg)
+// result_end
+\caption(Estimated marginal means of body mass for each species at common average measurements, with 95% intervals (blue boxes) and comparison arrows (red).)
+\alttext(Three rows. Chinstrap is lowest near 3450 g, Adelie near 3970 g and Gentoo highest near 4900 g. No two arrows overlap, so every pair of species differs.)
+
+Three more checks concern the error model. The Box–Cox profile asks whether a
+power of body mass would fit better. The spread–level plot asks whether the
+residual spread grows with the fitted mass. The residual autocorrelation asks
+whether neighbouring rows are related. The rows are sorted by species, island
+and year, so structure the model misses could show up there.
+
+```{cpp, results="markdown", file="figures/lm_penguins_error_model.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/linear_model_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto penguins = dm::datasets::penguins();
+    const dm::stats::LM full(dm::formula("body_mass_g ~ bill_length_mm + bill_depth_mm + flipper_length_mm + species"),
+                             penguins);
+    const auto bc = dm::stats::box_cox_profile(full, penguins);
+    const auto sl = dm::stats::spread_level(full);
+    std::print("Box–Cox λ̂ = {:.2f} with 95% interval [{:.2f}, {:.2f}]; spread–level slope {:.2f}, "
+               "suggested power {:.2f}.\n", bc.estimate, bc.lower, bc.upper, sl.slope, sl.power);
+    auto fig = dm::graphics::RLayout::create(1, 3);
+    fig.add(dm::stats::plot_box_cox(bc)).add(dm::stats::plot_spread_level(sl))
+        .add(dm::stats::plot_residual_acf(full.residuals(), 20));
+    fig.size(1400, 420).fit_panels().save_svg("build/lm_penguins_error_model.svg");
+}
+```
+// result_begin: markdown
+Box–Cox λ̂ = 0.65 with 95% interval [0.29, 1.00]; spread–level slope 0.05, suggested power 0.95.
+\image(figures/lm_penguins_error_model.svg)
+// result_end
+\caption(Left: Box–Cox profile log-likelihood with its maximum and 95% interval. Centre: log absolute studentized residuals against log fitted mass. Right: residual autocorrelations in row order, with ±1.96/√n bounds.)
+\alttext(Left: a smooth hump peaking near the estimate, with vertical lines at the interval ends. Centre: a flat cloud with a nearly horizontal red line. Right: spikes at lags 1 to 20, mostly inside the bounds, with a few of the early and middle lags just beyond them.)
+
 >> What the residuals miss: sex
 
 The model has no term for sex, and male penguins are larger. If sex matters

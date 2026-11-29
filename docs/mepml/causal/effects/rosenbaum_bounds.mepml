@@ -167,6 +167,173 @@ The figure shows that the choice of test statistic matters even with no bias. Al
 
 The sensitivity value of the single study, \(\Gamma=2.35\) for the Wilcoxon, can be restated with the amplification. Hidden bias of that size corresponds to an unobserved covariate that triples the odds of treatment and raises the odds of a higher response about ninefold, or one that multiplies the treatment odds by 5 and the response odds by about 4. This makes it easier to compare the sensitivity value with the strongest measured covariates.
 
+>> Plotting the bounds
+
+`plot_rosenbaum` draws the bounds on the p-value over a grid of
+\(\Gamma\) for any of the three tests. Here it shows the Wilcoxon bounds for
+one new draw of 250 pairs from the favourable situation above.
+
+```{cpp, id=rosenbaum-plot, file="figures/rosenbaum-plot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/rosenbaum.hpp>
+#include <datamunge/causal/sensitivity_plots.hpp>
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <utility>
+#include <vector>
+
+namespace dm = datamunge;
+namespace dc = datamunge::causal;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+struct Pairs {
+    Matrix y;                   // treated, control
+    std::vector<double> d;      // treated minus control
+    std::size_t positive = 0, negative = 0;
+};
+
+Pairs finish(Matrix y) {
+    Pairs p{y, {}};
+    for (std::size_t i = 0; i < y.rows(); ++i) {
+        p.d.push_back(y(i, 0) - y(i, 1));
+        p.positive += p.d.back() > 0;
+        p.negative += p.d.back() < 0;
+    }
+    return p;
+}
+
+// Null effect, hidden bias gamma0: the higher-U unit is treated with odds gamma0.
+Pairs biased(dm::random::SplitMix64& rng, std::size_t n, double gamma0) {
+    Matrix y(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        double u1 = rng.normal(), u2 = rng.normal();
+        if (u1 < u2)
+            std::swap(u1, u2);
+        const bool high_treated = rng.uniform01() < gamma0 / (1 + gamma0);
+        const double hi = 2 * u1 + 0.1 * rng.normal(), lo = 2 * u2 + 0.1 * rng.normal();
+        y(i, 0) = high_treated ? hi : lo;
+        y(i, 1) = high_treated ? lo : hi;
+    }
+    return finish(y);
+}
+
+// No hidden bias, additive effect 0.5 with N(0.5, 1) pair differences.
+Pairs favourable(dm::random::SplitMix64& rng, std::size_t n) {
+    Matrix y(n, 2);
+    for (std::size_t i = 0; i < n; ++i) {
+        y(i, 1) = rng.normal() / std::sqrt(2.0);
+        y(i, 0) = 0.5 + rng.normal() / std::sqrt(2.0);
+    }
+    return finish(y);
+}
+
+int main() {
+    dm::random::SplitMix64 rng(17);
+    const Pairs p = favourable(rng, 250);
+    std::vector<dc::RosenbaumBound> bounds;
+    for (double g = 1; g <= 4.0001; g += 0.05)
+        bounds.push_back(dc::rosenbaum_wilcoxon(p.d, g));
+    const double gamma = dc::rosenbaum_sensitivity_value(
+        [&](double g) { return dc::rosenbaum_wilcoxon(p.d, g).p_upper; }, 0.05);
+    std::println("Wilcoxon sensitivity value {:.3f}; p_upper {:.2g} at Gamma = 1 and {:.3f} at Gamma = 3.",
+                 gamma, bounds.front().p_upper, bounds[40].p_upper);
+    std::filesystem::create_directories("build");
+    auto plot = dc::plot_rosenbaum(bounds);
+    plot.size(620, 400).save_svg("build/rosenbaum-plot.svg");
+}
+```
+// result_begin: markdown
+Wilcoxon sensitivity value 2.382; p_upper 6.1e-13 at Gamma = 1 and 0.387 at Gamma = 3.
+\image(figures/rosenbaum-plot.svg)
+// result_end
+\caption(Upper and lower bounds on the one-sided Wilcoxon p-value for one study of 250 pairs with effect 0.5 SD and no hidden bias, over Γ from 1 to 4; the shaded band holds every p-value consistent with hidden bias up to Γ, the red line is α = 0.05 and the vertical line the sensitivity value.)
+\alttext(A blue upper-bound curve stays at zero up to Γ ≈ 2, crosses the red line at 0.05 at Γ ≈ 2.38, marked by a vertical line, and rises to about 0.92 at Γ = 4. The grey lower bound stays at zero throughout, and the region between the curves is shaded. Subtitle: upper p-value reaches 0.05 at Γ ≈ 2.38.)
+
+At \(\Gamma=1\) the p-value is \(6\times10^{-13}\), and it stays tiny
+until \(\Gamma\) approaches 2. Then the upper bound rises quickly through
+0.05 at the sensitivity value 2.38 and reaches 0.39 by \(\Gamma=3\). This
+S-shape is typical: a strong finding is not eroded gradually by small
+biases, but there is a fairly sharp threshold beyond which it can no
+longer be distinguished from bias. The lower bound stays near zero,
+because bias in the other direction would only strengthen the finding.
+Only the upper bound matters for whether hidden bias could explain the
+result away.
+
+
+>> E-values for risk ratios
+
+Rosenbaum's \(\Gamma\) describes bias in treatment assignment within
+matched sets. For a risk ratio from a cohort study, the E-value of
+VanderWeele and Ding (2017) asks a related question: how strongly would an
+unmeasured confounder have to be associated with both exposure and
+outcome to explain the estimate away? `e_value` computes it for the
+estimate and its confidence limit, and `plot_evalue` draws the curves of
+confounder strengths that just explain each away. The program simulates
+4,000 people in whom a binary confounder raises both the chance of
+exposure and the risk of the outcome, while the exposure itself does
+nothing, and marks the true confounder on the plot.
+
+```{cpp, id=evalue-plot, file="figures/evalue-plot.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/causal/evalue.hpp>
+#include <datamunge/causal/sensitivity_plots.hpp>
+#include <datamunge/random/random.hpp>
+#include <cmath>
+#include <filesystem>
+#include <print>
+
+namespace dm = datamunge;
+
+int main() {
+    // A binary confounder U (prevalence 0.5) raises exposure (0.2 -> 0.6) and the outcome risk
+    // (0.10 -> 0.25). The exposure has no effect.
+    dm::random::SplitMix64 rng(4);
+    double cases[2]{}, total[2]{};
+    for (int i = 0; i < 4000; ++i) {
+        const bool u = rng.uniform01() < 0.5;
+        const int a = rng.uniform01() < (u ? 0.6 : 0.2);
+        const bool y = rng.uniform01() < (u ? 0.25 : 0.10);
+        cases[a] += y, total[a] += 1;
+    }
+    const double rr = (cases[1] / total[1]) / (cases[0] / total[0]);
+    const double se = std::sqrt(1 / cases[1] - 1 / total[1] + 1 / cases[0] - 1 / total[0]);
+    const double lo = rr * std::exp(-1.96 * se), hi = rr * std::exp(1.96 * se);
+    const auto e = dm::causal::e_value(rr, lo, hi);
+    // Population associations of U: RR_EU = P(U | A=1) / P(U | A=0) = 0.75 / (1/3), RR_UD = 2.5.
+    const double rr_eu = 2.25, rr_ud = 2.5;
+    std::println("Observed RR {:.3f} [{:.3f}, {:.3f}]; E-values {:.2f} (estimate), {:.2f} (limit).", rr, lo, hi,
+                 e.point, e.limit);
+    std::println("True confounder: RR_EU {:.2f}, RR_UD {:.2f}, bias factor {:.3f}.", rr_eu, rr_ud,
+                 dm::causal::bias_factor(rr_eu, rr_ud));
+    std::filesystem::create_directories("build");
+    auto plot = dm::causal::plot_evalue(rr, lo, hi, {rr_eu}, {rr_ud}, {"true U"});
+    plot.size(620, 440).save_svg("build/evalue-plot.svg");
+}
+```
+// result_begin: markdown
+Observed RR 1.427 [1.254, 1.624]; E-values 2.21 (estimate), 1.82 (limit).
+True confounder: RR_EU 2.25, RR_UD 2.50, bias factor 1.500.
+\image(figures/evalue-plot.svg)
+// result_end
+\caption(E-value contours for a simulated cohort of 4,000 in which the exposure has no effect but a binary confounder raises both exposure and outcome risk: confounder strengths that just explain away the observed risk ratio (blue) and its lower 95% limit (grey), with the true confounder marked in red.)
+\alttext(Two decreasing curves, blue for the estimate RR 1.43 and grey for the lower limit 1.25, run from the top left towards the bottom right, crossing a grey diagonal at 2.21 (blue point, labelled E = 2.21) and 1.82 (grey point, labelled E = 1.82). A red point labelled true U sits at (2.25, 2.5), just above and to the right of the blue curve. Subtitle: E-value 2.21 for the estimate, 1.82 for the limit.)
+
+The crude risk ratio of 1.43 (95% CI 1.25 to 1.62) is entirely due to
+confounding. Its E-value of 2.21 says that a confounder associated with
+both exposure and outcome by a risk ratio of 2.21 each could explain it
+away, and 1.82 each would suffice to move the confidence limit to 1. The
+true confounder has \(RR_{EU}=2.25\) and \(RR_{UD}=2.5\), and its point
+lies just beyond the blue curve: its bias factor is 1.50, enough to
+account for the observed 1.43. Since the bound is attained only by the
+worst-case confounder, a point beyond the curve shows that a confounder
+of that strength *could* explain away the estimate, not that it does.
+In practice the red points are measured covariates, and the plot asks
+whether an unmeasured confounder as strong as the strongest of them is
+plausible.
+
+
 >> Practical guidance
 
 - Report the sensitivity value alongside the matched-sample estimate, together with the amplification \((\Lambda,\Delta)\) that makes \(\Gamma\) concrete.
@@ -182,3 +349,5 @@ The sensitivity value of the single study, \(\Gamma=2.35\) for the Wilcoxon, can
 - J. L. Gastwirth, A. M. Krieger and P. R. Rosenbaum (2000). Asymptotic separability in sensitivity analysis. *Journal of the Royal Statistical Society B* 62(3), 545-555. doi:10.1111/1467-9868.00249
 - P. R. Rosenbaum (2007). Sensitivity analysis for m-estimates, tests, and confidence intervals in matched observational studies. *Biometrics* 63(2), 456-464. doi:10.1111/j.1541-0420.2006.00717.x
 - P. R. Rosenbaum and J. H. Silber (2009). Amplification of sensitivity analysis in matched observational studies. *Journal of the American Statistical Association* 104(488), 1398-1405. doi:10.1198/jasa.2009.tm08470
+- T. J. VanderWeele and P. Ding (2017). Sensitivity analysis in observational research: introducing the E-value. *Annals of Internal Medicine* 167(4), 268-274. doi:10.7326/M16-2607
+- P. Ding and T. J. VanderWeele (2016). Sensitivity analysis without assumptions. *Epidemiology* 27(3), 368-377. doi:10.1097/EDE.0000000000000457

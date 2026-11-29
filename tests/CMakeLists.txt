@@ -2316,3 +2316,9 @@ add_executable(run_stats_permanova_tests cpp/stats_permanova_tests.cpp)
 target_link_libraries(run_stats_permanova_tests datamunge::datamunge GTest::gtest_main)
 set_target_properties(run_stats_permanova_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 gtest_discover_tests(run_stats_permanova_tests TEST_PREFIX "stats.")
+
+# Model-visualization figures (plans/model-visualizations.mepml).
+add_executable(run_model_plot_tests cpp/plot_heatmap_tests.cpp cpp/plot_density_layers_tests.cpp cpp/plot_interval_field_tests.cpp cpp/plot_graph_charts_tests.cpp cpp/stats_classifier_plots_tests.cpp cpp/stats_regression_plots_tests.cpp cpp/stats_model_selection_plots_tests.cpp cpp/stats_interpretation_plots_tests.cpp cpp/stats_linear_model_plots_tests.cpp cpp/stats_glm_plots_tests.cpp cpp/stats_regularization_plots_tests.cpp cpp/stats_smoother_plots_tests.cpp cpp/stats_mixed_model_plots_tests.cpp cpp/stats_multivariate_plots_tests.cpp cpp/stats_compositional_plots_tests.cpp cpp/stats_copula_plots_tests.cpp cpp/stats_psychometric_plots_tests.cpp cpp/causal_sem_plots_tests.cpp cpp/stats_survival_plots_tests.cpp cpp/stats_time_series_plots_tests.cpp cpp/stats_spatial_plots_tests.cpp cpp/bayes_plots_tests.cpp cpp/bayes_inference_plots_tests.cpp cpp/bayes_network_bart_plots_tests.cpp cpp/causal_effect_plots_tests.cpp cpp/stats_test_reference_tests.cpp cpp/stats_fit_extreme_plots_tests.cpp)
+target_link_libraries(run_model_plot_tests datamunge::datamunge GTest::gtest_main)
+set_target_properties(run_model_plot_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+gtest_discover_tests(run_model_plot_tests TEST_PREFIX "model-plot.")

@@ -1,6 +1,11 @@
 #include <datamunge/stats/decision_tree_regressor.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+#include <datamunge/stats/regression_plots.hpp>
+#include <datamunge/plot/tree_diagram.hpp>
 
 #include <algorithm>
+#include <format>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -246,21 +251,82 @@ std::vector<double> DecisionTreeRegressor::predict(const dstruct::DataFrame& new
     return result;
 }
 
+std::vector<std::size_t> DecisionTreeRegressor::apply(const dstruct::DataFrame& newdata) const {
+    design_.validate_categorical_levels(newdata, "DecisionTreeRegressor::apply");
+    const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
+    std::vector<std::size_t> result(newdata.nrows(), std::numeric_limits<std::size_t>::max());
+    std::vector<double> row(dm.X.cols());
+    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
+        for (std::size_t j = 0; j < dm.X.cols(); ++j) row[j] = dm.X(i, j);
+        result[dm.used_row_indices[i]] = leaf_for(row);
+    }
+    return result;
+}
+
 graphics::RPlot DecisionTreeRegressor::plot_predicted_vs_actual() const {
-    auto plot = graphics::RPlot::create();
-    plot.points(training_y_, fitted_values_, "predictions");
-    plot.title("Predicted vs Actual").x_label("Actual").y_label("Predicted");
-    return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_values_, {.title = "Predicted vs Actual", .x_label = "Actual", .y_label = "Predicted"});
 }
 
 graphics::RPlot DecisionTreeRegressor::plot_residuals_vs_fitted() const {
-    std::vector<double> residuals(training_y_.size());
-    for (std::size_t i = 0; i < training_y_.size(); ++i) residuals[i] = training_y_[i] - fitted_values_[i];
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_values_, {.title = "Residuals vs Fitted", .x_label = "Fitted values", .y_label = "Residuals"});
+}
 
-    auto plot = graphics::RPlot::create();
-    plot.points(fitted_values_, residuals, "residuals");
-    plot.title("Residuals vs Fitted").x_label("Fitted values").y_label("Residuals");
-    return plot;
+std::vector<BinaryTreeNode> DecisionTreeRegressor::tree_nodes() const {
+    std::vector<BinaryTreeNode> out;
+    out.reserve(nodes_.size());
+    for (const auto& n : nodes_)
+        out.push_back({.leaf = n.is_leaf, .feature = n.feature_index, .threshold = n.threshold, .left = n.left, .right = n.right,
+                       .depth = n.depth, .samples = n.n_samples, .value = n.mean_value,
+                       .impurity = n.n_samples > 0 ? n.sse / static_cast<double>(n.n_samples) : 0.0, .class_counts = {}});
+    return out;
+}
+
+graphics::Diagram DecisionTreeRegressor::plot_tree(std::size_t max_nodes) const {
+    if (nodes_.empty()) throw std::logic_error("DecisionTreeRegressor::plot_tree: no fitted nodes");
+    if (max_nodes && nodes_.size() > max_nodes)
+        throw std::length_error("DecisionTreeRegressor::plot_tree: node cap exceeded");
+    double low = std::numeric_limits<double>::infinity(), high = -low;
+    for (const auto& node : nodes_)
+        if (node.is_leaf) low = std::min(low, node.mean_value), high = std::max(high, node.mean_value);
+    const graphics::RGB light{239, 246, 255}, dark{96, 165, 250};
+    std::vector<graphics::TreeDiagramNode> picture(nodes_.size());
+    for (std::size_t i = 0; i < nodes_.size(); ++i) {
+        const auto& node = nodes_[i];
+        auto&       out  = picture[i];
+        const double n   = static_cast<double>(node.n_samples);
+        const double s   = high > low ? std::clamp((node.mean_value - low) / (high - low), 0.0, 1.0) : 0.5;
+        out.fill = {static_cast<int>(std::lround(light.r + (dark.r - light.r) * s)),
+                    static_cast<int>(std::lround(light.g + (dark.g - light.g) * s)),
+                    static_cast<int>(std::lround(light.b + (dark.b - light.b) * s))};
+        out.detail = std::format("n = {} · MSE {}", node.n_samples,
+                                 graphics::tree_diagram_number(n > 0 ? node.sse / n : 0.0, 3));
+        const auto mean = "mean " + graphics::tree_diagram_number(node.mean_value);
+        if (node.is_leaf) {
+            out.heading = "predict " + graphics::tree_diagram_number(node.mean_value);
+        } else {
+            const auto cut    = graphics::tree_diagram_number(node.threshold);
+            out.heading       = predictor_names_[node.feature_index];
+            out.detail        = mean + "\n" + out.detail;
+            out.children      = {node.left, node.right};
+            out.branch_labels = {"≤ " + cut, "> " + cut};
+        }
+    }
+    return graphics::tree_diagram(picture, {.subtitle = "Darker boxes predict larger responses",
+                                            .max_nodes = 0});
+}
+
+
+graphics::RPlot DecisionTreeRegressor::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
 }
 
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout DecisionTreeRegressor::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_feature_importance()};
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

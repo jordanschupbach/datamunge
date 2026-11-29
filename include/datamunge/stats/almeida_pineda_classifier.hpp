@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace datamunge::stats {
@@ -85,6 +86,21 @@ class AlmeidaPinedaClassifier {
     [[nodiscard]] dstruct::DataFrame outputs(const dstruct::DataFrame& data) const;
     /// @brief Predicted class of each usable row.
     [[nodiscard]] std::vector<std::string> predict(const dstruct::DataFrame& data) const;
+    /// @brief Settles the network on one row of raw (unstandardised) predictor values.
+    ///
+    /// The values are standardised with the training means and SDs, exactly as predict() does,
+    /// so this agrees with predict() on a one-row frame; it skips the frame, which makes it cheap
+    /// enough to classify every cell of a decision-region grid.
+    /// @param features One value per predictor, in predictor_names() order.
+    /// @return The predicted class index into classes() and the forward sweeps it took to settle.
+    /// @throws std::invalid_argument If the size differs from the number of predictors.
+    /// @par Example
+    /// @code
+    /// const dm::stats::AlmeidaPinedaClassifier m(dm::datasets::iris(), "Species ~ Petal.Length + Petal.Width", {.epochs = 30});
+    /// std::println("{}", m.classes()[m.classify({1.4, 0.2}).first]); // setosa
+    /// @endcode
+    /// @see predict(), stats::plot_decision_regions()
+    [[nodiscard]] std::pair<std::size_t, std::size_t> classify(const std::vector<double>& features) const;
     /// @brief Misclassification rate on @p data (which must contain the response).
     [[nodiscard]] double error(const dstruct::DataFrame& data) const;
     /// @brief Counts by true class (`actual`, one row per class) and predicted class (one column

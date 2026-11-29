@@ -26,6 +26,9 @@ std::int64_t live_memory_bytes();
 std::int64_t peak_memory_bytes();
 /// Restarts the high-water mark at the current live byte count.
 void reset_peak_memory();
+/// Bytes of tensor buffers allocated since the process started (never decreases); the difference
+/// of two readings is the bytes allocated in between, whether or not they were freed again.
+std::int64_t total_allocated_bytes();
 /// Number of tensor buffers alive now.
 std::int64_t live_storage_count();
 

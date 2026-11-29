@@ -211,4 +211,41 @@ struct ProportionalHazardsTest {
                                                                 const CoxCountingOptions& options = {},
                                                                 TimeTransform transform = TimeTransform::km);
 
+/// @brief Martingale and deviance residuals of a counting-process Cox fit, one per record.
+struct CoxResiduals {
+    std::vector<double> martingale; ///< \f$\delta_i-e^{(x_i-\bar x)^\top\hat\beta}\{\hat H_0(\text{stop}_i)-\hat H_0(\text{start}_i)\}\f$.
+    std::vector<double> deviance;   ///< \f$\operatorname{sign}(M_i)\sqrt{-2\{M_i+\delta_i\log(\delta_i-M_i)\}}\f$.
+};
+
+/// @brief Computes martingale and deviance residuals of a fitted Cox model.
+///
+/// The martingale residual is the observed number of events in a record minus the number the
+/// model expects over the record's interval, using the fit's Breslow-type baseline cumulative
+/// hazard for the record's stratum. Plotted against a covariate (left out of the model or
+/// not), its smooth suggests the covariate's functional form (Therneau, Grambsch and Fleming
+/// 1990). Deviance residuals are a symmetrized version, used to look for outlying records.
+/// @param records The records the model was fitted to.
+/// @param covariates Their covariate rows.
+/// @param fit The fit.
+/// @param options The options used for the fit (only the strata are read).
+/// @return One residual of each kind per record.
+/// @throws std::invalid_argument If the sizes do not match the fit.
+/// @par Example
+/// @code
+/// const std::vector<dm::stats::CountingRecord> r{{0, 1, true}, {0, 2, true}, {0, 3, false}, {0, 4, true}};
+/// const dm::linalg::DenseMatrix<double> x(4, 1, {1, 0, 1, 0});
+/// const auto fit = dm::stats::fit_cox_counting(r, x);
+/// const auto res = dm::stats::cox_residuals(r, x, fit);
+/// double sum = 0;
+/// for (double m : res.martingale) sum += m;
+/// std::println("{:.6f}", std::abs(sum)); // 0.000000
+/// @endcode
+/// @par References
+/// - T. M. Therneau, P. M. Grambsch and T. R. Fleming (1990). "Martingale-based residuals for
+///   survival models". *Biometrika* 77(1), 147-160. doi:10.1093/biomet/77.1.147
+/// @see fit_cox_counting(), test_proportional_hazards()
+[[nodiscard]] CoxResiduals cox_residuals(const std::vector<CountingRecord>& records,
+                                         const linalg::DenseMatrix<double>& covariates, const CoxCountingFit& fit,
+                                         const CoxCountingOptions& options = {});
+
 } // namespace datamunge::stats

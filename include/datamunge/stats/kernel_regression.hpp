@@ -298,6 +298,7 @@ class KernelRegression {
   /// const dm::stats::KernelRegression m(dm::datasets::iris(),"Petal.Length ~ Petal.Width");
   /// m.plot_predicted_vs_actual().save_svg("kernel_actual.svg");
   /// @endcode
+  /// @see stats::plot_predicted_vs_actual() (the shared implementation)
   [[nodiscard]] graphics::RPlot plot_predicted_vs_actual() const;
   /// @brief Finite LOO residuals against deletion predictions.
   /// @return Owned editable plot with zero reference line.
@@ -307,7 +308,22 @@ class KernelRegression {
   /// const dm::stats::KernelRegression m(dm::datasets::iris(),"Petal.Length ~ Petal.Width");
   /// m.plot_residuals_vs_fitted().save_svg("kernel_residuals.svg");
   /// @endcode
+  /// @see stats::plot_residuals_vs_fitted() (the shared implementation)
   [[nodiscard]] graphics::RPlot plot_residuals_vs_fitted() const;
+
+  /// @brief The uniform name for plot_residuals_vs_fitted(): the same figure.
+  /// @return Residuals against fitted values.
+  /// @par Example
+  /// See plot_residuals_vs_fitted().
+  /// @see plot_residuals_vs_fitted()
+  [[nodiscard]] graphics::RPlot plot_residuals() const { return plot_residuals_vs_fitted(); }
+
+  /// @brief The standard diagnostic panel: residuals against fitted values, predicted against actual and, when the bandwidth was selected, the cross-validation curve.
+  /// @return A layout of those figures (see graphics::diagnostic_panels()).
+  /// @par Example
+  /// See plot_residuals_vs_fitted(); `model.plot_diagnostics().save("diagnostics.svg")` draws all panels.
+  /// @see plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_cv_curve()
+  [[nodiscard]] graphics::RLayout plot_diagnostics() const;
   /// @brief Finite complete-coverage CV losses against log10 bandwidth, with selected h marked.
   /// @return Owned editable plot; ineligible candidates are omitted, not given zero loss.
   /// @throws std::invalid_argument Fixed-bandwidth model has no selection curve.

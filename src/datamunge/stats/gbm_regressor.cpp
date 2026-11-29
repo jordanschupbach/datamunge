@@ -1,4 +1,7 @@
 #include <datamunge/stats/gbm_regressor.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+#include <datamunge/stats/regression_plots.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -195,21 +198,35 @@ std::vector<double> GBMRegressor::predict(const dstruct::DataFrame& newdata) con
     return result;
 }
 
+std::vector<std::vector<double>> GBMRegressor::staged_predict(const dstruct::DataFrame& newdata, const std::vector<std::size_t>& rounds) const {
+    for (auto r : rounds)
+        if (r > trees_.size()) throw std::invalid_argument("GBMRegressor::staged_predict: round count above n_trees()");
+    design_.validate_categorical_levels(newdata, "GBMRegressor::staged_predict");
+    const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
+    const auto predictor_frame = build_predictor_frame(dm.X);
+    std::vector<double> compact(dm.X.rows(), initial_prediction_);
+    std::vector<std::vector<double>> out(rounds.size(), std::vector<double>(newdata.nrows(), std::numeric_limits<double>::quiet_NaN()));
+    const auto emit = [&](std::size_t done) {
+        for (std::size_t s = 0; s < rounds.size(); ++s)
+            if (rounds[s] == done)
+                for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) out[s][dm.used_row_indices[i]] = compact[i];
+    };
+    emit(0);
+    for (std::size_t t = 0; t < trees_.size(); ++t) {
+        const auto& tree = trees_[t];
+        const auto contribution = tree.predict(predictor_frame);
+        for (std::size_t i = 0; i < compact.size(); ++i) compact[i] += options_.learning_rate * contribution[i];
+        emit(t + 1);
+    }
+    return out;
+}
+
 graphics::RPlot GBMRegressor::plot_predicted_vs_actual() const {
-    auto plot = graphics::RPlot::create();
-    plot.points(training_y_, fitted_, "predictions");
-    plot.title("Predicted vs Actual").x_label("Actual").y_label("Predicted");
-    return plot;
+    return stats::plot_predicted_vs_actual(training_y_, fitted_, {.title = "Predicted vs Actual", .x_label = "Actual", .y_label = "Predicted"});
 }
 
 graphics::RPlot GBMRegressor::plot_residuals_vs_fitted() const {
-    std::vector<double> residuals(training_y_.size());
-    for (std::size_t i = 0; i < training_y_.size(); ++i) residuals[i] = training_y_[i] - fitted_[i];
-
-    auto plot = graphics::RPlot::create();
-    plot.points(fitted_, residuals, "residuals");
-    plot.title("Residuals vs Fitted").x_label("Fitted values").y_label("Residuals");
-    return plot;
+    return stats::plot_residuals_vs_fitted(training_y_, fitted_, {.title = "Residuals vs Fitted", .x_label = "Fitted values", .y_label = "Residuals"});
 }
 
 graphics::RPlot GBMRegressor::plot_training_deviance() const {
@@ -222,4 +239,18 @@ graphics::RPlot GBMRegressor::plot_training_deviance() const {
     return plot;
 }
 
+
+graphics::RPlot GBMRegressor::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
+}
+
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout GBMRegressor::plot_diagnostics() const {
+  std::vector<graphics::RPlot> panels{plot_residuals_vs_fitted(), plot_predicted_vs_actual(), plot_feature_importance(), plot_training_deviance()};
+  return graphics::diagnostic_panels(panels);
+}
+
+}  // namespace datamunge::stats

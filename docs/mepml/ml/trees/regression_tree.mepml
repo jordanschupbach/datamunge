@@ -1,0 +1,791 @@
+//? Title: Regression Trees: Ozone, Temperature and Wind
+//? Subtitle: Least-squares splits by hand, a fitted CART tree, choosing its depth, and its diagnostics
+//? Exports: both
+//? Lang: en-GB
+
+\abstract(
+A regression tree predicts a number by asking a short sequence of
+threshold questions and returning the mean response of the training
+rows that gave the same answers. Each question is chosen greedily to
+reduce the sum of squared errors as much as possible. We check one split
+by hand on six points, fit a tree for daily ozone in New York from
+temperature and wind, choose its depth by cross-validation, and look at
+what its piecewise-constant fit does and does not capture.
+)
+
+\toc
+
+> One split by hand
+
+Six observations have \(x=1,\dots,6\) and \(y=1,2,3,10,11,12\). The
+root predicts the mean 6.5, with sum of squared errors (SSE)
+\(2(5.5^2+4.5^2+3.5^2)=125.5\). A split at threshold \(t\) sends
+\(x\le t\) left and \(x>t\) right; each child predicts its own mean. The
+candidate thresholds are the midpoints between neighbouring \(x\)
+values, and the best split is the one with the largest SSE reduction.
+
+```{cpp, id=rt-tiny, results="markdown", file="figures/rt-tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+double sse(const std::vector<double>& v) {
+    double m = 0, s = 0;
+    for (double y : v) m += y / double(v.size());
+    for (double y : v) s += (y - m) * (y - m);
+    return s;
+}
+
+int main() {
+    std::filesystem::create_directories("build");
+    const std::vector<double> x{1, 2, 3, 4, 5, 6}, y{1, 2, 3, 10, 11, 12};
+    std::println("| Threshold | Left SSE | Right SSE | Reduction |");
+    std::println("| ---: | ---: | ---: | ---: |");
+    for (double t : {1.5, 2.5, 3.5, 4.5, 5.5}) {
+        std::vector<double> l, r;
+        for (std::size_t i = 0; i < x.size(); ++i) (x[i] <= t ? l : r).push_back(y[i]);
+        std::println("| {} | {:.2f} | {:.2f} | {:.2f} |", t, sse(l), sse(r), sse(y) - sse(l) - sse(r));
+    }
+    dm::dstruct::DataFrame d;
+    d.add_column("x", x);
+    d.add_column("y", y);
+    const dm::stats::DecisionTreeRegressor tree(d, "y ~ x", {.max_depth = 1});
+    std::println("\nFitted: {} leaves; predictions at x = 2 and 5: {} and {}.", tree.leaf_count(),
+                 tree.fitted_values()[1], tree.fitted_values()[4]);
+    tree.plot_tree().save_svg("build/rt-tiny.svg");
+}
+```
+// result_begin: markdown
+| Threshold | Left SSE | Right SSE | Reduction |
+| ---: | ---: | ---: | ---: |
+| 1.5 | 0.00 | 89.20 | 36.30 |
+| 2.5 | 0.50 | 50.00 | 75.00 |
+| 3.5 | 2.00 | 2.00 | 121.50 |
+| 4.5 | 50.00 | 0.50 | 75.00 |
+| 5.5 | 89.20 | 0.00 | 36.30 |
+
+Fitted: 2 leaves; predictions at x = 2 and 5: 2 and 11.
+\image(figures/rt-tiny.svg)
+// result_end
+
+\caption(The depth-one tree fitted to the six points: the root (mean 6.5) splits at x ≤ 3.5 into leaves predicting 2 and 11. Darker boxes predict larger responses.)
+\alttext(A tree diagram with three boxes. The root box reads x, mean 6.5, n = 6, MSE 20.9. Its left branch, labelled ≤ 3.5, leads to a pale box reading predict 2, n = 3, MSE 0.667; its right branch, labelled > 3.5, leads to a darker box reading predict 11, n = 3, MSE 0.667.)
+
+The threshold 3.5 reduces the SSE by 121.5 of the 125.5, leaving 2 in
+each child; the table's reductions are symmetric because the data are.
+The fitted tree finds the same split. Its leaf predictions are the child
+means, 2 and 11, and the boxes report each node's mean squared error
+(SSE divided by n). Every later split in a larger tree repeats this
+search within one node's rows, over every predictor and every
+midpoint.
+
+
+> Ozone, temperature and wind
+
+The `airquality` data hold daily air-quality measurements in New York
+from May to September 1973. Ozone (parts per billion) is missing on 37
+of the 153 days; the tree drops those rows and uses the remaining 116.
+We predict ozone from maximum temperature (°F) and average wind speed
+(mph), with at most three levels of questions and at least five days in
+each leaf.
+
+```{cpp, id=rt-ozone, results="markdown", file="figures/rt-ozone.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    const dm::stats::DecisionTreeRegressor tree(air, "Ozone ~ Temp + Wind",
+                                                {.max_depth = 3, .min_samples_leaf = 5});
+    std::println("Rows used: {} of {}. R² {:.3f}, RMSE {:.2f} ppb.\n", tree.observations(), air.nrows(),
+                 tree.r_squared(), tree.rmse());
+    const auto importance = tree.feature_importance();
+    std::println("Tree: {} nodes, {} leaves, depth {}. Importance: {} {:.3f}, {} {:.3f}.", tree.node_count(),
+                 tree.leaf_count(), tree.depth(), tree.predictor_names()[0], importance[0],
+                 tree.predictor_names()[1], importance[1]);
+    tree.plot_tree().save_svg("build/rt-ozone.svg");
+}
+```
+// result_begin: markdown
+Rows used: 116 of 153. R² 0.731, RMSE 17.03 ppb.
+
+Tree: 15 nodes, 8 leaves, depth 3. Importance: Temp 0.857, Wind 0.143.
+\image(figures/rt-ozone.svg)
+// result_end
+\caption(The fitted ozone tree: three levels of questions on temperature (°F) and wind (mph), eight leaves. Each box gives the node's mean ozone (ppb), its number of days and its mean squared error; darker boxes predict more ozone.)
+\alttext(A three-level binary tree. The root, mean 42.13 over 116 days, asks Temp ≤ 82.5. Its left child (79 days, mean 26.54) asks Wind ≤ 7.15, and its right child (37 days, mean 75.41) asks Temp ≤ 87.5. The eight leaves, from left to right, predict 25.4 (5 days), 85.8 (5), 18.48 (48), 31.14 (21), 72.31 (13), 45.57 (7), 92.55 (11) and 85.5 (6).)
+
+The first question, temperature above 82.5 °F, removes 48% of the
+total SSE on its own: it separates 79 days averaging 27 ppb from 37
+days averaging 75 ppb. Wind then matters on both sides, always in the
+same direction: calmer days have more ozone, because still air lets it
+accumulate. The largest leaf, 48 cooler and breezier days, predicts
+18.5 ppb. The highest prediction, 92.5 ppb, is for hot calm days.
+Temperature gets 86% of the importance and wind 14%. One leaf stands
+out: five warm, calm days with Temp between 78.5 and 82.5 predict
+85.8 ppb, with a mean squared error of 2390, far above any other leaf.
+Its mean is carried by two days, 115 and 168 ppb; the other three read
+39 to 59 ppb. Five days are too few to trust such a leaf. The tree explains 73% of the variance (R² 0.731), with a
+training RMSE of 17.0 ppb against an ozone SD of 32.8 ppb.
+
+
+>> The partition
+
+With two predictors, the tree is also a map. `plot_tree_partition`
+draws the eight rectangles its questions cut in the temperature–wind
+plane, each labelled with its prediction, with the 116 days on top.
+
+```{cpp, id=rt-partition, file="figures/rt-partition.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (air.optional_double_at("Ozone", i)) keep.push_back(i);
+    const auto d = air.take_rows(keep);
+    const dm::stats::DecisionTreeRegressor tree(d, "Ozone ~ Temp + Wind", {.max_depth = 3, .min_samples_leaf = 5});
+    auto plot = dm::stats::plot_tree_partition(
+        tree.tree_nodes(), tree.predictor_names(), d.numeric_column("Temp").values(), d.numeric_column("Wind").values(),
+        d.numeric_column("Ozone").values(),
+        {.x_feature = 0, .y_feature = 1, .title = "The ozone tree's partition", .response_label = "mean ozone (ppb)"});
+    plot.x_label("Maximum temperature (°F)").y_label("Average wind speed (mph)");
+    std::println("{}.", plot.subtitle_text());
+    plot.size(1000, 640).save_svg("build/rt-partition.svg");
+}
+```
+// result_begin: markdown
+8 leaves; mean ozone (ppb) from 18.5 to 92.5; darker: larger.
+\image(figures/rt-partition.svg)
+// result_end
+\caption(The eight leaves of the ozone tree as rectangles of the temperature–wind plane, each labelled with its mean ozone (ppb); darker rectangles predict more ozone. Grey points are the 116 days.)
+\alttext(A temperature-by-wind plot cut into eight rectangles. A vertical line at 82.5 °F splits the plane. On the cooler side, a horizontal line at wind 7.15 mph separates a large pale rectangle above it (18.5 ppb, temperatures below 77.5) and a slightly darker strip from 77.5 to 82.5 (31.1) from two rectangles below it: 25.4 for temperatures up to 78.5 and a small dark 85.8 rectangle from 78.5 to 82.5. On the hotter side, a line at 87.5 °F separates 45.6 (wind above 8.9) and 72.3 (wind up to 8.9) from 85.5 (wind above 7.15) and 92.5 (calm, hottest).)
+
+The map shows the two variables acting together. The darker blues
+gather on the right, at high temperatures, and toward the bottom, at
+low wind; the lightest rectangle covers the cool, breezy days. The wind
+thresholds differ by region, 7.15 mph on the left and 8.9 mph between
+82.5 and 87.5 °F, because each split is chosen afresh within its own
+rectangle. The map also exposes the tree's weak spot. The small
+85.8 ppb rectangle (78.5–82.5 °F, calm) predicts more ozone than the
+hotter 72.3 ppb rectangle next to it, though nothing about the
+chemistry suggests ozone should fall as calm days get hotter. It is the
+five-day leaf whose mean is carried by two high days. A smooth model
+would not make that jump; a tree will whenever a few extreme days
+happen to fall together.
+
+
+>> One predictor: a step function
+
+With a single predictor the partition is a set of intervals, and the
+tree is a step function. `plot_tree_steps` draws trees of ozone on
+temperature alone, of depth 1, 2 and 4, over the data.
+
+```{cpp, id=rt-steps, file="figures/rt-steps.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (air.optional_double_at("Ozone", i)) keep.push_back(i);
+    const auto d = air.take_rows(keep);
+    std::vector<std::vector<dm::stats::BinaryTreeNode>> trees;
+    std::vector<std::string> labels;
+    std::println("| Maximum depth | Leaves | Training RMSE |");
+    std::println("| ---: | ---: | ---: |");
+    for (const std::size_t depth : {1uz, 2uz, 4uz}) {
+        const dm::stats::DecisionTreeRegressor tree(d, "Ozone ~ Temp", {.max_depth = depth, .min_samples_leaf = 5});
+        trees.push_back(tree.tree_nodes());
+        labels.push_back(std::format("depth {}", depth));
+        std::println("| {} | {} | {:.2f} |", depth, tree.leaf_count(), tree.rmse());
+    }
+    auto plot = dm::stats::plot_tree_steps(trees, labels, 0, d.numeric_column("Temp").values(),
+                                           d.numeric_column("Ozone").values(), {}, "Maximum temperature (°F)", "Ozone (ppb)");
+    plot.size(1000, 560).save_svg("build/rt-steps.svg");
+}
+```
+// result_begin: markdown
+| Maximum depth | Leaves | Training RMSE |
+| ---: | ---: | ---: |
+| 1 | 2 | 23.67 |
+| 2 | 4 | 20.48 |
+| 4 | 11 | 19.62 |
+\image(figures/rt-steps.svg)
+// result_end
+\caption(Regression trees of ozone on temperature alone, of maximum depth 1 (blue), 2 (red) and 4 (green), each leaf holding at least five days, drawn as step functions over the 116 days (grey).)
+\alttext(A scatter of ozone against temperature that is flat and low up to about 77 °F and then rises and spreads out. The blue depth-1 step jumps once, at 82.5 °F, from about 26.5 to 75.4 ppb. The red depth-2 function has four levels rising in steps at about 77.5, 82.5 and 87.5 °F. The green depth-4 function follows the red one but adds smaller steps, including a dip to about 24 ppb just below 82.5 °F and a slight drop above 93 °F.)
+
+Each extra level of depth splits the existing intervals again, so the
+steps refine rather than move. The first split already captures the
+main pattern: ozone is low below about 82 °F and high above. Depth 2
+turns that into a rough staircase, and the training RMSE falls from
+23.7 to 20.5 ppb. Depth 4 spends seven more leaves to bring it only to
+19.6 ppb. Several of those leaves add steps that go down as the
+temperature rises, which is the tree fitting the noise in a few days
+rather than a real feature of the relationship. A step function also
+cannot extrapolate: every day hotter than the data's hottest gets the
+last leaf's mean.
+
+
+> How deep should the tree be?
+
+Training error can only fall as the tree grows, so it cannot choose the
+depth. Five-fold cross-validation can: the 116 days are shuffled once
+and split into five folds, and each fold is predicted by a tree grown on
+the other four.
+
+```{cpp, id=rt-depth, results="markdown", file="figures/rt-depth.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (air.optional_double_at("Ozone", i)) keep.push_back(i);
+    const auto d = air.take_rows(keep);
+    const std::size_t n = d.nrows();
+    std::vector<std::size_t> order(n);
+    std::iota(order.begin(), order.end(), 0);
+    dm::random::SplitMix64 rng(11);
+    for (std::size_t i = n - 1; i > 0; --i)
+        std::swap(order[i], order[static_cast<std::size_t>(rng.uniform(0.0, 1.0) * double(i + 1))]);
+    std::println("| Maximum depth | Leaves | Training RMSE | Cross-validated RMSE |");
+    std::println("| ---: | ---: | ---: | ---: |");
+    std::vector<double> depth, train, cv;
+    for (std::size_t k = 1; k <= 8; ++k) {
+        const dm::stats::DecisionTreeRegressorOptions options{.max_depth = k, .min_samples_leaf = 5};
+        double sse = 0;
+        for (std::size_t f = 0; f < 5; ++f) {
+            std::vector<std::size_t> fit_rows, held;
+            for (std::size_t j = 0; j < n; ++j) (j % 5 == f ? held : fit_rows).push_back(order[j]);
+            const auto test = d.take_rows(held);
+            const auto pred = dm::stats::DecisionTreeRegressor(d.take_rows(fit_rows), "Ozone ~ Temp + Wind", options)
+                                  .predict(test);
+            for (std::size_t j = 0; j < held.size(); ++j) sse += std::pow(test.double_at("Ozone", j) - pred[j], 2);
+        }
+        const dm::stats::DecisionTreeRegressor full(d, "Ozone ~ Temp + Wind", options);
+        depth.push_back(double(k)), train.push_back(full.rmse()), cv.push_back(std::sqrt(sse / double(n)));
+        std::println("| {} | {} | {:.2f} | {:.2f} |", k, full.leaf_count(), train.back(), cv.back());
+    }
+    auto plot = dm::graphics::RPlot::create();
+    plot.lines(depth, train, "training", dm::RGB{148, 163, 184}, 2.2)
+        .points(depth, train, dm::RGB{148, 163, 184}, 5)
+        .lines(depth, cv, "5-fold cross-validation", dm::RGB{37, 99, 235}, 2.2)
+        .points(depth, cv, dm::RGB{37, 99, 235}, 5)
+        .title("Error against tree depth")
+        .subtitle("airquality: Ozone ~ Temp + Wind, at least 5 days per leaf")
+        .x_label("Maximum depth")
+        .y_label("RMSE (ppb)")
+        .y_limits(0, 32);
+    plot.size(900, 520).save_svg("build/rt-depth.svg");
+}
+```
+// result_begin: markdown
+| Maximum depth | Leaves | Training RMSE | Cross-validated RMSE |
+| ---: | ---: | ---: | ---: |
+| 1 | 2 | 23.67 | 29.03 |
+| 2 | 4 | 20.46 | 24.24 |
+| 3 | 8 | 17.03 | 22.65 |
+| 4 | 12 | 16.46 | 22.53 |
+| 5 | 14 | 16.12 | 22.39 |
+| 6 | 16 | 16.02 | 22.48 |
+| 7 | 18 | 15.93 | 22.48 |
+| 8 | 19 | 15.90 | 22.48 |
+\image(figures/rt-depth.svg)
+// result_end
+
+\caption(Training RMSE (grey) and five-fold cross-validated RMSE (blue) for trees of maximum depth 1 to 8, each leaf holding at least five days.)
+\alttext(Two decreasing curves. Training RMSE falls from 23.7 at depth 1 to 17.0 at depth 3 and levels off near 15.9 by depth 8. Cross-validated RMSE falls from 29.0 at depth 1 to 22.65 at depth 3 and stays between 22.4 and 22.5 from depth 4 on, about 6.5 ppb above the training curve.)
+
+Both curves stop improving after depth 3. The cross-validated error
+reaches its minimum, 22.39, at depth 5, but depth 3 is within 0.26 ppb
+of it with 8 leaves instead of 14, and a difference that small is well
+inside the noise of one fivefold split. Beyond depth 5 the trees stop
+growing much at all, since leaves of at least five days run out of
+useful splits. The gap of about 6.5 ppb between the curves is the
+optimism of the training error: a tree's leaves are fitted to the very
+days it is scored on.
+
+
+>> Pruning instead of stopping
+
+Limiting the depth stops every branch at the same level. CART instead
+grows a large tree and prunes it back. For each complexity penalty
+\(\alpha\), the best subtree minimises \(\mathrm{SSE}+\alpha\times\)leaves,
+and as \(\alpha\) grows these subtrees form a nested sequence, each
+step removing the weakest split. `cross_validate_cost_complexity`
+prunes the tree of each training fold at the same penalties and scores
+the held-out days; `plot_cost_complexity` shows the result. The one-SE
+rule picks the smallest tree whose error is within one standard error
+of the minimum.
+
+```{cpp, id=rt-pruning, file="figures/rt-pruning.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_pruning.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (air.optional_double_at("Ozone", i)) keep.push_back(i);
+    const auto d = air.take_rows(keep);
+    const std::size_t n = d.nrows();
+    // The same five folds as above.
+    std::vector<std::size_t> order(n), fold(n);
+    std::iota(order.begin(), order.end(), 0);
+    dm::random::SplitMix64 rng(11);
+    for (std::size_t i = n - 1; i > 0; --i)
+        std::swap(order[i], order[static_cast<std::size_t>(rng.uniform(0.0, 1.0) * double(i + 1))]);
+    for (std::size_t j = 0; j < n; ++j) fold[order[j]] = j % 5;
+    // Grow a deliberately large tree, then prune it back.
+    const dm::stats::DecisionTreeRegressorOptions grow{.max_depth = 10, .min_samples_leaf = 5};
+    const dm::stats::DecisionTreeRegressor full(d, "Ozone ~ Temp + Wind", grow);
+    std::vector<std::vector<double>> x;
+    std::vector<double> y;
+    for (std::size_t i = 0; i < n; ++i)
+        x.push_back({d.double_at("Temp", i), d.double_at("Wind", i)}), y.push_back(d.double_at("Ozone", i));
+    const auto cv = dm::stats::cross_validate_cost_complexity(
+        full.tree_nodes(),
+        [&](const std::vector<std::size_t>& rows) {
+            return dm::stats::DecisionTreeRegressor(d.take_rows(rows), "Ozone ~ Temp + Wind", grow).tree_nodes();
+        },
+        x, y, fold);
+    std::println("| α (representative) | Leaves | Training RMSE | CV RMSE | CV MSE ± SE |");
+    std::println("| ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t k = 0; k < cv.path.size(); ++k)
+        std::println("| {} | {} | {:.2f} | {:.2f} | {:.0f} ± {:.0f} |",
+                     std::isinf(cv.alpha[k]) ? std::string("∞") : std::format("{:.0f}", cv.alpha[k]), cv.path[k].leaves,
+                     std::sqrt(cv.path[k].risk / double(n)), std::sqrt(cv.cv_error[k]), cv.cv_error[k], cv.cv_se[k]);
+    auto plot = dm::stats::plot_cost_complexity(cv);
+    plot.size(900, 560).save_svg("build/rt-pruning.svg");
+}
+```
+// result_begin: markdown
+| α (representative) | Leaves | Training RMSE | CV RMSE | CV MSE ± SE |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 19 | 15.90 | 22.48 | 506 ± 114 |
+| 64 | 18 | 15.92 | 22.45 | 504 ± 114 |
+| 95 | 17 | 15.94 | 22.47 | 505 ± 114 |
+| 122 | 16 | 15.97 | 22.50 | 506 ± 114 |
+| 163 | 15 | 16.01 | 22.50 | 506 ± 115 |
+| 206 | 14 | 16.06 | 22.41 | 502 ± 115 |
+| 230 | 13 | 16.12 | 22.41 | 502 ± 115 |
+| 244 | 12 | 16.18 | 22.41 | 502 ± 115 |
+| 430 | 11 | 16.25 | 22.42 | 502 ± 115 |
+| 774 | 10 | 16.45 | 22.51 | 507 ± 116 |
+| 837 | 8 | 16.86 | 22.48 | 505 ± 116 |
+| 1432 | 7 | 17.08 | 22.79 | 519 ± 117 |
+| 2760 | 6 | 17.66 | 23.38 | 547 ± 121 |
+| 4687 | 5 | 18.44 | 23.89 | 571 ± 162 |
+| 7848 | 4 | 19.96 | 25.42 | 646 ± 193 |
+| 9389 | 3 | 21.84 | 26.33 | 693 ± 194 |
+| 24114 | 2 | 23.67 | 29.03 | 842 ± 207 |
+| ∞ | 1 | 32.85 | 33.32 | 1110 ± 185 |
+\image(figures/rt-pruning.svg)
+// result_end
+\caption(Cost-complexity pruning of a 19-leaf ozone tree: training (grey) and five-fold cross-validated (blue, ±1 SE) mean squared error relative to the root's, against the number of leaves of each subtree in the pruning sequence. Red: the minimum cross-validated error; green: the smallest tree within one SE of it; the grey horizontal line is that one-SE limit.)
+\alttext(Training error falls steeply from 1.0 at one leaf to 0.52 at two leaves and then slowly to 0.23 at 19 leaves. Cross-validated error falls from 1.03 at one leaf to about 0.53 at five leaves (green point), and stays flat near 0.46–0.47 from eight leaves on, with the minimum at 14 leaves (red point). The ±1 SE bars are wide, about ±0.1, and every tree from five leaves up has its point below the one-SE line at 0.57.)
+
+The 19-leaf tree prunes back through 17 smaller subtrees to the root;
+two splits leave together between 10 and 8 leaves, so the sequence has
+no nine-leaf tree. The cross-validated error is flat from about eight
+leaves: its minimum, at 14 leaves (MSE 502, RMSE 22.4 ppb), is
+indistinguishable from the 8-leaf subtree (505) or the full tree (506).
+The standard errors, about 115 on an MSE of 500, make the point
+clearly. With 116 days, cross-validation cannot tell these trees apart.
+The one-SE rule takes the smallest tree within one SE of the minimum,
+here 5 leaves (MSE 571, RMSE 23.9 ppb). Its error is 14% higher at the
+point estimate but well within the noise, and the tree is far easier
+to read. Pruning and depth limits agree on the broad conclusion: beyond
+a handful of leaves, extra splits buy nothing that can be measured
+here.
+
+
+> What a piecewise-constant fit misses
+
+```{cpp, id=rt-diagnostics, results="markdown", file="figures/rt-diagnostics.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const dm::stats::DecisionTreeRegressor tree(dm::datasets::airquality(), "Ozone ~ Temp + Wind",
+                                                {.max_depth = 3, .min_samples_leaf = 5});
+    std::set<double> distinct(tree.fitted_values().begin(), tree.fitted_values().end());
+    std::println("Distinct fitted values: {}.", distinct.size());
+    auto fig = dm::graphics::RLayout::create(1, 2);
+    fig.add(tree.plot_predicted_vs_actual()).add(tree.plot_residuals_vs_fitted());
+    fig.size(1200, 520).fit_panels().save_svg("build/rt-diagnostics.svg");
+}
+```
+// result_begin: markdown
+Distinct fitted values: 8.
+\image(figures/rt-diagnostics.svg)
+// result_end
+
+\caption(Diagnostics of the depth-three tree. Left: predicted against actual ozone with the identity line. Right: residuals against fitted values with a lowess smooth.)
+\alttext(Left: points form eight horizontal rows, one per leaf prediction, from 18.5 to 92.5 ppb, scattered around the diagonal. The 18.5 row holds actual values from 1 to 41 ppb; the highest actual value, 168, is predicted at 85.8. Right: eight vertical columns of residuals. The column at 18.5 spans about −17 to 22; columns at 72 to 93 span roughly −47 to 82. The lowess line is close to zero throughout.)
+
+The tree can only output its eight leaf means, so the predictions form
+eight horizontal rows. Within a leaf the ozone readings vary freely: the
+48 days of the largest leaf all get 18.5 ppb. The residuals have mean
+about zero in every leaf, as least squares guarantees, but their spread
+grows with the prediction: high-ozone leaves are much noisier, and the
+168 ppb day, in the five-day leaf above, is under-predicted by 82 ppb. A tree assumes nothing about
+the shape of the relationship, but it pays for that with a coarse,
+step-shaped fit and with no notion of uncertainty within a leaf.
+
+
+> Following one day through the tree
+
+A prediction from a tree is explained by its path: the questions the
+observation answers on the way to its leaf. `tree_decision_path` returns
+them, and the rule they make; `plot_tree_path` highlights them in the
+diagram. Here is the path of the day with the highest ozone, 168 ppb at
+81 °F with wind of 3.4 mph.
+
+```{cpp, id=rt-path, file="figures/rt-path.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const dm::stats::DecisionTreeRegressor tree(dm::datasets::airquality(), "Ozone ~ Temp + Wind",
+                                                {.max_depth = 3, .min_samples_leaf = 5});
+    // The highest-ozone day: 168 ppb at 81 °F and 3.4 mph.
+    const std::vector<double> day{81, 3.4};
+    const auto path = dm::stats::tree_decision_path(tree.tree_nodes(), tree.predictor_names(), day);
+    std::println("Conditions: {}.\n", path.conditions);
+    std::println("Rule: {}.", path.rule);
+    dm::stats::plot_tree_path(tree.tree_nodes(), tree.predictor_names(), day, {}, "The path of the 168 ppb day")
+        .save_svg("build/rt-path.svg");
+}
+```
+// result_begin: markdown
+Conditions: ["Temp ≤ 82.5", "Wind ≤ 7.15", "Temp > 78.5"].
+
+Rule: 78.5 < Temp ≤ 82.5 and Wind ≤ 7.15 → 85.8.
+\image(figures/rt-path.svg)
+// result_end
+\caption(The ozone tree with the path of the 168 ppb day (81 °F, wind 3.4 mph) in orange; each orange node shows the day's value of the predictor it asks about. The subtitle gives the path as a rule.)
+\alttext(The eight-leaf ozone tree with muted grey boxes except for four orange ones: the root, reading Temp = 81 with n = 116; its left child, Wind = 3.4 with n = 79; that node's left child, Temp = 81 with n = 10; and the leaf predict 85.8 with n = 5. The subtitle reads 78.5 < Temp ≤ 82.5 and Wind ≤ 7.15 → 85.8.)
+
+The day answers three questions: not above 82.5 °F, wind at most
+7.15 mph, and above 78.5 °F. The two temperature conditions merge into
+the interval 78.5 < Temp ≤ 82.5. Its leaf predicts 85.8 ppb, half the
+observed 168. The rule is a complete explanation of this prediction,
+which is the main attraction of a single tree. It is also a reminder of
+how little stands behind it: this day is one of the five in the leaf,
+and itself one of the two that lift the leaf's mean.
+
+
+>> The tree as a rule list
+
+Each leaf is one rule: the conditions on its path, merged per
+predictor, and its prediction. Together the rules partition the data:
+every day satisfies exactly one. `tree_rules` lists them and
+`plot_tree_rules` draws them as a table, sorted by prediction, with the
+number of days in each leaf and the SD of their ozone.
+
+```{cpp, id=rt-rules, file="figures/rt-rules.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/tree_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const dm::stats::DecisionTreeRegressor tree(dm::datasets::airquality(), "Ozone ~ Temp + Wind",
+                                                {.max_depth = 3, .min_samples_leaf = 5});
+    const auto rules = dm::stats::tree_rules(tree.tree_nodes(), tree.predictor_names());
+    std::size_t covered = 0;
+    for (const auto& r : rules) covered += r.samples;
+    std::println("{} rules covering {} of {} days.", rules.size(), covered, tree.observations());
+    auto table = dm::stats::plot_tree_rules(tree.tree_nodes(), tree.predictor_names(), {}, "The ozone tree as rules");
+    table.save_svg("build/rt-rules.svg");
+}
+```
+// result_begin: markdown
+8 rules covering 116 of 116 days.
+\image(figures/rt-rules.svg)
+// result_end
+\caption(The eight leaves of the ozone tree as rules, sorted by predicted ozone (ppb), with the number of days in each leaf and the SD of their ozone.)
+\alttext(A table of eight rows. From highest prediction: Temp > 87.5 and Wind ≤ 7.15 predicts 92.55 (11 days, SD 15.2); 78.5 < Temp ≤ 82.5 and Wind ≤ 7.15 predicts 85.8 (5, SD 48.9); Temp > 87.5 and Wind > 7.15, 85.5 (6, 12.4); 82.5 < Temp ≤ 87.5 and Wind ≤ 8.9, 72.31 (13, 25.1); 82.5 < Temp ≤ 87.5 and Wind > 8.9, 45.57 (7, 9.39); 77.5 < Temp ≤ 82.5 and Wind > 7.15, 31.14 (21, 14.8); Temp ≤ 78.5 and Wind ≤ 7.15, 25.4 (5, 13.3); Temp ≤ 77.5 and Wind > 7.15, 18.48 (48, 9.08).)
+
+Read as rules, the tree is easy to check against what is known about
+ozone: every rule with a high prediction combines heat with light wind,
+and the lowest predictions go to the coolest, breeziest days. The SD
+column shows how much each rule's prediction can be trusted. Most
+leaves have an SD of 9 to 25 ppb, but the second rule's is 48.9 ppb on
+five days, larger than the difference between its prediction and those
+of its neighbours. That rule ranks second only because of the two
+extreme days it contains.
+
+
+> From one tree to a forest: prediction intervals
+
+A random forest averages many trees grown on bootstrap samples, and its
+trees disagree. The spread of their predictions shows how much the
+fitted *mean* depends on the sample. It does not show how far a new
+day's ozone can fall from that mean. A quantile regression forest
+(Meinshausen, 2006) answers the second question. It weights each training day by how often
+it shares a leaf with the new day, and reads quantiles off the weighted
+responses. `tree_predictions` and `predict_quantiles` give both;
+`plot_prediction_intervals` compares them on the same held-out days.
+
+```{cpp, id=rt-forest-intervals, file="figures/rt-forest-intervals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    std::vector<std::size_t> complete;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (air.optional_double_at("Ozone", i)) complete.push_back(i);
+    const auto days = air.take_rows(complete);
+    const auto [train, test] = dm::stats::train_test_split(days, 0.3, 7);
+    const dm::stats::RandomForestRegressor forest(train, "Ozone ~ Temp + Wind",
+                                                  {.n_trees = 500, .min_samples_leaf = 5, .seed = 1});
+    const auto truth = test.numeric_column("Ozone").values();
+    const auto mean = forest.predict(test);
+    const auto per_tree = forest.tree_predictions(test);
+    const auto q = forest.predict_quantiles(test, {0.05, 0.95});
+    dm::stats::IntervalSet spread{"5-95% of the 500 tree predictions", {}, {}};
+    dm::stats::IntervalSet qrf{"Quantile regression forest, 5-95%", {}, {}};
+    for (std::size_t i = 0; i < truth.size(); ++i) {
+        auto v = per_tree[i];
+        std::ranges::sort(v);
+        spread.lower.push_back(v[24]), spread.upper.push_back(v[474]);
+        qrf.lower.push_back(q[i][0]), qrf.upper.push_back(q[i][1]);
+    }
+    std::println("{} training days, {} test days.", train.nrows(), test.nrows());
+    dm::stats::plot_prediction_intervals(truth, mean, {spread, qrf}, {.y_label = "Ozone (ppb)"})
+        .save_svg("build/rt-forest-intervals.svg");
+}
+```
+// result_begin: markdown
+81 training days, 35 test days.
+\image(figures/rt-forest-intervals.svg)
+// result_end
+\caption(Nominal 90% intervals for the 35 held-out days from a 500-tree forest (Ozone ~ Temp + Wind, leaves of at least 5 days) fitted on 81 days. Left: the 5th to 95th percentile of the individual tree predictions. Right: quantile regression forest intervals. Days are ordered by the forest's prediction (black); observed ozone is blue inside its interval and red outside.)
+\alttext(Two panels with the same axes: 35 days ordered by prediction, ozone from 0 to about 200 ppb. Left: grey bars around the predictions, narrow for low predictions and wider for high ones; 8 observed values fall outside: 168, 122, 110, 97 and 37 ppb above their bars and 7, 9 and 16 ppb below. Coverage 27/35 = 77%, mean width 33.7. Right: wider bars that grow strongly with the prediction; 5 values fall outside: 168, 110 and 37 ppb above their bars and 7 and 9 ppb below. Coverage 30/35 = 86%, mean width 54.5.)
+
+The spread of the tree predictions covers only 27 of the 35 days
+(77%). That spread describes uncertainty about the mean, so it misses
+days that are far from it. The quantile-forest intervals cover 30
+(86%) and widen where ozone is more variable. For the ten lowest
+predictions they average 32.6 ppb, against 80.1 ppb for the ten
+highest; the tree spread grows less, from 21.8 to 45.2 ppb. With only
+35 test days the coverages are rough: one day more or less moves them
+by 3 percentage points. Neither method covers the 168 ppb day,
+predicted at 69.9 ppb with a quantile-forest interval of 20 to 135 ppb.
+For intervals with guaranteed coverage, the conformal methods of the
+conformal-prediction report can wrap either forest.
+
+
+> Boosting: small trees fitted to residuals
+
+Boosting combines trees differently. It starts from the mean and adds
+one small tree at a time, each fitted to the current residuals, and
+shrinks each tree's step by a learning rate. With one-split trees
+(stumps) and a learning rate of 0.1, the fit is built up from many
+small steps. `staged_predict` gives the ensemble's prediction after
+any number of rounds, and `plot_staged_fit` shows the curve after 0, 1,
+5, 20, 50 and 200 rounds.
+
+```{cpp, id=rt-boost-stages, file="figures/rt-boost-stages.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    const dm::stats::GBMRegressor boost(air, "Ozone ~ Temp", {.n_trees = 200, .learning_rate = 0.1, .max_depth = 1});
+    std::vector<double> x, y;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (const auto o = air.optional_double_at("Ozone", i)) x.push_back(air.double_at("Temp", i)), y.push_back(*o);
+    std::vector<double> grid;
+    for (double t = 56; t <= 97; t += 0.25) grid.push_back(t);
+    dm::dstruct::DataFrame g;
+    g.add_column("Temp", grid);
+    const std::vector<std::size_t> rounds{0, 1, 5, 20, 50, 200};
+    const auto staged = boost.staged_predict(g, rounds);
+    std::vector<dm::stats::StagedFit> stages;
+    for (std::size_t s = 0; s < rounds.size(); ++s)
+        stages.push_back({rounds[s] == 0 ? std::string("the mean (0 rounds)")
+                                         : std::format("after {} round{}", rounds[s], rounds[s] == 1 ? "" : "s"),
+                          staged[s]});
+    const auto fitted = boost.staged_predict(air, rounds);
+    std::println("| rounds | training RMSE |");
+    std::println("| ---: | ---: |");
+    for (std::size_t s = 0; s < rounds.size(); ++s) {
+        double sse = 0;
+        std::size_t n = 0;
+        for (std::size_t i = 0; i < air.nrows(); ++i)
+            if (const auto o = air.optional_double_at("Ozone", i)) sse += std::pow(*o - fitted[s][i], 2), ++n;
+        std::println("| {} | {:.2f} |", rounds[s], std::sqrt(sse / n));
+    }
+    dm::stats::plot_staged_fit(x, y, grid, stages, {.x_label = "Temperature (°F)", .y_label = "Ozone (ppb)"})
+        .save_svg("build/rt-boost-stages.svg");
+}
+```
+// result_begin: markdown
+| rounds | training RMSE |
+| ---: | ---: |
+| 0 | 32.85 |
+| 1 | 31.31 |
+| 5 | 27.02 |
+| 20 | 21.30 |
+| 50 | 20.29 |
+| 200 | 19.66 |
+\image(figures/rt-boost-stages.svg)
+// result_end
+\caption(Gradient boosting of Ozone ~ Temp with stumps and learning rate 0.1, after 0, 1, 5, 20, 50 and 200 rounds. Each panel shows the 116 days (grey), the previous panel's curve (pale blue) and the current curve (blue); the subtitle RMSE is computed from the plotted curve, so it differs from the table in the last digit.)
+\alttext(Six panels of ozone against temperature. At 0 rounds the curve is flat at about 42 ppb. After 1 round it has one small step near 82 °F. After 5 rounds it has risen to about 55 ppb above 83 °F and fallen to about 35 ppb below 77 °F. After 20 rounds several steps between 77 and 88 °F carry it from about 25 to 77 ppb. After 50 and 200 rounds it is a staircase from about 15 ppb at 60 °F to about 90 ppb above 90 °F, with a dip near 81 °F after 200 rounds.)
+
+The training RMSE falls from 32.85 ppb (the mean) to 21.30 after 20
+rounds and 19.66 after 200. A single tree on the same predictor reaches
+19.62 with 11 leaves. Each round moves the curve only a little, so the
+early rounds trace the main rise in ozone above 77 °F and later rounds
+add detail. By 200 rounds that detail includes a dip near 81 °F, where
+several low-ozone days sit among high ones, and fitting such
+features is what later rounds risk overdoing.
+How many rounds to keep is a validation question, as the boosting curves
+of the XGBoost report show.
+
+
+> Boosting under constraints
+
+Ozone should rise with temperature and fall with wind, but a boosted
+model can fit wiggles that break both rules where data are sparse.
+`XGBoostRegressorOptions` accepts monotone constraints by predictor
+name: a split on a constrained predictor must order its two leaf
+weights the right way, and every leaf below inherits bounds at their
+midpoint. It also accepts interaction constraints: groups of
+predictors that may appear together on one branch. Here Temp and
+Solar.R may interact, while Wind must act alone, so its effect is the
+same at every temperature. `monotone_check` counts the ICE curves that
+break a declared direction, and `plot_constraint_check` draws them with
+the pairwise H² statistics.
+
+```{cpp, id=rt-constraints, file="figures/rt-constraints.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/ensemble_plots.hpp>
+
+int main() {
+    std::filesystem::create_directories("build");
+    const auto air = dm::datasets::airquality();
+    std::vector<std::size_t> complete;
+    for (std::size_t i = 0; i < air.nrows(); ++i)
+        if (air.optional_double_at("Ozone", i) && air.optional_double_at("Solar.R", i)) complete.push_back(i);
+    const auto days = air.take_rows(complete);
+    const auto [train, test] = dm::stats::train_test_split(days, 0.3, 7);
+    const std::string formula = "Ozone ~ Temp + Wind + Solar.R";
+    const std::vector<std::string> names{"Temp", "Wind", "Solar.R"};
+    const std::vector<int> directions{+1, -1, 0};
+    std::vector<std::vector<double>> rows;
+    for (std::size_t i = 0; i < train.nrows(); ++i) {
+        std::vector<double> r;
+        for (const auto& n : names) r.push_back(train.double_at(n, i));
+        rows.push_back(r);
+    }
+    const auto truth = test.numeric_column("Ozone").values();
+    std::println("| constraints | test RMSE | Temp: ICE curves that decrease (worst step) | Wind: ICE curves that increase (worst step) | H² Temp x Wind |");
+    std::println("| :--- | ---: | ---: | ---: | ---: |");
+    std::vector<dm::stats::PartialDependence> shown;
+    dm::stats::InteractionCheck check;
+    for (int mode = 0; mode < 4; ++mode) {
+        const bool monotone = mode & 1, interaction = mode & 2;
+        dm::stats::XGBoostRegressorOptions options{.n_trees = 60, .learning_rate = 0.1, .max_depth = 3, .lambda = 5};
+        if (monotone) options.monotone_constraints = {{"Temp", +1}, {"Wind", -1}};
+        if (interaction) options.interaction_constraints = {{"Temp", "Solar.R"}, {"Wind"}};
+        const dm::stats::XGBoostRegressor model(train, formula, options);
+        const auto predict = [&](const std::vector<std::vector<double>>& r) {
+            dm::dstruct::DataFrame f;
+            for (std::size_t j = 0; j < names.size(); ++j) {
+                std::vector<double> col;
+                for (const auto& row : r) col.push_back(row[j]);
+                f.add_column(names[j], col);
+            }
+            return model.predict(f);
+        };
+        std::vector<dm::stats::PartialDependence> pds;
+        for (std::size_t j = 0; j < 2; ++j) pds.push_back(dm::stats::partial_dependence(rows, predict, j));
+        const auto h = dm::stats::friedman_h(rows, predict);
+        const auto p = model.predict(test);
+        double sse = 0;
+        for (std::size_t i = 0; i < truth.size(); ++i) sse += std::pow(truth[i] - p[i], 2);
+        const auto t = dm::stats::monotone_check(pds[0], +1), w = dm::stats::monotone_check(pds[1], -1);
+        const std::string label = mode == 0 ? "none" : mode == 1 ? "monotone" : mode == 2 ? "interaction" : "both";
+        std::println("| {} | {:.2f} | {} of {} ({:.2f}) | {} of {} ({:.2f}) | {:.4f} |", label, std::sqrt(sse / truth.size()),
+                     t.violating, t.curves, t.worst, w.violating, w.curves, w.worst, h[0][1]);
+        if (mode == 3) {
+            shown = pds;
+            shown.push_back(dm::stats::partial_dependence(rows, predict, 2));
+            check = {names, h, {{1, 0, 1}, {0, 1, 0}, {1, 0, 1}}};
+        }
+    }
+    dm::stats::plot_constraint_check(shown, names, directions, check).save_svg("build/rt-constraints.svg");
+}
+```
+// result_begin: markdown
+| constraints | test RMSE | Temp: ICE curves that decrease (worst step) | Wind: ICE curves that increase (worst step) | H² Temp x Wind |
+| :--- | ---: | ---: | ---: | ---: |
+| none | 13.46 | 78 of 78 (12.88) | 21 of 78 (6.55) | 0.0742 |
+| monotone | 15.52 | 0 of 78 (0.00) | 0 of 78 (0.00) | 0.0253 |
+| interaction | 17.89 | 78 of 78 (6.77) | 78 of 78 (11.44) | 0.0000 |
+| both | 18.10 | 0 of 78 (0.00) | 0 of 78 (0.00) | 0.0000 |
+\image(figures/rt-constraints.svg)
+// result_end
+\caption(The XGBoost model with both constraints (Temp increasing, Wind decreasing, Wind not interacting), fitted on 78 days. Each panel shows the ICE curves of the 78 training days (grey; red would mark a curve against the declared direction) and the partial dependence (blue). The last panel shows pairwise H² with the forbidden pairs in red.)
+\alttext(Four panels. Temp, declared increasing: every curve is flat to 77 °F and then rises in steps; partial dependence goes from about 28 to 57 ppb, a change of +29.3, and no curve decreases. Wind, declared decreasing: curves fall steeply below 9 mph and are flat above; partial dependence falls from about 105 to 28 ppb, a change of −78.8, and no curve increases. Solar.R, unconstrained: partial dependence rises from about 31 ppb to a peak near 52 ppb at 215 and ends near 42 ppb, a change of +11.3. H² panel: Temp × Solar.R about 0.056 (allowed, blue); Wind × Solar.R and Temp × Wind essentially zero (forbidden, red), the largest below 10⁻¹².)
+
+Unconstrained, every one of the 78 Temp curves dips somewhere, by
+up to 12.88 ppb, and 21 Wind curves rise by up to 6.55 ppb. These are
+wiggles fitted to a few days. The monotone constraints remove them all,
+and the interaction constraint makes H² for Temp × Wind exactly zero.
+The table shows the cost. On the 33 test days, the RMSE rises from
+13.46 ppb to 15.52 with the monotone constraints, 17.89 with the
+interaction constraint and 18.10 with both. Forcing wind to act the same
+way at every temperature costs most. The unconstrained model's
+Temp × Wind H² of 0.074 suggests that hot, calm days are worse than the
+two effects added together, which is plausible for ozone. With 33 test
+days these differences are rough. They show what to check, though: a
+constraint that matches the science (monotone effects) costs less,
+while one that contradicts the data (no interaction) costs much more.
+
+
+> What the fitted tree supports
+
+The tree gives a readable summary of these data: ozone is high on hot
+days, especially calm ones, and temperature matters more than wind.
+Cross-validation supports three levels of questions; deeper trees fit
+the training days better but predict new days no better, at about
+22.5 ppb RMSE. The summary is conditional on this one fit. With 116
+days, small changes to the data can move thresholds or swap which
+variable is asked first, and leaves of five days carry little
+information. A sensible next step for prediction is to average many
+trees (bagging, random forests or boosting), which keeps the
+flexibility and reduces the variance. For explanation, the split
+thresholds are useful as rough guides, not as estimated change points.
+
+> References
+
+N. Meinshausen (2006), [Quantile regression forests](https://jmlr.org/papers/v7/meinshausen06a.html),
+*Journal of Machine Learning Research* 7, 983–999.
+
+L. Breiman, J. H. Friedman, R. A. Olshen and C. J. Stone (1984),
+[Classification and Regression Trees](https://www.routledge.com/Classification-and-Regression-Trees/Breiman-Friedman-Stone-Olshen/p/book/9780412048418/),
+introduces CART, including least-squares regression trees, cost-complexity
+pruning and cross-validated tree selection.
+
+T. Hastie, R. Tibshirani and J. Friedman (2009),
+[The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), 2nd ed.,
+section 9.2, discusses regression trees, their instability and their
+piecewise-constant bias.
+
+The [R datasets airquality documentation](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/airquality.html)
+describes the New York measurements of May to September 1973.

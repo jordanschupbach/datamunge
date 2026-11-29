@@ -5,6 +5,7 @@
 /// consumer risk points, and rectifying-inspection performance (AOQ, AOQL, ATI).
 
 #include <cstddef>
+#include <limits>
 
 namespace datamunge::stats {
 
@@ -127,5 +128,51 @@ struct Aoql {
 /// std::println("{:.4f}", a.aoql); // 0.0159
 /// @endcode
 Aoql average_outgoing_quality_limit(const AttributePlan& plan, std::size_t lot_size, SamplingOptions options = {});
+
+/// @brief Double sampling plan: inspect n1 items; accept if at most c1 are nonconforming and
+/// reject if at least r1 are; otherwise inspect n2 more and accept if the total is at most c2.
+struct DoublePlan {
+    std::size_t n1{}; ///< First sample size.
+    std::size_t c1{}; ///< First acceptance number.
+    std::size_t r1{}; ///< First rejection number (r1 > c1 + 1 for a second stage to occur; usually c2 + 1).
+    std::size_t n2{}; ///< Second sample size.
+    std::size_t c2{}; ///< Acceptance number for the combined count (c1 <= c2).
+};
+
+/// @brief Operating characteristics of a double sampling plan at one quality level.
+struct DoublePerformance {
+    double acceptance{};        ///< P(accept) overall.
+    double accept_first{};      ///< P(accept on the first sample).
+    double second_sample{};     ///< P(the second sample is taken), \f$P(c_1<d_1<r_1)\f$.
+    double asn{};               ///< Average sample number \f$n_1+n_2P(c_1<d_1<r_1)\f$ (curtailment not used).
+    double aoq{std::numeric_limits<double>::quiet_NaN()}; ///< Average outgoing quality with rectification (NaN without a lot size).
+    double ati{std::numeric_limits<double>::quiet_NaN()}; ///< Average total inspection with rectification (NaN without a lot size).
+};
+
+/// @brief Acceptance probability, average sample number and, for a lot size, the rectifying
+/// AOQ and ATI of a double sampling plan.
+///
+/// With rectification, rejected lots are screened; lots accepted on the first sample leave
+/// \f$N-n_1\f$ items uninspected and lots accepted on the second leave \f$N-n_1-n_2\f$, so
+/// \f$\mathrm{AOQ}=p\{P_{a1}(N-n_1)+P_{a2}(N-n_1-n_2)\}/N\f$ and \f$\mathrm{ATI}=N-\{P_{a1}(N-n_1)+
+/// P_{a2}(N-n_1-n_2)\}\f$. The two samples are independent under the binomial or Poisson model.
+/// @param plan The plan.
+/// @param p Incoming fraction nonconforming (defects per unit for Poisson).
+/// @param lot_size Lot size N for AOQ and ATI (0: not computed).
+/// @param options Binomial or Poisson model.
+/// @return The performance.
+/// @throws std::invalid_argument For zero sample sizes, c1 > c2, r1 <= c1, a lot smaller than
+///         n1 + n2, p out of range, or the hypergeometric model.
+/// @par Example
+/// @code
+/// const auto d = dm::stats::double_plan_performance({50, 1, 4, 50, 3}, 0.01, 1000);
+/// std::println("{:.3f} {:.1f}", d.acceptance, d.asn); // 0.987 54.4
+/// @endcode
+/// @par References
+/// - D. C. Montgomery (2019). *Introduction to Statistical Quality Control*, 8th ed. Wiley,
+///   section 15.4.
+/// @see acceptance_probability(), plot_acceptance_sampling()
+DoublePerformance double_plan_performance(const DoublePlan& plan, double p, std::size_t lot_size = 0,
+                                          const SamplingOptions& options = {});
 
 } // namespace datamunge::stats

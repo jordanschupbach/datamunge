@@ -30,6 +30,7 @@ The example is Montgomery's piston-ring inside diameters: 25 subgroups of 5, wit
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/random/random.hpp>
+#include <datamunge/stats/capability_plots.hpp>
 #include <datamunge/stats/process_capability.hpp>
 
 #include <algorithm>
@@ -85,11 +86,6 @@ Groups draw(dm::random::SplitMix64& rng, std::size_t k, std::size_t m, double dr
         for (std::size_t i = 0; i < m; ++i) s.push_back(shift + rng.normal());
     }
     return g;
-}
-
-double normal_density(double x, double mean, double sd) {
-    const double z = (x - mean) / sd;
-    return std::exp(-0.5 * z * z) / (sd * std::sqrt(2 * std::numbers::pi));
 }
 
 int main() {
@@ -177,38 +173,12 @@ int main() {
     std::println("\nLognormal process with USL = mean + 4 SD: mean Ppu {:.3f}; mean "
                  "normal-theory ppm {:.1f}; true ppm {:.0f}.", ppu, est_ppm, true_ppm);
 
-    // Figure: histogram of the rings with within and overall normal curves.
-    std::vector<double> all;
-    for (const auto& s : rings) all.insert(all.end(), s.begin(), s.end());
-    const double w = 0.004;
-    std::vector<double> mids, dens;
-    for (double b = 73.966; b < 74.036; b += w) {
-        double cnt = 0;
-        for (const double v : all) cnt += v >= b && v < b + w;
-        mids.push_back(b + w / 2), dens.push_back(cnt / (all.size() * w));
-    }
-    std::vector<double> xs, fw, fo;
-    for (double x = 73.94; x <= 74.06; x += 0.0005) {
-        xs.push_back(x);
-        fw.push_back(normal_density(x, c.mean, c.sigma_within));
-        fo.push_back(normal_density(x, c.mean, c.sigma_overall));
-    }
-    auto plot = dm::graphics::RPlot::create();
-    plot.bars(mids, dens, "Piston rings", {170, 190, 210}, w * 0.95)
-        .line(xs, fw, "Normal, within SD", {26, 90, 147}, 2)
-        .line(xs, fo, "Normal, overall SD", {176, 72, 43}, 2)
-        .abline_v(73.95, {60, 60, 60})
-        .abline_v(74.05, {60, 60, 60})
-        .abline_v(74.0, {160, 160, 160})
-        .text(73.951, 30, "LSL", {60, 60, 60}, 13)
-        .text(74.051, 30, "USL", {60, 60, 60}, 13)
-        .y_limits(0, 55)
-        .title("Piston-ring diameters against the specification")
-        .x_label("Inside diameter (mm)")
-        .y_label("Density")
-        .size(660, 410);
+    // Figure: histogram against the specification, and the indices with their intervals.
     std::filesystem::create_directories("build");
-    plot.save_svg("build/process_capability.svg");
+    dm::stats::plot_process_capability(rings, spec, "Inside diameter (mm)")
+        .size(1200, 470)
+        .fit_panels()
+        .save_svg("build/process_capability.svg");
 }
 ```
 // result_begin: markdown
@@ -240,6 +210,14 @@ Expected ppm outside: 0.51 (within), 0.81 (overall); observed 0.
 Lognormal process with USL = mean + 4 SD: mean Ppu 1.363; mean normal-theory ppm 155.4; true ppm 5651.
 \image(figures/process_capability.svg)
 // result_end
+\caption(Piston-ring inside diameters (125 rings in 25 subgroups of 5) against the specification 74.000 ± 0.050 mm. Left: histogram with the normal densities for the overall SD (black) and the pooled within-subgroup SD (blue dashed), the limits in red and the target in grey. Right: capability indices with 95% intervals against the 1.33 benchmark (red line).)
+\alttext(Left: a bell-shaped histogram centred on 74.00 mm, spanning roughly 73.97 to 74.03; the two normal curves nearly coincide, and both fall to zero well inside the red LSL at 73.95 and USL at 74.05. Subtitle: observed 0 ppm, expected 0.809 ppm. Right: five blue intervals, all lying entirely to the right of the red line at 1.33: Cp 1.69, Cpk 1.65, Pp 1.66, Ppk 1.62, Cpm 1.64, each with an interval of roughly ±0.21.)
+
+The two panels make the same point as the table. The process uses
+about 59% of the tolerance (1/Cp), sits almost on target, and its within
+and overall curves coincide, so there is no drift between subgroups to
+separate Cpk from Ppk. Every interval clears 1.33, even with only 125
+parts.
 
 The piston-ring process is centred within 0.0012 mm of the 74.000 target. Its spread is small relative to the ±0.05 mm tolerance: \(C_{pk}=1.65\), with a 95% interval of 1.43–1.86, well above 1.33. The three within-SD estimators agree to within 1%, and the overall SD is only 2% larger. The process is stable, so \(P_{pk}\approx C_{pk}\), and the expected fraction outside the specification is below one part per million. The histogram sits well inside the limits.
 

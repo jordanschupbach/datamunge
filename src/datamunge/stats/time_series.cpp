@@ -6,6 +6,8 @@
 #include <datamunge/random/distributions.hpp>
 
 #include <cmath>
+#include <cstddef>
+#include <limits>
 #include <stdexcept>
 
 namespace datamunge::stats {
@@ -58,6 +60,48 @@ std::vector<double> pacf(const std::vector<double>& x, std::size_t max_lag) {
     return out;
 }
 
+std::vector<double> yule_walker(const std::vector<double>& x, std::size_t order) {
+    if (order == 0) throw std::invalid_argument("yule_walker: order must be at least 1");
+    const std::vector<double> r = acf(x, order);
+    std::vector<double> phi(order + 1, 0.0), prev(order + 1, 0.0);
+    double v = 1.0;
+    for (std::size_t k = 1; k <= order; ++k) {
+        double num = r[k];
+        for (std::size_t j = 1; j < k; ++j) num -= prev[j] * r[k - j];
+        const double kk = num / v;
+        phi[k] = kk;
+        for (std::size_t j = 1; j < k; ++j) phi[j] = prev[j] - kk * prev[k - j];
+        v *= 1.0 - kk * kk;
+        prev = phi;
+    }
+    return {phi.begin() + 1, phi.end()};
+}
+
+std::vector<double> ccf(const std::vector<double>& x, const std::vector<double>& y, std::size_t max_lag) {
+    const std::size_t n = x.size();
+    if (y.size() != n) throw std::invalid_argument("ccf: series must have the same length");
+    if (n < 2 || max_lag >= n) throw std::invalid_argument("ccf: need max_lag < length of series");
+    double mx = 0.0, my = 0.0;
+    for (std::size_t t = 0; t < n; ++t) mx += x[t], my += y[t];
+    mx /= static_cast<double>(n);
+    my /= static_cast<double>(n);
+    double sx = 0.0, sy = 0.0;
+    for (std::size_t t = 0; t < n; ++t) sx += (x[t] - mx) * (x[t] - mx), sy += (y[t] - my) * (y[t] - my);
+    if (sx == 0.0 || sy == 0.0) throw std::invalid_argument("ccf: series is constant");
+    const double scale = std::sqrt(sx * sy);
+    std::vector<double> r(2 * max_lag + 1);
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        const auto k = static_cast<std::ptrdiff_t>(i) - static_cast<std::ptrdiff_t>(max_lag);
+        double s = 0.0;
+        for (std::size_t t = 0; t < n; ++t) {
+            const auto u = static_cast<std::ptrdiff_t>(t) + k;
+            if (u >= 0 && u < static_cast<std::ptrdiff_t>(n)) s += (x[static_cast<std::size_t>(u)] - mx) * (y[t] - my);
+        }
+        r[i] = s / scale;
+    }
+    return r;
+}
+
 std::vector<double> arma_acf(const std::vector<double>& ar, const std::vector<double>& ma, std::size_t max_lag) {
     // psi-weights until they are negligible, then autocovariances from their products.
     std::vector<double> psi{1.0};
@@ -90,6 +134,24 @@ HypothesisTestResult ljung_box_test(const std::vector<double>& residuals, std::s
     out.statistic  = q;
     out.parameter1 = static_cast<double>(lag - fitdf);
     out.p_value    = 1.0 - random::chi_squared_cdf(q, out.parameter1);
+    return out;
+}
+
+std::vector<std::vector<double>> rolling_origin_errors(const std::vector<double>& y, const Forecaster& forecaster,
+                                                       std::size_t initial, std::size_t horizon, std::size_t step) {
+    const std::size_t n = y.size();
+    if (initial == 0 || initial >= n) throw std::invalid_argument("rolling_origin_errors: need 1 <= initial < length");
+    if (horizon == 0 || step == 0) throw std::invalid_argument("rolling_origin_errors: horizon and step must be positive");
+    if (!forecaster) throw std::invalid_argument("rolling_origin_errors: empty forecaster");
+    std::vector<std::vector<double>> out;
+    for (std::size_t origin = initial; origin < n; origin += step) {
+        const std::vector<double> history(y.begin(), y.begin() + static_cast<std::ptrdiff_t>(origin));
+        const auto f = forecaster(history, horizon);
+        if (f.size() < horizon) throw std::invalid_argument("rolling_origin_errors: forecaster returned too few values");
+        std::vector<double> row(horizon, std::numeric_limits<double>::quiet_NaN());
+        for (std::size_t h = 0; h < horizon && origin + h < n; ++h) row[h] = y[origin + h] - f[h];
+        out.push_back(std::move(row));
+    }
     return out;
 }
 

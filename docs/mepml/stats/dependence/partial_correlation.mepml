@@ -228,6 +228,66 @@ The first simulation shows when adjustment helps and when it harms. With the con
 
 For a true partial correlation of 0.3 with normal data, the Fisher interval covers at the nominal rate even at n = 30. Under multivariate \(t_3\) data, its coverage falls to 82% at n = 30 and 70% at n = 100. The error does not shrink with more data, because the variance of the estimator depends on fourth moments. The percentile bootstrap holds 91–93%, with intervals about 45% wider at n = 100.
 
+>> Correlation matrix and partial-correlation network
+
+With several variables, `plot_correlation_matrix` shows every marginal
+correlation with its interval, and `plot_partial_correlation_network`
+keeps only the partial correlations that survive Holm adjustment. The
+simulated variables form a chain X1 → X2 → X3 → X5, and X4 depends on X1
+through its square.
+
+```{cpp, id=dependence-partial, file="figures/dependence-partial.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/plot/plot.hpp>
+#include <datamunge/random/random.hpp>
+#include <datamunge/stats/dependence_plots.hpp>
+
+#include <filesystem>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace dm = datamunge;
+
+int main() {
+    // A chain X1 -> X2 -> X3 -> X5, and X4 = X1^2 + noise (nonlinear, uncorrelated with X1).
+    dm::random::SplitMix64 rng(21);
+    const std::size_t n = 200;
+    std::vector<std::vector<double>> v(5, std::vector<double>(n));
+    for (std::size_t t = 0; t < n; ++t) {
+        v[0][t] = rng.normal();
+        v[1][t] = 0.7 * v[0][t] + 0.7 * rng.normal();
+        v[2][t] = 0.7 * v[1][t] + 0.7 * rng.normal();
+        v[3][t] = v[0][t] * v[0][t] + 0.5 * rng.normal();
+        v[4][t] = -0.6 * v[2][t] + 0.8 * rng.normal();
+    }
+    const std::vector<std::string> names{"X1", "X2", "X3", "X4", "X5"};
+    std::filesystem::create_directories("build");
+    auto layout = dm::graphics::RLayout::create(1, 2);
+    layout.add(dm::stats::plot_correlation_matrix(v, names))
+        .add(dm::stats::plot_partial_correlation_network(v, names))
+        .size(1300, 640)
+        .fit_panels();
+    layout.save_svg("build/dependence-partial.svg");
+    std::println("Simulated n = {}: a chain X1 -> X2 -> X3 -> X5 and X4 = X1^2 + noise.", n);
+}
+```
+// result_begin: markdown
+Simulated n = 200: a chain X1 -> X2 -> X3 -> X5 and X4 = X1^2 + noise.
+\image(figures/dependence-partial.svg)
+// result_end
+\caption(Five simulated variables (n = 200) forming a chain X1 → X2 → X3 → X5, with X4 = X1² plus noise. Left: Pearson correlations with 95% Fisher-z intervals, pale when the interval includes 0. Right: partial correlations given all other variables that are significant after Holm adjustment (blue positive, red negative, width proportional to size).)
+\alttext(Left: a lower-triangular grid. Strong blue cells for X2–X1 (0.75) and X3–X2 (0.68), a lighter blue for X3–X1 (0.49), and red cells for X5 with X1 (−0.28), X2 (−0.32) and X3 (−0.55). The X4 row is nearly white (0.13, 0.08, 0.10, −0.07) with intervals that include 0. Subtitle: 6 of 10 exclude 0. Right: five nodes on a circle. Only three edges remain: X1–X2 (0.66) and X2–X3 (0.52) in blue, X3–X5 (−0.48) in red. X4 has no edges.)
+
+The marginal correlations link every variable in the chain to every
+other: X1 and X5 correlate at −0.28 although X1 influences X5 only
+through X2 and X3. The partial-correlation network recovers the chain
+exactly: once the other variables are held fixed, only adjacent pairs
+remain associated. It also shows what partial correlation cannot see.
+X4 is a deterministic function of X1 plus noise, but the dependence is
+quadratic, so X4 is isolated in both panels. The distance-correlation
+matrix in the companion report detects it.
+
+
 >> Practical guidance
 
 - Report the partial correlation for "association holding Z fixed" and the squared semipartial correlation for "unique variance explained". Test both with the regression coefficient t test, which is what this library reports.

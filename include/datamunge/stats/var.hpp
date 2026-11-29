@@ -6,6 +6,7 @@
 #include <datamunge/linalg/dense_matrix.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace datamunge::stats {
@@ -223,5 +224,99 @@ struct VarForecast {
 /// @endcode
 /// @see fit_var()
 [[nodiscard]] VarForecast forecast_var(const VarModel& model, std::size_t horizon);
+
+/// @brief Options for var_impulse_response().
+/// @par Example
+/// @code
+/// const dm::stats::VarIrfOptions o{.draws = 0};
+/// std::println("{} {}", o.orthogonalized, o.coverage); // true 0.95
+/// @endcode
+struct VarIrfOptions {
+    bool orthogonalized{true}; ///< Responses to Cholesky (orthogonal) shocks rather than unit reduced-form shocks.
+    std::size_t draws{1000};   ///< Monte Carlo draws for the bands (0: no bands).
+    double coverage{0.95};     ///< Pointwise band coverage, in (0, 1).
+    std::uint64_t seed{1};     ///< Seed of the coefficient draws.
+};
+
+/// @brief Impulse responses of a VAR with pointwise bands.
+/// @par Example
+/// @code
+/// const dm::stats::VarImpulseResponse r;
+/// std::println("{}", r.responses.size()); // 0
+/// @endcode
+struct VarImpulseResponse {
+    /// \f$\Theta_0,\dots,\Theta_H\f$: entry (i, j) of \f$\Theta_h\f$ is the response of variable i,
+    /// h steps after a shock j.
+    std::vector<linalg::DenseMatrix<double>> responses;
+    std::vector<linalg::DenseMatrix<double>> lower; ///< Lower band, same layout (empty without draws).
+    std::vector<linalg::DenseMatrix<double>> upper; ///< Upper band, same layout (empty without draws).
+    bool orthogonalized{true}; ///< Whether shocks are orthogonalized.
+    double coverage{0.95};     ///< Band coverage.
+};
+
+/// @brief Computes a VAR's impulse responses, with Monte Carlo bands.
+///
+/// The moving-average coefficients are \f$\Phi_0=I\f$ and
+/// \f$\Phi_h=\sum_{l=1}^{\min(h,p)}\Phi_{h-l}A_l\f$, the response to a unit reduced-form shock.
+/// Orthogonalized responses are \f$\Theta_h=\Phi_hP\f$ with \f$P\f$ the lower Cholesky factor of
+/// \f$\hat\Sigma_u\f$, so shock j has unit standard deviation and is uncorrelated with the
+/// others; they depend on the variable order, since variable j responds at impact only to shocks
+/// 1, …, j. Bands are pointwise quantiles over draws of the lag coefficients from their
+/// asymptotic normal distribution
+/// \f$\operatorname{vec}\hat B\sim N(\operatorname{vec}B,\hat\Sigma_u\otimes(Z^\top Z)^{-1})\f$,
+/// holding \f$\hat\Sigma_u\f$ (and so P) fixed.
+/// @param model Fitted model.
+/// @param horizon Largest horizon H (responses for h = 0, …, H).
+/// @param options Shock type and band settings.
+/// @return Responses and bands; the point responses match `statsmodels` `irf(H).orth_irfs` (or `irfs`).
+/// @throws std::invalid_argument For a zero horizon, a coverage outside (0, 1), or a residual
+///         covariance that is not positive definite.
+/// @par Example
+/// @code
+/// dm::linalg::DenseMatrix<double> y(300, 2);
+/// std::mt19937 g(2);
+/// for (std::size_t t = 1; t < 300; ++t) {
+///     y(t, 0) = .5 * y(t - 1, 0) + g() / 4294967296.0;
+///     y(t, 1) = .4 * y(t - 1, 0) + g() / 4294967296.0;
+/// }
+/// const auto r = dm::stats::var_impulse_response(dm::stats::fit_var(y), 8, {.draws = 200});
+/// std::println("{} {}", r.responses.size(), r.lower[1](1, 0) < r.responses[1](1, 0)); // 9 true
+/// @endcode
+/// @par References
+/// - H. Lütkepohl (2005). *New Introduction to Multiple Time Series Analysis*, sections 2.3.2 and
+///   3.7. Springer. doi:10.1007/978-3-540-27752-1
+/// - C. A. Sims and T. Zha (1999). "Error bands for impulse responses". *Econometrica* 67(5),
+///   1113-1155. doi:10.1111/1468-0262.00071
+/// @see var_variance_decomposition(), fit_var()
+[[nodiscard]] VarImpulseResponse var_impulse_response(const VarModel& model, std::size_t horizon,
+                                                      const VarIrfOptions& options = {});
+
+/// @brief Forecast-error variance decomposition of a VAR.
+///
+/// The share of variable i's h-step forecast-error variance due to orthogonal shock j is
+/// \f$\omega_{ij,h}=\sum_{s<h}\Theta_s(i,j)^2\big/\sum_{s<h}\sum_k\Theta_s(i,k)^2\f$, with
+/// \f$\Theta_s\f$ the orthogonalized responses; each row sums to one.
+/// @param model Fitted model.
+/// @param horizon Largest horizon H.
+/// @return H matrices, element h - 1 holding the K × K shares at horizon h.
+/// @throws std::invalid_argument For a zero horizon or a residual covariance that is not positive
+///         definite.
+/// @par Example
+/// @code
+/// dm::linalg::DenseMatrix<double> y(300, 2);
+/// std::mt19937 g(2);
+/// for (std::size_t t = 1; t < 300; ++t) {
+///     y(t, 0) = .5 * y(t - 1, 0) + g() / 4294967296.0;
+///     y(t, 1) = .4 * y(t - 1, 0) + g() / 4294967296.0;
+/// }
+/// const auto w = dm::stats::var_variance_decomposition(dm::stats::fit_var(y), 10);
+/// std::println("{:.2f}", w[0](0, 0) + w[0](0, 1)); // 1.00
+/// @endcode
+/// @par References
+/// - H. Lütkepohl (2005). *New Introduction to Multiple Time Series Analysis*, section 2.3.3.
+///   Springer. doi:10.1007/978-3-540-27752-1
+/// @see var_impulse_response()
+[[nodiscard]] std::vector<linalg::DenseMatrix<double>> var_variance_decomposition(const VarModel& model,
+                                                                                  std::size_t horizon);
 
 } // namespace datamunge::stats

@@ -162,4 +162,63 @@ The figure shows the structure of the estimate. The survival curve is determined
 
 The support intervals, their open or closed ends and their masses match `interval::icfit` on the breast-cosmesis data (pooled and by treatment) and on a sample mixing exact, right- and interval-censored times. Exact and right-censored data reproduce the Kaplan–Meier estimate.
 
+> Show where the estimate is undetermined
+
+The figure above draws a straight line across each support interval, one
+choice among many. The likelihood depends only on the mass in each interval,
+not on how it is spread within. `plot_turnbull` shows this directly. The
+estimate is flat between intervals, and each interval is a grey box spanning
+the survival values before and after its mass, inside which any
+non-increasing curve fits the data equally well. Here 150 subjects come from
+the same simulation, with the true Weibull curve added.
+
+```{cpp, id=turnbull-boxes, file="figures/turnbull-boxes.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+using dm::stats::CensoredTime;
+
+int main() {
+    // Weibull(1.5, 5) lifetimes seen only at visits 0.5-3 apart, with dropout uniform on (4, 15).
+    std::mt19937_64 random(30);
+    std::weibull_distribution<double> life(1.5, 5);
+    std::uniform_real_distribution<double> gap(.5, 3), dropout(4, 15);
+    std::vector<CensoredTime> intervals;
+    while (intervals.size() < 150) {
+        const double t = life(random), end = dropout(random);
+        double last = 0, visit = gap(random);
+        while (visit <= end && visit < t) {
+            last = visit;
+            visit += gap(random);
+        }
+        if (visit <= end)
+            intervals.push_back(last == 0 ? CensoredTime::left(visit) : CensoredTime::interval(last, visit));
+        else if (last > 0)
+            intervals.push_back(CensoredTime::right(last));
+    }
+    auto plot = dm::stats::plot_turnbull(dm::stats::turnbull(intervals));
+    std::vector<double> t, s;
+    for (double v = 0; v <= 14; v += .1) t.push_back(v), s.push_back(std::exp(-std::pow(v / 5, 1.5)));
+    plot.lines(t, s, "True survival", {22, 163, 74}, 1.5);
+    std::filesystem::create_directories("build");
+    plot.save_svg("build/turnbull-boxes.svg");
+}
+```
+// result_begin: markdown
+\image(figures/turnbull-boxes.svg)
+// result_end
+\caption(Turnbull estimate for 150 interval-censored subjects: flat between its 19 support intervals, with a grey box over each interval where the estimate is undetermined, against the true Weibull survival curve (green).)
+\alttext(A blue staircase falls from 1 at time 1.2 to about 0.02 after time 9.5. Between steps it is flat; at each step a narrow grey box spans the drop. The widest boxes are near times 6.4, 7.5 and 9.4, and a final box runs from 13 to 14 at the bottom. The smooth green true curve passes through or near most of the boxes.)
+
+Most boxes are narrow, because innermost intervals are formed where
+left and right interval ends interleave, and with 150 subjects they are
+short. The estimate is only defined up to these boxes, so a smooth curve
+such as the true one is fully consistent with the data wherever it passes
+through them.
+
+
 [Turnbull (1976)|https://doi.org/10.1111/j.2517-6161.1976.tb01597.x] · [Fay and Shaw (2010)|https://doi.org/10.18637/jss.v036.i02]

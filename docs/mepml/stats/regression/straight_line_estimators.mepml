@@ -103,4 +103,36 @@ int main() {
 The vertical fit is x = 2, with direction (0, 1).
 // result_end
 
+
+> Four lines on one method-comparison plot
+
+`stats::plot_line_fits()` draws ordinary least squares, Deming, Passing–Bablok and
+Theil–Sen lines with the identity line. Least squares treats the first method as
+exact and so attenuates the slope. Deming allows error in both. Passing–Bablok
+takes a shifted median of the pairwise slopes, so swapping the two methods inverts
+its line. The paired measurements are those of the previous section.
+
+```{cpp, id=line-fit-comparison, file="figures/line_fit_comparison.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/linear_model_plots.hpp>
+#include <filesystem>
+#include <print>
+
+int main() {
+    using namespace datamunge;
+    const std::vector<double> x{0, 1, 2, 3, 4, 7, 9};
+    const std::vector<double> y{3, 2, 4, 5, 7, 6, 12};
+    const auto pb = stats::passing_bablok_regression(x, y), back = stats::passing_bablok_regression(y, x);
+    std::println("Passing–Bablok: y = {:.3f} + {:.3f} x; swapped, x = {:.3f} + {:.3f} y (inverse slope {:.3f}).",
+                 pb.intercept, pb.slope, back.intercept, back.slope, 1 / back.slope);
+    std::filesystem::create_directories("build");
+    stats::plot_line_fits(x, y, "method x", "method y").size(760, 480).save_svg("build/line_fit_comparison.svg");
+}
+```
+// result_begin: markdown
+Passing–Bablok: y = 2.000 + 1.000 x; swapped, x = -2.000 + 1.000 y (inverse slope 1.000).
+\image(figures/line_fit_comparison.svg)
+// result_end
+\caption(The paired measurements with the identity line and four fitted lines; the legend gives each intercept and slope.)
+\alttext(Seven grey points rising from lower left to upper right, a faint identity line and four coloured lines with similar positive slopes that fan out slightly at the ends.)
+
 [Linnet (1998)|https://doi.org/10.1093/clinchem/44.5.1024]

@@ -88,4 +88,67 @@ is about 0.02814, and the second coordinate changes sign across the weak
 bridge. The cluster assignments split that bridge and keep each triangle
 together.
 
+> Check the affinity, the eigengap and the embedding
+
+Three plots check a spectral clustering. `plot_affinity_matrix` groups the
+rows and columns by cluster, so a good partition shows as dark blocks on
+the diagonal. `plot_eigengap` draws the smallest eigenvalues of the
+normalized Laplacian. A large jump after the k-th eigenvalue suggests k
+clusters, because a graph with k disconnected parts has exactly k zero
+eigenvalues. `plot_spectral_embedding` draws the row-normalized
+eigenvector coordinates that k-means actually clusters.
+
+```{cpp, id=spectral-diagnostics, file="figures/spectral-diagnostics.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/spectral_plots.hpp>
+
+#include <filesystem>
+#include <print>
+
+int main() {
+    namespace dm = datamunge;
+    const dm::linalg::DenseMatrix<double> weights(6, 6, {
+         0,  1, .9,  0,   0,  0,
+         1,  0, .8,  0,   0,  0,
+        .9, .8,  0,.08,   0,  0,
+         0,  0,.08,  0, 1.1, .9,
+         0,  0,  0,1.1,   0, .7,
+         0,  0,  0, .9,  .7,  0,
+    });
+    const std::vector<std::string> names{"A", "B", "C", "D", "E", "F"};
+    const auto fit = dm::stats::fit_spectral_clustering(weights, {.n_clusters = 2, .seed = 121});
+    const auto spectrum = dm::stats::normalized_laplacian_spectrum(weights);
+    std::print("All six eigenvalues:");
+    for (double v : spectrum) std::print(" {:.4f}", v);
+    std::println(".\n");
+    auto gap = dm::stats::plot_eigengap(spectrum, 5);
+    auto affinity = dm::stats::plot_affinity_matrix(weights, fit.labels, names);
+    auto embedding = dm::stats::plot_spectral_embedding(fit, 0, 1);
+    std::println("{}.\n\n{}.\n\n{}.", gap.subtitle_text(), affinity.subtitle_text(), embedding.subtitle_text());
+    std::filesystem::create_directories("build");
+    dm::graphics::RLayout::create(1, 3).add(affinity).add(gap).add(embedding).size(1500, 480).fit_panels()
+        .save_svg("build/spectral-diagnostics.svg");
+}
+```
+// result_begin: markdown
+All six eigenvalues: 0.0000 0.0281 1.4016 1.4355 1.5460 1.5887.
+
+gap after λ2 (0.028 → 1.402): suggests 2 clusters.
+
+mean affinity within clusters 0.9, between clusters 0.009.
+
+2 clusters; columns 1 and 2 of the embedding.
+\image(figures/spectral-diagnostics.svg)
+// result_end
+\caption(Left: the affinity matrix with rows and columns grouped by fitted cluster; orange lines separate the clusters. Middle: the six eigenvalues of the normalized Laplacian, with the largest gap marked in orange. Right: the row-normalized embedding coordinates, coloured by cluster, on the unit circle.)
+\alttext(Left: a six-by-six heatmap with two bright three-by-three blocks on the diagonal (A–C and D–F) and dark cells elsewhere, except a faint C–D cell. Middle: eigenvalues 0 and 0.03 at indices 1 and 2, then a jump to about 1.4 at index 3 and a slow rise to 1.59 at index 6; an orange bar spans the jump between indices 2 and 3. Right: three blue points overlap near (0.7, 0.71) and three red points overlap near (0.7, −0.71) on the unit circle.)
+
+The affinity within each cluster averages 0.9, against 0.009 between
+clusters, where only the C–D bridge contributes. The spectrum is 0,
+0.0281, 1.4016, 1.4355, 1.5460 and 1.5887. The jump from the second to the
+third eigenvalue is by far the largest, so the eigengap heuristic agrees
+with the two clusters requested. In the embedding, each triangle collapses
+to nearly a single point on the unit circle, and the two points are
+almost at right angles, which makes the k-means step trivial.
+
+
 [Ng, Jordan, and Weiss (2001)|https://papers.nips.cc/paper/2092-on-spectral-clustering-analysis-and-an-algorithm]

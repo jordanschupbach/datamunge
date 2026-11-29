@@ -227,6 +227,324 @@ int main() {
 \caption(Actual final nondominated points from the original ZDT1 controls and the analytic reference.)
 \alttext(All coverage/gap/callback summaries and every-eighth points are freshly computed; the plotted approximation is not a convergence certificate.)
 
+>> How the front forms
+
+The table above describes only the final population. Tracing the same
+run (quota disabled) keeps every generation's survivors.
+`plot_pareto_front` draws a population with its non-dominated points
+highlighted against the analytic front. `hypervolume` measures the
+objective-space area each population dominates up to the reference
+point (1.1, 1.1). The analytic front's area is
+0.1 + 2/3 + 0.11 ≈ 0.8767.
+
+```{cpp, id=nsga_fronts, file="figures/nsga_fronts.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  // The run above, traced: every generation's surviving population is kept.
+  o::ZDT1Objective objective(30);
+  o::NSGA2Options options;
+  options.population_size = 100, options.max_generations = 250, options.seed = 1;
+  const auto trace = o::NSGA2(options).trace(objective, std::vector<double>(30, 0), std::vector<double>(30, 1), 0);
+  const auto objectives_of = [](const std::vector<o::ParetoPoint>& pts, const std::vector<std::size_t>& ids) {
+    std::vector<std::vector<double>> y;
+    for (auto i : ids) y.push_back(pts[i].objectives);
+    return y;
+  };
+  std::vector<std::vector<std::vector<double>>> populations;
+  {
+    std::vector<std::size_t> all(trace.initial.ranking.points.size());
+    std::iota(all.begin(), all.end(), 0);
+    populations.push_back(objectives_of(trace.initial.ranking.points, all));
+  }
+  for (const auto& g : trace.generations) populations.push_back(objectives_of(g.combined.ranking.points, g.selected));
+  // Hypervolume against (1.1, 1.1); the analytic front f2 = 1 − √f1 dominates 0.1 + 2/3 + 0.11.
+  const std::vector<double> ref{1.1, 1.1};
+  const double best = 0.1 + 2.0 / 3.0 + 0.11;
+  o::HypervolumeSeries hv{.name = "NSGA-II, seed 1"};
+  for (const auto& pop : populations) hv.values.push_back(o::hypervolume(pop, ref));
+  std::println("Final population matches the run above: {}.", populations.back().size() == trace.run.population.size());
+  for (std::size_t g : {0, 10, 25, 50, 100, 250})
+    std::println("Generation {}: hypervolume {:.4f} ({:.1f}% of the analytic front's {:.4f}).", g, hv.values[g], 100 * hv.values[g] / best, best);
+  const auto positive = std::ranges::find_if(hv.values, [](double v) { return v > 0; });
+  double min_f2 = INFINITY;
+  for (const auto& y : populations[10]) min_f2 = std::min(min_f2, y[1]);
+  std::println("Smallest f2 at generation 10: {:.3f}; first generation with positive hypervolume: {}.", min_f2, positive - hv.values.begin());
+  const auto first = std::ranges::find_if(hv.values, [&](double v) { return v >= 0.99 * best; });
+  std::println("First generation at 99% of the analytic hypervolume: {}.", first == hv.values.end() ? -1 : int(first - hv.values.begin()));
+  std::vector<std::vector<double>> analytic;
+  for (const auto& p : o::zdt1_front()) analytic.push_back(p.objectives);
+  auto layout = dm::graphics::RLayout::create(2, 2);
+  for (std::size_t g : {10, 25, 250}) {
+    auto front = o::plot_pareto_front(populations[g], {.objective_names = {"f1", "f2"}, .reference_front = analytic,
+                                                       .title = std::format("Population at generation {}", g)});
+    std::println("Generation {}: {}.", g, front.panel(0).subtitle_text());
+    layout.add(front.panel(0));
+  }
+  layout.add(o::plot_hypervolume({hv}, best, "Hypervolume (reference point (1.1, 1.1))"));
+  std::filesystem::create_directories("build");
+  layout.title("NSGA-II on 30-variable ZDT1: fronts and hypervolume").size(1150, 900).fit_panels().save("build/nsga_fronts.svg");
+}
+```
+// result_begin: markdown
+Final population matches the run above: true.
+Generation 0: hypervolume 0.0000 (0.0% of the analytic front's 0.8767).
+Generation 10: hypervolume 0.0000 (0.0% of the analytic front's 0.8767).
+Generation 25: hypervolume 0.2584 (29.5% of the analytic front's 0.8767).
+Generation 50: hypervolume 0.6857 (78.2% of the analytic front's 0.8767).
+Generation 100: hypervolume 0.8522 (97.2% of the analytic front's 0.8767).
+Generation 250: hypervolume 0.8698 (99.2% of the analytic front's 0.8767).
+Smallest f2 at generation 10: 1.503; first generation with positive hypervolume: 12.
+First generation at 99% of the analytic hypervolume: 192.
+Generation 10: 15 of 100 points non-dominated.
+Generation 25: 24 of 100 points non-dominated.
+Generation 250: 100 of 100 points non-dominated.
+\image(figures/nsga_fronts.svg)
+// result_end
+\caption(The traced NSGA-II run on 30-variable ZDT1 (population 100, seed 1). Three panels show the surviving population at generations 10, 25 and 250, with non-dominated points in blue joined by their attainment staircase, dominated points in grey, and the analytic front f2 = 1 − √f1 in dark grey. The fourth shows the population's hypervolume for reference point (1.1, 1.1) as a share of the analytic front's 0.8767.)
+\alttext(Generation 10: points spread between f2 of about 1.5 and 4, far above the analytic curve, with 15 blue non-dominated points forming a coarse staircase. Generation 25: points between f2 of 0.7 and 2, closer to the curve, with 24 non-dominated. Generation 250: all 100 points blue and lying on the analytic curve from (0, 1) to (1, 0). Hypervolume share: zero until about generation 12, rising steeply to about 0.9 by generation 60 and flattening just below 1.)
+
+The front forms in two phases. At first the population lies far above
+the analytic front. At generation 10 its lowest f2 is 1.503, outside the
+reference box, so its hypervolume is exactly 0. Only 15 of the 100
+points are non-dominated. Hypervolume first becomes positive at
+generation 12. It then rises quickly, from 29.5% of the analytic value
+at generation 25 to 78.2% at 50 and 97.2% at 100, while the population
+converges toward f2 = 1 − √f1. The rest is spreading and refinement.
+The 99% mark is reached only at generation 192, and the final
+population attains 99.2% (0.8698). By then all 100 survivors are
+mutually non-dominated, so further progress comes from crowding
+pressure along the front rather than from dominance. The zero start is
+a property of the chosen reference point, not of the run: with a
+larger reference box the early generations would score above zero.
+
+
+>> Three objectives
+
+With three objectives the front is a surface. DTLZ2, defined below
+with 12 variables, has the positive octant of the unit sphere as its
+front. `plot_pareto_front` shows a three-objective population as three
+pairwise projections. A point is non-dominated in all three objectives
+even when a projection makes it look dominated. The program also
+records each generation's exact three-dimensional hypervolume.
+
+```{cpp, id=nsga_dtlz2_front, file="figures/nsga_dtlz2_front.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+// DTLZ2 (Deb, Thiele, Laumanns and Zitzler 2002) with M objectives and M + 9 variables in [0, 1]:
+// f_k = (1 + g) · ∏ cos(x_j π/2) · sin(...), g = Σ_{j ≥ M−1} (x_j − 0.5)². Its front is the unit sphere's positive orthant.
+struct Dtlz2 : dm::optim::MultiObjectiveFunction {
+  std::size_t m;
+  explicit Dtlz2(std::size_t objectives) : m(objectives) {}
+  std::vector<double> evaluate(const std::vector<double>& x) override {
+    double g = 0;
+    for (std::size_t j = m - 1; j < x.size(); ++j) g += (x[j] - 0.5) * (x[j] - 0.5);
+    std::vector<double> f(m, 1 + g);
+    for (std::size_t k = 0; k < m; ++k) {
+      for (std::size_t j = 0; j + k + 1 < m; ++j) f[k] *= std::cos(x[j] * std::numbers::pi / 2);
+      if (k > 0) f[k] *= std::sin(x[m - k - 1] * std::numbers::pi / 2);
+    }
+    return f;
+  }
+};
+
+int main() {
+  namespace o = dm::optim;
+  Dtlz2 f(3);
+  o::NSGA2Options options;
+  options.population_size = 100, options.max_generations = 200, options.seed = 7;
+  const auto trace = o::NSGA2(options).trace(f, std::vector<double>(12, 0), std::vector<double>(12, 1), 0);
+  const std::vector<double> ref{1.1, 1.1, 1.1};
+  const double best = 1.1 * 1.1 * 1.1 - std::numbers::pi / 6;  // box minus the unit-sphere octant
+  o::HypervolumeSeries hv{.name = "NSGA-II, seed 7"};
+  std::vector<std::vector<double>> last;
+  for (const auto& p : trace.initial.ranking.points) last.push_back(p.objectives);
+  hv.values.push_back(o::hypervolume(last, ref));  // generation 0: the initial population
+  for (const auto& g : trace.generations) {
+    last.clear();
+    for (auto i : g.selected) last.push_back(g.combined.ranking.points[i].objectives);
+    hv.values.push_back(o::hypervolume(last, ref));
+  }
+  double rmin = INFINITY, rmax = 0;
+  for (const auto& y : last) {
+    const double r = std::hypot(y[0], y[1], y[2]);
+    rmin = std::min(rmin, r), rmax = std::max(rmax, r);
+  }
+  std::println("Final population: distance from the origin {:.4f} to {:.4f} (the front has distance 1).", rmin, rmax);
+  for (std::size_t g : {0, 20, 50, 100, 200})
+    std::println("Generation {}: hypervolume {:.4f} ({:.1f}% of the front's {:.4f}).", g, hv.values[g], 100 * hv.values[g] / best, best);
+  // The true front: a grid on the octant.
+  std::vector<std::vector<double>> sphere;
+  for (int a = 0; a <= 20; ++a)
+    for (int b = 0; b <= 20; ++b) {
+      const double t = a * std::numbers::pi / 40, p = b * std::numbers::pi / 40;
+      sphere.push_back({std::cos(t) * std::cos(p), std::cos(t) * std::sin(p), std::sin(t)});
+    }
+  auto front = o::plot_pareto_front(last, {.reference_front = sphere, .title = "DTLZ2, three objectives: final population (pairwise projections)"});
+  std::println("{}.", front.panel(0).subtitle_text());
+  std::filesystem::create_directories("build");
+  dm::nn::save_npz("build/nsga_dtlz2_hv.npz", {{"hv", dm::nn::from_vector(hv.values)}});
+  front.save("build/nsga_dtlz2_front.svg");
+}
+```
+// result_begin: markdown
+Final population: distance from the origin 1.0008 to 1.0286 (the front has distance 1).
+Generation 0: hypervolume 0.0053 (0.7% of the front's 0.8074).
+Generation 20: hypervolume 0.5731 (71.0% of the front's 0.8074).
+Generation 50: hypervolume 0.6657 (82.5% of the front's 0.8074).
+Generation 100: hypervolume 0.7012 (86.9% of the front's 0.8074).
+Generation 200: hypervolume 0.7063 (87.5% of the front's 0.8074).
+100 of 100 points non-dominated (in all three objectives).
+\image(figures/nsga_dtlz2_front.svg)
+// result_end
+\caption(Final NSGA-II population (100 members, 200 generations, seed 7) on three-objective DTLZ2, shown as the three pairwise projections f2–f1, f3–f1 and f3–f2. Blue points are the population, all non-dominated in the three objectives. Faint grey points are a grid on the true front, the unit sphere's positive octant.)
+\alttext(Three square panels, each with a quarter-disc of faint grey grid points of radius 1 and 100 blue points scattered over the quarter-disc, denser near its curved edge, with a few at the corners.)
+
+Every survivor is non-dominated, and every one is close to the true
+front: distances from the origin run from 1.0008 to 1.0286, against
+exactly 1 on the sphere. In the projections the points fill the
+quarter-discs rather than their edges. That is expected, because a
+point inside a quarter-disc in one projection is on the sphere's
+surface once its third objective is included. The points are spread
+unevenly, with gaps and small clusters. Crowding distance, which
+NSGA-II uses to keep spread, is known to work less well beyond two
+objectives.
+
+
+>> Three-objective hypervolume
+
+The exact hypervolume of each generation, saved by the block above,
+against the octant's known value 1.1³ − π/6 ≈ 0.8074.
+
+```{cpp, id=nsga_dtlz2_hv, file="figures/nsga_dtlz2_hv.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+int main() {
+  namespace o = dm::optim;
+  o::HypervolumeSeries hv{.name = "NSGA-II, seed 7"};
+  for (const auto& [k, v] : dm::nn::load_npz("build/nsga_dtlz2_hv.npz"))
+    if (k == "hv") hv.values = v.to_vector<double>();
+  const double best = 1.1 * 1.1 * 1.1 - std::numbers::pi / 6;
+  // Largest one-generation drop: NSGA-II's survival does not maximise hypervolume, so it can fall.
+  double drop = 0;
+  std::size_t at = 0;
+  for (std::size_t g = 1; g < hv.values.size(); ++g)
+    if (hv.values[g - 1] - hv.values[g] > drop) drop = hv.values[g - 1] - hv.values[g], at = g;
+  const auto peak = std::ranges::max_element(hv.values);
+  std::println("Largest one-generation fall {:.4f} at generation {}; highest value {:.4f} at generation {}.", drop, at, *peak, peak - hv.values.begin());
+  std::filesystem::create_directories("build");
+  o::plot_hypervolume({hv}, best, "DTLZ2, three objectives: hypervolume (reference (1.1, 1.1, 1.1))").size(760, 440).save("build/nsga_dtlz2_hv.svg");
+}
+```
+// result_begin: markdown
+Largest one-generation fall 0.0107 at generation 36; highest value 0.7147 at generation 134.
+\image(figures/nsga_dtlz2_hv.svg)
+// result_end
+\caption(Hypervolume of each generation of the three-objective DTLZ2 run for reference point (1.1, 1.1, 1.1), as a share of the true front's 1.1³ − π/6 ≈ 0.8074 (dashed line), computed exactly by dimension sweep.)
+\alttext(A curve starting near zero, rising steeply to about 0.7 by generation 20 and 0.8 by generation 40, then creeping up and fluctuating slightly between about 0.82 and 0.89 until generation 200, below the dashed line at 1.)
+
+Hypervolume rises quickly, from 0.7% of the true value in the initial
+population to 71.0% at generation 20 and 82.5% at generation 50. After
+that it is nearly flat: 86.9% at generation 100 and 87.5% at the end.
+The curve is not monotone. NSGA-II's survival rule ranks by dominance
+and crowding, not by hypervolume contribution. Its largest
+one-generation fall is 0.0107 at generation 36, and its highest value,
+0.7147, comes at generation 134, above the final 0.7063. The remaining
+gap is mostly about spread, not distance, since the final points lie
+within 3% of the sphere. A finite set of points can never dominate the
+whole region under a continuous front, and uneven spacing loses more of
+it.
+
+
+>> More than three objectives
+
+Beyond three objectives, scatter plots no longer show a front.
+`plot_parallel_coordinates` gives each objective a vertical axis,
+scaled between its minimum and maximum over the population, and draws
+each member as a line across them. Here it shows NSGA-II's final
+population on five-objective DTLZ2.
+
+```{cpp, id=nsga_dtlz2_parallel, file="figures/nsga_dtlz2_parallel.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/optim/optim_plots.hpp>
+
+// DTLZ2 as above, now with five objectives and 14 variables.
+struct Dtlz2 : dm::optim::MultiObjectiveFunction {
+  std::size_t m;
+  explicit Dtlz2(std::size_t objectives) : m(objectives) {}
+  std::vector<double> evaluate(const std::vector<double>& x) override {
+    double g = 0;
+    for (std::size_t j = m - 1; j < x.size(); ++j) g += (x[j] - 0.5) * (x[j] - 0.5);
+    std::vector<double> f(m, 1 + g);
+    for (std::size_t k = 0; k < m; ++k) {
+      for (std::size_t j = 0; j + k + 1 < m; ++j) f[k] *= std::cos(x[j] * std::numbers::pi / 2);
+      if (k > 0) f[k] *= std::sin(x[m - k - 1] * std::numbers::pi / 2);
+    }
+    return f;
+  }
+};
+
+int main() {
+  namespace o = dm::optim;
+  Dtlz2 f(5);
+  o::NSGA2Options options;
+  options.population_size = 100, options.max_generations = 200, options.seed = 7;
+  const auto run = o::NSGA2(options).run(f, std::vector<double>(14, 0), std::vector<double>(14, 1));
+  std::vector<std::vector<double>> y;
+  double rmin = INFINITY, rmax = 0;
+  for (const auto& p : run.population) {
+    y.push_back(p.objectives);
+    double r2 = 0;
+    for (double v : p.objectives) r2 += v * v;
+    rmin = std::min(rmin, std::sqrt(r2)), rmax = std::max(rmax, std::sqrt(r2));
+  }
+  std::println("Distance of the final population from the origin: {:.3f} to {:.3f} (the front has distance 1).", rmin, rmax);
+  std::vector<double> dist;
+  for (const auto& v : y) dist.push_back(std::sqrt(std::inner_product(v.begin(), v.end(), v.begin(), 0.0)));
+  std::ranges::sort(dist);
+  std::println("Median distance {:.3f}; {} of 100 members are within 0.05 of the front.", dist[50], std::ranges::count_if(dist, [](double d) { return d < 1.05; }));
+  for (std::size_t k = 0; k < 5; ++k) {
+    const auto [lo, hi] = std::ranges::minmax(y | std::views::transform([&](const auto& v) { return v[k]; }));
+    std::println("f{}: {:.3f} to {:.3f}.", k + 1, lo, hi);
+  }
+  auto p = o::plot_parallel_coordinates(y, {}, "DTLZ2, five objectives: final NSGA-II population");
+  std::println("{}.", p.subtitle_text());
+  std::filesystem::create_directories("build");
+  p.size(900, 480).save("build/nsga_dtlz2_parallel.svg");
+}
+```
+// result_begin: markdown
+Distance of the final population from the origin: 1.090 to 2.584 (the front has distance 1).
+Median distance 1.699; 0 of 100 members are within 0.05 of the front.
+f1: 0.000 to 2.218.
+f2: 0.000 to 2.514.
+f3: 0.000 to 2.579.
+f4: 0.000 to 2.402.
+f5: 0.000 to 1.800.
+100 of 100 points non-dominated.
+\image(figures/nsga_dtlz2_parallel.svg)
+// result_end
+\caption(Final NSGA-II population (100 members, 200 generations, seed 7) on five-objective DTLZ2 in parallel coordinates. Each vertical axis is one objective, scaled from its minimum to its maximum over the population (ranges printed under the axes). Each line is one member, coloured by its scaled first objective.)
+\alttext(Five vertical axes labelled f1 to f5, with ranges from about 0 to between 1.8 and 2.6. One hundred lines cross them. Many lines zigzag between the maximum of one objective and the minimum of the next, and many run along the bottom on several axes at once.)
+
+All 100 members are mutually non-dominated, and that is the problem
+here. With five objectives almost any two points trade off somewhere,
+so dominance stops discriminating, and crowding distance rewards
+extreme values. The figure shows the result: many lines reach the
+maximum of one objective while sitting near zero on others. Every
+objective ranges from about 0 up to between 1.80 (f5) and 2.58 (f3).
+On the front no objective can exceed 1. The members' distances from
+the origin run from 1.090 to 2.584, with median 1.699, and none is
+within 0.05 of the sphere. The same algorithm and budget converged
+to within 3% of the front with three objectives. This is the
+many-objective breakdown that motivates decomposition methods such as
+MOEA/D and reference-point methods such as NSGA-III.
+
+
 > Inspect actual tournaments, offspring ancestry and survival
 
 A smaller six-parent,two-variable,one-generation run makes the mechanics

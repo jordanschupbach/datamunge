@@ -105,4 +105,92 @@ All three designs have overall size 2.5%. The boundaries and stagewise probabili
 
 The spending functions trade the maximum against the average. O'Brien–Fleming-type spending keeps the early boundaries very high, so it almost never stops a trial on early noise. Its final critical value, 2.014, is close to 1.96, and it needs only 1.8% more information than a fixed design. Under the alternative, early stopping still saves about 22% of the fixed sample size on average. Pocock-type spending stops most quickly when the treatment works, using 70% of the fixed sample size on average. However, it needs 18% more information if the trial runs to the end, and its final look must reach \(p<0.0094\). The power family with \(\rho=3\) falls between the two. Under the null, every design runs past the fixed sample size, because efficacy-only boundaries rarely stop early. Adding a futility boundary is the usual remedy.
 
+>> Add futility boundaries and follow a trial
+
+`group_sequential_futility` adds non-binding futility boundaries from a
+beta-spending function. It then finds the maximum information at which
+the design still has the target power. `plot_group_sequential` draws both
+boundaries with the observed path of the test statistic, together with
+the two spending functions. The program uses O'Brien–Fleming-type alpha
+spending and Hwang–Shih–DeCani beta spending (γ = −2) at four equally
+spaced looks, and follows one simulated trial whose true effect is 70%
+of the planned one.
+
+```{cpp, id=gs-futility, file="figures/gs-futility.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/group_sequential.hpp>
+#include <datamunge/stats/group_sequential_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+#include <vector>
+
+namespace dm = datamunge;
+using dm::stats::SpendingFunction;
+
+int main() {
+    // Four looks; O'Brien-Fleming-type alpha spending (2.5% one-sided) and Hwang-Shih-DeCani
+    // beta spending with gamma = -2 (10%, so 90% power).
+    const auto d = dm::stats::group_sequential_futility(
+        {.25, .5, .75, 1}, {.function = SpendingFunction::obrien_fleming, .alpha = .025},
+        {.function = SpendingFunction::hwang_shih_decani, .alpha = .1, .parameter = -2});
+    std::println("| Look | Fraction | Futility Z | Efficacy Z | Cumulative alpha | Cumulative beta |");
+    std::println("| ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (std::size_t k = 0; k < d.fractions.size(); ++k)
+        std::println("| {} | {:.2f} | {:.3f} | {:.3f} | {:.4f} | {:.4f} |", k + 1, d.fractions[k], d.futility[k],
+                     d.efficacy[k], d.cumulative_alpha[k], d.cumulative_beta[k]);
+    std::println("\nDrift {:.4f} against {:.4f} for the fixed design: maximum information x {:.3f}.\n", d.drift,
+                 d.fixed_drift, d.inflation);
+    // One simulated trial with a true effect at 70% of the planned one.
+    std::mt19937_64 rng(6);
+    std::normal_distribution<double> z;
+    std::vector<double> observed;
+    double score = 0, previous = 0;
+    for (std::size_t k = 0; k < d.fractions.size(); ++k) {
+        const double t = d.fractions[k];
+        score += z(rng) * std::sqrt(t - previous) + 0.7 * d.drift * (t - previous);
+        previous = t;
+        observed.push_back(score / std::sqrt(t));
+        std::println("Look {}: Z = {:.3f}.", k + 1, observed.back());
+        if (observed.back() >= d.efficacy[k] || observed.back() < d.futility[k])
+            break;  // stop at the first crossing (futility treated as binding here)
+    }
+    std::filesystem::create_directories("build");
+    dm::stats::plot_group_sequential(d, observed).save_svg("build/gs-futility.svg");
+}
+```
+// result_begin: markdown
+| Look | Fraction | Futility Z | Efficacy Z | Cumulative alpha | Cumulative beta |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.25 | -0.632 | 4.333 | 0.0000 | 0.0102 |
+| 2 | 0.50 | 0.354 | 2.963 | 0.0015 | 0.0269 |
+| 3 | 0.75 | 1.200 | 2.359 | 0.0096 | 0.0545 |
+| 4 | 1.00 | 2.014 | 2.014 | 0.0250 | 0.1000 |
+
+Drift 3.3782 against 3.2415 for the fixed design: maximum information x 1.086.
+
+Look 1: Z = 1.504.
+Look 2: Z = 2.943.
+Look 3: Z = 3.402.
+\image(figures/gs-futility.svg)
+// result_end
+\caption(A four-look design with O'Brien–Fleming-type efficacy boundaries (one-sided 2.5%) and non-binding Hwang–Shih–DeCani (γ = −2) futility boundaries for 90% power, with one simulated trial (left), and the two spending functions as proportions of their totals (right).)
+\alttext(Left: a red efficacy boundary falls from 4.33 at fraction 0.25 to 2.01 at 1, with the region above it shaded red; a blue futility boundary rises from −0.63 to 2.01, with the region below it shaded blue; the two meet at fraction 1. A black observed path goes from 1.50 at look 1 to 2.94 at look 2, just below the efficacy boundary 2.96, and to 3.40 at look 3, above the boundary 2.36. Subtitle: look 3: Z = 3.4 ≥ 2.36, stop for efficacy. Right: the red α curve stays near 0 until about 0.4 and rises steeply to 1; the blue β curve rises earlier and more evenly; dots mark the looks. Subtitle: maximum information 1.086 × fixed design.)
+
+The two spending functions behave differently. O'Brien–Fleming-type
+spending keeps the early efficacy boundaries so high (4.33 at a quarter
+of the information) that the trial almost never stops early on noise.
+The futility spending is more even: 0.027 of the total β of 0.1 is spent
+by half the information, against 0.0015 of the α of 0.025. Futility stopping costs power, so the maximum
+information must grow by 8.6% over a fixed design for the trial to keep
+90% power. The futility boundaries are non-binding. The efficacy
+boundaries ignore them, so continuing past a futility boundary does not
+raise the type I error above 2.5%.
+
+The simulated trial, with a true effect 70% of the planned one, stops
+for efficacy at the third look. It narrowly missed the boundary at the
+second look (2.943 against 2.963).
+
+
 [Lan and DeMets (1983)|https://doi.org/10.1093/biomet/70.3.659] · [Armitage, McPherson and Rowe (1969)|https://doi.org/10.2307/2343787] · [Jennison and Turnbull (2000)|https://doi.org/10.1201/9781584888581] · [R ldbounds|https://cran.r-project.org/package=ldbounds]

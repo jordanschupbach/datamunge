@@ -112,4 +112,45 @@ double continuity(const linalg::DenseMatrix<double>& data, const linalg::DenseMa
     return rank_penalty(embedding, data, k);
 }
 
+linalg::DenseMatrix<double> co_ranking_matrix(const linalg::DenseMatrix<double>& data, const linalg::DenseMatrix<double>& embedding) {
+    const std::size_t n = data.rows();
+    if (embedding.rows() != n) throw std::invalid_argument("co_ranking_matrix: data and embedding have different row counts");
+    if (n < 2) throw std::invalid_argument("co_ranking_matrix: need at least two rows");
+    linalg::DenseMatrix<double> Q(n - 1, n - 1);
+    std::vector<std::size_t>    rank(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const auto data_order = ordered_neighbours(data, i);
+        for (std::size_t r = 0; r < data_order.size(); ++r) rank[data_order[r]] = r;
+        const auto emb_order = ordered_neighbours(embedding, i);
+        for (std::size_t b = 0; b < emb_order.size(); ++b) Q(rank[emb_order[b]], b) += 1.0;
+    }
+    return Q;
+}
+
+NeighbourhoodQuality neighbourhood_quality(const linalg::DenseMatrix<double>& data, const linalg::DenseMatrix<double>& embedding, std::size_t max_k) {
+    const std::size_t n = data.rows();
+    if (max_k < 1 || 2 * max_k >= n) throw std::invalid_argument("neighbourhood_quality: max_k must satisfy 1 <= max_k < n/2");
+    const auto Q = co_ranking_matrix(data, embedding);
+    const std::size_t m = n - 1;
+    NeighbourhoodQuality out;
+    const double nd = static_cast<double>(n);
+    for (std::size_t k = 1; k <= max_k; ++k) {
+        double pt = 0, pc = 0, kept = 0;
+        for (std::size_t a = 0; a < m; ++a)
+            for (std::size_t b = 0; b < m; ++b) {
+                const double q = Q(a, b);
+                if (q == 0) continue;
+                if (b < k && a >= k) pt += static_cast<double>(a + 1 - k) * q;  // embedding neighbour, data stranger
+                if (a < k && b >= k) pc += static_cast<double>(b + 1 - k) * q;  // data neighbour, embedding stranger
+                if (a < k && b < k) kept += q;
+            }
+        const double kd = static_cast<double>(k), norm = 2.0 / (nd * kd * (2.0 * nd - 3.0 * kd - 1.0));
+        out.k.push_back(k);
+        out.trustworthiness.push_back(1.0 - norm * pt);
+        out.continuity.push_back(1.0 - norm * pc);
+        out.q_nx.push_back(kept / (kd * nd));
+    }
+    return out;
+}
+
 } // namespace datamunge::stats

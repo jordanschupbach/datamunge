@@ -79,6 +79,70 @@ Converged in 2 updates. Training RMSE 0.316.
 \caption(Fitted and generating smooths, plus observed versus fitted responses on the original scale.)
 \alttext(Fitted and generating smooths, plus observed versus fitted responses on the original scale.)
 
+> Terms with bands and partial residuals
+
+The term panel draws each smooth with a 95% pointwise band from the Bayesian
+posterior covariance \((X^\top WX+S)^{-1}\hat\phi\). The band includes the
+smoothing bias, so its coverage is close to nominal when averaged over the
+range of the predictor. The grey points are partial residuals: the smooth at
+each observation plus that observation's residual. If a term's shape were
+wrong, its partial residuals would drift away from the curve. Each subtitle
+gives the term's effective degrees of freedom.
+
+```{cpp, id=gaussian-gam-terms, file="figures/gaussian_gam_terms.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    dm::set_seed(42);
+    const auto x = dm::runif(-2, 2, 220);
+    const auto z = dm::runif(-2, 2, 220);
+    const dm::Vector<> y = 1.5 + 1.4 * dm::sin(2.0 * x) + 0.5 * z * z + dm::rnorm(0, 0.3, x.size());
+    const auto model = st::fit_gam(y, {x.values(), z.values()},
+        {.smooths = {{.basis_size = 12, .lambda = 0.4}, {.basis_size = 8, .lambda = 1}}});
+    std::filesystem::create_directories("build");
+    st::plot_gam_terms(model, {"x", "z"}).save_svg("build/gaussian_gam_terms.svg");
+    std::print("Effective degrees of freedom: {:.2f} for x, {:.2f} for z and {:.2f} in total. "
+               "Residual standard deviation {:.3f}.\n",
+               model.term_edf(0), model.term_edf(1), model.effective_degrees_of_freedom(),
+               std::sqrt(model.dispersion()));
+}
+```
+// result_begin: markdown
+Effective degrees of freedom: 7.49 for x, 4.43 for z and 12.92 in total. Residual standard deviation 0.326.
+\image(figures/gaussian_gam_terms.svg)
+// result_end
+\caption(The two fitted smooths with 95% Bayesian bands and partial residuals.)
+\alttext(Left: the smooth for x is a sine wave between about −1.4 and 1.4, with partial residuals scattered evenly around it. Right: the smooth for z is a parabola, again with evenly scattered partial residuals. The bands are narrow except at the ends of each range.)
+
+```{cpp, id=gaussian-gam-check, file="figures/gaussian_gam_check.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/smoother_plots.hpp>
+
+namespace st = dm::stats;
+
+int main() {
+    dm::set_seed(42);
+    const auto x = dm::runif(-2, 2, 220);
+    const auto z = dm::runif(-2, 2, 220);
+    const dm::Vector<> y = 1.5 + 1.4 * dm::sin(2.0 * x) + 0.5 * z * z + dm::rnorm(0, 0.3, x.size());
+    const auto model = st::fit_gam(y, {x.values(), z.values()},
+        {.smooths = {{.basis_size = 12, .lambda = 0.4}, {.basis_size = 8, .lambda = 1}}});
+    std::filesystem::create_directories("build");
+    st::plot_gam_check(model).save_svg("build/gaussian_gam_check.svg");
+}
+```
+// result_begin: markdown
+\image(figures/gaussian_gam_check.svg)
+// result_end
+\caption(Model checks: normal QQ plot of the deviance residuals, residuals against the linear predictor, their histogram and the response against the fitted values.)
+\alttext(The QQ points lie on the reference line. The residuals form an even horizontal band around zero across the linear predictor. The histogram is symmetric and bell-shaped, and the response scatters tightly around the identity line.)
+
+The checks show what the simulation built in. The residuals are normal with
+constant variance, and no structure remains against the linear predictor.
+
 > Interpretation
 
 The generating functions are centered over the observed training

@@ -2,6 +2,11 @@
 /// @brief CART classification tree: sort-and-sweep split search, prediction, summaries and plots.
 
 #include <datamunge/stats/decision_tree_classifier.hpp>
+#include <datamunge/stats/classifier_plots.hpp>
+#include <datamunge/plot/diagnostic_panels.hpp>
+#include <datamunge/plot/palette.hpp>
+#include <datamunge/stats/interpretation_plots.hpp>
+#include <datamunge/plot/tree_diagram.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -31,9 +36,7 @@ std::string format_stat(double v, int precision = 4) {
 }
 
 /// @brief Series colours for the plots, one per class.
-const graphics::RGB kSeriesColors[] = {
-    {37, 99, 235}, {220, 38, 38}, {22, 163, 74}, {217, 119, 6}, {124, 58, 237}, {8, 145, 178},
-};
+const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
 
 } // namespace
 
@@ -256,37 +259,39 @@ std::size_t DecisionTreeClassifier::leaf_count() const {
     return static_cast<std::size_t>(std::count_if(nodes_.begin(), nodes_.end(), [](const Node& n) { return n.is_leaf; }));
 }
 
+std::vector<BinaryTreeNode> DecisionTreeClassifier::tree_nodes() const {
+    std::vector<BinaryTreeNode> out;
+    out.reserve(nodes_.size());
+    for (const auto& n : nodes_)
+        out.push_back({.leaf = n.is_leaf, .feature = n.feature_index, .threshold = n.threshold, .left = n.left, .right = n.right,
+                       .depth = n.depth, .samples = n.n_samples, .value = static_cast<double>(n.predicted_class_index),
+                       .impurity = n.impurity, .class_counts = n.class_counts});
+    return out;
+}
+
 graphics::Diagram DecisionTreeClassifier::plot_tree(std::size_t max_nodes) const {
     if (nodes_.empty()) throw std::logic_error("DecisionTreeClassifier::plot_tree: no fitted nodes");
     if (max_nodes && nodes_.size()>max_nodes)
         throw std::length_error("DecisionTreeClassifier::plot_tree: complete-node cap exceeded");
-    std::vector<std::pair<double,double>> spans(nodes_.size());
-    double leaf=0;
-    for (std::size_t i=0;i<nodes_.size();++i)
-        if (nodes_[i].is_leaf) {spans[i]={leaf,leaf};leaf+=4.8;}
-    // Fitting stores parents before both children, so reverse order is postorder.
-    for (std::size_t i=nodes_.size();i-->0;)
-        if (!nodes_[i].is_leaf) spans[i]={spans[nodes_[i].left].first,spans[nodes_[i].right].second};
-    graphics::Diagram picture(64,1100);
-    graphics::DiagramNodeStyle style;style.width=4.0;style.height=1.4;style.font_size=24;
+    const auto& palette=graphics::tree_diagram_palette();
+    const char* criterion=options_.criterion==SplitCriterion::Gini?"Gini":"entropy";
+    std::vector<graphics::TreeDiagramNode> picture(nodes_.size());
     for (std::size_t i=0;i<nodes_.size();++i) {
         const auto& node=nodes_[i];
-        std::string question=node.is_leaf?classes_[node.predicted_class_index]
-            :std::format("{} <= {}",predictor_names_[node.feature_index],node.threshold);
-        style.fill=node.is_leaf?kSeriesColors[node.predicted_class_index%std::size(kSeriesColors)]
-                               :graphics::RGB{239,246,255};
-        if (node.is_leaf) {style.fill.r=static_cast<std::uint8_t>(style.fill.r+(255-style.fill.r)*3/4);
-            style.fill.g=static_cast<std::uint8_t>(style.fill.g+(255-style.fill.g)*3/4);
-            style.fill.b=static_cast<std::uint8_t>(style.fill.b+(255-style.fill.b)*3/4);}
-        picture.node(std::to_string(i),{(spans[i].first+spans[i].second)/2,-3.4*node.depth},
-            std::format("#{} {}\nn={}; {}={:.3f}",i,question,node.n_samples,
-                options_.criterion==SplitCriterion::Gini?"Gini":"entropy",node.impurity),style);
+        auto& out=picture[i];
+        out.detail=std::format("n = {} · {} {:.3f}",node.n_samples,criterion,node.impurity);
+        out.shares=node.class_counts;
+        if (node.is_leaf) {
+            out.heading=classes_[node.predicted_class_index];
+            out.fill=graphics::tint(palette[node.predicted_class_index%palette.size()],0.8);
+        } else {
+            const auto cut=graphics::tree_diagram_number(node.threshold);
+            out.heading=predictor_names_[node.feature_index];
+            out.children={node.left,node.right};
+            out.branch_labels={"≤ "+cut,"> "+cut};
+        }
     }
-    for (std::size_t i=0;i<nodes_.size();++i) if (!nodes_[i].is_leaf) {
-        picture.edge(std::to_string(i),std::to_string(nodes_[i].left),"<=");
-        picture.edge(std::to_string(i),std::to_string(nodes_[i].right),">");
-    }
-    return picture;
+    return graphics::tree_diagram(picture,{.legend=classes_,.max_nodes=0});
 }
 
 std::size_t DecisionTreeClassifier::depth() const {
@@ -421,7 +426,7 @@ graphics::RPlot DecisionTreeClassifier::plot_classification(const dstruct::DataF
             xs.push_back(*x);
             ys.push_back(*y);
         }
-        plot.points(xs, ys, classes_[c], kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))]);
+        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
     }
 
     std::vector<double> mis_x, mis_y;
@@ -480,7 +485,7 @@ graphics::RPlot DecisionTreeClassifier::plot_decision_regions(const std::string&
         }
     }
     for (std::size_t c = 0; c < classes_.size(); ++c) {
-        auto color = kSeriesColors[c % (sizeof(kSeriesColors) / sizeof(kSeriesColors[0]))];
+        auto color = graphics::class_color(c);
         color.r    = static_cast<std::uint8_t>(std::min(255, color.r + (255 - color.r) * 3 / 4));
         color.g    = static_cast<std::uint8_t>(std::min(255, color.g + (255 - color.g) * 3 / 4));
         color.b    = static_cast<std::uint8_t>(std::min(255, color.b + (255 - color.b) * 3 / 4));
@@ -491,4 +496,19 @@ graphics::RPlot DecisionTreeClassifier::plot_decision_regions(const std::string&
     return plot;
 }
 
+
+graphics::RPlot DecisionTreeClassifier::plot_feature_importance(std::size_t top) const {
+    return stats::plot_feature_importance(feature_importance(), predictor_names(), {}, {}, top);
+}
+
 } // namespace datamunge::stats
+
+namespace datamunge::stats {
+
+graphics::RLayout DecisionTreeClassifier::plot_diagnostics() const {
+  auto confusion = plot_confusion_matrix(training_labels_, fitted_classes_, false, classes_);
+  confusion.title("Training confusion matrix");
+  return graphics::diagnostic_panels({confusion, plot_feature_importance()});
+}
+
+}  // namespace datamunge::stats

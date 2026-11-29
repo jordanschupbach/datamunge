@@ -188,6 +188,135 @@ int main() {
 \caption(Observed RMS errors at the original budgets and seeds.)
 \alttext(Both methods spend the same evaluation budget; curves summarize sixteen runs rather than confidence bounds.)
 
+> Running means of plain Monte Carlo
+
+Before comparing estimators it helps to watch one converge. A plain
+Monte Carlo estimate is a running mean of integrand values, and its
+standard error gives a band that should contain the exact integral
+most of the time. `running_mean` and `plot_running_mean` draw this for
+three plain runs of 100000 draws, with the MT19937-64 seeds 1001 to
+1003 used above.
+
+```{cpp, id=miser_running_mean, file="figures/miser_running_mean.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/simulation_plots.hpp>
+
+int main() {
+  namespace a = dm::algorithms;
+  const double exact = a::miser_gaussian_integral();
+  std::vector<dm::stats::SimulationSeries> series;
+  for (std::uint64_t seed : {1001, 1002, 1003}) {
+    std::mt19937_64 rng(seed);
+    std::uniform_real_distribution<double> u(0, 1);
+    std::vector<double> draws;
+    for (int i = 0; i < 100000; ++i) draws.push_back(a::miser_gaussian({u(rng), u(rng)}));
+    const auto r = dm::stats::running_mean(draws);
+    for (std::size_t n : {100, 1000, 10000, 100000})
+      std::println("seed {}, n = {}: mean {:.6f}, se {:.6f}, error {:+.6f} ({:+.2f} se)", seed, n, r.mean[n - 1], r.se[n - 1], r.mean[n - 1] - exact,
+                   (r.mean[n - 1] - exact) / r.se[n - 1]);
+    series.push_back({std::format("seed {}", seed), std::move(draws)});
+  }
+  std::println("Exact integral {:.6f}.", exact);  // pi/200 erf(sqrt(50))^2 on the unit square
+  const auto p = dm::stats::plot_running_mean(series, {.truth = exact, .value_label = "running estimate of the integral",
+                                                       .title = "Plain Monte Carlo on the narrow Gaussian, ±1.96 se"});
+  std::println("{}.", p.subtitle_text());
+  std::filesystem::create_directories("build");
+  p.save("build/miser_running_mean.svg");
+}
+```
+// result_begin: markdown
+seed 1001, n = 100: mean 0.007311, se 0.004394, error -0.008397 (-1.91 se)
+seed 1001, n = 1000: mean 0.015270, se 0.002670, error -0.000438 (-0.16 se)
+seed 1001, n = 10000: mean 0.015477, se 0.000860, error -0.000231 (-0.27 se)
+seed 1001, n = 100000: mean 0.015314, se 0.000270, error -0.000394 (-1.46 se)
+seed 1002, n = 100: mean 0.011381, se 0.007469, error -0.004327 (-0.58 se)
+seed 1002, n = 1000: mean 0.012165, se 0.002432, error -0.003542 (-1.46 se)
+seed 1002, n = 10000: mean 0.013879, se 0.000826, error -0.001829 (-2.21 se)
+seed 1002, n = 100000: mean 0.015193, se 0.000271, error -0.000515 (-1.90 se)
+seed 1003, n = 100: mean 0.011917, se 0.005764, error -0.003791 (-0.66 se)
+seed 1003, n = 1000: mean 0.018281, se 0.003026, error +0.002573 (+0.85 se)
+seed 1003, n = 10000: mean 0.015987, se 0.000869, error +0.000279 (+0.32 se)
+seed 1003, n = 100000: mean 0.015743, se 0.000277, error +0.000035 (+0.13 se)
+Exact integral 0.015708.
+final ± se (truth in band): seed 1001 0.01531 ± 0.00027 (100%), seed 1002 0.01519 ± 0.00027 (16%), seed 1003 0.01574 ± 0.00028 (100%).
+\image(figures/miser_running_mean.svg)
+// result_end
+\caption(Running plain Monte Carlo estimates of the narrow-Gaussian integral over the unit square for MT19937-64 seeds 1001 to 1003, from 30 to 100000 draws (log scale). Each shaded band is the running mean ± 1.96 standard errors; the black line is the exact integral 0.015708.)
+\alttext(Three jagged lines that rise in sudden steps and sag between them, with wide overlapping shaded bands for the first few hundred draws. From about 10000 draws the bands narrow; the green and blue lines settle on the black line, while the red line stays slightly below it with its band just reaching the line near the end.)
+
+The integrand is 1 at the centre of the square and close to 0 over
+most of it. Each upward step is a draw near the peak; between steps
+the mean sags as draws far from the peak add values near 0. After
+100000 draws the three estimates are 0.01531, 0.01519 and 0.01574, each
+with standard error about 0.00027. Seeds 1001 and 1003 contain the
+exact value in their band at practically every draw count. Seed 1002
+does so at only 16% of draw counts from 30 to 100000: at 10000 draws
+its error is −2.21 standard errors, at 100000 still −1.90. The band
+is a pointwise interval for one draw count. Watched along the whole path, a run can stay outside it for long
+stretches, and stopping a run when its band first looks narrow enough
+would bias the result.
+
+
+> Replicated estimates: plain against MISER
+
+The RMS table summarizes sixteen replicates per budget in one number.
+The whole distribution of the estimates is more informative: is MISER
+biased, are its errors symmetric, how much narrower is it? Here both
+methods are run 400 times at 10000 evaluations, MISER with seeds 1 to
+400 and plain Monte Carlo with MT19937-64 seeds 1001 to 1400, and
+`plot_replicates` draws the two distributions.
+
+```{cpp, id=miser_replicates, file="figures/miser_replicates.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <dm/dm.hpp>
+#include <datamunge/stats/simulation_plots.hpp>
+
+int main() {
+  namespace a = dm::algorithms;
+  const double exact = a::miser_gaussian_integral();
+  const long calls = 10000;  // per replicate and method
+  std::vector<double> plain, miser;
+  for (std::uint64_t seed = 1; seed <= 400; ++seed) {
+    std::mt19937_64 rng(1000 + seed);
+    std::uniform_real_distribution<double> u(0, 1);
+    double s = 0;
+    for (long i = 0; i < calls; ++i) s += a::miser_gaussian({u(rng), u(rng)});
+    plain.push_back(s / calls);
+    miser.push_back(a::miser_integrate(a::miser_gaussian, {0, 0}, {1, 1}, calls, seed).value);
+  }
+  const auto p = dm::stats::plot_replicates({{"plain", plain}, {"MISER", miser}},
+                                            {.truth = exact, .bins = 40, .value_label = "estimate of the integral",
+                                             .title = "400 replicates at 10000 evaluations each"});
+  std::println("{}.", p.subtitle_text());
+  for (auto* v : {&plain, &miser}) {
+    std::ranges::sort(*v);
+    std::println("{}: 2.5% to 97.5% of replicates {:.6f} to {:.6f}", v == &plain ? "plain" : "MISER", (*v)[9], (*v)[389]);
+  }
+  std::filesystem::create_directories("build");
+  p.save("build/miser_replicates.svg");
+}
+```
+// result_begin: markdown
+plain: mean 0.0157, sd 0.000866, bias -6.688e-06, RMSE 0.0008649; MISER: mean 0.01571, sd 0.0003845, bias 6.176e-06, RMSE 0.0003841.
+plain: 2.5% to 97.5% of replicates 0.013945 to 0.017460
+MISER: 2.5% to 97.5% of replicates 0.014955 to 0.016556
+\image(figures/miser_replicates.svg)
+// result_end
+\caption(Distribution of 400 independent estimates of the same integral at 10000 evaluations each: plain Monte Carlo (blue) and MISER (red). Each histogram is a density outline over 40 common bins; the thin curves are normal densities with each method's mean and standard deviation; the black line is the exact integral.)
+\alttext(Two histograms centred on the black line. The blue plain histogram is wide and irregular, spread from about 0.0127 to 0.018. The red MISER histogram is narrow and tall, from about 0.0147 to 0.0172, peaking at a density near 1000 against about 500 for plain.)
+
+Both estimators are centred on the exact value: the mean errors over
+400 replicates are −6.7 × 10⁻⁶ for plain Monte Carlo and 6.2 × 10⁻⁶
+for MISER, well within the standard errors of those means. The spreads
+differ. The standard deviation is 8.660 × 10⁻⁴ for plain and 3.845 ×
+10⁻⁴ for MISER, so at this budget MISER's variance is about five times
+smaller; plain Monte Carlo would need about five times the evaluations
+to match it. The middle 95% of the replicates spans 0.013945 to
+0.017460 for plain and 0.014955 to 0.016556 for MISER. The RMS errors,
+8.649 × 10⁻⁴ and 3.841 × 10⁻⁴, agree with the 10000-call row of the
+sixteen-seed table above in ordering but are more precise, being based
+on 400 replicates.
+
+
 > Count pilot overhead explicitly
 
 The next trace sweep separates pilot calls from retained leaf calls. Their sum

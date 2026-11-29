@@ -200,6 +200,92 @@ The families differ most where it matters for risk. The data show all three asse
 
 The simulation confirms that both correlation estimators are unbiased, and that \(\nu\) is well identified from a t₄ copula (median \(\hat\nu\) 3.7 at n = 250 and 3.9 at n = 1000). When the truth is Gaussian, \(\hat\nu\) is usually very large and often reaches the upper bound of 1000, which is the boundary of the parameter space. Its mean is therefore not meaningful. AIC picks the t copula in 10% of Gaussian samples at n = 250 and 2% at n = 1000, and always when the truth is t₄. With Gaussian data, choosing the t copula costs little, because a large \(\nu\) reproduces the Gaussian. Choosing the Gaussian copula for t data understates joint extremes.
 
+>> Looking at the fit
+
+The first figure shows assets 1 and 2 as pseudo-observations, and as normal
+scores with the fitted t copula's density. The second compares the tail
+dependence functions of the data and of both fits.
+
+```{cpp, id=copula-fit, file="figures/copula_fit.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/distributions.hpp>
+#include <datamunge/stats/copula_plots.hpp>
+#include <cmath>
+#include <filesystem>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+using dm::stats::CopulaFamily;
+
+int main() {
+    // The same three returns as above.
+    const Matrix r_true(3, 3, {1, 0.6, 0.4, 0.6, 1, 0.5, 0.4, 0.5, 1});
+    const auto v = dm::stats::simulate_copula(r_true, CopulaFamily::student_t, 4, 1000, 3);
+    Matrix returns(1000, 3, 0.0);
+    for (std::size_t i = 0; i < 1000; ++i)
+        for (std::size_t j = 0; j < 3; ++j) {
+            const double t = dm::random::student_t_quantile(v(i, j), 3);
+            returns(i, j) = 0.01 * (t - 0.3 * std::abs(t));
+        }
+    const auto u = dm::stats::pseudo_observations(returns);
+    const auto gauss = dm::stats::fit_copula(u);
+    const auto tfit = dm::stats::fit_copula(u, {.family = CopulaFamily::student_t});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_copula_fit(u, tfit, 0, 1, {"Asset 1", "Asset 2"}).save_svg("build/copula_fit.svg");
+}
+```
+// result_begin: markdown
+\image(figures/copula_fit.svg)
+// result_end
+\caption(Assets 1 and 2: left, the pseudo-observations (ranks scaled to the unit square); right, the same points as normal scores with contours of the fitted t copula's density on that scale.)
+\alttext(Left: 1000 points fill the unit square, denser along the rising diagonal and densest in the bottom-left and top-right corners. Right: the normal scores form a rising elliptical cloud. The red contours are nearly elliptical near the centre and become diamond-shaped further out, with extended points towards the lower left and upper right where several outlying points lie. The subtitle gives ν = 4.3 and ρ = 0.59.)
+
+The clusters in the corners of the left panel are the joint extremes that the
+t copula is chosen to capture. On the normal-score scale, a Gaussian copula
+would have elliptical contours. The fitted t copula's outer contours reach
+further along the diagonal: joint extremes are more likely than under a
+Gaussian copula with the same correlation.
+
+```{cpp, id=copula-chi, file="figures/copula_chi.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/random/distributions.hpp>
+#include <datamunge/stats/copula_plots.hpp>
+#include <cmath>
+#include <filesystem>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+using dm::stats::CopulaFamily;
+
+int main() {
+    // The same three returns as above.
+    const Matrix r_true(3, 3, {1, 0.6, 0.4, 0.6, 1, 0.5, 0.4, 0.5, 1});
+    const auto v = dm::stats::simulate_copula(r_true, CopulaFamily::student_t, 4, 1000, 3);
+    Matrix returns(1000, 3, 0.0);
+    for (std::size_t i = 0; i < 1000; ++i)
+        for (std::size_t j = 0; j < 3; ++j) {
+            const double t = dm::random::student_t_quantile(v(i, j), 3);
+            returns(i, j) = 0.01 * (t - 0.3 * std::abs(t));
+        }
+    const auto u = dm::stats::pseudo_observations(returns);
+    const auto gauss = dm::stats::fit_copula(u);
+    const auto tfit = dm::stats::fit_copula(u, {.family = CopulaFamily::student_t});
+    std::filesystem::create_directories("build");
+    dm::stats::plot_tail_dependence(u, {gauss, tfit}).save_svg("build/copula_chi.svg");
+}
+```
+// result_begin: markdown
+\image(figures/copula_chi.svg)
+// result_end
+\caption(Tail-dependence functions χ(q) for assets 1 and 2 in the lower (left) and upper (right) tails: the data with a pointwise 95% band, the fitted Gaussian and t copulas, and the t fit's tail-dependence coefficient (horizontal line).)
+\alttext(Two panels with tail probability q from 0 to 0.5. In both, the data points stay near 0.4 down to the smallest q, within a grey band that widens as q falls. The red t-copula curve falls slowly from 0.49 at q = 0.5 to 0.32 at q = 0.01, approaching the horizontal line at 0.29. The blue Gaussian curve agrees with it above q = 0.3 but falls to 0.18 at q = 0.01, below most of the band.)
+
+Away from the tails the two fits are indistinguishable, because they have
+almost the same correlation. They separate as q falls: the Gaussian χ(q)
+must tend to zero, while the t curve levels off at its tail-dependence
+coefficient. The data stay near 0.4 in both tails and lie above the Gaussian
+curve below q = 0.1, which is the joint-extremes evidence from the table
+above in another form. The band is wide at small q, because only a few
+days fall in both tails there.
+
 >> Practical guidance
 
 - Fit copulas to pseudo-observations unless the margins are known. Ranks protect the dependence estimate from misspecified margins, which is the main point of the copula approach.

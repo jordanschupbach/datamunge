@@ -130,6 +130,111 @@ The figure shows what the test is detecting. The Cox estimate of \(-0.50\) avera
 - splitting follow-up and estimating a separate coefficient per period, with the counting-process model
 - reporting a time-restricted summary such as the RMST
 
+> Draw every covariate's residuals
+
+`plot_schoenfeld` draws one panel per covariate from the same sample of 1000:
+the scaled residuals, a lowess estimate of \(\beta(t)\), the constant Cox
+estimate, and that covariate's test. The proportional covariate \(x_1\) should
+give a flat smooth around its coefficient.
+
+```{cpp, id=zph-panels, file="figures/zph-panels.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <random>
+
+namespace dm = datamunge;
+using Matrix = dm::linalg::DenseMatrix<double>;
+
+int main() {
+    // The same model as above: x1 constant at 0.5, x2 at -1 until t = 0.5, then 0.
+    std::mt19937_64 random(99);
+    std::exponential_distribution<double> unit(1);
+    std::bernoulli_distribution coin(.5);
+    std::vector<dm::stats::CountingRecord> records;
+    Matrix x(1000, 2);
+    for (std::size_t i = 0; i < 1000; ++i) {
+        const double x1 = coin(random), x2 = coin(random);
+        const double early = std::exp(.5 * x1 - x2), late = std::exp(.5 * x1);
+        const double e = unit(random);
+        const double t = e < early * .5 ? e / early : .5 + (e - early * .5) / late;
+        const double c = 4 * std::uniform_real_distribution<double>(0, 1)(random);
+        records.push_back({0, std::min(t, c), t <= c});
+        x(i, 0) = x1, x(i, 1) = x2;
+    }
+    const auto fit = dm::stats::fit_cox_counting(records, x);
+    const auto zph = dm::stats::test_proportional_hazards(records, x, fit);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_schoenfeld(zph, fit, {"x1 (proportional)", "x2 (waning)"}).save_svg("build/zph-panels.svg");
+}
+```
+// result_begin: markdown
+\image(figures/zph-panels.svg)
+// result_end
+\caption(Scaled Schoenfeld residuals against 1 − KM(t−) for both covariates in a sample of 1000, with lowess estimates of β(t) (black), the Cox estimates (red) and each covariate's proportional-hazards test.)
+\alttext(Two panels. Each shows two bands of blue residual points, one above and one below zero, because the covariates are binary. Left, x1: the black smooth stays near the red line at 0.48 across the time axis; PH test chi-square 0.67, p = 0.41. Right, x2: the smooth rises from about −1.4 at early times to about 0 at late times, crossing the red line at −0.51; PH test chi-square 24.5, p < 0.0001.)
+
+The panels separate the two covariates. The smooth for \(x_1\) stays at its
+coefficient, while the one for \(x_2\) climbs from a strong early effect to
+none. With binary covariates the residuals fall in two bands, one for each
+value, so only the smooth is informative.
+
+
+> Check a covariate's functional form
+
+Schoenfeld residuals test whether an effect changes over time. Martingale
+residuals, observed minus expected events per subject, check its shape
+instead. Here 600 subjects have a continuous covariate \(z\) whose true log
+hazard ratio is \(0.8z^2\), and the model wrongly enters \(z\) linearly.
+Plotted against \(z\), the residuals' smooth recovers the shape the model
+missed, up to a constant: \(E(M\mid z)\approx c\,\{f(z)-\hat\beta z\}\).
+The last panel plots the deviance residuals, a symmetrized version used to
+spot outlying subjects.
+
+```{cpp, id=cox-residuals, file="figures/cox-residuals.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
+#include <datamunge/stats/survival_plots.hpp>
+
+#include <cmath>
+#include <filesystem>
+#include <print>
+#include <random>
+
+namespace dm = datamunge;
+
+int main() {
+    std::mt19937_64 random(5);
+    std::exponential_distribution<double> unit(1);
+    std::normal_distribution<double> normal;
+    std::uniform_real_distribution<double> u(0, 3);
+    std::vector<dm::stats::CountingRecord> records;
+    dm::linalg::DenseMatrix<double> z(600, 1);
+    for (std::size_t i = 0; i < 600; ++i) {
+        z(i, 0) = normal(random);
+        const double t = unit(random) / std::exp(.8 * z(i, 0) * z(i, 0)), c = u(random);
+        records.push_back({0, std::min(t, c), t <= c});
+    }
+    const auto fit = dm::stats::fit_cox_counting(records, z);
+    std::println("Linear log hazard ratio for z: {:.3f} (SE {:.3f}).", fit.coefficients[0], fit.standard_errors[0]);
+    std::filesystem::create_directories("build");
+    dm::stats::plot_cox_residuals(records, z, fit, {"z"}).save_svg("build/cox-residuals.svg");
+}
+```
+// result_begin: markdown
+Linear log hazard ratio for z: 0.055 (SE 0.063).
+\image(figures/cox-residuals.svg)
+// result_end
+\caption(Martingale residuals against z with a lowess smooth (left), and deviance residuals by record (right), when the true log hazard ratio 0.8z² is fitted as linear in z.)
+\alttext(Left: martingale residuals against z from −3.3 to 3.3, all at most 1, with a red smooth shaped like a V or U: about 1 at the extremes, dipping to about −0.1 near z = 0. Right: deviance residuals for 600 records scattered between −2.6 and 3.2, with grey lines at ±2.5; 15 points beyond them are red.)
+
+The linear fit finds almost no effect (0.055, SE 0.063), because a symmetric
+\(z^2\) effect has no linear trend. The residuals show what it missed. Subjects with large
+\(|z|\) fail more often than the model expects, so their residuals sit near
+the upper bound of 1. The U-shaped smooth points to a quadratic term. The
+deviance residuals find no single outlier; the 15 beyond ±2.5 (2.5%) are
+spread across the records and come from the same misspecification.
+
+
 The per-term and global statistics and p-values match R's `cox.zph` for all four transforms (`km`, `rank`, `identity`, `log`) with Efron and Breslow ties on the `veteran` data. They also match on a stratified start/stop fit to the heart-transplant data. The scaled residuals and transformed times match as well, including per-stratum scaling.
 
 [Grambsch and Therneau (1994)|https://doi.org/10.1093/biomet/81.3.515] · [Schoenfeld (1982)|https://doi.org/10.1093/biomet/69.1.239]
