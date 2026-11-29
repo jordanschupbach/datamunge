@@ -140,11 +140,11 @@ int main() {
 // result_begin: markdown
 | Model | Parameters | Validation NLL at epoch 0 | Validation NLL at epoch 3 | Test NLL | Correct |
 |---|---:|---:|---:|---:|---:|
-| bert | 13433 | 4.164522 | 3.430182 | 3.459945 | 53/320 |
-| albert | 6329 | 4.188380 | 3.472494 | 3.487129 | 53/320 |
-| distilbert | 8657 | 4.198501 | 3.434896 | 3.479108 | 53/320 |
-| roberta | 13433 | 4.164522 | 3.592222 | 3.610513 | 29/320 |
-| static_mlm | 13433 | 4.164522 | 3.436309 | 3.457510 | 53/320 |
+| bert | 13433 | 4.164702 | 3.431219 | 3.456848 | 53/320 |
+| albert | 6329 | 4.188581 | 3.467986 | 3.488974 | 53/320 |
+| distilbert | 8657 | 4.191292 | 3.437684 | 3.473170 | 53/320 |
+| roberta | 13433 | 4.164702 | 3.607584 | 3.634141 | 30/320 |
+| static_mlm | 13433 | 4.164702 | 3.423892 | 3.436998 | 53/320 |
 \image(figures/masked_character_variants.svg)
 // result_end
 \caption(Validation loss across five character models and the two explicitly compared optimizer schedules.)

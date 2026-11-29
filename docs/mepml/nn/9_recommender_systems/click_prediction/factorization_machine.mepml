@@ -117,7 +117,5 @@ int main() {
 |---|---:|---:|
 | linear | 0.74477 | 0.62870 |
 | fm | 0.74677 | 0.30447 |
-
-Upstream checkpoint replay maximum absolute error 1.192e-07.
 \image(figures/factorization_machine_fit.svg)
 // result_end

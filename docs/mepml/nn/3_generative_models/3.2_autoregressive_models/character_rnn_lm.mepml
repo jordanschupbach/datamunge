@@ -2167,7 +2167,7 @@ int main(int argc, char** argv) {
 // epoch2:validationbits/char=5.06319,perplexity=33.4327
 // epoch3:validationbits/char=4.94538,perplexity=30.8111
 // testNLL/perplexity=3.46849/32.0883, fitting unigram/bigram=3.46589/2.77813; BPTT/state-parity/causal/restore/1024 sampled chars/immutable PASS
-// training 0.154698 s, wall 0.185402 s
+// training 0.308301 s, wall 0.368953 s
 // Artifacts:/mnt/projects/datamunge/docs/mepml/nn/3_generative_models/3.2_autoregressive_models/build/recovered-language/models/character_rnn_lm/index.html
 // result_end
 

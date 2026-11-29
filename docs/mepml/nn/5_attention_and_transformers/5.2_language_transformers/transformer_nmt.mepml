@@ -1095,7 +1095,7 @@ int main(int argc, char** argv) {
 // epoch=2 validationTokenCE=4.36214
 // epoch=3 validationTokenCE=3.8
 // testTokenCE=3.93464 teacherTokenAccuracy=0.278261 greedyExact=0/32; 99 nativeFD maxError=0.000172818 padding/future/empty/restore/labelFree/immutable PASS
-// wall 0.0913339 s
+// wall 0.0928694 s
 // result_end
 
 > Inspect the actual saved results

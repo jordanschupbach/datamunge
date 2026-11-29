@@ -99,7 +99,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Held-out RNN-T loss 32.70189 → 4.70529 at epoch 3 → 5.34467 at epoch 12. Greedy exact pairs 18/192.
+Held-out RNN-T loss 34.70816 → 4.77324 at epoch 3 → 5.30155 at epoch 12. Greedy exact pairs 12/192.
 \image(figures/rnn_transducer.svg)
 // result_end
 

@@ -156,9 +156,9 @@ int main() {
 }
 ```
 // result_begin: markdown
-lora uses 893 trainable values. Validation NLL 2.276412 to 0.237284, held-out entity F1 0.6798.
+lora uses 893 trainable values. Validation NLL 1.737351 to 0.229748, held-out entity F1 0.6151.
 
-adapter uses 565 trainable values. Validation NLL 2.647095 to 0.692764, held-out entity F1 0.2430.
+adapter uses 565 trainable values. Validation NLL 1.909611 to 0.623674, held-out entity F1 0.1036.
 
 \image(figures/character_bert_adaptation.svg)
 // result_end

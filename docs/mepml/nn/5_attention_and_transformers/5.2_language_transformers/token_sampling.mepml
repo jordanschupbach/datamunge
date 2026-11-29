@@ -1074,7 +1074,7 @@ int main(int argc, char** argv) {
 //   vs TF toy_width2.npz             (fixture missing)
 //   vs TF toy_exhaustive.npz         (fixture missing)
 //   vs TF model_arrays.npz           (fixture missing)
-// wall 0.384679 s
+// wall 0.107785 s
 // result_end
 
 > Actual source diagnostics

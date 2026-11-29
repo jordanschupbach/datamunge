@@ -16,7 +16,7 @@ Open a title to visit its editable mepml source. The documentation website maps
 these links to generated report pages. Refresh navigation with
 `just docs-report-catalogue`; the website refreshes it before report discovery.
 
-Current inventory: 1382 sources, excluding this navigation page.
+Current inventory: 1585 sources, excluding this navigation page.
 
 > Documentation source: algebra/groups
 
@@ -665,8 +665,19 @@ Current inventory: 1382 sources, excluding this navigation page.
 
 > Documentation source: causal/effects
 
+- [Cross-fitted AIPW with machine-learning nuisance models|../causal/effects/cross_fitted_aipw.mepml] — `docs/mepml/causal/effects/cross_fitted_aipw.mepml`.
+- [Difference in differences with staggered adoption|../causal/effects/staggered_did.mepml] — `docs/mepml/causal/effects/staggered_did.mepml`.
+- [Entropy balancing for the effect on the treated|../causal/effects/entropy_balancing.mepml] — `docs/mepml/causal/effects/entropy_balancing.mepml`.
 - [Estimating treatment effects from observational data|../causal/effects/treatment_effects.mepml] — `docs/mepml/causal/effects/treatment_effects.mepml`.
 - [Instrumental variables and difference-in-differences|../causal/effects/quasi_experiments.mepml] — `docs/mepml/causal/effects/quasi_experiments.mepml`.
+- [Marginal structural models for time-varying treatment|../causal/effects/marginal_structural_models.mepml] — `docs/mepml/causal/effects/marginal_structural_models.mepml`.
+- [Mediation by g-computation|../causal/effects/mediation.mepml] — `docs/mepml/causal/effects/mediation.mepml`.
+- [Propensity score matching with calipers and replacement|../causal/effects/propensity_matching.mepml] — `docs/mepml/causal/effects/propensity_matching.mepml`.
+- [Regression discontinuity with robust bias-corrected inference|../causal/effects/regression_discontinuity.mepml] — `docs/mepml/causal/effects/regression_discontinuity.mepml`.
+- [Rosenbaum sensitivity bounds|../causal/effects/rosenbaum_bounds.mepml] — `docs/mepml/causal/effects/rosenbaum_bounds.mepml`.
+- [Synthetic control|../causal/effects/synthetic_control.mepml] — `docs/mepml/causal/effects/synthetic_control.mepml`.
+- [Targeted maximum likelihood estimation of the average treatment effect|../causal/effects/tmle.mepml] — `docs/mepml/causal/effects/tmle.mepml`.
+- [Weak-instrument-robust inference|../causal/effects/weak_instruments.mepml] — `docs/mepml/causal/effects/weak_instruments.mepml`.
 
 > Documentation source: causal/structural-models
 
@@ -917,6 +928,7 @@ Current inventory: 1382 sources, excluding this navigation page.
 
 > Documentation source: graphics/plotting
 
+- [Model visualization gallery|../graphics/plotting/model_gallery.mepml] — `docs/mepml/graphics/plotting/model_gallery.mepml`.
 - [Native plotting across language bindings|../graphics/plotting/plot.mepml] — `docs/mepml/graphics/plotting/plot.mepml`.
 - [Native plotting gallery|../graphics/plotting/gallery.mepml] — `docs/mepml/graphics/plotting/gallery.mepml`.
 
@@ -1049,6 +1061,10 @@ Current inventory: 1382 sources, excluding this navigation page.
 > Documentation source: ml/image-processing
 
 - [PCNN: actual synchronous pulse dynamics|../ml/image-processing/pcnn.mepml] — `docs/mepml/ml/image-processing/pcnn.mepml`.
+
+> Documentation source: ml/interpretation
+
+- [Explaining Any Model's Predictions|../ml/interpretation/model_agnostic.mepml] — `docs/mepml/ml/interpretation/model_agnostic.mepml`.
 
 > Documentation source: ml/reinforcement_learning
 
@@ -2327,10 +2343,6 @@ Current inventory: 1382 sources, excluding this navigation page.
 - [Random variate generation: actual raw words, rejection and cached normal draws|../random/sampling/random_generation.mepml] — `docs/mepml/random/sampling/random_generation.mepml`.
 - [Ziggurat Sampling: Equal-Area Proposals and Gaussian Measurement Replicates|../random/sampling/ziggurat.mepml] — `docs/mepml/random/sampling/ziggurat.mepml`.
 
-> Documentation source: statistics/classification
-
-- [Reading an Iris Decision Tree: Splits, Leaf Shares and Held-Out Checks|../statistics/classification/dt_iris.mepml] — `docs/mepml/statistics/classification/dt_iris.mepml`.
-
 > Documentation source: stats/additive-models
 
 - [Binomial GAMM with partially pooled site intercepts|../stats/additive-models/binomial_gamm.mepml] — `docs/mepml/stats/additive-models/binomial_gamm.mepml`.
@@ -2339,19 +2351,50 @@ Current inventory: 1382 sources, excluding this navigation page.
 
 > Documentation source: stats/bayes
 
+- [Automatic differentiation variational inference|../stats/bayes/advi.mepml] — `docs/mepml/stats/bayes/advi.mepml`.
 - [Bayesian Modelling with Hamiltonian Monte Carlo|../stats/bayes/bayesian_modeling.mepml] — `docs/mepml/stats/bayes/bayesian_modeling.mepml`.
+- [Check chain agreement and sampling efficiency|../stats/bayes/rank_chain_diagnostics.mepml] — `docs/mepml/stats/bayes/rank_chain_diagnostics.mepml`.
+- [Compare pooled and group-specific probabilities with WAIC|../stats/bayes/waic.mepml] — `docs/mepml/stats/bayes/waic.mepml`.
+- [Estimate Gaussian model evidence by two routes|../stats/bayes/marginal_likelihood.mepml] — `docs/mepml/stats/bayes/marginal_likelihood.mepml`.
 - [Gaussian Process Regression: Conditioning, Noise and Uncertainty|../stats/bayes/gaussian_process_regression_iris.mepml] — `docs/mepml/stats/bayes/gaussian_process_regression_iris.mepml`.
 - [Gradient-Free Bayesian Sampling|../stats/bayes/bayesian_sampling.mepml] — `docs/mepml/stats/bayes/bayesian_sampling.mepml`.
 - [INLA: Conditional Gaussians and Hyperparameter Mixing|../stats/bayes/inla.mepml] — `docs/mepml/stats/bayes/inla.mepml`.
+- [Pareto-smoothed importance sampling leave-one-out|../stats/bayes/psis_loo.mepml] — `docs/mepml/stats/bayes/psis_loo.mepml`.
+- [Sequential Monte Carlo samplers|../stats/bayes/smc.mepml] — `docs/mepml/stats/bayes/smc.mepml`.
+- [Simulation-based calibration|../stats/bayes/sbc.mepml] — `docs/mepml/stats/bayes/sbc.mepml`.
+- [Slice sampling for a scalar and a Gaussian latent block|../stats/bayes/slice_sampling.mepml] — `docs/mepml/stats/bayes/slice_sampling.mepml`.
+
+> Documentation source: stats/circular
+
+- [Circular summaries|../stats/circular/circular_summaries.mepml] — `docs/mepml/stats/circular/circular_summaries.mepml`.
+- [Rayleigh and Kuiper tests|../stats/circular/uniformity_tests.mepml] — `docs/mepml/stats/circular/uniformity_tests.mepml`.
+- [von Mises fitting|../stats/circular/von_mises_fitting.mepml] — `docs/mepml/stats/circular/von_mises_fitting.mepml`.
 
 > Documentation source: stats/classification
 
+- [Compare quadratic and regularized discriminant models|../stats/classification/regularized_discriminant.mepml] — `docs/mepml/stats/classification/regularized_discriminant.mepml`.
+- [Evaluating a Classifier from Its Predictions|../stats/classification/classifier_evaluation.mepml] — `docs/mepml/stats/classification/classifier_evaluation.mepml`.
 - [Iris linear discriminant analysis|../stats/classification/lda_iris.mepml] — `docs/mepml/stats/classification/lda_iris.mepml`.
 - [LogitBoost with regression stumps|../stats/classification/logitboost.mepml] — `docs/mepml/stats/classification/logitboost.mepml`.
+- [Reading an Iris Decision Tree: Splits, Leaf Shares and Held-Out Checks|../stats/classification/dt_iris.mepml] — `docs/mepml/stats/classification/dt_iris.mepml`.
 
 > Documentation source: stats/clustering
 
+- [Check how often observations cluster together|../stats/clustering/consensus_clustering.mepml] — `docs/mepml/stats/clustering/consensus_clustering.mepml`.
+- [Choose a cluster count using the gap statistic|../stats/clustering/gap_statistic.mepml] — `docs/mepml/stats/clustering/gap_statistic.mepml`.
+- [Cluster streaming observations with BIRCH|../stats/clustering/birch.mepml] — `docs/mepml/stats/clustering/birch.mepml`.
+- [Find density modes with mean shift|../stats/clustering/mean_shift.mepml] — `docs/mepml/stats/clustering/mean_shift.mepml`.
+- [Find stable density clusters with HDBSCAN|../stats/clustering/hdbscan.mepml] — `docs/mepml/stats/clustering/hdbscan.mepml`.
+- [Fit a latent class model to categorical responses|../stats/clustering/latent_class_analysis.mepml] — `docs/mepml/stats/clustering/latent_class_analysis.mepml`.
+- [Inspect a partition with silhouette widths|../stats/clustering/silhouette.mepml] — `docs/mepml/stats/clustering/silhouette.mepml`.
 - [K-medoids through actual candidate swaps|../stats/clustering/k_medoids.mepml] — `docs/mepml/stats/clustering/k_medoids.mepml`.
+- [Select a Gaussian mixture by BIC|../stats/clustering/gaussian_mixture_selection.mepml] — `docs/mepml/stats/clustering/gaussian_mixture_selection.mepml`.
+- [Split a weighted graph with spectral clustering|../stats/clustering/spectral_clustering.mepml] — `docs/mepml/stats/clustering/spectral_clustering.mepml`.
+
+> Documentation source: stats/compositional
+
+- [Compositional log-ratio analysis|../stats/compositional/log_ratio.mepml] — `docs/mepml/stats/compositional/log_ratio.mepml`.
+- [Dirichlet regression|../stats/compositional/dirichlet_regression.mepml] — `docs/mepml/stats/compositional/dirichlet_regression.mepml`.
 
 > Documentation source: stats/control-charts
 
@@ -2362,18 +2405,98 @@ Current inventory: 1382 sources, excluding this navigation page.
 - [Rare-event g and t charts|../stats/control-charts/rare_event_charts.mepml] — `docs/mepml/stats/control-charts/rare_event_charts.mepml`.
 - [X-bar, R and S charts for rational subgroups|../stats/control-charts/subgroup_charts.mepml] — `docs/mepml/stats/control-charts/subgroup_charts.mepml`.
 
+> Documentation source: stats/dependence
+
+- [Distance correlation|../stats/dependence/distance_correlation.mepml] — `docs/mepml/stats/dependence/distance_correlation.mepml`.
+- [Gaussian and Student t copulas|../stats/dependence/copulas.mepml] — `docs/mepml/stats/dependence/copulas.mepml`.
+- [Hilbert-Schmidt independence criterion|../stats/dependence/hsic.mepml] — `docs/mepml/stats/dependence/hsic.mepml`.
+- [Partial and semipartial correlations|../stats/dependence/partial_correlation.mepml] — `docs/mepml/stats/dependence/partial_correlation.mepml`.
+- [Tetrachoric and polychoric correlations|../stats/dependence/polychoric.mepml] — `docs/mepml/stats/dependence/polychoric.mepml`.
+
+> Documentation source: stats/design
+
+- [Choose runs for an irregular region with D-optimal designs|../stats/design/d_optimal.mepml] — `docs/mepml/stats/design/d_optimal.mepml`.
+- [Locate an optimum with response-surface designs|../stats/design/response_surface.mepml] — `docs/mepml/stats/design/response_surface.mepml`.
+- [Screen factors with two-level fractional factorial designs|../stats/design/factorial_designs.mepml] — `docs/mepml/stats/design/factorial_designs.mepml`.
+
+> Documentation source: stats/distributions
+
+- [Dirichlet probabilities and overdispersed counts|../stats/distributions/dirichlet_laws.mepml] — `docs/mepml/stats/distributions/dirichlet_laws.mepml`.
+- [Integrate the multivariate normal density over a rectangle|../stats/distributions/mvn_rectangle_probability.mepml] — `docs/mepml/stats/distributions/mvn_rectangle_probability.mepml`.
+- [Noncentral distribution tails for power and inference|../stats/distributions/noncentral_tails.mepml] — `docs/mepml/stats/distributions/noncentral_tails.mepml`.
+- [Wishart and inverse-Wishart covariance matrices|../stats/distributions/wishart_laws.mepml] — `docs/mepml/stats/distributions/wishart_laws.mepml`.
+
 > Documentation source: stats/estimators
 
+- [Gaussian kernel density and boundary reflection|../stats/estimators/gaussian_kernel_density.mepml] — `docs/mepml/stats/estimators/gaussian_kernel_density.mepml`.
 - [V-statistics: actual repeated-index tuples and plug-in variance|../stats/estimators/v_statistic.mepml] — `docs/mepml/stats/estimators/v_statistic.mepml`.
+
+> Documentation source: stats/extremes
+
+- [Extremal index estimation|../stats/extremes/extremal_index.mepml] — `docs/mepml/stats/extremes/extremal_index.mepml`.
+- [Generalized extreme value fitting|../stats/extremes/gev.mepml] — `docs/mepml/stats/extremes/gev.mepml`.
+- [Generalized Pareto fitting|../stats/extremes/gpd.mepml] — `docs/mepml/stats/extremes/gpd.mepml`.
+- [Hill and Pickands tail-index estimation|../stats/extremes/tail_index.mepml] — `docs/mepml/stats/extremes/tail_index.mepml`.
 
 > Documentation source: stats/inference
 
+- [Agreement of paired measurements and categorical ratings|../stats/inference/measurement_agreement.mepml] — `docs/mepml/stats/inference/measurement_agreement.mepml`.
+- [Binomial, hypergeometric and gamma quantiles|../stats/inference/distribution_quantiles.mepml] — `docs/mepml/stats/inference/distribution_quantiles.mepml`.
+- [Bound a population fraction with statistical tolerance limits|../stats/inference/tolerance_limits.mepml] — `docs/mepml/stats/inference/tolerance_limits.mepml`.
 - [Classical statistical tests by design|../stats/inference/stat_test_inventory.mepml] — `docs/mepml/stats/inference/stat_test_inventory.mepml`.
+- [Cohen’s d and Hedges’ g with noncentral t intervals|../stats/inference/standardized_effects.mepml] — `docs/mepml/stats/inference/standardized_effects.mepml`.
+- [Compare joint distributions with energy distance|../stats/inference/energy_distance.mepml] — `docs/mepml/stats/inference/energy_distance.mepml`.
+- [Compare ROC areas with DeLong inference|../stats/inference/roc_auc_comparison.mepml] — `docs/mepml/stats/inference/roc_auc_comparison.mepml`.
+- [Compare several treatments with one control using Dunnett's procedure|../stats/inference/dunnett.mepml] — `docs/mepml/stats/inference/dunnett.mepml`.
+- [Confidence intervals for proportions and event rates|../stats/inference/count_intervals.mepml] — `docs/mepml/stats/inference/count_intervals.mepml`.
 - [Conformal Prediction: Coverage Without Assumptions|../stats/inference/conformal_prediction.mepml] — `docs/mepml/stats/inference/conformal_prediction.mepml`.
+- [Construct an interval by profiling a nuisance rate|../stats/inference/profile_likelihood.mepml] — `docs/mepml/stats/inference/profile_likelihood.mepml`.
+- [Effect sizes and reliability from ANOVA|../stats/inference/anova_measures.mepml] — `docs/mepml/stats/inference/anova_measures.mepml`.
+- [Empirical likelihood for a mean|../stats/inference/empirical_likelihood_mean.mepml] — `docs/mepml/stats/inference/empirical_likelihood_mean.mepml`.
+- [Estimate location and shift with Hodges–Lehmann estimators|../stats/inference/hodges_lehmann.mepml] — `docs/mepml/stats/inference/hodges_lehmann.mepml`.
+- [Fit a custom likelihood with constraints and observed information|../stats/inference/maximum_likelihood.mepml] — `docs/mepml/stats/inference/maximum_likelihood.mepml`.
+- [Fit and invert power transformations|../stats/inference/power_transforms.mepml] — `docs/mepml/stats/inference/power_transforms.mepml`.
+- [Generalized method of moments|../stats/inference/generalized_method_of_moments.mepml] — `docs/mepml/stats/inference/generalized_method_of_moments.mepml`.
+- [Group comparisons with unequal variances and tied ranks|../stats/inference/welch_games_howell.mepml] — `docs/mepml/stats/inference/welch_games_howell.mepml`.
 - [Hypothesis Tests: Null Models, Effects and Calibration|../stats/inference/hypothesis_tests.mepml] — `docs/mepml/stats/inference/hypothesis_tests.mepml`.
 - [Jackknife: Actual Deletions, Bias Identities and Median Limits|../stats/inference/jackknife.mepml] — `docs/mepml/stats/inference/jackknife.mepml`.
+- [Multiplicity and nuisance-adjusted inference|../stats/inference/discovery_and_residual_permutation.mepml] — `docs/mepml/stats/inference/discovery_and_residual_permutation.mepml`.
+- [Paired categorical tables and stratified odds ratios|../stats/inference/table_symmetry.mepml] — `docs/mepml/stats/inference/table_symmetry.mepml`.
 - [Permutation tests: actual sampled label assignments|../stats/inference/permutation.mepml] — `docs/mepml/stats/inference/permutation.mepml`.
+- [Plan interim analyses with group-sequential boundaries|../stats/inference/group_sequential.mepml] — `docs/mepml/stats/inference/group_sequential.mepml`.
+- [Power divergence and trend in proportions|../stats/inference/categorical_tests.mepml] — `docs/mepml/stats/inference/categorical_tests.mepml`.
+- [Prediction intervals from refits and covariate weights|../stats/inference/conformal_calibration.mepml] — `docs/mepml/stats/inference/conformal_calibration.mepml`.
+- [Prospective power for t tests and one-way ANOVA|../stats/inference/design_power.mepml] — `docs/mepml/stats/inference/design_power.mepml`.
+- [Robust comparisons and moment tests for normality|../stats/inference/robust_inference.mepml] — `docs/mepml/stats/inference/robust_inference.mepml`.
+- [Robust summaries and sample quantiles|../stats/inference/robust_summaries.mepml] — `docs/mepml/stats/inference/robust_summaries.mepml`.
+- [Sequential probability ratios and confidence sequences|../stats/inference/sequential_inference.mepml] — `docs/mepml/stats/inference/sequential_inference.mepml`.
+- [Show equivalence and noninferiority with one-sided tests|../stats/inference/equivalence.mepml] — `docs/mepml/stats/inference/equivalence.mepml`.
+- [Test for an ordered trend across groups|../stats/inference/ordered_groups.mepml] — `docs/mepml/stats/inference/ordered_groups.mepml`.
+- [Test goodness of fit with empirical distribution functions|../stats/inference/empirical_distribution_tests.mepml] — `docs/mepml/stats/inference/empirical_distribution_tests.mepml`.
+- [Test parameter restrictions with Wald, score and likelihood-ratio statistics|../stats/inference/likelihood_tests.mepml] — `docs/mepml/stats/inference/likelihood_tests.mepml`.
 - [U-statistics: Unbiased Estimation, Overlap and Two Kinds of Uncertainty|../stats/inference/u_statistic.mepml] — `docs/mepml/stats/inference/u_statistic.mepml`.
+- [Weighted covariance and standardized sample moments|../stats/inference/sample_moments.mepml] — `docs/mepml/stats/inference/sample_moments.mepml`.
+
+> Documentation source: stats/meta
+
+- [Common-effect meta-analysis|../stats/meta/common_effect.mepml] — `docs/mepml/stats/meta/common_effect.mepml`.
+- [Egger regression|../stats/meta/egger_regression.mepml] — `docs/mepml/stats/meta/egger_regression.mepml`.
+- [Hartung–Knapp inference|../stats/meta/hartung_knapp.mepml] — `docs/mepml/stats/meta/hartung_knapp.mepml`.
+- [Meta-regression|../stats/meta/meta_regression.mepml] — `docs/mepml/stats/meta/meta_regression.mepml`.
+- [Network meta-analysis|../stats/meta/network_meta_analysis.mepml] — `docs/mepml/stats/meta/network_meta_analysis.mepml`.
+- [Random-effects meta-analysis|../stats/meta/random_effects.mepml] — `docs/mepml/stats/meta/random_effects.mepml`.
+
+> Documentation source: stats/missing
+
+- [Combine multiply imputed analyses with Rubin's rules|../stats/missing/rubin_pooling.mepml] — `docs/mepml/stats/missing/rubin_pooling.mepml`.
+- [Estimate means and covariances from incomplete normal data by EM|../stats/missing/em_multivariate_normal.mepml] — `docs/mepml/stats/missing/em_multivariate_normal.mepml`.
+- [Find the departure from missing at random that overturns a conclusion|../stats/missing/tipping_point.mepml] — `docs/mepml/stats/missing/tipping_point.mepml`.
+- [Impute missing values by chained equations with predictive mean matching|../stats/missing/mice.mepml] — `docs/mepml/stats/missing/mice.mepml`.
+- [Test whether data are missing completely at random|../stats/missing/little_mcar.mepml] — `docs/mepml/stats/missing/little_mcar.mepml`.
+
+> Documentation source: stats/multivariate
+
+- [Permutational MANOVA and dispersion tests|../stats/multivariate/permanova.mepml] — `docs/mepml/stats/multivariate/permanova.mepml`.
 
 > Documentation source: stats/nonparametric
 
@@ -2385,40 +2508,158 @@ Current inventory: 1382 sources, excluding this navigation page.
 - [Mood median, Kruskal–Wallis and van der Waerden tests|../stats/nonparametric/independent_groups.mepml] — `docs/mepml/stats/nonparametric/independent_groups.mepml`.
 - [Sign and Wilcoxon signed-rank tests for paired measurements|../stats/nonparametric/paired_location.mepml] — `docs/mepml/stats/nonparametric/paired_location.mepml`.
 - [Spearman, Kendall and quadrant association|../stats/nonparametric/rank_association.mepml] — `docs/mepml/stats/nonparametric/rank_association.mepml`.
+- [Test unimodality with Hartigan's dip|../stats/nonparametric/dip_test.mepml] — `docs/mepml/stats/nonparametric/dip_test.mepml`.
+
+> Documentation source: stats/psychometrics
+
+- [Cronbach's alpha and McDonald's omega|../stats/psychometrics/alpha_omega.mepml] — `docs/mepml/stats/psychometrics/alpha_omega.mepml`.
+- [Generalizability theory|../stats/psychometrics/generalizability_theory.mepml] — `docs/mepml/stats/psychometrics/generalizability_theory.mepml`.
+- [Graded response model|../stats/psychometrics/graded_response.mepml] — `docs/mepml/stats/psychometrics/graded_response.mepml`.
+- [Rasch and two-parameter item-response models|../stats/psychometrics/rasch_2pl.mepml] — `docs/mepml/stats/psychometrics/rasch_2pl.mepml`.
+
+> Documentation source: stats/quality
+
+- [Acceptance sampling by attributes|../stats/quality/acceptance_sampling.mepml] — `docs/mepml/stats/quality/acceptance_sampling.mepml`.
+- [Gage repeatability and reproducibility|../stats/quality/gage_rr.mepml] — `docs/mepml/stats/quality/gage_rr.mepml`.
+- [Process capability indices|../stats/quality/process_capability.mepml] — `docs/mepml/stats/quality/process_capability.mepml`.
 
 > Documentation source: stats/regression
 
+- [Average model predictions over a reference grid|../stats/regression/estimated_marginal_means.mepml] — `docs/mepml/stats/regression/estimated_marginal_means.mepml`.
 - [B-spline regression|../stats/regression/bspline_regression.mepml] — `docs/mepml/stats/regression/bspline_regression.mepml`.
 - [B-splines, P-splines and hierarchical spline fits|../stats/regression/hierarchical_splines.mepml] — `docs/mepml/stats/regression/hierarchical_splines.mepml`.
+- [Check variance and functional form in a linear model|../stats/regression/specification_tests.mepml] — `docs/mepml/stats/regression/specification_tests.mepml`.
+- [Check which predictors lasso selects across subsamples|../stats/regression/stability_selection.mepml] — `docs/mepml/stats/regression/stability_selection.mepml`.
+- [Choose SIMPLS components using held-out predictions|../stats/regression/simpls.mepml] — `docs/mepml/stats/regression/simpls.mepml`.
+- [Compare fixed and random effects with a Hausman test|../stats/regression/hausman_test.mepml] — `docs/mepml/stats/regression/hausman_test.mepml`.
+- [Compare several group means with MANOVA|../stats/regression/manova.mepml] — `docs/mepml/stats/regression/manova.mepml`.
 - [Elastic Net: Thresholding, Grouping and Cross-Validation|../stats/regression/elastic_net_iris.mepml] — `docs/mepml/stats/regression/elastic_net_iris.mepml`.
+- [Estimate class probabilities with a common baseline|../stats/regression/multinomial_logistic.mepml] — `docs/mepml/stats/regression/multinomial_logistic.mepml`.
+- [Estimate conditional dependence with graphical lasso|../stats/regression/graphical_lasso.mepml] — `docs/mepml/stats/regression/graphical_lasso.mepml`.
+- [Estimate constant runs of ordered coefficients|../stats/regression/fused_lasso.mepml] — `docs/mepml/stats/regression/fused_lasso.mepml`.
+- [Estimate crossed and nested random effects|../stats/regression/crossed_nested_effects.mepml] — `docs/mepml/stats/regression/crossed_nested_effects.mepml`.
+- [Estimate linear-model uncertainty from fitted scores|../stats/regression/sandwich_covariance.mepml] — `docs/mepml/stats/regression/sandwich_covariance.mepml`.
+- [Estimate robust scatter with the minimum covariance determinant|../stats/regression/minimum_covariance_determinant.mepml] — `docs/mepml/stats/regression/minimum_covariance_determinant.mepml`.
+- [Estimate two changes of slope in a continuous curve|../stats/regression/segmented_regression.mepml] — `docs/mepml/stats/regression/segmented_regression.mepml`.
+- [Evaluating a Regression Model from Its Predictions|../stats/regression/regression_evaluation.mepml] — `docs/mepml/stats/regression/regression_evaluation.mepml`.
+- [Find the dominant modes of variation in curves|../stats/regression/functional_pca.mepml] — `docs/mepml/stats/regression/functional_pca.mepml`.
+- [Fit a confirmatory factor model|../stats/regression/confirmatory_factor_analysis.mepml] — `docs/mepml/stats/regression/confirmatory_factor_analysis.mepml`.
+- [Fit a dynamic panel with Arellano–Bond difference GMM|../stats/regression/arellano_bond.mepml] — `docs/mepml/stats/regression/arellano_bond.mepml`.
+- [Fit a linear model by generalized least squares|../stats/regression/generalized_least_squares.mepml] — `docs/mepml/stats/regression/generalized_least_squares.mepml`.
+- [Fit a logistic model under complete separation|../stats/regression/firth_logistic.mepml] — `docs/mepml/stats/regression/firth_logistic.mepml`.
+- [Fit a marginal mean to unevenly spaced repeated measurements|../stats/regression/gee.mepml] — `docs/mepml/stats/regression/gee.mepml`.
+- [Fit an exact conditional logistic model to matched sets|../stats/regression/conditional_logistic.mepml] — `docs/mepml/stats/regression/conditional_logistic.mepml`.
+- [Fit an exponential decay curve and profile its decay rate|../stats/regression/nonlinear_least_squares.mepml] — `docs/mepml/stats/regression/nonlinear_least_squares.mepml`.
+- [Fit an increasing rate with weighted steps|../stats/regression/isotonic_regression.mepml] — `docs/mepml/stats/regression/isotonic_regression.mepml`.
+- [Fit an interaction with separate smoothing along each axis|../stats/regression/tensor_gam.mepml] — `docs/mepml/stats/regression/tensor_gam.mepml`.
+- [Fit continuous proportions with variable precision|../stats/regression/beta_regression.mepml] — `docs/mepml/stats/regression/beta_regression.mepml`.
+- [Fit grouped binomial data and compare binomial links|../stats/regression/binomial_glm.mepml] — `docs/mepml/stats/regression/binomial_glm.mepml`.
+- [Fit ordered categories and test a common slope|../stats/regression/ordinal_regression.mepml] — `docs/mepml/stats/regression/ordinal_regression.mepml`.
+- [Fit repeated measures with incomplete follow-up|../stats/regression/mmrm.mepml] — `docs/mepml/stats/regression/mmrm.mepml`.
+- [Fit straight lines with outliers and measurement error|../stats/regression/straight_line_estimators.mepml] — `docs/mepml/stats/regression/straight_line_estimators.mepml`.
+- [Fit two-way fixed effects to an unbalanced panel|../stats/regression/panel_fixed_effects.mepml] — `docs/mepml/stats/regression/panel_fixed_effects.mepml`.
 - [Generalized Linear Mixed Models: Working Fits and Partial Pooling|../stats/regression/glmm.mepml] — `docs/mepml/stats/regression/glmm.mepml`.
 - [Generalized Linear Models: Working Responses and Iris Probabilities|../stats/regression/glm_iris.mepml] — `docs/mepml/stats/regression/glm_iris.mepml`.
+- [Integrate a random intercept in a count model|../stats/regression/likelihood_glmm.mepml] — `docs/mepml/stats/regression/likelihood_glmm.mepml`.
 - [Kernel Regression: Local Weights, Bandwidth and Coverage|../stats/regression/kernel_regression_iris.mepml] — `docs/mepml/stats/regression/kernel_regression_iris.mepml`.
 - [Kernel Ridge Regression: Centring, Shrinkage and Validation|../stats/regression/kernel_ridge.mepml] — `docs/mepml/stats/regression/kernel_ridge.mepml`.
 - [Linear Mixed Models: Partial Pooling for Grouped Data|../stats/regression/lmm.mepml] — `docs/mepml/stats/regression/lmm.mepml`.
 - [Linear Regression: Penguin Body Mass|../stats/regression/lm_penguins.mepml] — `docs/mepml/stats/regression/lm_penguins.mepml`.
+- [Model overdispersed counts with different exposures|../stats/regression/negative_binomial_regression.mepml] — `docs/mepml/stats/regression/negative_binomial_regression.mepml`.
+- [Model zero-inflated and hurdle counts|../stats/regression/zero_augmented_counts.mepml] — `docs/mepml/stats/regression/zero_augmented_counts.mepml`.
 - [P-splines: A Rich Basis and a Difference Penalty|../stats/regression/pspline.mepml] — `docs/mepml/stats/regression/pspline.mepml`.
+- [Predict a scalar outcome from a curve|../stats/regression/scalar_on_function.mepml] — `docs/mepml/stats/regression/scalar_on_function.mepml`.
+- [Profile the variance power for costs with exact zeros|../stats/regression/tweedie_regression.mepml] — `docs/mepml/stats/regression/tweedie_regression.mepml`.
 - [Quantile Regression: Modelling the Whole Conditional Distribution|../stats/regression/quantile_regression.mepml] — `docs/mepml/stats/regression/quantile_regression.mepml`.
+- [Relate two sets of measurements with canonical correlation|../stats/regression/canonical_correlation.mepml] — `docs/mepml/stats/regression/canonical_correlation.mepml`.
+- [Reweight a linear fit with Huber and Tukey bisquare loss|../stats/regression/robust_regression.mepml] — `docs/mepml/stats/regression/robust_regression.mepml`.
+- [Rotate loadings to correlated factors|../stats/regression/oblique_factor_rotation.mepml] — `docs/mepml/stats/regression/oblique_factor_rotation.mepml`.
+- [Select groups and individual slopes along a regularization path|../stats/regression/group_lasso.mepml] — `docs/mepml/stats/regression/group_lasso.mepml`.
+- [Select predictors with a false discovery rate guarantee using model-X knockoffs|../stats/regression/model_x_knockoffs.mepml] — `docs/mepml/stats/regression/model_x_knockoffs.mepml`.
+- [Smooth a scatterplot with LOWESS|../stats/regression/lowess.mepml] — `docs/mepml/stats/regression/lowess.mepml`.
+- [Stabilize covariance with Ledoit–Wolf and oracle shrinkage|../stats/regression/covariance_shrinkage.mepml] — `docs/mepml/stats/regression/covariance_shrinkage.mepml`.
+- [Test a multivariate mean change with Hotelling T-squared|../stats/regression/hotelling_test.mepml] — `docs/mepml/stats/regression/hotelling_test.mepml`.
+- [Test a repeated-measures effect when sphericity is doubtful|../stats/regression/repeated_measures_anova.mepml] — `docs/mepml/stats/regression/repeated_measures_anova.mepml`.
+- [Test fixed effects with small-sample degrees of freedom|../stats/regression/mixed_model_inference.mepml] — `docs/mepml/stats/regression/mixed_model_inference.mepml`.
+- [Test marginal terms in an unbalanced linear model|../stats/regression/marginal_anova.mepml] — `docs/mepml/stats/regression/marginal_anova.mepml`.
+- [Test multivariate normality with Mardia and Henze–Zirkler|../stats/regression/multivariate_normality.mepml] — `docs/mepml/stats/regression/multivariate_normality.mepml`.
+- [Test serial correlation in linear-model residuals|../stats/regression/serial_correlation_tests.mepml] — `docs/mepml/stats/regression/serial_correlation_tests.mepml`.
+- [Tune polynomial degree inside each outer training fold|../stats/regression/nested_cross_validation.mepml] — `docs/mepml/stats/regression/nested_cross_validation.mepml`.
 
 > Documentation source: stats/resampling
 
+- [Bayesian bootstrap for a mean and median|../stats/resampling/bayesian_bootstrap.mepml] — `docs/mepml/stats/resampling/bayesian_bootstrap.mepml`.
+- [Bootstrap designs for grouped, ordered and modeled data|../stats/resampling/bootstrap_designs.mepml] — `docs/mepml/stats/resampling/bootstrap_designs.mepml`.
 - [Bootstrap percentile, BCa and t-pivot intervals|../stats/resampling/bca_studentized.mepml] — `docs/mepml/stats/resampling/bca_studentized.mepml`.
+- [Choosing and Comparing Models by Resampling|../stats/resampling/model_selection.mepml] — `docs/mepml/stats/resampling/model_selection.mepml`.
+- [Randomization inference within pairs and blocks|../stats/resampling/restricted_randomization.mepml] — `docs/mepml/stats/resampling/restricted_randomization.mepml`.
 - [The Bootstrap: Standard Errors and Four Confidence Intervals|../stats/resampling/bootstrap.mepml] — `docs/mepml/stats/resampling/bootstrap.mepml`.
+
+> Documentation source: stats/spatial
+
+- [Empirical variogram|../stats/spatial/empirical_variogram.mepml] — `docs/mepml/stats/spatial/empirical_variogram.mepml`.
+- [Global Moran I and Geary C|../stats/spatial/global_autocorrelation.mepml] — `docs/mepml/stats/spatial/global_autocorrelation.mepml`.
+- [Local Moran and Getis-Ord statistics|../stats/spatial/local_autocorrelation.mepml] — `docs/mepml/stats/spatial/local_autocorrelation.mepml`.
+- [Ordinary and universal kriging|../stats/spatial/kriging.mepml] — `docs/mepml/stats/spatial/kriging.mepml`.
+- [Poisson point-process regression|../stats/spatial/poisson_process_regression.mepml] — `docs/mepml/stats/spatial/poisson_process_regression.mepml`.
+- [Ripley's K and pair correlation|../stats/spatial/ripley_k.mepml] — `docs/mepml/stats/spatial/ripley_k.mepml`.
+- [Spatial lag and spatial error regression|../stats/spatial/spatial_regression.mepml] — `docs/mepml/stats/spatial/spatial_regression.mepml`.
+- [Variogram model fitting|../stats/spatial/variogram_fitting.mepml] — `docs/mepml/stats/spatial/variogram_fitting.mepml`.
 
 > Documentation source: stats/state_estimation
 
 - [The Kalman family: actual estimates, covariance and approximation limits|../stats/state_estimation/kalman_filter.mepml] — `docs/mepml/stats/state_estimation/kalman_filter.mepml`.
 
+> Documentation source: stats/survey
+
+- [Calibrate and rake survey weights to known population totals|../stats/survey/calibration.mepml] — `docs/mepml/stats/survey/calibration.mepml`.
+- [Draw fixed-size samples with probability proportional to size|../stats/survey/pps_sampling.mepml] — `docs/mepml/stats/survey/pps_sampling.mepml`.
+- [Estimate fixed-size sampling variance with the Sen–Yates–Grundy estimator|../stats/survey/sen_yates_grundy.mepml] — `docs/mepml/stats/survey/sen_yates_grundy.mepml`.
+- [Estimate population totals and means with Horvitz–Thompson and Hájek weighting|../stats/survey/horvitz_thompson.mepml] — `docs/mepml/stats/survey/horvitz_thompson.mepml`.
+- [Estimate survey variances with BRR, Fay and jackknife replicate weights|../stats/survey/replicate_weights.mepml] — `docs/mepml/stats/survey/replicate_weights.mepml`.
+- [Estimate variances for stratified multistage samples by Taylor linearization|../stats/survey/taylor_linearization.mepml] — `docs/mepml/stats/survey/taylor_linearization.mepml`.
+- [Fit regression models to survey data with design-based standard errors|../stats/survey/survey_glm.mepml] — `docs/mepml/stats/survey/survey_glm.mepml`.
+- [Test independence in survey tables with Rao–Scott corrections|../stats/survey/rao_scott.mepml] — `docs/mepml/stats/survey/rao_scott.mepml`.
+
 > Documentation source: stats/survival
 
+- [Check proportional hazards with scaled Schoenfeld residuals|../stats/survival/proportional_hazards_diagnostics.mepml] — `docs/mepml/stats/survival/proportional_hazards_diagnostics.mepml`.
+- [Compare cumulative incidence across groups with Gray's test|../stats/survival/gray_test.mepml] — `docs/mepml/stats/survival/gray_test.mepml`.
+- [Compare survival curves with log-rank and Fleming–Harrington tests|../stats/survival/logrank_fleming_harrington.mepml] — `docs/mepml/stats/survival/logrank_fleming_harrington.mepml`.
 - [Cox proportional hazards regression|../stats/survival/cox_proportional_hazards.mepml] — `docs/mepml/stats/survival/cox_proportional_hazards.mepml`.
+- [Estimate a cumulative hazard with the Nelson–Aalen estimator|../stats/survival/nelson_aalen.mepml] — `docs/mepml/stats/survival/nelson_aalen.mepml`.
+- [Estimate cumulative incidence with competing risks by Aalen–Johansen|../stats/survival/aalen_johansen.mepml] — `docs/mepml/stats/survival/aalen_johansen.mepml`.
+- [Estimate survival from interval-censored data with the Turnbull estimator|../stats/survival/turnbull_estimator.mepml] — `docs/mepml/stats/survival/turnbull_estimator.mepml`.
+- [Fit accelerated failure time models with censored data|../stats/survival/accelerated_failure_time.mepml] — `docs/mepml/stats/survival/accelerated_failure_time.mepml`.
+- [Fit Cox models with delayed entry and time-varying covariates|../stats/survival/cox_time_varying.mepml] — `docs/mepml/stats/survival/cox_time_varying.mepml`.
 - [Kaplan–Meier estimates and Prentice–Wilcoxon scores|../stats/survival/kaplan_meier_prentice.mepml] — `docs/mepml/stats/survival/kaplan_meier_prentice.mepml`.
+- [Model cumulative incidence with Fine–Gray regression|../stats/survival/fine_gray.mepml] — `docs/mepml/stats/survival/fine_gray.mepml`.
+- [Regress recurrent events with the Andersen–Gill model and cluster-robust variance|../stats/survival/andersen_gill.mepml] — `docs/mepml/stats/survival/andersen_gill.mepml`.
+- [Stratify a Cox model when baseline hazards differ in shape|../stats/survival/stratified_cox.mepml] — `docs/mepml/stats/survival/stratified_cox.mepml`.
+- [Summarize survival with the restricted mean survival time|../stats/survival/restricted_mean_survival.mepml] — `docs/mepml/stats/survival/restricted_mean_survival.mepml`.
+- [Validate survival predictions with time-dependent AUC and Brier scores|../stats/survival/survival_accuracy.mepml] — `docs/mepml/stats/survival/survival_accuracy.mepml`.
 
 > Documentation source: stats/time_series
 
 - [Baum–Welch: Learning Hidden Markov Models|../stats/time_series/baum_welch.mepml] — `docs/mepml/stats/time_series/baum_welch.mepml`.
+- [Compare forecast accuracy with the Diebold–Mariano test|../stats/time_series/diebold_mariano.mepml] — `docs/mepml/stats/time_series/diebold_mariano.mepml`.
+- [Decompose and forecast with structural time-series models|../stats/time_series/structural_models.mepml] — `docs/mepml/stats/time_series/structural_models.mepml`.
+- [Decompose seasonal series with STL|../stats/time_series/stl_decomposition.mepml] — `docs/mepml/stats/time_series/stl_decomposition.mepml`.
+- [Estimate a spectral density with Welch averaging and multitapers|../stats/time_series/spectral_density.mepml] — `docs/mepml/stats/time_series/spectral_density.mepml`.
+- [Estimate cointegration with Johansen and VECM|../stats/time_series/johansen_vecm.mepml] — `docs/mepml/stats/time_series/johansen_vecm.mepml`.
+- [Estimate regimes with a Markov-switching regression|../stats/time_series/markov_switching.mepml] — `docs/mepml/stats/time_series/markov_switching.mepml`.
+- [Find periods in irregular data with the Lomb–Scargle periodogram|../stats/time_series/lomb_scargle.mepml] — `docs/mepml/stats/time_series/lomb_scargle.mepml`.
+- [Fit and forecast vector autoregressions|../stats/time_series/vector_autoregression.mepml] — `docs/mepml/stats/time_series/vector_autoregression.mepml`.
+- [Fit ARIMA models by exact likelihood with missing data|../stats/time_series/arima_exact_likelihood.mepml] — `docs/mepml/stats/time_series/arima_exact_likelihood.mepml`.
 - [Forward–backward: evidence, filtering and smoothed state marginals|../stats/time_series/forward_backward.mepml] — `docs/mepml/stats/time_series/forward_backward.mepml`.
+- [Hawkes process estimation|../stats/time_series/hawkes.mepml] — `docs/mepml/stats/time_series/hawkes.mepml`.
+- [Regress on covariates with seasonal ARIMA errors|../stats/time_series/arima_regression.mepml] — `docs/mepml/stats/time_series/arima_regression.mepml`.
 - [Seasonal ARIMA: The Airline Model|../stats/time_series/arima.mepml] — `docs/mepml/stats/time_series/arima.mepml`.
+- [Segment a series at its changepoints with PELT|../stats/time_series/pelt_changepoints.mepml] — `docs/mepml/stats/time_series/pelt_changepoints.mepml`.
+- [Test and model volatility clustering with ARCH and GARCH|../stats/time_series/arch_garch.mepml] — `docs/mepml/stats/time_series/arch_garch.mepml`.
+- [Test for a unit root with Dickey–Fuller and Phillips–Perron|../stats/time_series/unit_root_tests.mepml] — `docs/mepml/stats/time_series/unit_root_tests.mepml`.
+- [Test Granger predictability in a VAR|../stats/time_series/granger_causality.mepml] — `docs/mepml/stats/time_series/granger_causality.mepml`.
+- [Test stationarity with KPSS|../stats/time_series/kpss_test.mepml] — `docs/mepml/stats/time_series/kpss_test.mepml`.
 
 > Documentation source: systems/distributed
 

@@ -552,10 +552,10 @@ int main() {
 // result_begin: markdown
 | cloud | Chan (ms) | Graham scan (ms) | monotone chain (ms) |
 | :--- | ---: | ---: | ---: |
-| Gaussian | 1016.692 | 306.682 | 154.228 |
-| square | 933.091 | 305.536 | 164.856 |
-| disc | 1402.834 | 284.929 | 187.017 |
-| parabola | 2210.636 | 228.522 | 131.619 |
+| Gaussian | 2965.727 | 3587.383 | 701.119 |
+| square | 3087.151 | 3676.361 | 673.757 |
+| disc | 5965.351 | 4351.132 | 982.345 |
+| parabola | 9099.764 | 2228.639 | 368.229 |
 // result_end
 
 \caption(Median wall-clock time of three runs at \(n=2^{20}\) on this machine, while other blocks of this report ran in parallel.)

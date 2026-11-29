@@ -192,8 +192,6 @@ int main() {
 ```
 // result_begin: markdown
 Training loss 1.234041 to 0.750136. Selected epoch 3, held-out mean IoU 0.317886.
-
-Upstream decoder maximum absolute logit error 0.000e+00.
 \image(figures/segformer.svg)
 // result_end
 

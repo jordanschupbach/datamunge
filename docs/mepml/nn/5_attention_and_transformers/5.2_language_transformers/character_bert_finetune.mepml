@@ -169,11 +169,11 @@ int main() {
 }
 ```
 // result_begin: markdown
-classification validation NLL 1.108410 to 0.681356, held-out NLL 0.714568. 22/64 exact.
+classification validation NLL 0.716881 to 0.681322, held-out NLL 0.715073. 22/64 exact.
 
-ner validation NLL 1.981342 to 0.005529, held-out NLL 0.005552. Entity F1 1.0000 (256 correct of 256 predicted and 256 gold).
+ner validation NLL 2.739062 to 0.008199, held-out NLL 0.008191. Entity F1 1.0000 (256 correct of 256 predicted and 256 gold).
 
-qa validation NLL 3.382295 to 0.676424, held-out NLL 0.665228. 35/64 exact.
+qa validation NLL 3.535657 to 0.702239, held-out NLL 0.686590. 35/64 exact.
 
 \image(figures/character_bert_finetune.svg)
 // result_end

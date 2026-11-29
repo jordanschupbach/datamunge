@@ -2082,7 +2082,7 @@ int main(int argc, char** argv) {
 //   vs TF baseline.npz               max |ours - TF| = 0
 //   vs TF outputs.npz                max |ours - TF| = 9.54e-07
 //   from TF's final weights: 4/4 seeded 256-character samples identical to TF's
-// training 0.221591 s, wall 0.740765 s
+// training 0.567097 s, wall 1.83447 s
 // Artifacts:/mnt/projects/datamunge/docs/mepml/nn/3_generative_models/3.2_autoregressive_models/build/recovered-language/models/transformer_lm/index.html
 // result_end
 

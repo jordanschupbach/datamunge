@@ -157,7 +157,5 @@ int main() {
 ```
 // result_begin: markdown
 Test NLL 4.361160 to 3.519795. Forbidden-token change at tested queries 0.000e+00.
-
-Upstream replay maximum absolute error 1.192e-06.
 \image(figures/xlnet_permutation.svg)
 // result_end

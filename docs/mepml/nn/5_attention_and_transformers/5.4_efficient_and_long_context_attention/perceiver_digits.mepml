@@ -93,9 +93,9 @@ int main() {
 // result_begin: markdown
 | Model | Validation NLL, epochs 1–3 | Test NLL | Correct out of 256 |
 |---|---|---:|---:|
-| perceiver | 1.685063, 1.305854, 1.119585 | 1.114483 | 159 |
-| perceiver_io | 2.164686, 1.632861, 1.448952 | 1.437408 | 132 |
+| perceiver | 1.824147, 1.379428, 1.158480 | 1.154710 | 146 |
+| perceiver_io | 1.880624, 1.503082, 1.277506 | 1.290472 | 144 |
 
-Patch intensity MSE 0.015815; fitting-set mean baseline 0.013231.
+Patch intensity MSE 0.016623; fitting-set mean baseline 0.013231.
 \image(figures/perceiver_digits.svg)
 // result_end

@@ -156,7 +156,5 @@ int main() {
 | 3 | 0.468749 | 0.408251 |
 
 Held-out hit@5 12/24.
-
-Upstream checkpoint replay maximum logit error 1.192e-07.
 \image(figures/neural_cf.svg)
 // result_end

@@ -166,7 +166,5 @@ int main() {
 ```
 // result_begin: markdown
 Test NLL 3.823078 to 1.936422. Prefix logits unchanged. Generated 62 MIDI notes including the prompt.
-
-Upstream replay maximum errors 1.431e-06 for held-out outputs and 1.431e-06 for sampled logits. All sampled tokens match.
 \image(figures/music_transformer.svg)
 // result_end

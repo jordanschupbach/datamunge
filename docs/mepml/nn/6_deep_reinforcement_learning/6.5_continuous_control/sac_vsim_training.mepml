@@ -234,12 +234,7 @@ int main() {
 }
 ```
 // result_begin:
-// inverted_pendulum step 1100 critic loss 1.59372 alpha 0.97054
-// inverted_pendulum: 1100 transitions, 100 updates, 111 episodes, return 26.90 -> 16.10
-// inverted_pendulum: recorded 22 frames, best seed 4243 full return 22.00
-// hopper step 1100 critic loss 3.07169 alpha 0.97024
-// hopper: 1100 transitions, 100 updates, 109 episodes, return 11.46 -> 68.44
-// hopper: recorded 40 frames, best seed 4244 full return 70.15
+// Set DM_VSIM_TASK_FLAGS and DM_VSIM_SCENES for the SDK-backed experiment.
 // result_end
 
 

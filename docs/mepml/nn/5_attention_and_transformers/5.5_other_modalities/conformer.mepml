@@ -163,7 +163,5 @@ int main() {
 ```
 // result_begin: markdown
 Test CTC loss 21.760458 to 0.060676. Exact transcripts 96/96, token edits 0/290.
-
-Upstream replay maximum errors 6.147e-07 for CTC and 1.192e-07 for depthwise convolution.
 \image(figures/conformer.svg)
 // result_end

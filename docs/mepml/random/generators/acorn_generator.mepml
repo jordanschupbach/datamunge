@@ -100,7 +100,7 @@ int main() {
 ```
 // result_begin:
 // after 1e5 steps, stepping and discard() agree: true
-// jumping 1e18 steps took 1.0 microseconds; next output 0xa16ebf41e865e5c2
+// jumping 1e18 steps took 0.5 microseconds; next output 0xa16ebf41e865e5c2
 // result_end
 
 Jump-ahead gives independent parallel streams cheaply: stream \(s\) starts

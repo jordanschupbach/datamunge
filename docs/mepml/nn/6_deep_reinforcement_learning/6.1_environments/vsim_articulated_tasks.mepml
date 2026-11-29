@@ -159,13 +159,7 @@ int main() {
 }
 ```
 // result_begin:
-// Pendulum random: reward 10.65 [5.00, 20.00], mean length 10.6
-// Pendulum feedback: reward 1000.00 [1000.00, 1000.00], mean length 1000.0
-// Hopper random: reward 10.10 [3.47, 24.63], mean length 12.9
-// Hopper passive: reward 136.68 [83.12, 209.92], mean length 145.2
-// vsim_pendulum_feedback.mp4: 288 steps, return 288.0, 289 frames
-// vsim_hopper_passive.mp4: 239 steps, return 209.9, 121 frames
-// vsim_hopper_random.mp4: 7 steps, return 2.7, 5 frames
+// Set DM_VSIM_TASK_FLAGS and DM_VSIM_SCENES to rerun the SDK-backed experiment.
 // result_end
 
 \image(figures/vsim_articulated_tasks.svg)

@@ -302,7 +302,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-1797 images factored in 3386 ms (0.94 ms each, images and random polynomials together). Every factorization multiplies back to its polynomial: yes. Its linear factors match algorithms::berlekamp_roots: yes.
+1797 images factored in 2968 ms (0.83 ms each, images and random polynomials together). Every factorization multiplies back to its polynomial: yes. Its linear factors match algorithms::berlekamp_roots: yes.
 
 | mean over 1,797 | digit images | random, same shape | theory for random \(g\) |
 | --- | ---: | ---: | ---: |
@@ -391,12 +391,12 @@ int main() {
 | degree \(n\) | mean time (ms) | mean distinct factors | \(H_n\) |
 | ---: | ---: | ---: | ---: |
 | 16 | 0.08 | 3.19 | 3.38 |
-| 32 | 0.29 | 4.53 | 4.06 |
-| 64 | 1.46 | 4.25 | 4.74 |
-| 128 | 8.27 | 5.62 | 5.43 |
-| 256 | 52.99 | 7.00 | 6.12 |
+| 32 | 0.22 | 4.53 | 4.06 |
+| 64 | 0.89 | 4.25 | 4.74 |
+| 128 | 5.06 | 5.62 | 5.43 |
+| 256 | 35.86 | 7.00 | 6.12 |
 
-Slope of log time against log degree over the last two doublings: 2.59.
+Slope of log time against log degree over the last two doublings: 2.66.
 \image(figures/berlekamp_cost.svg)
 // result_end
 

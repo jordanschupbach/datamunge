@@ -761,8 +761,6 @@ int main() {
 }
 ```
 // result_begin: markdown
-Replaying the completed training run and its frozen checkpoints.
-
 The scheduler trained for **276.1 simulated hours** across **8,192 continuing windows**. Independent full-physics validation selected checkpoint **512**. Moving-view MobileNet classified **121/128** held-out-prototype crops correctly.
 
 Across **16 independent two-minute streams with actual wrist RGB**, the learned scheduler correctly sorted **155**, versus **149** for early-oldest and **97** for late-oldest. Missed fruit: **66**, **73**, and **133**, respectively. All methods use the same Poisson arrival streams.

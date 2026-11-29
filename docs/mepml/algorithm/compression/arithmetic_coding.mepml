@@ -351,7 +351,7 @@ int main() {
 | ideal \(-\log_2 P\) (entropy) | 342341 | 2.97667 | 42793 |
 | arithmetic coder | 342341 | 2.97667 | 42793 |
 
-Arithmetic code minus ideal: 0.36 bits for the whole stream. Round trip exact: true. Encode 9.8 ms, decode 8.0 ms.
+Arithmetic code minus ideal: 0.36 bits for the whole stream. Round trip exact: true. Encode 4.5 ms, decode 3.5 ms.
 // result_end
 
 The arithmetic coder lands on the ideal length: 342,341 bits against an ideal of 342,340.6.

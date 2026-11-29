@@ -372,10 +372,10 @@ int main() {
 // result_begin: markdown
 | test | ns per random odd number | passed | ns per prime | passed |
 | --- | ---: | ---: | ---: | ---: |
-| strong Fermat, base 2 | 564 | 45199 | 571 | 100000 |
-| strong Lucas | 1540 | 45199 | 1569 | 100000 |
-| Baillie–PSW | 270 | 45199 | 2409 | 100000 |
-| deterministic Miller–Rabin | 435 | 45199 | 7304 | 100000 |
+| strong Fermat, base 2 | 596 | 45199 | 676 | 100000 |
+| strong Lucas | 1665 | 45199 | 1758 | 100000 |
+| Baillie–PSW | 247 | 45199 | 1809 | 100000 |
+| deterministic Miller–Rabin | 429 | 45199 | 6641 | 100000 |
 // result_end
 
 About 4.5% of random odd 64-bit numbers are prime (the prime number theorem

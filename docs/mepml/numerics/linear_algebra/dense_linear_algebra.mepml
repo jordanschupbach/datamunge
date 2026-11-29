@@ -901,11 +901,11 @@ int main() {
 // result_begin: markdown
 | method | \(n=50\) | \(n=100\) | \(n=200\) | \(n=400\) | log-log slope 200 to 400 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Cholesky | 0.0000 s | 0.0001 s | 0.0007 s | 0.0058 s | 3.00 |
-| LU | 0.0001 s | 0.0003 s | 0.0014 s | 0.0126 s | 3.13 |
-| product | 0.0000 s | 0.0003 s | 0.0016 s | 0.0163 s | 3.33 |
-| QR (with Q) | 0.0002 s | 0.0012 s | 0.0085 s | 0.0708 s | 3.05 |
-| SVD (Jacobi) | 0.0019 s | 0.0108 s | 0.0783 s | 0.7301 s | 3.22 |
+| Cholesky | 0.0000 s | 0.0001 s | 0.0008 s | 0.0060 s | 2.88 |
+| LU | 0.0000 s | 0.0002 s | 0.0017 s | 0.0151 s | 3.14 |
+| product | 0.0000 s | 0.0003 s | 0.0019 s | 0.0164 s | 3.12 |
+| QR (with Q) | 0.0001 s | 0.0010 s | 0.0077 s | 0.0587 s | 2.93 |
+| SVD (Jacobi) | 0.0012 s | 0.0094 s | 0.0715 s | 0.6142 s | 3.10 |
 
 Jacobi sweeps at n = 400: 13; LU backward error at n = 400: 2.7e-16
 \image(figures/dense_linear_algebra_timing.svg)

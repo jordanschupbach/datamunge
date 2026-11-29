@@ -331,7 +331,7 @@ int main() {
 | 2 | 2.4379e-01 |
 | 5 | 6.2900e-31 |
 
-Dense: 18432 parameters, 18874368 MACs, 0.227 ms. Separable: 2336 parameters, 2392064 MACs, 0.166 ms.
+Dense: 18432 parameters, 18874368 MACs, 0.442 ms. Separable: 2336 parameters, 2392064 MACs, 0.134 ms.
 // result_end
 
 > Conclusion

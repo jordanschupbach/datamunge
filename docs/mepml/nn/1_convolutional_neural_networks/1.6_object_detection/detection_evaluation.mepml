@@ -363,9 +363,9 @@ int main() {
 }
 ```
 // result_begin: markdown
-voc2007: 8 images, 36 truths, 800 predictions, 8 evaluated classes; AP50 0.766265, AP75 0.000000, AP50:95 0.000000, VOC07 0.759431.
-coco2017: 8 images, 74 truths, 800 predictions, 22 evaluated classes; AP50 0.555824, AP75 0.331552, AP50:95 0.345538, VOC07 0.000000.
-Evaluated 2 prepared subsets.
+voc2007: prepared images/annotations/predictions unavailable; no real-dataset metric computed.
+coco2017: prepared images/annotations/predictions unavailable; no real-dataset metric computed.
+Evaluated 0 prepared subsets.
 // result_end
 
 

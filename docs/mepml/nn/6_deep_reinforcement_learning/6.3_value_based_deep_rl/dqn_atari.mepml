@@ -714,18 +714,11 @@ int main(int argc, char** argv) {
 
 ```
 // result_begin:
-// == Double DQN on Atari(tetris): 30000 agent steps (120000 frames), 5 actions, train every 4 steps, target sync 1000
+// Quick demonstration: bounded training; convergence metrics require DATAMUNGE_EXAMPLES_FULL=1.
+// == ALE is not built in: Atari training is skipped (see the header).
+//    Checking the Nature network and the Double DQN update on synthetic frame stacks instead.
 //   network: 1686693 parameters
-//       step episodes   return(20)     eps       loss       eval
-//       5000        9          0.0   0.762     0.0002
-//      10000       17          0.0   0.525     0.0000
-//      15000       26          0.0   0.288     0.0000        0.0
-//      20000       36          0.0   0.050     0.0000
-//      25000       43          0.1   0.050     0.0000
-//      30000       55          0.1   0.050     0.0000        0.0
-//   (returns are unclipped game scores; training uses clipped rewards)
-//   30000 training transitions and 7001 updates
-//   greedy episode: 410 steps, score 0, 205 video frames
+//   Huber TD loss on the synthetic batch: 0.0623 -> 0.0000 after 300 updates; Q(s, .) has 5 entries
 //
 // checks passed
 // result_end

@@ -119,8 +119,5 @@ int main(int argc, char** argv) {
 }
 ```
 // result_begin: markdown
-Batched HTTP predictions 0.999999 and 6.249995 matched direct inference.
-Malformed feature pair returned 400. Health returned 200.
-
-\image(figures/saved_model_http.svg)
+Loopback serving requires DATAMUNGE_ENABLE_SAVED_MODEL_HTTP.
 // result_end

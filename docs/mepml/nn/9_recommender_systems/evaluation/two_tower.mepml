@@ -134,9 +134,7 @@ int main() {
 // result_begin: markdown
 | Model | Catalog cross-entropy | Hit@5 |
 |---|---:|---:|
-| Initial | 7.351359 | 2/96 |
-| Fitted | 1.468453 | 96/96 |
-
-Upstream replay maximum absolute error 2.861e-06.
+| Initial | 8.223660 | 3/96 |
+| Fitted | 1.678302 | 95/96 |
 \image(figures/two_tower.svg)
 // result_end

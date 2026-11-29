@@ -509,13 +509,13 @@ One pair, 2^20 features: estimate 1.12256, exp(q·k/√d) = 1.12227.
 
 | T | plain softmax (ms) | fused softmax (ms) | kernel attention (ms) | plain / kernel |
 | ---: | ---: | ---: | ---: | ---: |
-| 256 | 0.53 | 0.23 | 0.75 | 0.7 |
-| 512 | 1.18 | 1.19 | 1.50 | 0.8 |
-| 1024 | 3.88 | 1.55 | 2.55 | 1.5 |
-| 2048 | 20.91 | 7.75 | 2.04 | 10.3 |
-| 4096 | 65.04 | 31.10 | 3.59 | 18.1 |
+| 256 | 0.23 | 0.12 | 0.25 | 0.9 |
+| 512 | 0.34 | 0.28 | 0.64 | 0.5 |
+| 1024 | 1.15 | 0.81 | 0.79 | 1.4 |
+| 2048 | 11.60 | 3.28 | 0.85 | 13.6 |
+| 4096 | 42.52 | 11.87 | 1.03 | 41.4 |
 
-Log-log slopes between T = 2048 and 4096: plain 1.64, fused 2.00, kernel 0.82.
+Log-log slopes between T = 2048 and 4096: plain 1.87, fused 1.85, kernel 0.27.
 \image(figures/attention_theory.svg)
 // result_end
 

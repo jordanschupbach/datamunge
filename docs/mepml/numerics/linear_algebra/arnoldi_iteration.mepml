@@ -599,10 +599,10 @@ int main() {
 // result_begin: markdown
 | step | time (ms) | memory for the matrix or basis |
 | --- | ---: | ---: |
-| build the 10-NN graph (brute force) | 173 | 221 kB (sparse \(P\)) |
-| Arnoldi, \(m=120\) (120 products with \(P\)) | 16 | 1699 kB (basis \(V\)) |
-| Ritz pairs from \(H_{120}\) | 67 | 112 kB |
-| dense symmetric eigensolver on \(S\) | 519 | 25228 kB (dense \(S\)) |
+| build the 10-NN graph (brute force) | 69 | 221 kB (sparse \(P\)) |
+| Arnoldi, \(m=120\) (120 products with \(P\)) | 10 | 1699 kB (basis \(V\)) |
+| Ritz pairs from \(H_{120}\) | 29 | 112 kB |
+| dense symmetric eigensolver on \(S\) | 181 | 25228 kB (dense \(S\)) |
 
 1797 eigenvalues from the dense solver, 120 Ritz values.
 // result_end

@@ -1007,7 +1007,7 @@ int main(int argc, char** argv) {
 // 12	2	4
 // addition testTokenCE=1.75444 teacherTokenAccuracy=0.395062 greedyExact=0/32; padding/empty/restore/labelFree/immutable PASS
 // (TF recorded: reversal testTokenCE=2.06234 teacherTokenAccuracy=0.257862 greedyExact=0/32; addition 1.91069 / 0.40566 / 0)
-// wall 0.0781263 s
+// wall 0.123868 s
 // result_end
 
 > Inspect the actual saved results

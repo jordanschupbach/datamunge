@@ -305,31 +305,31 @@ int main() {
 // result_begin: markdown
 | call | α (fixed cost per call) | β (cost per row) | half-overhead batch α/β |
 | :--- | ---: | ---: | ---: |
-| direct | 1.02 µs | 4.48 ns | 228 |
-| std::function | 1.02 µs | 4.45 ns | 230 |
-| direct, inside a ProfileScope (profiler on) | 1.11 µs | 4.47 ns | 247 |
+| direct | 2.19 µs | 6.30 ns | 347 |
+| std::function | 2.03 µs | 6.27 ns | 323 |
+| direct, inside a ProfileScope (profiler on) | 2.36 µs | 6.73 ns | 351 |
 
 | batch n | direct | std::function | profiled | fit α + βn | fixed-cost share α / T |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1.02 µs | 1.02 µs | 1.11 µs | 1.02 µs | 100% |
-| 2 | 1.02 µs | 1.02 µs | 1.11 µs | 1.03 µs | 100% |
-| 4 | 1.03 µs | 1.04 µs | 1.11 µs | 1.04 µs | 99% |
-| 8 | 1.05 µs | 1.05 µs | 1.13 µs | 1.06 µs | 97% |
-| 16 | 1.10 µs | 1.10 µs | 1.18 µs | 1.09 µs | 93% |
-| 32 | 1.18 µs | 1.18 µs | 1.27 µs | 1.16 µs | 87% |
-| 64 | 1.33 µs | 1.33 µs | 1.41 µs | 1.31 µs | 77% |
-| 128 | 1.56 µs | 1.56 µs | 1.64 µs | 1.59 µs | 65% |
-| 256 | 2.27 µs | 2.24 µs | 2.34 µs | 2.17 µs | 45% |
-| 512 | 3.27 µs | 3.26 µs | 3.34 µs | 3.31 µs | 31% |
-| 1024 | 5.46 µs | 5.43 µs | 5.55 µs | 5.60 µs | 19% |
-| 2048 | 9.91 µs | 9.88 µs | 10.00 µs | 10.19 µs | 10% |
-| 4096 | 19.02 µs | 18.96 µs | 19.30 µs | 19.35 µs | 5% |
-| 8192 | 38.03 µs | 37.93 µs | 38.29 µs | 37.69 µs | 3% |
-| 16384 | 78.22 µs | 77.09 µs | 77.35 µs | 74.36 µs | 1% |
+| 1 | 2.80 µs | 2.05 µs | 2.63 µs | 2.19 µs | 78% |
+| 2 | 2.06 µs | 2.20 µs | 2.24 µs | 2.20 µs | 106% |
+| 4 | 2.22 µs | 2.12 µs | 2.41 µs | 2.21 µs | 99% |
+| 8 | 1.95 µs | 1.98 µs | 2.06 µs | 2.24 µs | 112% |
+| 16 | 2.26 µs | 2.08 µs | 2.35 µs | 2.29 µs | 97% |
+| 32 | 2.25 µs | 2.29 µs | 2.56 µs | 2.39 µs | 97% |
+| 64 | 2.75 µs | 2.02 µs | 2.72 µs | 2.59 µs | 80% |
+| 128 | 2.81 µs | 2.93 µs | 4.16 µs | 2.99 µs | 78% |
+| 256 | 4.54 µs | 4.45 µs | 5.08 µs | 3.80 µs | 48% |
+| 512 | 6.64 µs | 6.48 µs | 5.75 µs | 5.41 µs | 33% |
+| 1024 | 8.89 µs | 7.79 µs | 10.75 µs | 8.64 µs | 25% |
+| 2048 | 14.63 µs | 14.82 µs | 17.55 µs | 15.08 µs | 15% |
+| 4096 | 28.37 µs | 26.74 µs | 28.45 µs | 27.98 µs | 8% |
+| 8192 | 53.87 µs | 55.79 µs | 54.18 µs | 53.77 µs | 4% |
+| 16384 | 93.82 µs | 98.76 µs | 100.12 µs | 105.35 µs | 2% |
 
-Largest relative misfit of the direct-call line: 5%.
+Largest relative misfit of the direct-call line: 27%.
 
-An empty ProfileScope costs 3.3 ns with no profiler active and 57.4 ns while recording (200000 events in the last block).
+An empty ProfileScope costs 7.4 ns with no profiler active and 133.6 ns while recording (200000 events in the last block).
 \image(figures/sessions_overhead.svg)
 // result_end
 
@@ -481,7 +481,7 @@ After 3000 steps (step counter 3000): training loss 4.609201, least-squares loss
 | gear | 0.4836 | 0.4836 |
 | carb | -0.3221 | -0.3221 |
 
-Step time: median 6.3 µs, 10th to 90th percentile 6.3 to 6.8 µs, longest 320 µs.
+Step time: median 20.9 µs, 10th to 90th percentile 13.4 to 25.1 µs, longest 1663 µs.
 \image(figures/sessions_training.svg)
 // result_end
 
@@ -585,22 +585,22 @@ int main() {
 }
 ```
 // result_begin: markdown
-Profile of all 3000 steps (wall time 20.7 ms):
+Profile of all 3000 steps (wall time 45.9 ms):
 
 | name | category | calls | total | self | mean | self share |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| step | region | 3000 | 20.56 ms | 2.29 ms | 6.9 us | 11.0% |
-| grad | region | 3000 | 9.31 ms | 4.50 ms | 3.1 us | 21.7% |
-| loss | region | 3000 | 4.51 ms | 4.51 ms | 1.5 us | 21.8% |
-| update | region | 3000 | 2.44 ms | 2.44 ms | 0.8 us | 11.7% |
-| forward | region | 3000 | 2.01 ms | 2.01 ms | 0.7 us | 9.7% |
-| BatchMatMulV2 | backward | 3000 | 1.91 ms | 1.91 ms | 0.6 us | 9.2% |
-| Sum | backward | 3000 | 1.08 ms | 1.08 ms | 0.4 us | 5.2% |
-| Div | backward | 3000 | 672.6 us | 672.6 us | 0.2 us | 3.2% |
-| Sub | backward | 3000 | 601.6 us | 601.6 us | 0.2 us | 2.9% |
-| Square | backward | 3000 | 547.9 us | 547.9 us | 0.2 us | 2.6% |
+| step | region | 3000 | 45.39 ms | 5.36 ms | 15.1 us | 11.7% |
+| grad | region | 3000 | 20.98 ms | 11.08 ms | 7.0 us | 24.1% |
+| loss | region | 3000 | 9.68 ms | 9.68 ms | 3.2 us | 21.1% |
+| update | region | 3000 | 5.23 ms | 5.23 ms | 1.7 us | 11.4% |
+| forward | region | 3000 | 4.14 ms | 4.14 ms | 1.4 us | 9.0% |
+| BatchMatMulV2 | backward | 3000 | 3.76 ms | 3.76 ms | 1.3 us | 8.2% |
+| Sum | backward | 3000 | 2.27 ms | 2.27 ms | 0.8 us | 4.9% |
+| Div | backward | 3000 | 1.41 ms | 1.41 ms | 0.5 us | 3.1% |
+| Sub | backward | 3000 | 1.27 ms | 1.27 ms | 0.4 us | 2.8% |
+| Square | backward | 3000 | 1.19 ms | 1.19 ms | 0.4 us | 2.6% |
 
-Per step: 5 forward ops on the tape, 5.0 backward nodes executed; step time median 6.4 µs, 10th to 90th percentile 6.4 to 6.9 µs, longest 495 µs.
+Per step: 5 forward ops on the tape, 5.0 backward nodes executed; step time median 14.5 µs, 10th to 90th percentile 11.7 to 16.7 µs, longest 1122 µs.
 \image(figures/sessions_timeline.svg)
 // result_end
 
@@ -817,15 +817,15 @@ int main() {
 | path | calls | share of step time |
 | :--- | ---: | ---: |
 | step | 3000 | 100.0% |
-| step;grad | 3000 | 44.6% |
-| step;grad;BatchMatMulV2 | 3000 | 9.2% |
-| step;grad;Sum | 3000 | 5.3% |
-| step;grad;Div | 3000 | 3.4% |
-| step;grad;Sub | 3000 | 2.9% |
-| step;grad;Square | 3000 | 2.6% |
-| step;loss | 3000 | 22.3% |
-| step;update | 3000 | 11.8% |
-| step;forward | 3000 | 10.1% |
+| step;grad | 3000 | 47.8% |
+| step;grad;BatchMatMulV2 | 3000 | 7.8% |
+| step;grad;Sum | 3000 | 4.8% |
+| step;grad;Div | 3000 | 3.0% |
+| step;grad;Sub | 3000 | 2.7% |
+| step;grad;Square | 3000 | 2.5% |
+| step;loss | 3000 | 20.5% |
+| step;update | 3000 | 10.9% |
+| step;forward | 3000 | 8.9% |
 \image(figures/sessions_flame.svg)
 // result_end
 \caption(Flame chart of the 3000 profiled steps: the step region at the bottom, its four regions above it, and the backward nodes run inside grad at the top, each box as wide as the total time with that stack of names and labelled with its share of step time where it fits.)

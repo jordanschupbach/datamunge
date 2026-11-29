@@ -113,13 +113,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-| Policy | Partition nodes | Folded | XLA | Maximum error | First run ms | Steady median µs |
-| :--- | ---: | :--- | :--- | ---: | ---: | ---: |
-| Baseline | 18 | false | false | 2.56e-07 | 17.3 | 205.9 |
-| Grappler | 16 | true | false | 2.56e-07 | 6.8 | 166.7 |
-| XLA | 6 | true | true | 2.51e-07 | 86.3 | 302.4 |
-
-\image(figures/graph_optimization.svg)
+Graph optimization requires DATAMUNGE_ENABLE_TENSORFLOW.
 // result_end
 
 The partition checks establish which optimization ran. Timings depend on

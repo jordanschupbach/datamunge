@@ -2090,7 +2090,7 @@ int main(int argc, char** argv) {
 // epoch2:validationbits/PALETTEpixel=3.10506
 // epoch3:validationbits/PALETTEpixel=2.86394
 // test bits/PALETTEpixel=2.80982, unigram/transition NLL=2.59315/1.74546, palette RGB MSE=0.00344998; RMS-QuickGELU/BOS shift/causality/frozen palette/2304 ancestral/restore/immutable PASS
-// training 0.179005 s, wall 0.525261 s
+// training 0.376127 s, wall 0.922215 s
 // Artifacts:/mnt/projects/datamunge/docs/mepml/nn/3_generative_models/3.2_autoregressive_models/build/recovered-language/models/image_gpt/index.html
 // result_end
 

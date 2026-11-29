@@ -873,7 +873,7 @@ auto native_adam_minimize=[&](const Tensor& loss){auto gradients=nn::grad(loss,n
 //       step episodes   return(20)     std       loss       eval
 //        512      164          3.0   0.603     0.0184        5.0
 //            approx KL of the last minibatch 0.1114
-//   training loop 0.1207 seconds, 4242.4 native transitions/s (CPU physics and NN)
+//   training loop 0.1297 seconds, 3946.7 native transitions/s (CPU physics and NN)
 //   ('std' is the learned action standard deviation; returns are unscaled)
 //   final evaluation (mean action): 5.0
 //   maximum parameter change 0.00891576

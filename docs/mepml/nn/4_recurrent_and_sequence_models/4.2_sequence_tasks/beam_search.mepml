@@ -1716,7 +1716,7 @@ int main(int argc, char** argv) {
 // result_begin:
 // translation weights: /mnt/projects/datamunge/docs/mepml/nn/4_recurrent_and_sequence_models/4.2_sequence_tasks/build/nn-completion/models/translation/english_french/final.npz
 // realWidth1=greedy, width3 scored per-hypothesis states;expansions=128 (width3 beats greedy on 0/32 sentences);fixture greedy -1.42712 vs beam -1.10112;15exhaustiveFixturePaths/beamBeatsGreedy/EOSonce/cap/restore/immutable PASS
-// wall 0.0609233 s
+// wall 0.00967472 s
 // result_end
 
 > Inspect the actual saved results

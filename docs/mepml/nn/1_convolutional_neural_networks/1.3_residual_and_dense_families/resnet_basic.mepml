@@ -515,9 +515,9 @@ int main() {
 }
 ```
 // result_begin: markdown
-ResNet-18: 1128 Adam updates in 223 s of CPU training.
-ResNet-34: 1128 Adam updates in 387 s of CPU training.
-Inference device: CPU (no usable CUDA device in this build); all inference took 104.3 s.
+ResNet-18: 1128 Adam updates in 185 s of CPU training.
+ResNet-34: 1128 Adam updates in 259 s of CPU training.
+Inference device: CPU (no usable CUDA device in this build); all inference took 73.5 s.
 12000 fit / 5000 validation / 10000 official-test rows per depth.
 
 | depth | parameters | moving_state | best_epoch | selected_train_NLL | validation_NLL | test_NLL | test_accuracy |

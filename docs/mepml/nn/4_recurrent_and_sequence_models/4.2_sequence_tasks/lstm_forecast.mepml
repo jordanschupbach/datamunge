@@ -523,7 +523,7 @@ int main(int argc, char** argv) {
 // epoch=2 validationNormalizedMSE=0.789827
 // epoch=3 validationNormalizedMSE=0.516424
 // testNormalizedMSE=1.63382 (TF recorded 0.79072);pastOnly/restore/immutable/order PASS
-// wall 0.0314367 s
+// wall 0.0802019 s
 // result_end
 
 > Inspect the actual saved results

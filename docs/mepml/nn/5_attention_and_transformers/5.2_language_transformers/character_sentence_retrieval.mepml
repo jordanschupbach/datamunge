@@ -115,11 +115,11 @@ int main() {
 // result_begin: markdown
 | Epoch | Validation NLL |
 |---:|---:|
-| 0 | 4.157722 |
-| 1 | 1.615857 |
-| 2 | 0.745840 |
-| 3 | 0.603842 |
-Held-out recall@1 went from 3/64 to 61/64. Final NLL 0.588172.
+| 0 | 4.158518 |
+| 1 | 1.122200 |
+| 2 | 0.604605 |
+| 3 | 0.308293 |
+Held-out recall@1 went from 2/64 to 64/64. Final NLL 0.345789.
 \image(figures/character_sentence_retrieval.svg)
 // result_end
 \caption(Validation loss and the held-out query-to-paraphrase score matrix. Matches lie on the diagonal.)

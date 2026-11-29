@@ -156,16 +156,14 @@ int main() {
 | Backend | Ordinal | Available | Device or diagnostic |
 | :--- | ---: | :--- | :--- |
 | cpu | 0 | true | CPU |
-| cuda | 0 | true | NVIDIA GeForce RTX 5080 Laptop GPU |
-| vulkan | 0 | true | AMD Ryzen 9 9955HX 16-Core Processor (RADV RAPHAEL_MENDOCINO) |
-| vulkan | 1 | true | NVIDIA GeForce RTX 5080 Laptop GPU |
-| vulkan | 2 | true | llvmpipe (LLVM 21.1.8, 256 bits) |
+| cuda | — | false | CUDA backend was not enabled at build time |
+| vulkan | — | false | Vulkan backend was not enabled at build time |
 
-NVIDIA driver 595.71.05, NVML 13.595.71.05, CUDA driver compatibility 13.2 (1 devices).
+NVIDIA driver 595.112.07, NVML 13.595.112.07, CUDA driver compatibility 13.2 (1 devices).
 
 | NVML index | Device | Compute capability | Cores | Used MiB | Total MiB | Graphics MHz | Memory MHz | °C | W | GPU % | Memory % |
 | ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | NVIDIA GeForce RTX 5080 Laptop GPU | 12.0 | 7680 | 573.6 | 16303.0 | 1575 | 11001 | 65 | 25.457 | 7 | 1 |
+| 0 | NVIDIA GeForce RTX 5080 Laptop GPU | 12.0 | 7680 | 476.1 | 16303.0 | 0 | 11001 | 53 | 21.774 | 0 | 0 |
 
 - a + b = [[6, 8], [10, 12]]
 - a @ b = [[19, 22], [43, 50]] (16 flops)
@@ -261,12 +259,12 @@ int main() {
 // result_begin: markdown
 | n | flops 2n³ | nn::matmul float32 (GFLOP/s) | nn::matmul float64 | triple loop i-k-j | triple loop i-j-k | elementwise add (GFLOP/s) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 32 | 6.55e+04 | 87.3 | 53.2 | 7.19 | 7.55 | 2.13 |
-| 64 | 5.24e+05 | 143.8 | 88.1 | 7.66 | 6.59 | 5.60 |
-| 128 | 4.19e+06 | 276.3 | 153.1 | 7.42 | 4.46 | 8.43 |
-| 256 | 3.36e+07 | 792.1 | 429.4 | 6.99 | 3.23 | 7.84 |
-| 512 | 2.68e+08 | 1681.0 | 762.3 | 6.99 | 1.87 | 25.48 |
-| 1024 | 2.15e+09 | 1720.9 | 619.0 | 7.01 | not run | 65.65 |
+| 32 | 6.55e+04 | 60.6 | 36.9 | 12.13 | 4.36 | 1.50 |
+| 64 | 5.24e+05 | 97.6 | 74.0 | 16.66 | 4.50 | 4.81 |
+| 128 | 4.19e+06 | 412.5 | 182.4 | 18.15 | 3.45 | 7.75 |
+| 256 | 3.36e+07 | 609.5 | 424.5 | 21.63 | 2.64 | 8.29 |
+| 512 | 2.68e+08 | 1274.5 | 586.5 | 15.92 | 1.61 | 24.36 |
+| 1024 | 2.15e+09 | 1371.7 | 494.8 | 15.65 | not run | 56.82 |
 
 Arithmetic intensity at n = 1024: matmul 171 flops per byte of its inputs and output, elementwise add 0.083.
 \image(figures/hello_tf_gemm.svg)

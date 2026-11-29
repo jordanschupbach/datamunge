@@ -152,7 +152,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Dense products on CUDA. CUDA products: 2. Held-out RGB MSE 0.0736832 to 0.0679625. PSNR 11.6773 dB.
+Dense products on CPU. CUDA products: 0. Held-out RGB MSE 0.0736832 to 0.0679625. PSNR 11.6773 dB.
 
 \image(figures/nerf_gpu.svg)
 // result_end

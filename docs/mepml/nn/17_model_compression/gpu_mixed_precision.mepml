@@ -91,10 +91,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Both products ran on CUDA device 0 with scale 256.
-Float32 master weights. Held-out MSE 0.2530549 to 0.001482835.
-
-\image(figures/gpu_mixed_precision.svg)
+CUDA binary16 example unavailable. CUDA backend was not enabled at build time
 // result_end
 
 > Reference

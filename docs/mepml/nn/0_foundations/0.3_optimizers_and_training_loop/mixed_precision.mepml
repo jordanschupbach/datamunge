@@ -450,16 +450,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-CUDA binary16 derivative 0 at unit scale and 9.99716576e-09 after unscaling.
-
-| CUDA mode | Final MSE | Applied steps | Final scale | Skipped updates |
-| :--- | ---: | ---: | ---: | ---: |
-| Float32 | 7.0179973e-14 | 400 | 1 | 0 |
-| Float16 | 1.0525036e-07 | 400 | 2048 | 0 |
-
-The forced CUDA overflow left the Float32 master weights, moments, and counter unchanged.
-
-\image(figures/mixed_precision_cuda.svg)
+Native mixed precision unavailable. CUDA backend was not enabled at build time
 // result_end
 
 > Conclusion

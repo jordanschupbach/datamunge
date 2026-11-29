@@ -933,7 +933,7 @@ int main(int argc, char** argv) {
 // epoch=2 validationNLL=3.28131 perplexity=26.6107
 // epoch=3 validationNLL=3.08354 perplexity=21.8356
 // testNLL=3.08349 perplexity=21.8345 unigram/bigram=3.46589/2.77813; 54 nativeFD max=5.30519e-05; 512 generated chars; future/targetShift/restore/immutable PASS
-// wall 0.275148 s
+// wall 0.868215 s
 // result_end
 
 > Actual source diagnostics

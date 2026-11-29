@@ -134,7 +134,5 @@ int main() {
 ```
 // result_begin: markdown
 Test MSE 0.346459 to 0.274757. Earlier predictions were identical after the suffix edit.
-
-Upstream replay maximum absolute error 4.768e-07.
 \image(figures/mamba.svg)
 // result_end

@@ -151,7 +151,5 @@ Training log loss 0.71439 to 0.47731 after 141 Adam updates.
 |---|---:|---:|---:|
 | Seen | 0.72763 | 0.52427 | 163/224 |
 | Unseen | 0.91597 | 0.56864 | 135/192 |
-
-Upstream checkpoint replay maximum absolute error 4.768e-07.
 \image(figures/deepfm_clicks.svg)
 // result_end

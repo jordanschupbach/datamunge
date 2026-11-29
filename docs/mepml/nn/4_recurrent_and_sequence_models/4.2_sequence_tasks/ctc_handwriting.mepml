@@ -593,7 +593,7 @@ int main(int argc, char** argv) {
 // epoch=2 validationCTC=5.68098
 // epoch=3 validationCTC=5.54347
 // testCTC=5.48631 exact=0/32 CER=1 (TF recorded testCTC=6.55194 exact=0/32 CER=1);restore/padding/labelFree/immutable PASS
-// wall 0.0308859 s
+// wall 0.0674638 s
 // result_end
 
 > Inspect the actual saved results

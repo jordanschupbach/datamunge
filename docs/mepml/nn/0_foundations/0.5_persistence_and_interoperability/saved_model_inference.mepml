@@ -73,9 +73,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Serving signature features [-1, 2] to predictions [-1, 1].
-Four predictions 0.250000, 0.999999, -1.249999, 6.249995. Single-row prediction -7.249994.
-Incompatible feature width rejected.
+SavedModel requires a Datamunge build with DATAMUNGE_ENABLE_TENSORFLOW.
 // result_end
 
 > The method

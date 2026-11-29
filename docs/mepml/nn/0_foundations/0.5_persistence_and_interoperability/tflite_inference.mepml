@@ -87,17 +87,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Model size 1044 bytes. Input and output capacities 8 and 4 bytes.
-
-| Feature 0 | Feature 1 | Prediction | Python reference |
-| ---: | ---: | ---: | ---: |
-| 0 | 0 | 0.2499999 | 0.2499999 |
-| 1 | 0 | 0.9999993 | 0.9999993 |
-| 0 | 1 | -1.2499989 | -1.2499989 |
-| 2 | -3 | 6.2499952 | 6.2499952 |
-| 0 | 0 | 0.2499999 | 0.2499999 |
-
-Maximum Python error 0. Malformed FlatBuffer rejected.
+LiteRT requires a Datamunge build with DATAMUNGE_ENABLE_LITERT.
 // result_end
 
 > The method

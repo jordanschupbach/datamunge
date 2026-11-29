@@ -170,7 +170,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Seed `15675708447074113772` selected **banana** as the first fruit. The pick sensor stopped the belt at **4.642 s**. The fruit is waiting for the robot; no picking policy has run.
+Seed `3188968670026600721` selected **apple** as the first fruit. The pick sensor stopped the belt at **4.854 s**. The fruit is waiting for the robot; no picking policy has run.
 
 \video(figures/fruit_sorting_arrival.mp4)
 // result_end

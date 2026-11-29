@@ -236,7 +236,6 @@ cat(
 ```
 // result_begin: markdown
 Hello datamunge
-NULL
 | Operation | Rendered expression |
 |---|---|
 | Build an expression | $\left(x^{3} - x \cdot 2 + 1\right) \cdot 1 + 0$ |

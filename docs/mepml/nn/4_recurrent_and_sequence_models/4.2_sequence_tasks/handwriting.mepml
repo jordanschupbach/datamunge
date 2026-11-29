@@ -652,7 +652,7 @@ int main(int argc, char** argv) {
 // epoch=2 validationNLL=1.15664
 // epoch=3 validationNLL=0.492694
 // testNLL=0.483128 (TF recorded 2.84756); streaming max diff=0, sample 'ab' length 66;restore/sharedStreaming/seeded/immutable PASS
-// wall 0.191662 s
+// wall 0.771698 s
 // result_end
 
 > Inspect the actual saved results

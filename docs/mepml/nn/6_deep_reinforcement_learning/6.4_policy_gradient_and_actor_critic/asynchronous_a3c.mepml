@@ -190,12 +190,12 @@ int main() {
 // result_begin: markdown
 | Worker | Transitions | Updates |
 |---:|---:|---:|
-| 1 | 25243 | 5270 |
-| 2 | 26040 | 5427 |
-| 3 | 21735 | 4514 |
-| 4 | 26982 | 5604 |
+| 1 | 25430 | 5285 |
+| 2 | 24828 | 5166 |
+| 3 | 25854 | 5381 |
+| 4 | 23888 | 4972 |
 
-20552 of 20815 updates used earlier snapshots. Final 20-episode mean return 151.7.
+20494 of 20804 updates used earlier snapshots. Final 20-episode mean return 242.2.
 \image(figures/asynchronous_a3c.svg)
 // result_end
 \caption(Five-episode greedy evaluation at saved versions of the shared actor.)

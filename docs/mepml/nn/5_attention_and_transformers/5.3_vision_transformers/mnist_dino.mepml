@@ -105,7 +105,7 @@ int main() {
 // result_begin: markdown
 | Updates | Final training cross-entropy | 5-NN before | 5-NN after |
 |---:|---:|---:|---:|
-| 96 | 2.6856 | 45.31% | 47.27% |
+| 96 | 2.9264 | 44.14% | 42.19% |
 \image(figures/mnist_dino.svg)
 // result_end
 \caption(Student cross-entropy during training and held-out digit classification from frozen teacher descriptors.)

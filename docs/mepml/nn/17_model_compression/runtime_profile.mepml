@@ -101,13 +101,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-| Intra-op threads | Inter-op threads | Median µs | Trace events | Max reference error |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 352.9 | 7 | 0 |
-| 2 | 2 | 224.0 | 7 | 0 |
-| 4 | 2 | 227.9 | 7 | 0 |
-
-\image(figures/runtime_profile.svg)
+Runtime profiling requires DATAMUNGE_ENABLE_TENSORFLOW.
 // result_end
 
 Timing may improve or worsen as the thread counts increase. The trace

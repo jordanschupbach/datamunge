@@ -95,11 +95,11 @@ int main() {
 // result_begin: markdown
 | Epoch | Validation masked NLL |
 |---:|---:|
-| 0 | 4.164522 |
-| 1 | 3.546706 |
-| 2 | 3.431380 |
-| 3 | 3.430182 |
-Held-out masked NLL 3.459945, 53/320 selected characters correct.
+| 0 | 4.164702 |
+| 1 | 3.561052 |
+| 2 | 3.431911 |
+| 3 | 3.431219 |
+Held-out masked NLL 3.456848, 53/320 selected characters correct.
 \image(figures/masked_character_pretraining.svg)
 // result_end
 \caption(Validation loss and the fitted attention weights for one held-out encoder head.)

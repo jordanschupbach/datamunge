@@ -181,7 +181,5 @@ int main() {
 ```
 // result_begin: markdown
 Test NLL 1.377537 to 0.089880, accuracy 128/128. Node relabeling maximum error 9.537e-07.
-
-Upstream replay maximum absolute error 3.576e-06.
 \image(figures/graph_transformer.svg)
 // result_end

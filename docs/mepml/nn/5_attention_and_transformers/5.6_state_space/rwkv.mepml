@@ -123,7 +123,5 @@ int main() {
 ```
 // result_begin: markdown
 Test NLL 3.573025 to 1.948274. Earlier logits were identical after the suffix edit.
-
-Upstream replay maximum errors of 1.669e-06 for logits and 4.768e-07 for weighted averages.
 \image(figures/rwkv.svg)
 // result_end

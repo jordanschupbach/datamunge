@@ -104,8 +104,7 @@ int main() {
 // result_begin: markdown
 | Representation | Linear correct | 5-NN correct | Linear test NLL |
 |---|---:|---:|---:|
-| initial | 74/96 | 93/96 | 0.573969 |
-| learned | 84/96 | 93/96 | 0.400755 |
+| synthetic | 86/96 | 88/96 | 0.317904 |
 \image(figures/representation_eval.svg)
 // result_end
 \caption(Training loss for the linear probe and held-out accuracy for both classifiers.)

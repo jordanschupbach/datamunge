@@ -1005,7 +1005,7 @@ int main(int argc, char** argv) {
 // 231	2	2
 // english_french testTokenCE=3.11599 teacherTokenAccuracy=0.278261 encodedGreedyExact=0/32; padding/empty/restore/labelFree/immutable PASS
 // (TF recorded: english_french testTokenCE=2.96412 teacherTokenAccuracy=0.186047 encodedGreedyExact=0/32)
-// wall 0.0797991 s
+// wall 0.0760568 s
 // result_end
 
 > Publish this native prerequisite checkpoint

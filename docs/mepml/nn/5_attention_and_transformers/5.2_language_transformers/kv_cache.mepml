@@ -1062,7 +1062,7 @@ int main(int argc, char** argv) {
 // Reference replay maximum cached/full logit difference: 0 across 2048 held-out positions.
 // 73 native empty/prefill/chunk/single cache appends; max logit error=0; old KV unchanged, batch independent, 8 guards; 80 cached/full sample decisions with 31 correct absolute-position rebuilds; immutable PASS
 //   vs TF model_arrays.npz           (fixture missing)
-// wall 0.360272 s
+// wall 0.197557 s
 // result_end
 
 > Actual source diagnostics

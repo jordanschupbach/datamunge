@@ -255,7 +255,7 @@ int main() {
 // result_begin: markdown
 | Transitions | Learner updates | Trajectories consumed | Dropped | Stale | Peak queue | Final return |
 |---:|---:|---:|---:|---:|---:|---:|
-| 100000 | 287 | 2293 | 2707 | 2255 | 64 | 401.9 |
+| 100000 | 216 | 1725 | 3275 | 1682 | 64 | 387.4 |
 \image(figures/threaded_impala.svg)
 // result_end
 \caption(Greedy evaluation and the mean unclipped ratio of learner to actor action probabilities.)
