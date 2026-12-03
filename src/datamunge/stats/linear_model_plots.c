@@ -15,6 +15,9 @@
 #include <datamunge/plot/heatmap.h>
 #include <datamunge/plot/palette.h>
 #include <datamunge/random/distributions.h>
+#include <datamunge/stats/lm.h>
+#include <datamunge/stats/minimum_covariance_determinant.h>
+#include <datamunge/stats/nonlinear_least_squares.h>
 #include <datamunge/stats/time_series.h>
 
 #include "detail/model_plot_helpers.h"
