@@ -470,7 +470,7 @@ static datamunge_status el_core(datamunge_algorithms_EllipsoidObjective f,
   st = el_objective(f, context, out->state.center, n, &out->value);
   if (st) goto done;
   if (trace) {
-    double lv;
+    double lv = 0;
     st = el_log_volume_owned(&out->state, &lv);
     if (!st) st = el_push_sample(trace, caps, &out->state, out->value, out->value, lv);
     if (st) goto done;

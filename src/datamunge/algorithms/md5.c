@@ -115,7 +115,7 @@ static size_t padded_tail(const unsigned char* rest, size_t tail, uint64_t bits,
 
 datamunge_status datamunge_algorithms_md5_analyze(datamunge_text message, datamunge_algorithms_MD5Analysis* out) {
   memset(out, 0, sizeof *out);
-  size_t total;
+  size_t total = 0;
   DATAMUNGE_TRY(padded_size(message.size, &total));
   out->input_bytes = message.size;
   out->padded_bytes = total;
@@ -198,10 +198,10 @@ static datamunge_status checked_add(size_t a, size_t b, size_t* out) {
 datamunge_status datamunge_algorithms_md5_trace(datamunge_text message, size_t max_entries,
                                                 datamunge_algorithms_MD5Trace* out) {
   memset(out, 0, sizeof *out);
-  size_t total;
+  size_t total = 0;
   DATAMUNGE_TRY(padded_size(message.size, &total));
   const size_t blocks = total / 64;
-  size_t count, part;
+  size_t count = 0, part;
   DATAMUNGE_TRY(checked_add(message.size, total, &count));
   DATAMUNGE_TRY(checked_add(count, total, &count));
   DATAMUNGE_TRY(checked_add(blocks, 16, &part));

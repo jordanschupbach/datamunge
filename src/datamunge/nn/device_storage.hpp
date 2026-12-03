@@ -20,6 +20,10 @@ struct StorageProgram {
 /// @param storage GPU storage on the context that will run native kernels.
 /// @return Pipeline owner retained by that storage.
 StorageProgram& storage_program(Storage& storage);
+/// @brief Let two allocations on the same context share a retained pipeline.
+/// @param destination Storage that adopts the pipeline if it has none yet.
+/// @param source Storage whose current pipeline may be shared, including across threads.
+void share_storage_program(Storage& destination, const Storage& source);
 /// @brief Return the process default CPU context without creating workers per allocation.
 /// @return Shared single-lane context; allocations retain its ownership independently.
 const compute::Context& default_tensor_context();

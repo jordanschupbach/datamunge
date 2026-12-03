@@ -176,7 +176,7 @@ datamunge_status datamunge_algorithms_lax_wendroff_analyze(const double* u0, siz
                                                           int nsteps, bool allow_unstable,
                                                           datamunge_algorithms_LaxWendroffAnalysis* out) {
   memset(out, 0, sizeof *out);
-  double nu;
+  double nu = 0;
   DATAMUNGE_TRY(lw_validate(u0, n, a, dx, dt, nsteps, allow_unstable, &nu));
   const datamunge_status st = lw_execute(u0, n, a, dx, dt, nsteps, allow_unstable, nu, NULL, out);
   if (st != DATAMUNGE_OK) datamunge_algorithms_LaxWendroffAnalysis_free(out);
@@ -197,7 +197,7 @@ datamunge_status datamunge_algorithms_lax_wendroff_trace(const double* u0, size_
                                                         datamunge_algorithms_LaxWendroffTrace* out) {
   memset(out, 0, sizeof *out);
   out->spacing = 1;
-  double nu;
+  double nu = 0;
   DATAMUNGE_TRY(lw_validate(u0, n, a, dx, dt, nsteps, allow_unstable, &nu));
   size_t initial = n;
   DATAMUNGE_TRY(lw_add(&initial, 1));

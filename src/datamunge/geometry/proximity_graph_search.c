@@ -120,7 +120,7 @@ datamunge_status datamunge_geometry_proximity_graph_search(
     goto done;
   }
   memset(visited, 0, point_count);
-  double d0;
+  double d0 = 0;
   if ((status = distance(&s, entry, &d0)) != DATAMUNGE_OK) goto done;
   visited[entry] = 1;
   heap_push(&candidates, (item){d0, entry});
@@ -140,7 +140,7 @@ datamunge_status datamunge_geometry_proximity_graph_search(
       }
       if (visited[v]) continue;
       visited[v] = 1;
-      double dv;
+      double dv = 0;
       if ((status = distance(&s, v, &dv)) != DATAMUNGE_OK) goto done;
       if ((int)results.size < ef || dv < results.data[0].d) {
         heap_push(&candidates, (item){dv, v});

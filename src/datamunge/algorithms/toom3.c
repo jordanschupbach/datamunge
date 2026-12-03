@@ -338,7 +338,7 @@ static datamunge_status schoolbook(Ctx* c, Coeffs a, Coeffs b, size_t depth, Coe
   DATAMUNGE_TRY(alloc_coeffs(c, a.n + b.n, &r));
   for (i = 0; i < a.n; ++i)
     for (j = 0; j < b.n; ++j) {
-      Wide product, x;
+      Wide product = {0}, x;
       DATAMUNGE_TRY(times(c, AT(c, a, i), AT(c, b, j), &product));
       ++c->r->scalar_products;
       DATAMUNGE_TRY(plus(c, AT(c, r, i + j), product, &x));
@@ -474,7 +474,7 @@ static datamunge_status carry_out(Ctx* c, Coeffs coefficients, char** value) {
     }                                     \
   } while (0)
   for (i = 0; i < coefficients.n; ++i) {
-    Wide total, diff;
+    Wide total = {0}, diff = {0};
     int digit, ignored;
     CHECKED(plus(c, AT(c, coefficients, i), carry, &total));
     (void)wide_div_small(total, 10, &digit); /* digit = total % 10 */

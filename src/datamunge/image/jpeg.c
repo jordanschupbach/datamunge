@@ -33,7 +33,7 @@ static uint8_t clamp255(int v) { return (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v
 /* libjpeg's post-IDCT range limit: a 10-bit wrapped value centred on 128, then clamped. */
 static const uint8_t jpeg_limit[1024] = {
 #define L8(i) clamp_c(i), clamp_c(i + 1), clamp_c(i + 2), clamp_c(i + 3), clamp_c(i + 4), clamp_c(i + 5), clamp_c(i + 6), clamp_c(i + 7)
-#define clamp_c(i) ((i) < 512 ? ((i) + 128 > 255 ? 255 : (i) + 128) : ((i) - 1024 + 128 < 0 ? 0 : (i) - 1024 + 128))
+#define clamp_c(i) ((uint8_t)((i) < 128 ? (i) + 128 : (i) < 512 ? 255 : (i) < 896 ? 0 : (i) - 896))
 #define L64(i) L8(i), L8(i + 8), L8(i + 16), L8(i + 24), L8(i + 32), L8(i + 40), L8(i + 48), L8(i + 56)
     L64(0),   L64(64),  L64(128), L64(192), L64(256), L64(320), L64(384), L64(448),
     L64(512), L64(576), L64(640), L64(704), L64(768), L64(832), L64(896), L64(960)

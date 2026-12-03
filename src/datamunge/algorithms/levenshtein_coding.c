@@ -141,7 +141,7 @@ static datamunge_status levc_decode(const uint8_t* bits, size_t bit_count, int c
     word.begin = *pos;
     if (s->trace) word.block_offset = s->trace->block_count;
     size_t ones = 0;
-    int bit;
+    int bit = 0;
     for (;;) {
       DATAMUNGE_TRY(levc_read(bits, bit_count, pos, false, s, &bit));
       if (!bit) break;

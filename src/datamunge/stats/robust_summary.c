@@ -733,7 +733,7 @@ datamunge_status datamunge_stats_sn_scale(const double* values, size_t n, int fi
 datamunge_status datamunge_stats_empirical_likelihood_mean_test(const double* values, size_t n, double null_mean,
                                                                 datamunge_stats_EmpiricalLikelihoodMeanTest* out,
                                                                 double* weights, size_t* weight_count) {
-  MeanProfile profile;
+  MeanProfile profile = {0};
   long double* residuals;
   datamunge_stats_EmpiricalLikelihoodMeanTest r;
   if (!isfinite(null_mean))

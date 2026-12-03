@@ -89,7 +89,7 @@ void datamunge_algorithms_GoldschmidtTrace_free(datamunge_algorithms_Goldschmidt
 }
 
 datamunge_status datamunge_algorithms_goldschmidt_division(double numerator, double denominator, double* out) {
-  datamunge_algorithms_GoldschmidtRun run;
+  datamunge_algorithms_GoldschmidtRun run = {0};
   DATAMUNGE_TRY(gd_execute(numerator, denominator, 60, NULL, &run));
   *out = run.quotient;
   return DATAMUNGE_OK;

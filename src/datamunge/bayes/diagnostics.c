@@ -627,7 +627,7 @@ static double type7_quantile(const double* x, size_t size, double p) {
 
 datamunge_status datamunge_bayes_summarize_draws(const double* const* chains, const size_t* sizes, size_t count,
                                                  datamunge_bayes_PosteriorSummary* out) {
-  chain_set set;
+  chain_set set = {0};
   DATAMUNGE_TRY(check_chains(chains, sizes, count, "summarize_draws", 4, &set));
   const size_t size = set.m * set.n;
   if (set.n && set.m > SIZE_MAX / set.n) return out_of_memory();

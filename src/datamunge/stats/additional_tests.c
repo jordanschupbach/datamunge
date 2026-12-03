@@ -363,7 +363,7 @@ datamunge_status datamunge_stats_z_test_one_sample(const double* x, size_t n, do
                                                    datamunge_stats_Alternative alternative,
                                                    datamunge_stats_HypothesisTestResult* out) {
   datamunge_stats_HypothesisTestResult result;
-  long double mean, error;
+  long double mean, error = 0;
   double z, p;
   if (!isfinite(mu)) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "z test: null mean must be finite");
   DATAMUNGE_TRY(sample_mean(x, n, &mean));
@@ -382,7 +382,7 @@ datamunge_status datamunge_stats_z_test_two_sample(const double* x, size_t nx, c
                                                    datamunge_stats_Alternative alternative,
                                                    datamunge_stats_HypothesisTestResult* out) {
   datamunge_stats_HypothesisTestResult result;
-  long double first, second, error_x, error_y, se;
+  long double first, second, error_x = 0, error_y = 0, se;
   double z, p;
   if (!isfinite(difference))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "z test: null difference must be finite");
@@ -649,7 +649,7 @@ datamunge_status datamunge_stats_boschloo_exact_test(size_t a, size_t b, size_t 
                                                      datamunge_stats_Alternative alternative,
                                                      datamunge_stats_HypothesisTestResult* out) {
   datamunge_stats_HypothesisTestResult result;
-  size_t n, m;
+  size_t n = 0, m = 0;
   double p, statistic, other_p, other_statistic;
   DATAMUNGE_TRY(datamunge_stats_detail_check_alternative(alternative));
   DATAMUNGE_TRY(binomial_sizes(a, b, c, d, &n, &m));

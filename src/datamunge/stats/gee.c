@@ -334,8 +334,12 @@ static void equation_free(Equation* e) {
 
 static datamunge_status equations(const Problem* problem, const State* state, long double rho, int robust,
                                   Equation* result) {
-  const size_t p = problem->p, w = p + 1;
+  const size_t p = problem->p;
   memset(result, 0, sizeof *result);
+  const size_t capacity = (size_t)PTRDIFF_MAX / sizeof(long double);
+  if (p && p > capacity / p)
+    return datamunge_error(DATAMUNGE_LENGTH_ERROR, "GEE: working matrix exceeds storage capacity");
+  const size_t w = p + 1;
   result->score = lalloc(p);
   result->bread = lalloc(p * p);
   result->meat = robust ? lalloc(p * p) : NULL;
@@ -360,7 +364,7 @@ static datamunge_status equations(const Problem* problem, const State* state, lo
       block[i * w + p] = state->pearson[group[i]];
     }
     whiten(block, w, problem, group, size, rho);
-    memset(score, 0, (p ? p : 1) * sizeof *score);
+    memset(score, 0, p * sizeof *score);
     for (size_t i = 0; i < size; ++i)
       for (size_t j = 0; j < p; ++j) {
         score[j] += block[i * w + j] * block[i * w + p];

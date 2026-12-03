@@ -539,7 +539,7 @@ static datamunge_status contrast_test(Pool* pool, const datamunge_stats_MixedMod
   DATAMUNGE_TRY(f_upper(statistic, q, degrees, &out->p_value));
   for (size_t i = 0; i < p; ++i)
     for (size_t j = 0; j <= i; ++j) {
-      double v;
+      double v = 0;
       DATAMUNGE_TRY(output(.5L * sigma2 * (covariance.a[i * p + j] + covariance.a[j * p + i]), &v));
       result_cov[i * p + j] = result_cov[j * p + i] = v;
     }

@@ -200,7 +200,7 @@ datamunge_status datamunge_stats_ica_fit(const double* const* values, const uint
                                          datamunge_stats_ICAResult* out) {
   memset(out, 0, sizeof *out);
   DATAMUNGE_TRY(datamunge_stats_ica_check(p, o));
-  Contrast contrast;
+  Contrast contrast = LOGCOSH;
   DATAMUNGE_TRY(choose_contrast(o->contrast, &contrast));
   datamunge_status st = DATAMUNGE_OK;
   double *cov = NULL, *ev = NULL, *vec = NULL, *W = NULL, *w = NULL, *raw = NULL, *dir = NULL;
@@ -421,7 +421,7 @@ datamunge_status datamunge_stats_ica_fixed_point_step(datamunge_cmat_f64 z, cons
       }
     }
   }
-  Contrast contrast;
+  Contrast contrast = LOGCOSH;
   CK(choose_contrast(contrast_name, &contrast));
   CK(step_ica(z, w, contrast, rows, r, mean, out->raw_update, out->direction, &out->update_norm,
               &out->alignment_error));

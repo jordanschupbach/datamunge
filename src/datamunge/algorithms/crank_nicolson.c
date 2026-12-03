@@ -230,7 +230,7 @@ datamunge_status datamunge_algorithms_crank_nicolson_heat(datamunge_algorithms_h
   *out = NULL;
   *count = 0;
   if (!u0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "heat: empty initial-profile callback");
-  datamunge_algorithms_HeatGrid g;
+  datamunge_algorithms_HeatGrid g = {0};
   DATAMUNGE_TRY(heat_grid(L, D, nx, dt, nsteps, &g));
   heat_work w = {0};
   datamunge_status s = heat_kernel(u0, user, &g, &w, NULL);

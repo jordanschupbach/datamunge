@@ -431,7 +431,7 @@ datamunge_status datamunge_stats_lm_durbin_watson(const datamunge_stats_LmSpecif
   if (st == DATAMUNGE_OK) {
     tolerance = 32 * LDBL_EPSILON * (1.0L < statistic ? statistic : 1.0L);
     for (i = 0; i < simulations && st == DATAMUNGE_OK; ++i) {
-      long double value;
+      long double value = 0;
       for (j = m; j < n; ++j) {
         double z;
         st = datamunge_random_normal(source, &z);

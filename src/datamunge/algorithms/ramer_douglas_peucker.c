@@ -84,7 +84,7 @@ static datamunge_status rdp_solve(const double* pts, size_t n, double epsilon, c
       if (r->distance_tests == SIZE_MAX || (o->max_distance_tests && r->distance_tests >= o->max_distance_tests))
         return datamunge_error(DATAMUNGE_LENGTH_ERROR, "RDP: distance policy");
       ++r->distance_tests;
-      double d;
+      double d = 0;
       DATAMUNGE_TRY(rdp_distance(pts[2 * i], pts[2 * i + 1], pts[2 * lo], pts[2 * lo + 1], pts[2 * hi],
                                  pts[2 * hi + 1], &d));
       if (d > best) {

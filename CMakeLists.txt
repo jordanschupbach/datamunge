@@ -43,12 +43,9 @@ endif()
 
 include(GNUInstallDirs)
 
-include(cmake/CPM.cmake)
 include(cmake/PackageProject.cmake)
 
 set(DATAMUNGE_PACKAGE_DEPENDENCIES "")
-
-# CPMAddPackage("gh:TheLartians/PackageProject.cmake@1.8.0")
 
 # TODO: find somewhere proper for these two lines
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
@@ -61,6 +58,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS
 )
 if(CMAKE_EXPORT_COMPILE_COMMANDS)
   set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES ${CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES})
+endif()
+
+# Treat compiler warnings in this project's native targets as build failures.
+if(MSVC)
+  add_compile_options(/WX)
+else()
+  add_compile_options("$<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-Werror>"
+                      "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Werror>")
 endif()
 
 # Gather source files
@@ -208,6 +213,7 @@ if(DATAMUNGE_ENABLE_DATA_ASSETS)
   # Header-only and compiled in privately: a build-time dependency, never a runtime one.
   find_package(nlohmann_json 3.10 QUIET)
   if(NOT nlohmann_json_FOUND AND NOT TARGET nlohmann_json::nlohmann_json)
+    include(cmake/CPM.cmake)
     CPMAddPackage(
       NAME nlohmann_json
       VERSION 3.11.3

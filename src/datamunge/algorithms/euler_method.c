@@ -73,7 +73,7 @@ static datamunge_status trace_size(const geometry* g, size_t* out) {
 }
 
 datamunge_status datamunge_algorithms_euler_trace_size(size_t dimension, int steps, size_t* out) {
-  geometry g;
+  geometry g = {0};
   DATAMUNGE_TRY(make_geometry(dimension, steps, &g));
   return trace_size(&g, out);
 }

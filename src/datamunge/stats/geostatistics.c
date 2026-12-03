@@ -617,7 +617,7 @@ static datamunge_status build_system(datamunge_cmat_f64 xy, const double* z, dat
   }
   for (size_t a = 0; a < k; ++a)
     for (size_t b = 0; b <= a; ++b) {
-      double c;
+      double c = 0;
       st = model_covariance(model, row_distance(xy, s->index[a], xy, s->index[b]), &c);
       if (st != DATAMUNGE_OK) goto done;
       cov[a * k + b] = cov[b * k + a] = c;

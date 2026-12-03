@@ -89,6 +89,16 @@ StorageProgram& storage_program(Storage& storage) {
   }
   return *storage.program;
 }
+
+void share_storage_program(Storage& destination, const Storage& source) {
+  // Pipeline creation is private to a new output. Once published, a storage's
+  // pointer is read or populated through this lock by concurrent tensor operations.
+  static std::mutex lock;
+  std::lock_guard guard(lock);
+  if (!destination.program)
+    destination.program = source.program;
+}
+
 namespace {
 /// @brief Submit a portable two-dimensional grid, with at most 65535 groups per axis.
 /// @param out Newly allocated packed output.
@@ -120,8 +130,8 @@ const compute::Context& default_tensor_context() {
   return context;
 }
 Tensor pack_device(const Tensor& source) {
-  Tensor out                   = empty(source.shape(), source.dtype(), source.context());
-  out.impl()->storage->program = std::atomic_load(&source.impl()->storage->program);
+  Tensor out = empty(source.shape(), source.dtype(), source.context());
+  share_storage_program(*out.impl()->storage, *source.impl()->storage);
   if (!out.numel())
     return out;
   std::vector<std::uint32_t> dimensions;
@@ -141,7 +151,7 @@ Tensor pack_device(const Tensor& source) {
       0,
       0};
   launch(out, source.impl()->storage->bytes, layout, args);
-  std::atomic_store(&source.impl()->storage->program, out.impl()->storage->program);
+  share_storage_program(*source.impl()->storage, *out.impl()->storage);
   return out;
 }
 void fill_device(Tensor& destination, const void* pattern, std::size_t width) {

@@ -708,6 +708,10 @@ build: build-cpp
 rebuild:
   {{ NATIVE_BUILD }} {{ NATIVE_JOBS }} --clean-first
 
+# Clean the build outputs and recompile every native Release source with ccache disabled.
+clean-build: clean
+  CCACHE_DISABLE=1 {{ NATIVE_BUILD }} {{ NATIVE_JOBS }} --clean-first
+
 build-example-installed:
   {{ NIX_DEVELOP }} .#cpp --command bash -c 'cmake -S examples/cpp -B build/debug/examples-installed -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=$(command -v make) -DBUILD_W_INSTALLED=ON'
 

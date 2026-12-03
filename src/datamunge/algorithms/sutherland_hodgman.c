@@ -132,7 +132,7 @@ datamunge_status datamunge_algorithms_sutherland_hodgman_run(const Point* polygo
       step.previous_inside = pin;
       step.current_inside = cin;
       if (cin != pin) {
-        Point p;
+        Point p = {0};
         if ((s = intersection(prev, cur, e, box, pin, &p)) != DATAMUNGE_OK) goto fail;
         ++r.intersections;
         if ((s = emit(&r, &poly_cap, o, capture ? &step : NULL, p)) != DATAMUNGE_OK) goto fail;

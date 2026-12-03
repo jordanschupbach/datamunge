@@ -1096,9 +1096,6 @@ done:
 
 /* ================================================================== stage 2 */
 
-static const datamunge_plot_RGB kLight = DATAMUNGE_STATS_PLOT_LIGHT;
-static const datamunge_plot_RGB kWhite = {255, 255, 255, 1.0};
-
 /** @brief Element @p i of a strided view. */
 static double at(datamunge_cvec_f64 v, size_t i) { return v.data[(ptrdiff_t)i * v.stride]; }
 
@@ -1106,48 +1103,6 @@ static double at(datamunge_cvec_f64 v, size_t i) { return v.data[(ptrdiff_t)i * 
 static int text_is(datamunge_text t, const char* s) {
   const size_t n = strlen(s);
   return t.size == n && (n == 0 || memcmp(t.data, s, n) == 0);
-}
-
-/** @brief Text views of labels appended to @p b at offsets off[0..n] (off[n] = end). */
-static datamunge_status finish_labels(const datamunge_text_buffer* b, const size_t* off, size_t n,
-                                      datamunge_text* out) {
-  size_t i;
-  if (b->failed) return no_memory();
-  for (i = 0; i < n; ++i) out[i] = datamunge_text_n(b->data ? b->data + off[i] : "", off[i + 1] - off[i]);
-  return DATAMUNGE_OK;
-}
-
-/** @brief Labels "1".."n" in @p b (offsets: n + 1 entries) as text views. */
-static datamunge_status number_labels(size_t n, datamunge_text_buffer* b, size_t* off, datamunge_text* out) {
-  size_t i;
-  for (i = 0; i < n; ++i) off[i] = b->size, datamunge_text_appendf(b, "%zu", i + 1);
-  off[n] = b->size;
-  return finish_labels(b, off, n, out);
-}
-
-/** @brief Appends a datamunge_plot_format_value() result. */
-static void append_value(datamunge_text_buffer* b, double v, int digits) {
-  char s[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE];
-  datamunge_plot_format_value(v, digits, s, sizeof s);
-  datamunge_text_append(b, datamunge_text_of(s));
-}
-
-/** @brief Stable merge sort of indices by ascending |v| (@p tmp holds n more). */
-static void sort_by_abs_asc(size_t* idx, size_t* tmp, size_t n, const double* v) {
-  size_t width, lo, i, j, k, mid, hi;
-  size_t *src = idx, *dst = tmp, *swap;
-  for (width = 1; width < n; width *= 2) {
-    for (lo = 0; lo < n; lo += 2 * width) {
-      mid = lo + width < n ? lo + width : n;
-      hi = lo + 2 * width < n ? lo + 2 * width : n;
-      i = lo, j = mid, k = lo;
-      while (i < mid && j < hi) dst[k++] = fabs(v[src[j]]) < fabs(v[src[i]]) ? src[j++] : src[i++];
-      while (i < mid) dst[k++] = src[i++];
-      while (j < hi) dst[k++] = src[j++];
-    }
-    swap = src, src = dst, dst = swap;
-  }
-  if (src != idx) memcpy(idx, src, n * sizeof *idx);
 }
 
 /* ------------------------------------------------------------------ coefficients and designs */

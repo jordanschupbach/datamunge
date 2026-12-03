@@ -6,7 +6,6 @@
 #include <datamunge/nn/dtype.hpp>
 
 #include <algorithm>
-#include <atomic>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -92,10 +91,8 @@ compute::Program& kernel(
     std::uint32_t                      parameter_bytes) {
   auto&      storage = *out.impl()->storage;
   auto&      owner   = storage_program(storage);
-  const auto shared  = storage.program;
   for (const Tensor* t : inputs)
-    if (!std::atomic_load(&t->impl()->storage->program))
-      std::atomic_store(&t->impl()->storage->program, shared);
+    share_storage_program(*t->impl()->storage, storage);
   const std::string entry = name + (out.dtype() == DType::Float32 ? "_f32" : "_f64");
   std::lock_guard   guard(owner.lock);
   auto              found = owner.kernels.find(entry);

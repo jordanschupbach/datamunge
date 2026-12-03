@@ -272,7 +272,7 @@ datamunge_status datamunge_causal_plot_rd_density(datamunge_plot_PlotBuilder* p,
                                   light = DATAMUNGE_STATS_PLOT_LIGHT, red = DATAMUNGE_STATS_PLOT_RED;
   const size_t nb = test->bin_count;
   const double b = test->bin_width, h = test->bandwidth;
-  double top = 0, *buf = NULL, *u, *y, beta[2], grid[RP_DENSITY_GRID], gx[RP_DENSITY_GRID], gy[RP_DENSITY_GRID];
+  double top = 0, *buf = NULL, *u, *y, beta[2] = {0}, grid[RP_DENSITY_GRID], gx[RP_DENSITY_GRID], gy[RP_DENSITY_GRID];
   size_t k;
   int side;
   datamunge_status st = DATAMUNGE_OK;

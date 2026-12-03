@@ -858,7 +858,7 @@ static datamunge_status density_test(Arena* ar, const double* running, size_t n,
         goto fail;
       }
       for (size_t i = 0; i < m; ++i) ones[i] = 1.0;
-      double beta[5], s2;
+      double beta[5] = {0}, s2 = 0;
       if ((s = poly_fit(u, y, ones, m, 4, beta, &s2)) != DATAMUNGE_OK) goto fail;
       double f2 = 0;
       for (size_t i = 0; i < m; ++i) {

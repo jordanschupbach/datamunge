@@ -78,8 +78,8 @@ static void gjk_set2(gjk_feature* f, gjk_pt a, gjk_pt b) {
 static datamunge_status gjk_closest_triangle(gjk_pt a, gjk_pt b, gjk_pt c, gjk_pt* closest, gjk_feature* feature,
                                              int* inside) {
   const gjk_pt O = {0, 0};
-  gjk_pt ab, ac, ap, bp, cp, bc;
-  double d1, d2, d3, d4, d5, d6, t1, t2, t3, t4;
+  gjk_pt ab, ac, ap = {0}, bp = {0}, cp, bc;
+  double d1 = 0, d2 = 0, d3 = 0, d4 = 0, d5, d6, t1, t2, t3, t4;
   *inside = 0;
   DATAMUNGE_TRY(gjk_sub(b, a, &ab));
   DATAMUNGE_TRY(gjk_sub(c, a, &ac));
@@ -166,8 +166,8 @@ static datamunge_status gjk_closest_triangle(gjk_pt a, gjk_pt b, gjk_pt c, gjk_p
 /* Closest point on a segment (Ericson 2005, section 5.1.2). */
 static datamunge_status gjk_closest_segment(gjk_pt a, gjk_pt b, gjk_pt* closest, gjk_feature* feature) {
   const gjk_pt O = {0, 0};
-  gjk_pt ab, ao;
-  double den, t = 0., num;
+  gjk_pt ab, ao = {0};
+  double den = 0., t = 0., num = 0.;
   DATAMUNGE_TRY(gjk_sub(b, a, &ab));
   DATAMUNGE_TRY(gjk_dot(ab, ab, &den));
   if (den > 0) {
@@ -294,7 +294,7 @@ static datamunge_status gjk_execute(gjk_kernel* k, size_t max_iterations) {
     DATAMUNGE_TRY(gjk_increment(&k->result.work.iterations));
     direction.x = -closest.x;
     direction.y = -closest.y;
-    double norm2;
+    double norm2 = 0;
     DATAMUNGE_TRY(gjk_dot(direction, direction, &norm2));
     DATAMUNGE_TRY(gjk_emit(k, DATAMUNGE_GEOMETRY_GJK_EVENT_DIRECTION, iteration, closest, direction, norm2, &simplex));
     if (norm2 < 1e-20) {
@@ -304,14 +304,14 @@ static datamunge_status gjk_execute(gjk_kernel* k, size_t max_iterations) {
     }
     gjk_pt point;
     DATAMUNGE_TRY(gjk_minkowski(k, direction, &point));
-    double pd, cd, improvement;
+    double pd = 0, cd = 0, improvement;
     DATAMUNGE_TRY(gjk_dot(point, direction, &pd));
     DATAMUNGE_TRY(gjk_dot(closest, direction, &cd));
     GJK_FIN(improvement, pd - cd);
     DATAMUNGE_TRY(gjk_increment(&k->result.work.progress_checks));
     DATAMUNGE_TRY(gjk_emit(k, DATAMUNGE_GEOMETRY_GJK_EVENT_SUPPORT, iteration, point, direction, improvement, &simplex));
     if (improvement < 1e-10) {
-      double n2;
+      double n2 = 0;
       DATAMUNGE_TRY(gjk_dot(closest, closest, &n2));
       const double answer = sqrt(n2);
       DATAMUNGE_TRY(gjk_emit(k, DATAMUNGE_GEOMETRY_GJK_EVENT_PROGRESS, iteration, closest, direction, answer, &simplex));
@@ -344,7 +344,7 @@ static datamunge_status gjk_execute(gjk_kernel* k, size_t max_iterations) {
       DATAMUNGE_TRY(gjk_emit(k, DATAMUNGE_GEOMETRY_GJK_EVENT_TRIANGLE, iteration, closest, direction, 0, &simplex));
     }
   }
-  double n2;
+  double n2 = 0;
   DATAMUNGE_TRY(gjk_dot(closest, closest, &n2));
   const double answer = sqrt(n2);
   DATAMUNGE_TRY(gjk_emit(k, DATAMUNGE_GEOMETRY_GJK_EVENT_LIMIT, max_iterations, closest, direction, answer, &simplex));

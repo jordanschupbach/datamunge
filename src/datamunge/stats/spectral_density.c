@@ -285,7 +285,7 @@ datamunge_status datamunge_stats_welch_spectrum(const double* x, size_t n, const
   if (n < 2) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "welch_spectrum: need at least two values");
   for (size_t i = 0; i < n; ++i)
     if (!isfinite(x[i])) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "welch_spectrum: values must be finite");
-  sd_Segments g;
+  sd_Segments g = {0};
   DATAMUNGE_TRY(sd_segments(n, options, "welch_spectrum", &g));
   const size_t length = g.length, step = g.step, segments = g.segments, nfft = g.nfft, bins = nfft / 2 + 1;
   double *w = NULL, *periodograms = NULL, *seg = NULL, *p = NULL;
@@ -587,7 +587,7 @@ datamunge_status datamunge_stats_welch_coherence(const double* x, size_t n, cons
     if (!isfinite(x[i])) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "welch_coherence: values must be finite");
   for (size_t i = 0; i < n; ++i)
     if (!isfinite(y[i])) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "welch_coherence: values must be finite");
-  sd_Segments g;
+  sd_Segments g = {0};
   DATAMUNGE_TRY(sd_segments(n, options, "welch_coherence", &g));
   const size_t length = g.length, step = g.step, segments = g.segments, nfft = g.nfft, bins = nfft / 2 + 1;
   if (segments < 2)

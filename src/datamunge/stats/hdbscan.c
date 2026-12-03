@@ -117,7 +117,7 @@ static datamunge_status build_mst(datamunge_cmat_f64 points, const double* core,
     }
     for (size_t i = 0; i < n; ++i)
       if (!used[i]) {
-        double d;
+        double d = 0;
         if ((st = distance(points, v, i, &d)) != DATAMUNGE_OK) goto done;
         double candidate = core[v];
         if (candidate < core[i]) candidate = core[i];

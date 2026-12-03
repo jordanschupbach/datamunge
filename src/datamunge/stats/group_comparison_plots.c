@@ -82,7 +82,7 @@ datamunge_status datamunge_stats_pairwise_group_tests(const double* const* group
                                                    DATAMUNGE_STATS_ALTERNATIVE_TWO_SIDED, 0.95, &h));
         t.estimate = h.estimate1 - h.estimate2;
       } else {
-        double mj, mi;
+        double mj = 0, mi = 0;
         TRY_GOTO(datamunge_stats_wilcoxon_rank_sum_test(groups[j], sizes[j], groups[i], sizes[i],
                                                         DATAMUNGE_STATS_ALTERNATIVE_TWO_SIDED, &h));
         TRY_GOTO(median_of(groups[j], sizes[j], &mj));

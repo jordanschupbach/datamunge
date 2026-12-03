@@ -89,7 +89,7 @@ datamunge_status datamunge_algorithms_hermite_evaluate_many(const double* xs, co
   if ((max_queries && query_count > max_queries) || query_count > (size_t)PTRDIFF_MAX / sizeof(double))
     return datamunge_error(DATAMUNGE_LENGTH_ERROR, "Hermite complete query limit");
   for (i = 0; i < query_count; ++i) {
-    datamunge_algorithms_HermiteEvaluation e;
+    datamunge_algorithms_HermiteEvaluation e = {0};
     DATAMUNGE_TRY(evaluate(xs, ys, slopes, n, queries[i], &e));
     out[i] = e.value;
   }

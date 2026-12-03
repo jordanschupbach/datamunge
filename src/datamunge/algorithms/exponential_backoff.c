@@ -108,7 +108,7 @@ void datamunge_algorithms_BackoffSchedule_free(datamunge_algorithms_BackoffSched
 
 datamunge_status datamunge_algorithms_exponential_backoff_step(int k, double base, double cap, double u,
                                                                datamunge_algorithms_BackoffStep* out) {
-  backoff_plan p;
+  backoff_plan p = {0};
   DATAMUNGE_TRY(backoff_nonnegative(k));
   DATAMUNGE_TRY(backoff_make_plan(base, cap, &p));
   DATAMUNGE_TRY(backoff_unit(u));
@@ -118,7 +118,7 @@ datamunge_status datamunge_algorithms_exponential_backoff_step(int k, double bas
 
 datamunge_status datamunge_algorithms_exponential_backoff_windows(int n, double base, double cap, double** out,
                                                                   size_t* count) {
-  backoff_plan p;
+  backoff_plan p = {0};
   DATAMUNGE_TRY(backoff_nonnegative(n));
   DATAMUNGE_TRY(backoff_make_plan(base, cap, &p));
   double* w = NULL;

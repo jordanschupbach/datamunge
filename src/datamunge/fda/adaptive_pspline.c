@@ -536,7 +536,7 @@ static datamunge_status space(const Options* o, const int* splits, size_t n_spli
   c2 = (double*)datamunge_alloc((out->nf ? out->nf : 1) * sizeof(double));
   if (!out->R || !c || !c2) CHECK(oom());
   for (j = 0; j < n_keys; ++j) {
-    size_t first, size, i;
+    size_t first = 0, size = 0, i;
     if (o->truncated) {
       datamunge_fda_TruncatedHierarchicalBSpline* unit = NULL;
       Nets un;

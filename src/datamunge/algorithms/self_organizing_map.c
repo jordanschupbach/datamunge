@@ -60,7 +60,7 @@ static datamunge_status winner(const double* weights, size_t units, size_t dim, 
   size_t best = 0;
   double minimum = INFINITY;
   for (size_t k = 0; k < units; ++k) {
-    double d;
+    double d = 0;
     DATAMUNGE_TRY(distance(weights + k * dim, x, dim, &d));
     if (d < minimum) {
       minimum = d;
@@ -268,7 +268,7 @@ datamunge_status datamunge_algorithms_som_quantization_error(const datamunge_alg
   for (size_t s = 0; s < n; ++s) {
     const double* x = data + s * m->dim;
     size_t k;
-    double d;
+    double d = 0;
     DATAMUNGE_TRY(winner(m->weights, units, m->dim, x, &k));
     DATAMUNGE_TRY(distance(m->weights + k * m->dim, x, m->dim, &d));
     total += sqrt(d);

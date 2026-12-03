@@ -484,7 +484,7 @@ datamunge_status datamunge_stats_beta_regression(datamunge_cmat_f64 mean_design,
         for (j = 0; j <= i && st == DATAMUNGE_OK; ++j) {
           const long double si = i < p ? w.xs[i] : w.zs[i - p];
           const long double sj = j < p ? w.xs[j] : w.zs[j - p];
-          double v;
+          double v = 0;
           st = to_double(w.inverse[i * d + j] / si / sj / weight_sum, &v);
           result.covariance[i * d + j] = result.covariance[j * d + i] = v;
         }

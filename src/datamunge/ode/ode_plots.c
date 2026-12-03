@@ -313,7 +313,7 @@ datamunge_status datamunge_ode_plot_phase_portrait(datamunge_plot_PlotBuilder* p
     gx[i] = X0 + (X1 - X0) * (double)i / (double)(G - 1), gy[i] = Y0 + (Y1 - Y0) * (double)i / (double)(G - 1);
   for (j = 0; j < G; ++j)
     for (i = 0; i < G; ++i) {
-      double v[2];
+      double v[2] = {0};
       if ((st = op_field(rhs, o->time, gx[i], gy[j], v)) != DATAMUNGE_OK) goto done;
       f0[j * G + i] = v[0], f1[j * G + i] = v[1];
     }
@@ -343,7 +343,7 @@ datamunge_status datamunge_ode_plot_phase_portrait(datamunge_plot_PlotBuilder* p
     for (i = 0; i < A; ++i) {
       const double x = X0 + (X1 - X0) * ((double)i + 0.5) / (double)A;
       const double y = Y0 + (Y1 - Y0) * ((double)j + 0.5) / (double)A;
-      double v[2], sp;
+      double v[2] = {0}, sp;
       double* r = arrows + 5 * (j * A + i);
       if ((st = op_field(rhs, o->time, x, y, v)) != DATAMUNGE_OK) goto done;
       sp = hypot(v[0], v[1]);

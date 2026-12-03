@@ -145,7 +145,7 @@ static datamunge_status lz_iterate(const double* a, size_t n, int requested, lz_
       sv = t->step_vectors + t->step_count * 3 * n;
       memcpy(sv, w, n * sizeof(double));
     }
-    double alpha;
+    double alpha = 0;
     DATAMUNGE_TRY(lz_dot(v, w, n, o, &alpha));
     DATAMUNGE_TRY(lz_reserve((void**)&res->alpha, &o->alpha_cap, res->alpha_size + 1, sizeof(double)));
     res->alpha[res->alpha_size++] = alpha;
@@ -160,7 +160,7 @@ static datamunge_status lz_iterate(const double* a, size_t n, int requested, lz_
     for (size_t qi = 0; qi < res->basis_count; ++qi) {
       DATAMUNGE_TRY(lz_admit(o, 1));
       const double* q = res->basis + qi * n;
-      double h;
+      double h = 0;
       DATAMUNGE_TRY(lz_dot(q, w, n, o, &h));
       for (size_t i = 0; i < n; ++i) {
         double p;

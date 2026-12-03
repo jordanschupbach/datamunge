@@ -37,7 +37,7 @@ typedef struct png_chunk {
 
 /** @brief Reads one chunk (length, type, data, CRC) and checks its CRC. */
 static datamunge_status png_read_chunk(FILE* f, png_chunk* chunk) {
-  uint32_t         length, expected_crc;
+  uint32_t         length = 0, expected_crc = 0;
   datamunge_status status;
   chunk->data = NULL;
   chunk->size = 0;

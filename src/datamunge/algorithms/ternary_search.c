@@ -64,7 +64,7 @@ static datamunge_status execute(datamunge_algorithms_TernaryObjective f, void* u
     double width = hi - lo;
     double m1 = isfinite(width) ? lo + width / 3 : lerp(lo, hi, 1. / 3);
     double m2 = isfinite(width) ? hi - width / 3 : lerp(lo, hi, 2. / 3);
-    double v1, v2;
+    double v1 = 0, v2 = 0;
     datamunge_algorithms_TernaryStep step;
     int left;
     if (!(m1 > lo && m2 < hi && m1 <= m2)) {

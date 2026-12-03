@@ -66,7 +66,7 @@ static datamunge_status lcs_run(const int* a, size_t n, const int* b, size_t m, 
 datamunge_status datamunge_algorithms_lcs_analyze(const int* a, size_t n, const int* b, size_t m,
                                                   datamunge_algorithms_LCSAnalysis* out) {
   memset(out, 0, sizeof *out);
-  size_t cells;
+  size_t cells = 0;
   DATAMUNGE_TRY(lcs_geometry(n, m, &cells));
   int* c = datamunge_alloc(cells * sizeof(int));
   if (!c) return DATAMUNGE_NO_MEMORY;
@@ -79,7 +79,7 @@ datamunge_status datamunge_algorithms_lcs_analyze(const int* a, size_t n, const 
 datamunge_status datamunge_algorithms_lcs_trace(const int* a, size_t n, const int* b, size_t m, size_t max_entries,
                                                 datamunge_algorithms_LCSTrace* out) {
   memset(out, 0, sizeof *out);
-  size_t cells;
+  size_t cells = 0;
   DATAMUNGE_TRY(lcs_geometry(n, m, &cells));
   const size_t sum = n + m;
   if (sum > (SIZE_MAX - cells) / 2) return datamunge_error(DATAMUNGE_LENGTH_ERROR, "LCS capture geometry");

@@ -28,7 +28,10 @@ static void pool_release(Pool* p) {
   p->n = p->cap = 0;
 }
 
-static datamunge_status no_memory(void) { return datamunge_error(DATAMUNGE_NO_MEMORY, "garch: out of memory"); }
+static datamunge_status no_memory(void) {
+  datamunge_error(DATAMUNGE_NO_MEMORY, "garch: out of memory");
+  return DATAMUNGE_NO_MEMORY;
+}
 
 /* Zeroed array of count doubles owned by the pool. */
 static datamunge_status pool_doubles(Pool* p, size_t count, double** out) {

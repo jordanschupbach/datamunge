@@ -118,7 +118,7 @@ static datamunge_status name_of(const datamunge_text* names, size_t nnames, size
 static datamunge_status make_labels(const size_t* first, const size_t* second, size_t n, const datamunge_text* names,
                                     size_t nnames, const char* who, Labels* out) {
   char a_number[24], b_number[24];
-  datamunge_text a, b;
+  datamunge_text a = {0}, b = {0};
   size_t k, total = 0, at = 0;
   out->rows = NULL, out->text = NULL;
   for (k = 0; k < n; ++k) {

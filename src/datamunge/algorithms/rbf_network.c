@@ -113,7 +113,7 @@ static datamunge_status rbf_readout(const double* const* rows, size_t n, const d
     long double largest = 0;
     for (size_t a = 0; a < k; ++a)
       for (size_t b = a + 1; b < k; ++b) {
-        long double d2;
+        long double d2 = 0;
         DATAMUNGE_TRY(rbf_distance(w, net->centers + a * d, net->centers + b * d, d, &d2));
         const long double r = sqrtl(d2);
         if (largest < r) largest = r; /* std::max */
